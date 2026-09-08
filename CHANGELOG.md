@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 — 2026-09-08
+
+- Fix the Documentation card throwing a null-reference exception after an update restores an incomplete window style cache.
+- Keep GUI styles transient and rebuild the complete set whenever any required style is missing.
+- Add a real Odin-window regression covering the dependency style and every other cached card style.
+
 ## 0.3.1 — 2026-09-08
 
 - Show required external dependency boxes directly on the Documentation package card, including when details are collapsed.

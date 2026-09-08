@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
 using UnityEditor;
@@ -138,6 +139,34 @@ namespace Geurts.GameForge.God.Tests
                 LogAssert.NoUnexpectedReceived();
             }
             finally { window.Close(); }
+        }
+
+        /// <summary>Exercises a restored window with an incomplete style cache, including newly added styles.</summary>
+        [UnityTest] public IEnumerator DocumentationCardSurvivesPartiallyRestoredStyles()
+        {
+            bool developerMode = DeveloperModeSettings.instance.Enabled;
+            DeveloperModeSettings.instance.SetEnabled(false);
+            var window = EditorWindow.GetWindow<BrickManagerWindow>();
+            window.position = new Rect(40, 40, 560, 900); window.Show();
+            int draws = 0;
+            window.UpdateButtonDrawnForTests = (entry, rect) => { if (entry.Id == BrickHost.DocumentationId) draws++; };
+            try
+            {
+                for (int frame = 0; frame < 60 && draws == 0; frame++) { window.Repaint(); yield return null; }
+                Assert.That(draws, Is.GreaterThan(0), "The installed documentation card must finish drawing before simulating a reload.");
+                // A pre-update window can restore the title while a new dependency style is absent.
+                foreach (string name in new[] { "_dependency", "_body", "_small", "_card", "_section", "_title" })
+                {
+                    var field = typeof(BrickManagerWindow).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+                    field.SetValue(window, null);
+                    int previous = draws;
+                    for (int frame = 0; frame < 60 && draws == previous; frame++) { window.Repaint(); yield return null; }
+                    Assert.That(field.GetValue(window), Is.Not.Null, name + " must be rebuilt even when other styles survived.");
+                    Assert.That(draws, Is.GreaterThan(previous), "The complete documentation card must draw after losing " + name);
+                    LogAssert.NoUnexpectedReceived();
+                }
+            }
+            finally { window.Close(); DeveloperModeSettings.instance.SetEnabled(developerMode); }
         }
     }
 }

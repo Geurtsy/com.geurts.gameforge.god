@@ -292,7 +292,9 @@ namespace Geurts.GameForge.God.Tests
                 bool invoked = false;
                 window.Defer(() => { invoked = true; Assert.That(Event.current, Is.Null); });
                 Assert.That(invoked, Is.False);
-                for (int frame = 0; frame < 20 && !invoked; frame++) yield return null;
+                // Editor delayCall cadence is independent of the test runner's frame count.
+                double deadline = EditorApplication.timeSinceStartup + 5;
+                while (!invoked && EditorApplication.timeSinceStartup < deadline) yield return null;
                 Assert.That(invoked, Is.True);
                 LogAssert.NoUnexpectedReceived();
             }
@@ -326,7 +328,8 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(entry.CanUpdate, Is.True);
                 window.SendEvent(new Event { type = EventType.MouseDown, button = 0, mousePosition = button.center });
                 window.SendEvent(new Event { type = EventType.MouseUp, button = 0, mousePosition = button.center });
-                for (int frame = 0; frame < 30 && !asked; frame++) yield return null;
+                double deadline = EditorApplication.timeSinceStartup + 5;
+                while (!asked && EditorApplication.timeSinceStartup < deadline) yield return null;
                 Assert.That(asked, Is.True, "Button: " + button + ". Controller: " + controller.Message);
                 Assert.That(PackageOperations.instance.Busy, Is.False);
                 Assert.That(PackageOperations.instance.Record.state, Is.EqualTo(OPERATION_STATE.CANCELLED));

@@ -15,7 +15,7 @@ namespace Geurts.GameForge.God.Editor
     public sealed partial class BrickManagerWindow : OdinEditorWindow
     {
         private BrickManagerController _controller;
-        private GUIStyle _title, _body, _small, _card, _section, _dependency;
+        [NonSerialized] private GUIStyle _title, _body, _small, _card, _section, _dependency;
         private readonly Dictionary<string, PropertyTree> _settingsTrees = new Dictionary<string, PropertyTree>();
         private readonly HashSet<string> _expanded = new HashSet<string>();
         private string _search = "";
@@ -405,7 +405,8 @@ namespace Geurts.GameForge.God.Editor
         }
         private void Styles()
         {
-            if (_title != null) return;
+            // Reloaded windows can retain older styles while newly introduced styles are absent.
+            if (_title != null && _body != null && _small != null && _card != null && _section != null && _dependency != null) return;
             _title = new GUIStyle(EditorStyles.boldLabel) { fontSize = 26, wordWrap = true };
             _body = new GUIStyle(EditorStyles.wordWrappedLabel) { fontSize = 12, richText = false, padding = new RectOffset(0, 0, 2, 2) };
             _dependency = new GUIStyle(_body) { padding = new RectOffset(8, 8, 6, 6), normal = { textColor = Color.white } };
