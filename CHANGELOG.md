@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-09-08
+
+- Add a Dependencies section for Odin Inspector and Quantum Console, with project installation, imported version, downloaded-cache and Unity-account ownership states.
+- Check only tracked Asset Store product IDs through Unity's authenticated services. Keep failed, unavailable and unchecked ownership distinct from products absent from My Assets.
+- Open the selected product in Unity My Assets for licensed download/install, and offer Unity's native import dialog for downloaded assets after ownership is verified. Unity retains its file-selection, cancellation and import tracking.
+- Add project-persistent custom dependencies by product ID or Asset Store URL, with optional assembly detection. Untrack removes only the row; required tools stay listed.
+- Refresh local state after imports and project changes. Invalidate ownership on account changes and discard late or timed-out requests. No commercial assets or credentials are distributed.
+
 ## 0.2.1 — 2026-09-08
 
 - Pin the Developer Mode header only while Developer Mode is enabled. In release mode, the header and Enable Developer Mode button scroll with the rest of the Brick Manager.

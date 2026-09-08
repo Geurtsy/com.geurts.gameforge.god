@@ -1,0 +1,137 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace Geurts.GameForge.God.Editor
+{
+    public sealed partial class BrickManagerWindow
+    {
+        private UnityAssetStoreBridge _assetStore;
+        private DependencyList _dependencyList;
+        private AssetDependency[] _dependencies = Array.Empty<AssetDependency>();
+        private readonly Dictionary<long, DependencyStatus> _dependencyStatuses = new Dictionary<long, DependencyStatus>();
+        private bool _showDependencies = true, _addDependency, _dependencyRefreshQueued;
+        private string _dependencyName = "", _dependencyProduct = "", _dependencyAssembly = "", _dependencyMessage;
+        internal Action<AssetDependency, DependencyStatus> DependencyDrawnForTests;
+
+        private void InitializeDependencies()
+        {
+            _dependencyList = DependencyList.ForProject();
+            _assetStore = new UnityAssetStoreBridge();
+            _assetStore.Changed += ReadDependencyStatus;
+            EditorApplication.projectChanged += QueueDependencyRefresh;
+            AssetDatabase.importPackageCompleted += DependencyImported;
+            AssetDatabase.importPackageCancelled += DependencyImportCancelled;
+            AssetDatabase.importPackageFailed += DependencyImportFailed;
+            RefreshDependencies();
+        }
+        private void DisposeDependencies()
+        {
+            EditorApplication.projectChanged -= QueueDependencyRefresh;
+            EditorApplication.delayCall -= RefreshDependencies;
+            AssetDatabase.importPackageCompleted -= DependencyImported;
+            AssetDatabase.importPackageCancelled -= DependencyImportCancelled;
+            AssetDatabase.importPackageFailed -= DependencyImportFailed;
+            if (_assetStore != null) { _assetStore.Changed -= ReadDependencyStatus; _assetStore.Dispose(); _assetStore = null; }
+        }
+        private void QueueDependencyRefresh()
+        {
+            if (_dependencyRefreshQueued) return;
+            _dependencyRefreshQueued = true; EditorApplication.delayCall += RefreshDependencies;
+        }
+        private void DependencyImported(string package) { _dependencyMessage = "Unity completed import of " + package + "."; QueueDependencyRefresh(); }
+        private void DependencyImportCancelled(string package) { _dependencyMessage = "Import cancelled: " + package + "."; QueueDependencyRefresh(); }
+        private void DependencyImportFailed(string package, string error) { _dependencyMessage = "Import failed for " + package + ": " + error; QueueDependencyRefresh(); }
+        private void RefreshDependencies()
+        {
+            _dependencyRefreshQueued = false;
+            if (this == null || _assetStore == null) return;
+            try { _dependencies = _dependencyList.Read(); _assetStore.Refresh(); }
+            catch (Exception error) { _dependencyMessage = error.Message; }
+            ReadDependencyStatus();
+        }
+        private void ReadDependencyStatus()
+        {
+            if (_assetStore == null) return;
+            _dependencyStatuses.Clear();
+            foreach (var dependency in _dependencies) _dependencyStatuses[dependency.productId] = _assetStore.Read(dependency);
+            Repaint();
+        }
+        private void DependencyAction(Action action)
+        {
+            Defer(() => { try { _dependencyMessage = null; action(); } catch (Exception error) { _dependencyMessage = error.GetBaseException().Message; } Repaint(); });
+        }
+
+        private void DrawDependencies()
+        {
+            _showDependencies = EditorGUILayout.Foldout(_showDependencies, "DEPENDENCIES  ·  " + _dependencyStatuses.Values.Count(item => item.Installed) + "/" + _dependencies.Length + " INSTALLED", true, _section);
+            if (!_showDependencies) return;
+            GUILayout.Label("Your separately licensed tools. Check My Assets with the Unity account that owns them; download and import through Unity.", _body);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Refresh installed status", GUILayout.Height(27))) DependencyAction(RefreshDependencies);
+                using (new EditorGUI.DisabledScope(_assetStore.Checking))
+                    if (GUILayout.Button(_assetStore.Checking ? "Checking My Assets…" : "Check My Assets", GUILayout.Height(27)))
+                        DependencyAction(() => _assetStore.CheckPurchases(_dependencies.Select(item => item.productId)));
+                if (GUILayout.Button("Add dependency", GUILayout.Height(27))) _addDependency = !_addDependency;
+            }
+            if (!string.IsNullOrEmpty(_assetStore.Message)) GUILayout.Label(_assetStore.Message, _body);
+            if (!string.IsNullOrEmpty(_dependencyMessage)) Notice(_dependencyMessage, _amber);
+            if (_addDependency) DrawAddDependency();
+            foreach (var dependency in _dependencies)
+            {
+                if (!_dependencyStatuses.TryGetValue(dependency.productId, out var status)) continue;
+                using (new EditorGUILayout.VerticalScope(_card))
+                {
+                    GUILayout.Label(dependency.name + (dependency.Required ? "  ·  REQUIRED" : ""), _section);
+                    var color = GUI.contentColor; GUI.contentColor = status.Installed ? _green : _amber;
+                    GUILayout.Label(status.Installation + (status.Installed ? "  ·  " + (string.IsNullOrEmpty(status.InstalledVersion) ? "Version not recorded" : status.InstalledVersion) : ""), _body);
+                    GUI.contentColor = color;
+                    GUILayout.Label(status.PurchaseLabel, _small);
+                    GUILayout.Label(status.Downloaded ? "Downloaded in Unity cache  ·  " + status.DownloadedVersion : "No downloaded package found in Unity's cache", _small);
+                    if (!string.IsNullOrEmpty(status.Message)) GUILayout.Label(status.Message, _body);
+                    using (new EditorGUI.DisabledScope(_controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling))
+                        if (status.CanImport && GUILayout.Button(status.Installed ? "Reimport downloaded…" : "Import downloaded…", GUILayout.Height(26)))
+                            DependencyAction(() => _assetStore.Import(dependency));
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        using (new EditorGUI.DisabledScope(_controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling))
+                        {
+                            if (GUILayout.Button(status.Ownership == ASSET_OWNERSHIP.PURCHASED ? "Download / Install in My Assets…" : "Open My Assets…", GUILayout.Height(26)))
+                                DependencyAction(() => UnityAssetStoreBridge.OpenMyAssets(dependency.productId));
+                        }
+                        if (GUILayout.Button("Asset Store", GUILayout.Width(85), GUILayout.Height(26)))
+                            DependencyAction(() => Application.OpenURL("https://assetstore.unity.com/packages/" + dependency.productId));
+                        if (!dependency.Required && GUILayout.Button(new GUIContent("Untrack", "Remove this row only. Imported files remain in the project."), GUILayout.Width(65), GUILayout.Height(26)))
+                            DependencyAction(() => { _dependencyList.Remove(dependency.productId); RefreshDependencies(); });
+                    }
+                    if (Event.current.type == EventType.Repaint) DependencyDrawnForTests?.Invoke(dependency, status);
+                }
+            }
+            GUILayout.Label("Already own a publisher download? Import your licensed .unitypackage through Assets → Import Package → Custom Package, then refresh. My Assets only verifies purchases linked to your Unity account.", _small);
+        }
+
+        private void DrawAddDependency()
+        {
+            using (new EditorGUILayout.VerticalScope(_card))
+            {
+                _dependencyName = EditorGUILayout.TextField("Name", _dependencyName);
+                _dependencyProduct = EditorGUILayout.TextField("Asset Store link or ID", _dependencyProduct);
+                _dependencyAssembly = EditorGUILayout.TextField(new GUIContent("Assembly (optional)", "Exact assembly name without .dll. If supplied, it must be loaded before this dependency is marked installed. Otherwise Unity's imported-asset record is used."), _dependencyAssembly);
+                GUILayout.Label("Save adds a tracked tool to this project. It does not purchase or install anything.", _small);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("Save dependency")) DependencyAction(() =>
+                    {
+                        _dependencyList.Add(AssetDependency.Create(_dependencyName, _dependencyProduct, _dependencyAssembly));
+                        _addDependency = false; _dependencyName = _dependencyProduct = _dependencyAssembly = ""; RefreshDependencies();
+                    });
+                    if (GUILayout.Button("Cancel")) _addDependency = false;
+                }
+            }
+        }
+    }
+}

@@ -12,7 +12,7 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 namespace Geurts.GameForge.God.Editor
 {
     /// <summary>Odin-based package dashboard with responsive cards and visible operation outcomes.</summary>
-    public sealed class BrickManagerWindow : OdinEditorWindow
+    public sealed partial class BrickManagerWindow : OdinEditorWindow
     {
         private BrickManagerController _controller;
         private GUIStyle _title, _body, _small, _card, _section;
@@ -47,6 +47,7 @@ namespace Geurts.GameForge.God.Editor
             UseScrollView = false;
             OnEndGUI += DrawDeveloperOutline;
             _controller = new BrickManagerController();
+            InitializeDependencies();
             _controller.Changed += Repaint;
             PackageOperations.Changed += OperationChanged;
             Events.registeredPackages += PackagesChanged;
@@ -55,6 +56,7 @@ namespace Geurts.GameForge.God.Editor
         }
         protected override void OnDisable()
         {
+            DisposeDependencies();
             if (_controller != null) _controller.Changed -= Repaint;
             PackageOperations.Changed -= OperationChanged;
             Events.registeredPackages -= PackagesChanged;
@@ -146,6 +148,8 @@ namespace Geurts.GameForge.God.Editor
             GUILayout.Space(10);
             DrawActivity();
             GUILayout.Space(12);
+            DrawDependencies();
+            GUILayout.Space(16);
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Label("BRICK CATALOGUE", _section);

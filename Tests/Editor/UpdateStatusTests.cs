@@ -306,6 +306,8 @@ namespace Geurts.GameForge.God.Tests
             try
             {
                 var controller = (BrickManagerController)typeof(BrickManagerWindow).GetField("_controller", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
+                // Keep this catalogue interaction visible independently of the dependency section's height.
+                typeof(BrickManagerWindow).GetField("_showDependencies", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, false);
                 controller.Entries.Clear();
                 var entry = Entry("0.5.1", Old);
                 entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2";
