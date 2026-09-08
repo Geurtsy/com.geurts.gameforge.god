@@ -3,6 +3,7 @@
 ## 0.1.1 — 2026-09-08
 
 - Check installed Git branches directly and preserve their configured reference during updates, so an older catalogue snapshot cannot replace live package availability.
+- Read private repository metadata through the existing Git credential helper when public GitHub metadata is inaccessible. Keep a shallow, blob-filtered bare metadata cache under Library without checking out package assets or requesting credentials in the UI.
 - Compare package versions, Git revisions and package folder contents. Older versions/revisions are not offered as updates; unchanged package contents remain current even when repository commits differ.
 - Clear failed/cancelled metadata results and require a verified source before offering installation. Retain catalogue pins for release installations and explicit commit-based release updates.
 - Automatically check every catalogue card on opening and refresh; recheck after package operations finish.

@@ -65,7 +65,7 @@ namespace Geurts.GameForge.God.Editor
                 for (int index = 0; index < selected.Length; index++)
                 {
                     Message = "Checking " + (index + 1) + " of " + selected.Length + ": " + selected[index].Name + "…";
-                    await UpdateChecker.Check(selected[index], CatalogueService.ReadMetadata, () => Changed?.Invoke());
+                    await UpdateChecker.CheckConfigured(selected[index], () => Changed?.Invoke());
                 }
                 Message = "Update checks completed. Each card shows its result.";
             }

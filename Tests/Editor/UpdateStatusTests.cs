@@ -231,6 +231,22 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(catalogue, Is.False);
         }
 
+        [TestCase("release branch", "\"release branch\"")]
+        [TestCase("release\"name", "\"release\\\"name\"")]
+        [TestCase("folder\\", "\"folder\\\\\"")]
+        public void GitProcessArgumentsRetainSpacesQuotesAndTrailingSlashes(string value, string expected)
+        { Assert.That(GitCredentialMetadata.Quote(value), Is.EqualTo(expected)); }
+
+        [Test] public async Task GitMetadataReaderAcceptsSmallResultsAndRejectsOversizedResponses()
+        {
+            using (var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes("package metadata")))
+            using (var reader = new StreamReader(stream))
+                Assert.That(await GitCredentialMetadata.ReadBounded(reader), Is.EqualTo("package metadata"));
+            using (var stream = new MemoryStream(new byte[262145]))
+            using (var reader = new StreamReader(stream))
+                Assert.ThrowsAsync<IOException>(() => GitCredentialMetadata.ReadBounded(reader));
+        }
+
         [Test] public void CardSeparatesActiveQueuedCompletedAndFailedJobsAcrossRecordReload()
         {
             var entry = Entry();

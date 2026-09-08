@@ -21,7 +21,15 @@ namespace Geurts.GameForge.God.Editor
 
         /// <summary>Checks one brick. Unknown, unreachable and development sources never become 'up to date'.</summary>
         public static Task Check(BrickEntry entry, CancellationToken cancellation = default)
-            => Check(entry, CatalogueService.ReadMetadata, null, cancellation);
+            => CheckConfigured(entry, null, cancellation);
+
+        internal static async Task CheckConfigured(BrickEntry entry, Action changed, CancellationToken cancellation = default)
+        {
+            await Check(entry, CatalogueService.ReadMetadata, changed, cancellation);
+            // Unity's Git installation can use saved credentials while public GitHub metadata cannot.
+            if (entry.UpdateState == UPDATE_STATE.FAILED && (entry.CheckMessage.Contains("(404)") || entry.CheckMessage.Contains("(403)")))
+                await GitCredentialMetadata.Check(entry, changed, cancellation);
+        }
 
         internal static async Task Check(BrickEntry entry, Func<string, CancellationToken, string, Task<string>> read,
             Action changed = null, CancellationToken cancellation = default)
