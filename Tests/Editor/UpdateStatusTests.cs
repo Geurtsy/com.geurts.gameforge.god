@@ -200,11 +200,14 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.CheckMessage, Does.Contain("same Git commit"));
         }
 
-        [Test] public async Task LocalPackagesMakeNoNetworkRequest()
+        [Test] public async Task LocalPackagesCheckPublishedVersionWithoutClaimingTheirContentsMatch()
         {
             var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
-            await UpdateChecker.Check(entry, (url, token, accept) => throw new Exception("Local check must not contact Git"));
+            await UpdateChecker.Check(entry, Remote("0.5.1"));
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.LOCAL_DEVELOPMENT));
+            Assert.That(entry.AvailableVersion, Is.EqualTo("0.5.1"));
+            Assert.That(entry.CheckMessage, Does.Contain("local file contents are not compared"));
+            Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.NEUTRAL));
             Assert.That(entry.CanUpdate, Is.False);
         }
 

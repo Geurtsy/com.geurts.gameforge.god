@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.god",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "displayName": "Geurts Game Forge God",
   "description": "Brick Manager, lifecycle, settings, capabilities and events for Geurts Game Forge. Requires separately installed Odin Inspector and Quantum Console.",
   "unity": "6000.3",

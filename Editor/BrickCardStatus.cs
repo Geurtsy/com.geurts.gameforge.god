@@ -43,7 +43,7 @@ namespace Geurts.GameForge.God.Editor
                     status.Label = entry.Installed == null ? "READY TO INSTALL" : "UPDATE AVAILABLE";
                     status.Tone = entry.Installed == null ? CARD_TONE.NEUTRAL : CARD_TONE.ORANGE; break;
                 case UPDATE_STATE.LOCAL_DEVELOPMENT:
-                    status.Label = "LOCAL DEVELOPMENT"; status.Tone = CARD_TONE.GREEN; status.Progress = 1; break;
+                    status.Label = "LOCAL SOURCE ACTIVE"; status.Tone = CARD_TONE.NEUTRAL; status.Progress = 0; break;
                 case UPDATE_STATE.VERSION_WARNING:
                     status.Label = "REVIEW VERSION DIFFERENCES"; status.Tone = CARD_TONE.ORANGE; break;
                 case UPDATE_STATE.FAILED:

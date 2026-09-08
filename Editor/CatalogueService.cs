@@ -32,7 +32,7 @@ namespace Geurts.GameForge.God.Editor
         public void LoadLocal()
         {
             string development = SessionState.GetString("GeurtsGod.DevelopmentCatalogue", "");
-            if (!string.IsNullOrEmpty(development))
+            if (DeveloperModeSettings.instance.Enabled && !string.IsNullOrEmpty(development))
             {
                 try { LoadDevelopment(development); return; }
                 catch (Exception error) { Message = "Development catalogue unavailable: " + error.Message; Failed = true; return; }
@@ -54,7 +54,7 @@ namespace Geurts.GameForge.God.Editor
             try
             {
                 string development = SessionState.GetString("GeurtsGod.DevelopmentCatalogue", "");
-                if (!string.IsNullOrEmpty(development)) { LoadDevelopment(development); return; }
+                if (DeveloperModeSettings.instance.Enabled && !string.IsNullOrEmpty(development)) { LoadDevelopment(development); return; }
                 string json = await _readText(RemoteUrl, cancellation);
                 var candidate = BrickCatalogue.Parse(json);
                 Directory.CreateDirectory(Path.GetDirectoryName(_cachePath));
@@ -70,6 +70,7 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Loads an explicitly selected development catalogue without changing the authoritative source.</summary>
         public void LoadDevelopment(string path)
         {
+            if (!DeveloperModeSettings.instance.Enabled) throw new InvalidOperationException("Enable Developer Mode in Brick Manager first. Test catalogues are for Geurts Game Forge developers only.");
             Catalogue = BrickCatalogue.Parse(File.ReadAllText(path));
             SessionState.SetString("GeurtsGod.DevelopmentCatalogue", Path.GetFullPath(path));
             Message = "Development catalogue: " + path + ". Local test packages are not public releases.";

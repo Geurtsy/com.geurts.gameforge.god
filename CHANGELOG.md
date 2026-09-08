@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — 2026-09-08
+
+- Add a project-local Developer Mode button, a fixed developer-only banner and a red outline around the complete Brick Manager window.
+- Remember selected local package sources and restore them when enabling Developer Mode. Restrict controlled test catalogues to this mode.
+- Check and display published versions for local packages without claiming that their local contents match Git.
+- When Developer Mode is off, offer Update for verified local-package releases. One explicit warning names the package folders and loss of local changes. Acceptance installs the published package and overwrites local source contents; cancellation preserves them.
+- Preserve Git metadata and paths outside the selected package folders, verify installation identity/version/source, and report partial overwrite failures.
+- Require reading the Game Forge documentation before all repository work through a root AGENTS.md route.
+
 ## 0.1.2 — 2026-09-08
 
 - Label each catalogue card Planned, Available or Installed, independently of update and runtime status.

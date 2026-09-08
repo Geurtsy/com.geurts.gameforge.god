@@ -43,10 +43,10 @@ namespace Geurts.GameForge.God.Editor
                 changed?.Invoke();
                 return;
             }
-            if (entry.IsLocal)
+            if (entry.IsLocal && entry.Catalogue?.released != true)
             {
                 entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT;
-                entry.CheckMessage = "Local development package. Changes come from its source checkout.";
+                entry.CheckMessage = "Local source folder. No published catalogue release is available to compare.";
                 changed?.Invoke();
                 return;
             }
@@ -171,6 +171,13 @@ namespace Geurts.GameForge.God.Editor
 
         internal static void Classify(BrickEntry entry)
         {
+            if (entry.IsLocal)
+            {
+                entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT;
+                entry.CheckMessage = "Unity uses the local source folder. Published version " + entry.AvailableVersion +
+                    " is verified; local file contents are not compared with Git. Turn off Developer Mode to replace the package link with this release.";
+                return;
+            }
             if (entry.Installed == null) { entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.CheckMessage = "Installable source verified."; return; }
             if (!SemanticVersion.TryParse(entry.Installed.version, out var current) || !SemanticVersion.TryParse(entry.AvailableVersion, out var next))
             { entry.UpdateState = UPDATE_STATE.VERSION_WARNING; entry.CheckMessage = "Versions cannot be compared automatically. Review the target and Continue or Cancel."; return; }
