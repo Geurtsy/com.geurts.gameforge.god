@@ -7,6 +7,8 @@ using UnityEditor.PackageManager;
 namespace Geurts.GameForge.God.Editor
 {
     public enum UPDATE_STATE { UNKNOWN, CHECKING, UP_TO_DATE, AVAILABLE, LOCAL_DEVELOPMENT, FAILED, VERSION_WARNING, INSTALLED_NEWER }
+    /// <summary>Whether a brick is planned, published, or installed in this Unity project.</summary>
+    public enum PACKAGE_STATE { PLANNED, AVAILABLE, INSTALLED }
 
     public sealed class BrickEntry
     {
@@ -23,6 +25,10 @@ namespace Geurts.GameForge.God.Editor
         public DateTime? LastChecked;
         public UPDATE_STATE UpdateState;
         public string CheckMessage = "Update availability has not been checked.";
+        /// <summary>The catalogue state, with actual installation taking precedence over release metadata.</summary>
+        public PACKAGE_STATE PackageState => Installed != null ? PACKAGE_STATE.INSTALLED : Catalogue?.released == true ? PACKAGE_STATE.AVAILABLE : PACKAGE_STATE.PLANNED;
+        /// <summary>Whether the brick has neither an installation nor a published catalogue release.</summary>
+        public bool IsPlanned => PackageState == PACKAGE_STATE.PLANNED;
         public bool IsLocal => Installed != null && (Installed.source == PackageSource.Local || Installed.source == PackageSource.Embedded);
         public bool IsInstallable => Installed == null && Catalogue != null && Catalogue.released && BrickCatalogue.ValidSource(Catalogue) &&
             UpdateState == UPDATE_STATE.AVAILABLE && !string.IsNullOrEmpty(TargetSource);

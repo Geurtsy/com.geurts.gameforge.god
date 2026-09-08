@@ -58,7 +58,7 @@ namespace Geurts.GameForge.God.Editor
             Checking = true;
             try
             {
-                var selected = entries.ToArray();
+                var selected = entries.Where(item => !item.IsPlanned).ToArray();
                 foreach (var entry in selected.Where(item => !item.IsLocal))
                 { entry.UpdateState = UPDATE_STATE.CHECKING; entry.CheckMessage = "Queued for an update check…"; }
                 Changed?.Invoke();

@@ -35,6 +35,14 @@ namespace Geurts.GameForge.God.Editor
             Action changed = null, CancellationToken cancellation = default)
         {
             entry.TargetSource = null; entry.TargetCommit = null; entry.AvailableVersion = null; entry.CheckedSource = null;
+            if (entry.IsPlanned)
+            {
+                entry.UpdateState = UPDATE_STATE.UNKNOWN;
+                entry.CheckMessage = "Planned package. A release is not available yet.";
+                entry.LastChecked = null;
+                changed?.Invoke();
+                return;
+            }
             if (entry.IsLocal)
             {
                 entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT;

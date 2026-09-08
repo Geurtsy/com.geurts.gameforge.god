@@ -280,6 +280,7 @@ namespace Geurts.GameForge.God.Tests
             try
             {
                 var controller = (BrickManagerController)typeof(BrickManagerWindow).GetField("_controller", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
+                if (!controller.Entries.Any(item => item.IsPlanned)) controller.Entries.Add(PlannedCatalogueTests.Planned());
                 foreach (UPDATE_STATE state in Enum.GetValues(typeof(UPDATE_STATE)))
                 {
                     foreach (var item in controller.Entries) { item.UpdateState = state; item.CheckMessage = "Status test: " + state; }

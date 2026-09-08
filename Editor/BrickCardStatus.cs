@@ -3,7 +3,7 @@ using System;
 
 namespace Geurts.GameForge.God.Editor
 {
-    internal enum CARD_TONE { NEUTRAL, GREEN, ORANGE, BLUE, RED }
+    internal enum CARD_TONE { NEUTRAL, GREEN, ORANGE, BLUE, RED, PURPLE }
 
     /// <summary>One presentation policy for every package, including queued jobs and reload-persisted outcomes.</summary>
     internal sealed class BrickCardStatus
@@ -16,6 +16,12 @@ namespace Geurts.GameForge.God.Editor
         internal static BrickCardStatus Read(BrickEntry entry, OperationRecord operation)
         {
             var status = new BrickCardStatus { Label = "NOT CHECKED", Message = entry.CheckMessage, Tone = CARD_TONE.NEUTRAL };
+            if (entry.IsPlanned)
+            {
+                status.Label = "NOT RELEASED"; status.Tone = CARD_TONE.PURPLE;
+                status.Message = "Planned package. A release is not available yet.";
+                return status;
+            }
             int jobIndex = operation.jobs.FindIndex(job => job.id == entry.Id);
             if (operation.state == OPERATION_STATE.RUNNING && jobIndex >= operation.index && jobIndex >= 0)
             {

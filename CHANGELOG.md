@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 — 2026-09-08
+
+- Label each catalogue card Planned, Available or Installed, independently of update and runtime status.
+- Show planned packages in purple with a description and View Plans link. Hide release versions, progress and package actions until there is a release.
+- Exclude planned entries from individual/bulk metadata checks and installation. Installed packages retain their Installed label even if their catalogue entry is still planned.
+- Show catalogue counts for all three states and add per-card availability checks for released packages that are not installed yet.
+
 ## 0.1.1 — 2026-09-08
 
 - Check installed Git branches directly and preserve their configured reference during updates, so an older catalogue snapshot cannot replace live package availability.

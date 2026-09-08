@@ -79,8 +79,11 @@ namespace Geurts.GameForge.God.Editor
             GUILayout.Label("Install, coordinate and maintain your game development bricks.", _body);
             GUILayout.Space(14);
             int installed = _controller.Entries.Count(item => item.Installed != null);
+            int available = _controller.Entries.Count(item => item.PackageState == PACKAGE_STATE.AVAILABLE);
+            int planned = _controller.Entries.Count(item => item.IsPlanned);
             int running = BrickHost.Current?.Registrations.Count(item => item.Status == BRICK_STATUS.RUNNING) ?? 0;
-            GUILayout.Label(installed + " INSTALLED     ·     " + running + " RUNNING     ·     UNITY " + Application.unityVersion, _small);
+            GUILayout.Label(installed + " INSTALLED     ·     " + available + " AVAILABLE     ·     " + planned + " PLANNED", _small);
+            GUILayout.Label(running + " RUNNING     ·     UNITY " + Application.unityVersion, _small);
             GUILayout.Space(14);
             DrawToolbar();
             GUILayout.Space(10);
@@ -170,25 +173,29 @@ namespace Geurts.GameForge.God.Editor
                     EditorGUI.DrawRect(new Rect(card.rect.x, card.rect.y, 4, card.rect.height), color);
                 }
                 GUILayout.Label(entry.Name, _section);
-                string state = status.Label;
-                if (entry.Id == BrickHost.GodId) state += "  ·  ALWAYS ENABLED";
+                string state = entry.PackageState.ToString();
+                if (entry.Id == BrickHost.GodId && entry.Installed != null) state += "  ·  ALWAYS ENABLED";
                 else if (registration != null) state += "  ·  " + registration.Status.ToString().Replace('_', ' ');
                 if (entry.Catalogue?.developmentOnly == true) state += "  ·  LOCAL TEST SOURCE";
                 Color previous = GUI.contentColor;
                 GUI.contentColor = color; GUILayout.Label(state, _small); GUI.contentColor = previous;
+                if (!entry.IsPlanned) GUILayout.Label(status.Label, _small);
                 GUILayout.Space(6);
                 GUILayout.Label(entry.Description, _body);
                 GUILayout.Space(10);
-                using (new EditorGUILayout.HorizontalScope())
+                if (!entry.IsPlanned)
                 {
-                    VersionLabel("INSTALLED", entry.Installed?.version ?? "—");
-                    VersionLabel("AVAILABLE FROM SOURCE", entry.IsLocal ? "Managed locally" : entry.AvailableVersion ?? (entry.UpdateState == UPDATE_STATE.CHECKING ? "Checking…" : "Unknown"));
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        VersionLabel("INSTALLED", entry.Installed?.version ?? "—");
+                        VersionLabel("AVAILABLE FROM SOURCE", entry.IsLocal ? "Managed locally" : entry.AvailableVersion ?? (entry.UpdateState == UPDATE_STATE.CHECKING ? "Checking…" : "Unknown"));
+                    }
+                    if (!entry.IsLocal && (entry.Installed?.git != null || entry.TargetCommit != null))
+                        GUILayout.Label("Installed Git: " + UpdateChecker.Short(entry.Installed?.git?.hash) + "     Available Git: " + UpdateChecker.Short(entry.TargetCommit), _small);
+                    if (entry.LastChecked.HasValue) GUILayout.Label("Last checked: " + entry.LastChecked.Value.ToString("HH:mm:ss, d MMM yyyy"), _small);
+                    GUILayout.Space(8);
+                    DrawProgress(status, color);
                 }
-                if (!entry.IsLocal && (entry.Installed?.git != null || entry.TargetCommit != null))
-                    GUILayout.Label("Installed Git: " + UpdateChecker.Short(entry.Installed?.git?.hash) + "     Available Git: " + UpdateChecker.Short(entry.TargetCommit), _small);
-                if (entry.LastChecked.HasValue) GUILayout.Label("Last checked: " + entry.LastChecked.Value.ToString("HH:mm:ss, d MMM yyyy"), _small);
-                GUILayout.Space(8);
-                DrawProgress(status, color);
                 Notice(status.Message, color);
                 if (registration != null && registration.Status != BRICK_STATUS.RUNNING && registration.Status != BRICK_STATUS.DISABLED) Notice(registration.Message, _amber);
                 if (entry.Installed != null && registration == null && entry.Id != BrickHost.DocumentationId) Notice("Installed, but no lifecycle implementation registered. Check the Console for compile or registration errors.", _amber);
@@ -199,12 +206,13 @@ namespace Geurts.GameForge.God.Editor
                 {
                     using (new EditorGUILayout.HorizontalScope())
                     {
-                        if (entry.Installed == null)
+                        if (entry.PackageState == PACKAGE_STATE.AVAILABLE)
                         {
+                            if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry check" : "Check Availability", GUILayout.Height(28))) Defer(() => CheckOne(entry));
                             using (new EditorGUI.DisabledScope(!entry.IsInstallable || EditorApplication.isPlayingOrWillChangePlaymode))
                                 if (GUILayout.Button("Install", GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, false));
                         }
-                        else
+                        else if (entry.Installed != null)
                         {
                             if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry update check" : "Check for Updates", GUILayout.Height(28))) Defer(() => CheckOne(entry));
                             using (new EditorGUI.DisabledScope(!entry.CanUpdate || EditorApplication.isPlayingOrWillChangePlaymode))
@@ -213,7 +221,7 @@ namespace Geurts.GameForge.God.Editor
                                 if (Event.current.type == EventType.Repaint) UpdateButtonDrawnForTests?.Invoke(entry, GUILayoutUtility.GetLastRect());
                             }
                         }
-                        if (GUILayout.Button("Open Website", GUILayout.Height(28))) Application.OpenURL(entry.Website);
+                        if (GUILayout.Button(entry.IsPlanned ? "View Plans" : "Open Website", GUILayout.Height(28))) Application.OpenURL(entry.Website);
                     }
                     if (entry.Installed != null)
                     using (new EditorGUILayout.HorizontalScope())
@@ -250,7 +258,8 @@ namespace Geurts.GameForge.God.Editor
                 var dependents = BrickInventory.Dependents(entry.Id, PackageInfo.GetAllRegisteredPackages());
                 if (dependents.Length > 0) GUILayout.Label("Required by: " + string.Join(", ", dependents) + ". Remove these first to remove this package.", _body);
             }
-            else foreach (var dependency in entry.Catalogue?.dependencies ?? Array.Empty<CatalogueDependency>()) GUILayout.Label("Requires " + dependency.id + " ≥ " + dependency.minimumVersion, _body);
+            else foreach (var dependency in entry.Catalogue?.dependencies ?? Array.Empty<CatalogueDependency>())
+                GUILayout.Label("Requires " + dependency.id + (string.IsNullOrEmpty(dependency.minimumVersion) ? " (version selected on release)" : " ≥ " + dependency.minimumVersion), _body);
             GUILayout.Label("Required tools: Odin Inspector and Quantum Console (installed separately).", _body);
             if (entry.IsLocal) GUILayout.Label("Development source is managed outside release updates. God will not delete an embedded source directory.", _body);
             if (registration?.Brick is IBrickSettingsEditor editor && editor.Settings != null)
@@ -282,6 +291,7 @@ namespace Geurts.GameForge.God.Editor
                 case CARD_TONE.ORANGE: return _amber;
                 case CARD_TONE.BLUE: return _blue;
                 case CARD_TONE.RED: return _red;
+                case CARD_TONE.PURPLE: return new Color(0.68f, 0.55f, 0.88f);
                 default: return new Color(0.57f, 0.64f, 0.70f);
             }
         }
