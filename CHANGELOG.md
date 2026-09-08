@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — 2026-09-08
+
+- Show labelled required external dependencies directly on the Documentation package card, including before installation and when its details are collapsed.
+- Use the catalogue's required tools, with the mandatory Odin Inspector and Quantum Console baseline when catalogue data is unavailable.
+
 ## 0.2.0 — 2026-09-08
 
 - Add a project-local Developer Mode button, a fixed developer-only banner and a red outline around the complete Brick Manager window.

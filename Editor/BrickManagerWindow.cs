@@ -230,6 +230,16 @@ namespace Geurts.GameForge.God.Editor
                 if (!entry.IsPlanned) GUILayout.Label(status.Label, _small);
                 GUILayout.Space(6);
                 GUILayout.Label(entry.Description, _body);
+                if (entry.Id == BrickHost.DocumentationId)
+                {
+                    GUILayout.Space(6);
+                    GUILayout.Label("Required external dependencies", _small);
+                    string[] tools = entry.Catalogue?.requiredTools;
+                    if (tools == null || tools.Length == 0)
+                        tools = new[] { "Odin Inspector", "Quantum Console" };
+                    foreach (string tool in tools) GUILayout.Label(tool + " — Required", _body);
+                    GUILayout.Label("Import licensed copies separately before using this package.", _small);
+                }
                 GUILayout.Space(10);
                 if (!entry.IsPlanned)
                 {
@@ -315,7 +325,8 @@ namespace Geurts.GameForge.God.Editor
             }
             else foreach (var dependency in entry.Catalogue?.dependencies ?? Array.Empty<CatalogueDependency>())
                 GUILayout.Label("Requires " + dependency.id + (string.IsNullOrEmpty(dependency.minimumVersion) ? " (version selected on release)" : " ≥ " + dependency.minimumVersion), _body);
-            GUILayout.Label("Required tools: Odin Inspector and Quantum Console (installed separately).", _body);
+            if (entry.Id != BrickHost.DocumentationId)
+                GUILayout.Label("Required tools: Odin Inspector and Quantum Console (installed separately).", _body);
             if (entry.IsLocal) GUILayout.Label("Development source is managed outside release updates. God will not delete an embedded source directory.", _body);
             if (registration?.Brick is IBrickSettingsEditor editor && editor.Settings != null)
             {
