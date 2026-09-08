@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-09-08
+
+- Pin the Developer Mode header only while Developer Mode is enabled. In release mode, the header and Enable Developer Mode button scroll with the rest of the Brick Manager.
+
 ## 0.2.0 — 2026-09-08
 
 - Add a project-local Developer Mode button, a fixed developer-only banner and a red outline around the complete Brick Manager window.

@@ -69,10 +69,12 @@ namespace Geurts.GameForge.God.Editor
         protected override void DrawEditors()
         {
             Styles();
-            DrawDeveloperHeader();
+            bool developerMode = DeveloperModeSettings.instance.Enabled;
+            if (developerMode) DrawDeveloperHeader();
             using (var scroll = new EditorGUILayout.ScrollViewScope(_scroll))
             {
                 _scroll = scroll.scrollPosition;
+                if (!developerMode) DrawDeveloperHeader();
                 using (new EditorGUILayout.VerticalScope(new GUIStyle { padding = new RectOffset(22, 22, 18, 18) })) base.DrawEditors();
             }
         }
