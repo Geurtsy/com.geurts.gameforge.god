@@ -30,10 +30,25 @@ namespace Geurts.GameForge.God.Editor
         {
             var old = Entries.ToDictionary(item => item.Id);
             Entries = BrickInventory.Merge(Catalogue.Catalogue, PackageInfo.GetAllRegisteredPackages());
-            foreach (var entry in Entries)
-                if (old.TryGetValue(entry.Id, out var previous) && previous.Installed?.packageId == entry.Installed?.packageId && previous.Installed?.git?.hash == entry.Installed?.git?.hash && previous.Catalogue?.source == entry.Catalogue?.source && previous.Catalogue?.version == entry.Catalogue?.version)
-                { entry.UpdateState = previous.UpdateState; entry.CheckMessage = previous.CheckMessage; entry.AvailableVersion = previous.AvailableVersion; entry.TargetSource = previous.TargetSource; entry.TargetCommit = previous.TargetCommit; }
+            for (int index = 0; index < Entries.Count; index++)
+            {
+                var entry = Entries[index];
+                if (!old.TryGetValue(entry.Id, out var previous) || previous.Installed?.packageId != entry.Installed?.packageId ||
+                    previous.Installed?.version != entry.Installed?.version || previous.Installed?.git?.hash != entry.Installed?.git?.hash ||
+                    previous.Catalogue?.source != entry.Catalogue?.source || previous.Catalogue?.version != entry.Catalogue?.version) continue;
+                // Keep the object used by an in-flight check attached to its visible card.
+                previous.Catalogue = entry.Catalogue; previous.Installed = entry.Installed;
+                Entries[index] = previous;
+            }
             Changed?.Invoke();
+        }
+
+        /// <summary>Refreshes catalogue data and checks every card on opening or explicit refresh.</summary>
+        public async Task RefreshAndCheck()
+        {
+            if (Busy) return;
+            await Catalogue.Refresh();
+            await Check(Entries);
         }
 
         /// <summary>Serializes individual or bulk metadata checks, including God's source.</summary>
@@ -41,7 +56,19 @@ namespace Geurts.GameForge.God.Editor
         {
             if (Busy) return;
             Checking = true;
-            try { foreach (var entry in entries.ToArray()) { Message = "Checking " + entry.Name + "…"; Changed?.Invoke(); await UpdateChecker.Check(entry); Changed?.Invoke(); } Message = "Update checks completed. Each card shows its result."; }
+            try
+            {
+                var selected = entries.ToArray();
+                foreach (var entry in selected.Where(item => !item.IsLocal))
+                { entry.UpdateState = UPDATE_STATE.CHECKING; entry.CheckMessage = "Queued for an update check…"; }
+                Changed?.Invoke();
+                for (int index = 0; index < selected.Length; index++)
+                {
+                    Message = "Checking " + (index + 1) + " of " + selected.Length + ": " + selected[index].Name + "…";
+                    await UpdateChecker.Check(selected[index], CatalogueService.ReadMetadata, () => Changed?.Invoke());
+                }
+                Message = "Update checks completed. Each card shows its result.";
+            }
             finally { Checking = false; Changed?.Invoke(); }
         }
 
@@ -57,7 +84,7 @@ namespace Geurts.GameForge.God.Editor
                 if (ordered.Count == 0) { Message = "No actionable packages. Check for updates first."; Changed?.Invoke(); return; }
                 string tools = ToolProblem();
                 if (tools != null) { Message = tools; Changed?.Invoke(); return; }
-                string warnings = string.Join("\n", ordered.Select(Compatibility).Where(text => text.Length > 0));
+                string warnings = string.Join("\n", ordered.Select(item => Compatibility(item)).Where(text => text.Length > 0));
                 string details = string.Join("\n", ordered.Select(item => item.Name + ": " + (item.Installed?.version ?? "not installed") + " → " + (item.AvailableVersion ?? item.Catalogue.version)));
                 bool confirmed = Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",
                     details + "\n\n" + warnings + "\nUnity may download dependencies and reload scripts. Existing settings are retained.", warnings.Length > 0 ? "Continue" : updating ? "Update" : "Install", "Cancel");
@@ -114,10 +141,10 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Explains version concerns without treating compatibility alone as an automatic block.</summary>
-        public static string Compatibility(BrickEntry entry)
+        public static string Compatibility(BrickEntry entry, bool includeUpdateWarning = true)
         {
             var warnings = new List<string>();
-            if (entry.UpdateState == UPDATE_STATE.VERSION_WARNING) warnings.Add(entry.CheckMessage);
+            if (includeUpdateWarning && entry.UpdateState == UPDATE_STATE.VERSION_WARNING) warnings.Add(entry.CheckMessage);
             string unity = Application.unityVersion;
             string majorMinor = string.Join(".", unity.Split('.').Take(2));
             if (Version.TryParse(majorMinor, out var current))

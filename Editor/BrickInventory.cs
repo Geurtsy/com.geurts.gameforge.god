@@ -6,7 +6,7 @@ using UnityEditor.PackageManager;
 
 namespace Geurts.GameForge.God.Editor
 {
-    public enum UPDATE_STATE { UNKNOWN, CHECKING, UP_TO_DATE, AVAILABLE, LOCAL_DEVELOPMENT, FAILED, VERSION_WARNING }
+    public enum UPDATE_STATE { UNKNOWN, CHECKING, UP_TO_DATE, AVAILABLE, LOCAL_DEVELOPMENT, FAILED, VERSION_WARNING, INSTALLED_NEWER }
 
     public sealed class BrickEntry
     {
@@ -19,10 +19,13 @@ namespace Geurts.GameForge.God.Editor
         public string AvailableVersion;
         public string TargetSource;
         public string TargetCommit;
+        public string CheckedSource;
+        public DateTime? LastChecked;
         public UPDATE_STATE UpdateState;
         public string CheckMessage = "Update availability has not been checked.";
         public bool IsLocal => Installed != null && (Installed.source == PackageSource.Local || Installed.source == PackageSource.Embedded);
-        public bool IsInstallable => Installed == null && Catalogue != null && Catalogue.released && BrickCatalogue.ValidSource(Catalogue);
+        public bool IsInstallable => Installed == null && Catalogue != null && Catalogue.released && BrickCatalogue.ValidSource(Catalogue) &&
+            UpdateState == UPDATE_STATE.AVAILABLE && !string.IsNullOrEmpty(TargetSource);
         public bool CanUpdate => Installed != null && !IsLocal && !string.IsNullOrEmpty(TargetSource) &&
             (UpdateState == UPDATE_STATE.AVAILABLE || UpdateState == UPDATE_STATE.VERSION_WARNING);
     }

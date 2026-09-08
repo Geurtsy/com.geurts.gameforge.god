@@ -1,0 +1,316 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.PackageManager;
+using UnityEngine;
+using UnityEngine.TestTools;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
+
+namespace Geurts.GameForge.God.Tests
+{
+    public sealed class UpdateStatusTests
+    {
+        private const string Id = "com.geurts.gameforge.documentation";
+        private const string Url = "https://github.com/Geurtsy/com.geurts.gameforge.documentation.git";
+        private static readonly string Old = new string('a', 40), New = new string('b', 40), Tree = new string('c', 40), OtherTree = new string('d', 40);
+
+        internal static PackageInfo Package(string version, string hash, string source = Url, PackageSource kind = PackageSource.Git)
+        {
+            var package = (PackageInfo)Activator.CreateInstance(typeof(PackageInfo), true);
+            Set(package, "m_Name", Id); Set(package, "m_DisplayName", "Geurts Game Forge Documentation");
+            Set(package, "m_Version", version); Set(package, "m_Source", kind); Set(package, "m_PackageId", Id + "@" + source);
+            var git = Activator.CreateInstance(typeof(GitInfo), true);
+            Set(git, "m_Hash", hash); Set(package, "m_Git", git);
+            return package;
+        }
+        private static void Set(object target, string field, object value)
+            => target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+        private static BrickEntry Entry(string version = "0.5.2", string hash = null, string source = Url)
+            => new BrickEntry
+            {
+                Installed = Package(version, hash ?? New, source),
+                Catalogue = new CatalogueEntry { id = Id, name = "Geurts Game Forge Documentation", description = "Test documentation", website = Url,
+                    released = true, sourceKind = "git", version = "0.5.1", source = Url + "#" + Old }
+            };
+        private static Func<string, CancellationToken, string, Task<string>> Remote(string version = "0.5.2", string commit = null,
+            bool identicalTrees = true, string comparison = "ahead", List<string> requests = null)
+            => (url, token, accept) =>
+            {
+                token.ThrowIfCancellationRequested();
+                requests?.Add(url);
+                if (url.Contains("/git/commits/"))
+                    return Task.FromResult("{\"tree\":{\"sha\":\"" + (identicalTrees || url.EndsWith(Old) ? Tree : OtherTree) + "\"}}");
+                if (url.Contains("/compare/")) return Task.FromResult("{\"status\":\"" + comparison + "\"}");
+                if (url.Contains("/commits/"))
+                {
+                    Assert.That(accept, Is.EqualTo("application/vnd.github.sha"));
+                    return Task.FromResult(commit ?? New);
+                }
+                if (url.EndsWith("/package.json"))
+                    return Task.FromResult("{\"name\":\"" + Id + "\",\"version\":\"" + version + "\"}");
+                throw new IOException("Unexpected URL " + url);
+            };
+
+        [TestCase("")]
+        [TestCase("#main")]
+        [TestCase("#release/preview")]
+        public async Task InstalledBranchIgnoresOlderCatalogueAndStaysConfiguredAfterUpdate(string suffix)
+        {
+            var entry = Entry(source: Url + suffix);
+            var requests = new List<string>();
+            await UpdateChecker.Check(entry, Remote(requests: requests));
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UP_TO_DATE));
+            Assert.That(entry.AvailableVersion, Is.EqualTo("0.5.2"));
+            Assert.That(entry.CanUpdate, Is.False);
+            Assert.That(entry.TargetSource, Is.EqualTo(Url + suffix));
+            Assert.That(requests.Any(url => url.Contains(Old)), Is.False);
+        }
+
+        [Test] public async Task OlderPinnedCatalogueIsNeverAnUpdateOrDowngradeAction()
+        {
+            var entry = Entry(source: Url + "#" + New);
+            await UpdateChecker.Check(entry, Remote("0.5.1", Old));
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.INSTALLED_NEWER));
+            Assert.That(entry.CanUpdate, Is.False);
+            Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.GREEN));
+        }
+
+        [Test] public async Task NewerReleaseIsOrangeAndPreservesMovingReferenceForFutureUpdates()
+        {
+            var entry = Entry("0.5.1", Old, Url + "#main");
+            await UpdateChecker.Check(entry, Remote());
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.AVAILABLE));
+            Assert.That(entry.TargetSource, Is.EqualTo(Url + "#main"));
+            Assert.That(entry.TargetCommit, Is.EqualTo(New));
+            Assert.That(entry.CanUpdate, Is.True);
+            Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.ORANGE));
+        }
+
+        [Test] public async Task SameVersionAndSamePackageTreeIsCurrentDespiteDifferentCommits()
+        {
+            var entry = Entry(hash: Old);
+            await UpdateChecker.Check(entry, Remote());
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UP_TO_DATE));
+            Assert.That(entry.CanUpdate, Is.False);
+            Assert.That(entry.CheckMessage, Does.Contain("contents and version match"));
+        }
+
+        [TestCase("ahead", UPDATE_STATE.AVAILABLE, true)]
+        [TestCase("behind", UPDATE_STATE.INSTALLED_NEWER, false)]
+        [TestCase("diverged", UPDATE_STATE.VERSION_WARNING, true)]
+        public async Task SameVersionChangedContentsUsesGitHistory(string history, UPDATE_STATE expected, bool actionable)
+        {
+            var entry = Entry(hash: Old);
+            await UpdateChecker.Check(entry, Remote(identicalTrees: false, comparison: history));
+            Assert.That(entry.UpdateState, Is.EqualTo(expected));
+            Assert.That(entry.CanUpdate, Is.EqualTo(actionable));
+        }
+
+        [Test] public async Task FailedRecheckClearsPreviousAvailableVersionAndAction()
+        {
+            var entry = Entry("0.5.1", Old);
+            await UpdateChecker.Check(entry, Remote());
+            await UpdateChecker.Check(entry, (url, token, accept) => Task.FromException<string>(new IOException("Offline")));
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.FAILED));
+            Assert.That(entry.AvailableVersion, Is.Null); Assert.That(entry.TargetCommit, Is.Null); Assert.That(entry.TargetSource, Is.Null);
+            Assert.That(entry.CanUpdate, Is.False);
+            Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.RED));
+        }
+
+        [Test] public async Task CancelledCheckCannotRetainAnUpdateTarget()
+        {
+            var entry = Entry("0.5.1", Old);
+            await UpdateChecker.Check(entry, Remote(), cancellation: new CancellationToken(true));
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UNKNOWN));
+            Assert.That(entry.TargetSource, Is.Null); Assert.That(entry.AvailableVersion, Is.Null);
+        }
+
+        [Test] public async Task CatalogueSourceMustMatchItsDeclaredVersionBeforeInstall()
+        {
+            var entry = Entry(); entry.Installed = null;
+            await UpdateChecker.Check(entry, Remote());
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.FAILED));
+            Assert.That(entry.TargetSource, Is.Null);
+            Assert.That(entry.IsInstallable, Is.False);
+        }
+
+        [Test] public async Task NonHexCommitCannotProduceAnActionableResult()
+        {
+            var entry = Entry();
+            await UpdateChecker.Check(entry, Remote(commit: new string('z', 40)));
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.FAILED));
+            Assert.That(entry.TargetSource, Is.Null);
+        }
+
+        [Test] public async Task MonorepoCheckComparesThePackageFolderInsteadOfUnrelatedRepositoryChanges()
+        {
+            string source = "https://github.com/Geurtsy/GeurtsGameForge.git?path=/Packages/com.geurts.gameforge.documentation#main";
+            var entry = Entry(hash: Old, source: source);
+            var metadata = Remote(identicalTrees: false);
+            var requests = new List<string>();
+            await UpdateChecker.Check(entry, (url, token, accept) =>
+            {
+                requests.Add(url);
+                if (url.Contains("/git/trees/"))
+                {
+                    string child = url.EndsWith(Tree) || url.EndsWith(OtherTree) ? "Packages" : Id;
+                    string tree = child == "Packages" ? new string('e', 40) : new string('f', 40);
+                    return Task.FromResult("{\"tree\":[{\"path\":\"" + child + "\",\"type\":\"tree\",\"sha\":\"" + tree + "\"}]}");
+                }
+                return metadata(url, token, accept);
+            });
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UP_TO_DATE));
+            Assert.That(requests.Any(url => url.EndsWith("/Packages/" + Id + "/package.json")), Is.True);
+            Assert.That(entry.TargetSource, Is.EqualTo(source));
+        }
+
+        [Test] public async Task MissingInstalledRevisionIsExplicitlyUnverified()
+        {
+            var entry = Entry(); entry.Installed = Package("0.5.2", null);
+            await UpdateChecker.Check(entry, Remote());
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.VERSION_WARNING));
+            Assert.That(entry.CheckMessage, Does.Contain("did not report"));
+        }
+
+        [Test] public void RebuildingUnchangedInventoryKeepsAnActiveCheckAttachedToItsCard()
+        {
+            var controller = new BrickManagerController();
+            var entry = controller.Entries.First(item => item.Id == Id);
+            entry.UpdateState = UPDATE_STATE.CHECKING;
+            controller.Rebuild();
+            Assert.That(controller.Entries.First(item => item.Id == Id), Is.SameAs(entry));
+            entry.AvailableVersion = "0.5.2"; entry.UpdateState = UPDATE_STATE.UP_TO_DATE;
+            Assert.That(controller.Entries.First(item => item.Id == Id).AvailableVersion, Is.EqualTo("0.5.2"));
+        }
+
+        [Test] public async Task VersionMismatchAtIdenticalCommitFailsInsteadOfClaimingCurrent()
+        {
+            var entry = Entry("0.5.1", New);
+            await UpdateChecker.Check(entry, Remote());
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.FAILED));
+            Assert.That(entry.CheckMessage, Does.Contain("same Git commit"));
+        }
+
+        [Test] public async Task LocalPackagesMakeNoNetworkRequest()
+        {
+            var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
+            await UpdateChecker.Check(entry, (url, token, accept) => throw new Exception("Local check must not contact Git"));
+            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.LOCAL_DEVELOPMENT));
+            Assert.That(entry.CanUpdate, Is.False);
+        }
+
+        [Test] public async Task ProgressPublishesCheckingAndVersionStagesBeforeCompletion()
+        {
+            var entry = Entry(); var stages = new List<string>();
+            var source = new TaskCompletionSource<string>();
+            Task check = UpdateChecker.Check(entry, (url, token, accept) => url.EndsWith("/package.json")
+                ? Remote()(url, token, accept) : source.Task, () => stages.Add(entry.CheckMessage));
+            Assert.That(check.IsCompleted, Is.False);
+            var status = BrickCardStatus.Read(entry, new OperationRecord());
+            Assert.That(status.Busy, Is.True); Assert.That(status.Progress, Is.LessThan(0)); Assert.That(status.Tone, Is.EqualTo(CARD_TONE.BLUE));
+            source.SetResult(New); await check;
+            Assert.That(stages.Any(text => text.Contains("Resolving Git")), Is.True);
+            Assert.That(stages.Any(text => text.Contains("Reading package version")), Is.True);
+            Assert.That(entry.LastChecked, Is.Not.Null);
+        }
+
+        [Test] public void DifferentCatalogueRepositoryDoesNotRedirectAnInstalledPinnedPackage()
+        {
+            var entry = Entry(source: Url + "#" + New);
+            entry.Catalogue.source = "https://github.com/Geurtsy/unrelated.git#" + Old;
+            Assert.That(UpdateChecker.SelectSource(entry, out bool catalogue), Is.EqualTo(Url + "#" + New));
+            Assert.That(catalogue, Is.False);
+        }
+
+        [Test] public void CardSeparatesActiveQueuedCompletedAndFailedJobsAcrossRecordReload()
+        {
+            var entry = Entry();
+            var record = new OperationRecord { state = OPERATION_STATE.RUNNING, index = 0, message = "Resolving and installing…" };
+            record.jobs.Add(new PackageJob { id = BrickHost.GodId });
+            record.jobs.Add(new PackageJob { id = Id, name = entry.Name });
+            var status = BrickCardStatus.Read(entry, record);
+            Assert.That(status.Label, Is.EqualTo("QUEUED")); Assert.That(status.Busy, Is.True);
+            record.index = 1;
+            Assert.That(BrickCardStatus.Read(entry, record).Label, Is.EqualTo("INSTALLING"));
+            record.state = OPERATION_STATE.FAILED; record.message = "Network unavailable";
+            Assert.That(BrickCardStatus.Read(entry, record).Message, Is.EqualTo("Network unavailable"));
+            record.state = OPERATION_STATE.SUCCEEDED; record.index = 2; entry.UpdateState = UPDATE_STATE.UP_TO_DATE;
+            var reloaded = JsonUtility.FromJson<OperationRecord>(JsonUtility.ToJson(record));
+            status = BrickCardStatus.Read(entry, reloaded);
+            Assert.That(status.Tone, Is.EqualTo(CARD_TONE.GREEN)); Assert.That(status.Progress, Is.EqualTo(1));
+            Assert.That(status.Message, Does.Contain("completed successfully"));
+        }
+
+        [Test] public void CompatibilityTextDoesNotDuplicateTheCardsVersionWarning()
+        {
+            var entry = Entry(); entry.UpdateState = UPDATE_STATE.VERSION_WARNING; entry.CheckMessage = "Review Git history.";
+            Assert.That(BrickManagerController.Compatibility(entry), Does.Contain(entry.CheckMessage));
+            Assert.That(BrickManagerController.Compatibility(entry, false), Does.Not.Contain(entry.CheckMessage));
+        }
+
+        [UnityTest] public IEnumerator OdinWindowCanRepaintEveryStatusAndDefersActionsUntilLayoutEnds()
+        {
+            var window = EditorWindow.GetWindow<BrickManagerWindow>();
+            window.position = new Rect(40, 40, 700, 900); window.Show();
+            try
+            {
+                var controller = (BrickManagerController)typeof(BrickManagerWindow).GetField("_controller", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
+                foreach (UPDATE_STATE state in Enum.GetValues(typeof(UPDATE_STATE)))
+                {
+                    foreach (var item in controller.Entries) { item.UpdateState = state; item.CheckMessage = "Status test: " + state; }
+                    window.Repaint(); yield return null;
+                }
+                bool invoked = false;
+                window.Defer(() => { invoked = true; Assert.That(Event.current, Is.Null); });
+                Assert.That(invoked, Is.False);
+                for (int frame = 0; frame < 20 && !invoked; frame++) yield return null;
+                Assert.That(invoked, Is.True);
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally { window.Close(); }
+        }
+
+        [UnityTest] public IEnumerator RealUpdateButtonConfirmsOutsideOdinLayoutAndCancelStartsNoRequest()
+        {
+            var window = EditorWindow.GetWindow<BrickManagerWindow>();
+            window.position = new Rect(40, 40, 700, 900); window.Show();
+            try
+            {
+                var controller = (BrickManagerController)typeof(BrickManagerWindow).GetField("_controller", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
+                controller.Entries.Clear();
+                var entry = Entry("0.5.1", Old);
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2";
+                entry.TargetSource = Url + "#main"; entry.TargetCommit = New;
+                controller.Entries.Add(entry);
+                bool asked = false; Rect button = default;
+                controller.Confirm = (title, message, yes, no) =>
+                {
+                    Assert.That(Event.current, Is.Null); Assert.That(message, Does.Contain("0.5.1 → 0.5.2"));
+                    asked = true; return false;
+                };
+                window.UpdateButtonDrawnForTests = (item, rect) => button = new Rect(GUIUtility.GUIToScreenPoint(rect.position) - window.position.position, rect.size);
+                for (int frame = 0; frame < 30 && button.width == 0; frame++) { window.Repaint(); yield return null; }
+                Assert.That(button.width, Is.GreaterThan(0));
+                Assert.That(controller.Busy, Is.False, "The update button must be enabled before the click.");
+                Assert.That(entry.CanUpdate, Is.True);
+                window.SendEvent(new Event { type = EventType.MouseDown, button = 0, mousePosition = button.center });
+                window.SendEvent(new Event { type = EventType.MouseUp, button = 0, mousePosition = button.center });
+                for (int frame = 0; frame < 30 && !asked; frame++) yield return null;
+                Assert.That(asked, Is.True, "Button: " + button + ". Controller: " + controller.Message);
+                Assert.That(PackageOperations.instance.Busy, Is.False);
+                Assert.That(PackageOperations.instance.Record.state, Is.EqualTo(OPERATION_STATE.CANCELLED));
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally { window.Close(); }
+        }
+    }
+}

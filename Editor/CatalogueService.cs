@@ -78,12 +78,16 @@ namespace Geurts.GameForge.God.Editor
         }
 
         internal static async Task<string> ReadText(string url, CancellationToken cancellation)
+            => await ReadMetadata(url, cancellation, "application/vnd.github+json");
+
+        internal static async Task<string> ReadMetadata(string url, CancellationToken cancellation, string accept)
         {
             using (var request = new UnityWebRequest(url, "GET"))
             {
                 request.downloadHandler = new LimitedDownload();
                 request.timeout = 20;
-                request.SetRequestHeader("Accept", "application/vnd.github+json");
+                request.SetRequestHeader("Accept", accept);
+                request.SetRequestHeader("Cache-Control", "no-cache");
                 request.SetRequestHeader("User-Agent", "Geurts-Game-Forge-God");
                 var operation = request.SendWebRequest();
                 while (!operation.isDone)
