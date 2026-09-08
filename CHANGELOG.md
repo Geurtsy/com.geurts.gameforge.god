@@ -3,6 +3,7 @@
 ## 0.2.1 — 2026-09-08
 
 - Show labelled required external dependencies directly on the Documentation package card, including before installation and when its details are collapsed.
+- Turn dependency boxes green and label them Installed and ready only when their required tool types are loaded and Unity has no script compilation errors. Refresh boxes during compilation/import and show missing or unavailable tools without green status.
 - Use the catalogue's required tools, with the mandatory Odin Inspector and Quantum Console baseline when catalogue data is unavailable.
 
 ## 0.2.0 — 2026-09-08

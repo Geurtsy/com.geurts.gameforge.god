@@ -181,6 +181,35 @@ namespace Geurts.GameForge.God.Editor
             return odin && quantum ? null : "Required tools are missing: " + (!odin ? "Odin Inspector. " : "") + (!quantum ? "Quantum Console. " : "") + "Import your licensed tools before installing or compiling Geurts packages. These commercial assets are installed separately.";
         }
 
+        // Keep status local to God so older Documentation packages remain compatible.
+        private static readonly bool _odinAvailable = HasToolType("Sirenix.OdinInspector.Editor", "Sirenix.OdinInspector.Editor.OdinEditorWindow") &&
+            HasToolType("Sirenix.OdinInspector.Editor", "Sirenix.OdinInspector.Editor.PropertyTree");
+        private static readonly bool _quantumAvailable = HasToolType("QFSW.QC", "QFSW.QC.QuantumConsole") &&
+            HasToolType("QFSW.QC", "QFSW.QC.QuantumConsoleProcessor");
+
+        internal static (string Message, Color Background) ToolStatus(string tool)
+        {
+            Color waiting = new Color(.46f, .32f, .08f);
+            Color unavailable = new Color(.52f, .16f, .16f);
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+                return ("Checking — Unity is compiling or importing", waiting);
+            if (EditorUtility.scriptCompilationFailed)
+                return ("Unavailable — fix Unity script errors", unavailable);
+            bool available;
+            switch (tool)
+            {
+                case "Odin Inspector": available = _odinAvailable; break;
+                case "Quantum Console": available = _quantumAvailable; break;
+                default: return ("Not verified", waiting);
+            }
+            return available ? ("Installed and ready", new Color(.12f, .38f, .20f))
+                : ("Missing or unavailable", unavailable);
+        }
+
+        private static bool HasToolType(string assemblyName, string typeName) =>
+            AppDomain.CurrentDomain.GetAssemblies().Any(assembly => assembly.GetName().Name == assemblyName &&
+                assembly.GetType(typeName, false) != null);
+
         /// <summary>Explains version concerns without treating compatibility alone as an automatic block.</summary>
         public static string Compatibility(BrickEntry entry, bool includeUpdateWarning = true)
         {
