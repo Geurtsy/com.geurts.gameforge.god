@@ -1,10 +1,22 @@
 # Changelog
 
+## 0.3.1 — 2026-09-08
+
+- Show required external dependency boxes directly on the Documentation package card, including when details are collapsed.
+- Mark loaded Odin Inspector and Quantum Console components green with Installed and ready when Unity has no script compilation errors. Show checking, missing or unavailable states without green status.
+- Preserve the 0.3.0 licensed dependency management and the 0.2.1 Developer Mode scrolling fix.
+
+## 0.3.0 — 2026-09-08
+
+- Add a Dependencies section for Odin Inspector and Quantum Console, with project installation, imported version, downloaded-cache and Unity-account ownership states.
+- Check only tracked Asset Store product IDs through Unity's authenticated services. Keep failed, unavailable and unchecked ownership distinct from products absent from My Assets.
+- Open the selected product in Unity My Assets for licensed download/install, and offer Unity's native import dialog for downloaded assets after ownership is verified. Unity retains its file-selection, cancellation and import tracking.
+- Add project-persistent custom dependencies by product ID or Asset Store URL, with optional assembly detection. Untrack removes only the row; required tools stay listed.
+- Refresh local state after imports and project changes. Invalidate ownership on account changes and discard late or timed-out requests. No commercial assets or credentials are distributed.
+
 ## 0.2.1 — 2026-09-08
 
-- Show labelled required external dependencies directly on the Documentation package card, including before installation and when its details are collapsed.
-- Turn dependency boxes green and label them Installed and ready only when their required tool types are loaded and Unity has no script compilation errors. Refresh boxes during compilation/import and show missing or unavailable tools without green status.
-- Use the catalogue's required tools, with the mandatory Odin Inspector and Quantum Console baseline when catalogue data is unavailable.
+- Pin the Developer Mode header only while Developer Mode is enabled. In release mode, the header and Enable Developer Mode button scroll with the rest of the Brick Manager.
 
 ## 0.2.0 — 2026-09-08
 

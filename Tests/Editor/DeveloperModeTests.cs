@@ -120,7 +120,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.Throws<InvalidOperationException>(() => new CatalogueService().LoadDevelopment("not-read.json"));
         }
 
-        [UnityTest] public IEnumerator DeveloperBannerStaysPinnedWhenCatalogueScrolls()
+        [UnityTest] public IEnumerator DeveloperHeaderIsPinnedOnlyWhileDeveloperModeIsEnabled()
         {
             DeveloperModeSettings.instance.SetEnabled(true);
             var window = EditorWindow.GetWindow<BrickManagerWindow>(); window.position = new Rect(40, 40, 700, 650); window.Show();
@@ -135,6 +135,21 @@ namespace Geurts.GameForge.God.Tests
                 for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
                 var scroll = (Vector2)typeof(BrickManagerWindow).GetField("_scroll", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
                 Assert.That(scroll.y, Is.GreaterThan(0)); Assert.That(header, Is.EqualTo(initial));
+
+                DeveloperModeSettings.instance.SetEnabled(false);
+                typeof(BrickManagerWindow).GetField("_scroll", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, Vector2.zero);
+                for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
+                Assert.That(enabled, Is.False);
+                Rect releaseHeader = header;
+                window.SendEvent(new Event { type = EventType.ScrollWheel, mousePosition = new Vector2(350, 550), delta = new Vector2(0, 80) });
+                for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
+                scroll = (Vector2)typeof(BrickManagerWindow).GetField("_scroll", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
+                Assert.That(scroll.y, Is.GreaterThan(0));
+                Assert.That(header.y, Is.EqualTo(releaseHeader.y - scroll.y).Within(1), "The inactive header must scroll with the catalogue.");
+
+                DeveloperModeSettings.instance.SetEnabled(true);
+                for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
+                Assert.That(enabled, Is.True); Assert.That(header, Is.EqualTo(initial));
                 LogAssert.NoUnexpectedReceived();
             }
             finally { window.Close(); }
