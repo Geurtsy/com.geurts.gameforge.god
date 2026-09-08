@@ -1,0 +1,41 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+
+namespace Geurts.GameForge.God
+{
+    /// <summary>Marks a parameterless brick implementation for discovery in the Editor and player.</summary>
+    [AttributeUsage(AttributeTargets.Class)]
+    public sealed class BrickAttribute : Attribute { }
+
+    /// <summary>A brick owns its resources only between Start and Stop. Optional integrations use the context.</summary>
+    public interface IBrick
+    {
+        string Id { get; }
+        string DisplayName { get; }
+        string Version { get; }
+        string[] Dependencies { get; }
+        /// <summary>Starts functionality and acquires owned resources.</summary>
+        void Start(BrickContext context);
+        /// <summary>Stops functionality and releases all acquired resources. Must tolerate a partial Start.</summary>
+        void Stop();
+    }
+
+    public enum BRICK_STATUS { DISABLED, WAITING_FOR_DEPENDENCY, RUNNING, FAILED }
+
+    /// <summary>Runtime registration and lifecycle status, independent of installation status.</summary>
+    public sealed class BrickRegistration
+    {
+        public IBrick Brick { get; internal set; }
+        public BRICK_STATUS Status { get; internal set; }
+        public string Message { get; internal set; }
+        internal BrickContext Context;
+    }
+
+    /// <summary>Capabilities are explicitly owned and removed when their owning brick stops.</summary>
+    public interface IBrickSettingsEditor
+    {
+        object Settings { get; }
+        /// <summary>Persists the current settings object.</summary>
+        void Save();
+    }
+}

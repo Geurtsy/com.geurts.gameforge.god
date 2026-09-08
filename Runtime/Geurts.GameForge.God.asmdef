@@ -1,0 +1,8 @@
+{
+  "name": "Geurts.GameForge.God",
+  "rootNamespace": "Geurts.GameForge.God",
+  "references": ["QFSW.QC", "Unity.InputSystem"],
+  "autoReferenced": true,
+  "overrideReferences": true,
+  "precompiledReferences": ["Sirenix.OdinInspector.Attributes.dll"]
+}

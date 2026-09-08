@@ -1,0 +1,9 @@
+{
+  "name": "Geurts.GameForge.God.Editor",
+  "rootNamespace": "Geurts.GameForge.God.Editor",
+  "references": ["Geurts.GameForge.God", "QFSW.QC", "Unity.InputSystem", "Unity.ugui", "Unity.TextMeshPro"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "overrideReferences": true,
+  "precompiledReferences": ["Sirenix.OdinInspector.Attributes.dll", "Sirenix.OdinInspector.Editor.dll", "Sirenix.Utilities.dll", "Sirenix.Utilities.Editor.dll", "Sirenix.Serialization.dll"]
+}

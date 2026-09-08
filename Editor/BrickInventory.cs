@@ -1,0 +1,65 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor.PackageManager;
+
+namespace Geurts.GameForge.God.Editor
+{
+    public enum UPDATE_STATE { UNKNOWN, CHECKING, UP_TO_DATE, AVAILABLE, LOCAL_DEVELOPMENT, FAILED, VERSION_WARNING }
+
+    public sealed class BrickEntry
+    {
+        public CatalogueEntry Catalogue;
+        public PackageInfo Installed;
+        public string Id => Catalogue?.id ?? Installed.name;
+        public string Name => Catalogue?.name ?? Installed.displayName;
+        public string Description => Catalogue?.description ?? Installed.description;
+        public string Website => Catalogue?.website ?? "https://github.com/Geurtsy";
+        public string AvailableVersion;
+        public string TargetSource;
+        public string TargetCommit;
+        public UPDATE_STATE UpdateState;
+        public string CheckMessage = "Update availability has not been checked.";
+        public bool IsLocal => Installed != null && (Installed.source == PackageSource.Local || Installed.source == PackageSource.Embedded);
+        public bool IsInstallable => Installed == null && Catalogue != null && Catalogue.released && BrickCatalogue.ValidSource(Catalogue);
+        public bool CanUpdate => Installed != null && !IsLocal && !string.IsNullOrEmpty(TargetSource) &&
+            (UpdateState == UPDATE_STATE.AVAILABLE || UpdateState == UPDATE_STATE.VERSION_WARNING);
+    }
+
+    /// <summary>Combines actual Unity package state with data-only catalogue metadata.</summary>
+    public static class BrickInventory
+    {
+        /// <summary>Includes installed Geurts packages even when they are absent from the catalogue.</summary>
+        public static List<BrickEntry> Merge(BrickCatalogue catalogue, IEnumerable<PackageInfo> installed)
+        {
+            var entries = catalogue.bricks.ToDictionary(item => item.id, item => new BrickEntry { Catalogue = item });
+            foreach (var package in installed.Where(item => item.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal)))
+            {
+                if (!entries.TryGetValue(package.name, out var entry)) entries.Add(package.name, entry = new BrickEntry());
+                entry.Installed = package;
+                if (entry.IsLocal) { entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT; entry.CheckMessage = "Local development package. Edit its source checkout; Unity cannot update it from a release feed."; }
+            }
+            return entries.Values.OrderBy(item => item.Id == BrickHost.GodId ? 0 : 1).ThenBy(item => item.Name).ToList();
+        }
+
+        /// <summary>Reports every installed direct dependent, including non-Geurts packages.</summary>
+        public static string[] Dependents(string id, IEnumerable<PackageInfo> installed) => installed
+            .Where(package => package.name != id && package.dependencies.Any(dependency => dependency.name == id))
+            .Select(package => package.displayName).ToArray();
+
+        /// <summary>Orders a user-approved operation set by mandatory dependencies and rejects cycles.</summary>
+        public static List<BrickEntry> Order(IEnumerable<BrickEntry> entries)
+        {
+            var remaining = entries.ToDictionary(item => item.Id);
+            var ordered = new List<BrickEntry>();
+            while (remaining.Count > 0)
+            {
+                var next = remaining.Values.FirstOrDefault(item => !(item.Catalogue?.dependencies ?? Array.Empty<CatalogueDependency>()).Any(dependency => remaining.ContainsKey(dependency.id)));
+                if (next == null) throw new InvalidOperationException("Catalogue dependencies contain a cycle. Correct the catalogue before installing this group.");
+                ordered.Add(next); remaining.Remove(next.Id);
+            }
+            return ordered;
+        }
+    }
+}

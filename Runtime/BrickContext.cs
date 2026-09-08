@@ -1,0 +1,47 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+
+namespace Geurts.GameForge.God
+{
+    /// <summary>Scoped services; capabilities and subscriptions are automatically released on shutdown.</summary>
+    public sealed class BrickContext : IDisposable
+    {
+        private readonly BrickRegistry _registry;
+        private readonly List<Action> _cleanup = new List<Action>();
+        public string Owner { get; }
+        public BrickSettingsStore Settings => _registry.Settings;
+        internal BrickContext(BrickRegistry registry, string owner) { _registry = registry; Owner = owner; }
+
+        /// <summary>Publishes a shared contract implementation for optional consumers.</summary>
+        public void Provide<T>(T capability) where T : class
+        {
+            _registry.Provide(Owner, capability);
+            _cleanup.Add(() => _registry.RemoveCapability<T>(Owner));
+        }
+
+        /// <summary>Finds an optional capability without requiring its provider package.</summary>
+        public bool TryGet<T>(out T capability) where T : class => _registry.TryGet(out capability);
+
+        /// <summary>Subscribes until this brick stops.</summary>
+        public void Subscribe<T>(Action<T> listener) { _cleanup.Add(_registry.Subscribe(listener)); }
+
+        /// <summary>Publishes an event through God's shared contracts.</summary>
+        public void Publish<T>(T message) { _registry.Publish(message); }
+
+        /// <summary>Releases registered capabilities and subscriptions.</summary>
+        public void Dispose()
+        {
+            for (int i = _cleanup.Count - 1; i >= 0; i--) _cleanup[i]();
+            _cleanup.Clear();
+        }
+    }
+
+    public readonly struct CapabilityChanged
+    {
+        public readonly Type Contract;
+        public readonly bool Available;
+        /// <summary>Describes a capability becoming available or unavailable.</summary>
+        public CapabilityChanged(Type contract, bool available) { Contract = contract; Available = available; }
+    }
+}

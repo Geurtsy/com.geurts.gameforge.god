@@ -1,0 +1,52 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System.Collections.Generic;
+using QFSW.QC;
+using Sirenix.OdinInspector;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Geurts.GameForge.God
+{
+    /// <summary>Developer-only Quantum Console lifecycle and explicit gameplay input focus coordination.</summary>
+    [DefaultExecutionOrder(-10000)]
+    public sealed class DeveloperConsoleBridge : MonoBehaviour
+    {
+        [Required, BoxGroup("Developer console"), SerializeField, Tooltip("The project's licensed Quantum Console prefab instance.")]
+        private QuantumConsole _console;
+        [BoxGroup("Gameplay input"), SerializeField, Tooltip("Additional gameplay action assets paused while the console is open. Active PlayerInput maps are handled automatically.")]
+        private InputActionAsset[] _gameplayInput = System.Array.Empty<InputActionAsset>();
+        private readonly List<InputActionMap> _paused = new List<InputActionMap>();
+
+        /// <summary>Assigns a Quantum Console instance during explicit editor setup.</summary>
+        public void Configure(QuantumConsole console)
+        {
+            if (isActiveAndEnabled) OnDisable();
+            _console = console;
+            if (isActiveAndEnabled) OnEnable();
+        }
+        private void Awake()
+        {
+            if (!Application.isEditor && !Debug.isDebugBuild) { if (_console) _console.gameObject.SetActive(false); enabled = false; }
+        }
+        private void OnEnable()
+        {
+            if (!_console) return;
+            _console.OnActivate += PauseInput;
+            _console.OnDeactivate += ResumeInput;
+            if (_console.IsActive) PauseInput();
+        }
+        private void OnDisable()
+        {
+            if (_console) { _console.OnActivate -= PauseInput; _console.OnDeactivate -= ResumeInput; }
+            ResumeInput();
+        }
+        private void PauseInput()
+        {
+            foreach (var player in PlayerInput.all) Pause(player.currentActionMap);
+            foreach (var asset in _gameplayInput)
+                if (asset) foreach (var map in asset.actionMaps) Pause(map);
+        }
+        private void Pause(InputActionMap map) { if (map != null && map.enabled && !_paused.Contains(map)) { _paused.Add(map); map.Disable(); } }
+        private void ResumeInput() { foreach (var map in _paused) map.Enable(); _paused.Clear(); }
+    }
+}

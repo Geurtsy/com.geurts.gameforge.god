@@ -1,0 +1,7 @@
+{
+  "name": "Geurts.GameForge.God.Editor.Tests",
+  "references": ["Geurts.GameForge.God", "Geurts.GameForge.God.Editor", "QFSW.QC"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

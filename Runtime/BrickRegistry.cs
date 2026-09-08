@@ -1,0 +1,151 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Geurts.GameForge.God
+{
+    /// <summary>Coordinates dependency-ordered starts, reverse-ordered stops, and scoped optional cooperation.</summary>
+    public sealed class BrickRegistry : IDisposable
+    {
+        private readonly Dictionary<string, BrickRegistration> _bricks = new Dictionary<string, BrickRegistration>();
+        private readonly Dictionary<Type, (string owner, object value)> _capabilities = new Dictionary<Type, (string, object)>();
+        private readonly Dictionary<Type, List<Delegate>> _listeners = new Dictionary<Type, List<Delegate>>();
+        public BrickSettingsStore Settings { get; }
+        public IReadOnlyCollection<BrickRegistration> Registrations => _bricks.Values;
+        public event Action Changed;
+
+        /// <summary>Creates an independent lifecycle coordinator with an explicit settings store.</summary>
+        public BrickRegistry(BrickSettingsStore settings) { Settings = settings; }
+
+        /// <summary>Registers one implementation per identity. Duplicate registration leaves the existing instance intact.</summary>
+        public bool Register(IBrick brick)
+        {
+            if (brick == null || !BrickSettingsStore.ValidId(brick.Id)) throw new ArgumentException("Invalid brick identity.");
+            if (_bricks.ContainsKey(brick.Id)) return false;
+            _bricks.Add(brick.Id, new BrickRegistration { Brick = brick, Status = BRICK_STATUS.WAITING_FOR_DEPENDENCY });
+            Reconcile();
+            return true;
+        }
+
+        /// <summary>Stops and unregisters a brick and suspends consumers that require it.</summary>
+        public void Unregister(string id)
+        {
+            if (!_bricks.TryGetValue(id, out var item)) return;
+            StopDependents(id);
+            Stop(item);
+            _bricks.Remove(id);
+            Reconcile();
+        }
+
+        /// <summary>Returns registration state when the package has supplied an implementation.</summary>
+        public BrickRegistration Find(string id) => _bricks.TryGetValue(id, out var item) ? item : null;
+
+        /// <summary>Persists a toggle and performs real startup or shutdown with dependency coordination.</summary>
+        public void SetEnabled(string id, bool enabled)
+        {
+            Settings.SetEnabled(id, enabled);
+            Reconcile();
+        }
+
+        /// <summary>Retries failed startup explicitly after the underlying issue has been corrected.</summary>
+        public void Retry(string id)
+        {
+            if (_bricks.TryGetValue(id, out var item) && item.Status == BRICK_STATUS.FAILED)
+                item.Status = BRICK_STATUS.WAITING_FOR_DEPENDENCY;
+            Reconcile();
+        }
+
+        /// <summary>Applies retained enabled states and starts only when mandatory providers are running.</summary>
+        public void Reconcile()
+        {
+            foreach (var item in _bricks.Values.ToArray())
+            {
+                try
+                {
+                    if (item.Brick.Id != BrickHost.GodId && !Settings.Read(item.Brick.Id).enabled)
+                    {
+                        StopDependents(item.Brick.Id);
+                        Stop(item);
+                        item.Status = BRICK_STATUS.DISABLED;
+                        item.Message = "Disabled; settings retained.";
+                    }
+                    else if (item.Status == BRICK_STATUS.DISABLED) item.Status = BRICK_STATUS.WAITING_FOR_DEPENDENCY;
+                }
+                catch (Exception error) { item.Status = BRICK_STATUS.FAILED; item.Message = error.Message; }
+            }
+            for (int pass = 0; pass < _bricks.Count; pass++)
+            {
+                bool started = false;
+                foreach (var item in _bricks.Values.ToArray())
+                {
+                    if (item.Status != BRICK_STATUS.WAITING_FOR_DEPENDENCY) continue;
+                    var missing = (item.Brick.Dependencies ?? Array.Empty<string>()).Where(id => Find(id)?.Status != BRICK_STATUS.RUNNING).ToArray();
+                    if (missing.Length > 0) { item.Message = "Waiting for enabled dependencies: " + string.Join(", ", missing); continue; }
+                    item.Context = new BrickContext(this, item.Brick.Id);
+                    try { item.Brick.Start(item.Context); item.Status = BRICK_STATUS.RUNNING; item.Message = "Running"; started = true; }
+                    catch (Exception error)
+                    {
+                        Stop(item);
+                        item.Status = BRICK_STATUS.FAILED;
+                        item.Message = "Startup failed: " + error.Message;
+                        GodLog.Warning(item.Message);
+                    }
+                }
+                if (!started) break;
+            }
+            Changed?.Invoke();
+        }
+
+        private void StopDependents(string id, HashSet<string> visited = null)
+        {
+            visited = visited ?? new HashSet<string>();
+            if (!visited.Add(id)) return;
+            foreach (var item in _bricks.Values.ToArray())
+                if ((item.Brick.Dependencies ?? Array.Empty<string>()).Contains(id))
+                { StopDependents(item.Brick.Id, visited); Stop(item); }
+        }
+
+        private static void Stop(BrickRegistration item)
+        {
+            if (item.Context == null) return;
+            try { item.Brick.Stop(); }
+            catch (Exception error) { GodLog.Warning("Shutdown failed for " + item.Brick.Id + ": " + error.Message); }
+            finally { item.Context.Dispose(); item.Context = null; item.Status = BRICK_STATUS.WAITING_FOR_DEPENDENCY; }
+        }
+
+        /// <summary>Stops all bricks and clears registrations and subscriptions.</summary>
+        public void Dispose()
+        {
+            foreach (var item in _bricks.Values.ToArray()) { StopDependents(item.Brick.Id); Stop(item); }
+            _bricks.Clear(); _capabilities.Clear(); _listeners.Clear(); Changed = null;
+        }
+
+        internal void Provide<T>(string owner, T value) where T : class
+        {
+            if (value == null || _capabilities.ContainsKey(typeof(T))) throw new InvalidOperationException("Capability already provided or null: " + typeof(T).Name);
+            _capabilities.Add(typeof(T), (owner, value));
+            Publish(new CapabilityChanged(typeof(T), true));
+        }
+        internal void RemoveCapability<T>(string owner)
+        {
+            if (_capabilities.TryGetValue(typeof(T), out var entry) && entry.owner == owner)
+            { _capabilities.Remove(typeof(T)); Publish(new CapabilityChanged(typeof(T), false)); }
+        }
+        /// <summary>Resolves an optional running provider without a package reference.</summary>
+        public bool TryGet<T>(out T value) where T : class
+        { value = _capabilities.TryGetValue(typeof(T), out var entry) ? entry.value as T : null; return value != null; }
+        internal Action Subscribe<T>(Action<T> listener)
+        {
+            if (!_listeners.TryGetValue(typeof(T), out var list)) _listeners.Add(typeof(T), list = new List<Delegate>());
+            list.Add(listener);
+            return () => list.Remove(listener);
+        }
+        internal void Publish<T>(T message)
+        {
+            if (!_listeners.TryGetValue(typeof(T), out var list)) return;
+            foreach (Action<T> listener in list.ToArray())
+                try { listener(message); } catch (Exception error) { GodLog.Warning("Brick event listener failed: " + error.Message); }
+        }
+    }
+}
