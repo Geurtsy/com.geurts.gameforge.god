@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — Unreleased
+## 0.4.0 — 2026-09-17
 
 - Add **Build Forge** to the Tools menu and Brick Manager. Create the full project folder structure from the installed documentation definition (0.11.0 or later).
 - Create `SCN_BigBang` in `Assets/_Project/Scenes/Boot` and `SCN_DevPlayground` in `Assets/_Project/Scenes/Test`; enable them at indices 0 and 1 in the global scene list and existing Build Profile overrides.
