@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — Unreleased
+
+- Add **Build Forge** to the Tools menu and Brick Manager. Create the full project folder structure from the installed documentation definition (0.11.0 or later).
+- Create `SCN_BigBang` in `Assets/_Project/Scenes/Boot` and `SCN_DevPlayground` in `Assets/_Project/Scenes/Test`; enable them at indices 0 and 1 in the global scene list and existing Build Profile overrides.
+- Set up the installed Quantum Console prefab, development access, Unity log capture, Input System bridge and EventSystem in the bootstrap scene. Import missing TMP Essential Resources through Unity's package importer.
+- Add an Inspector-configurable bootstrap that loads DevPlayground additively by default and makes it active, retaining the console and bootstrap services. Use BigBang for Play Mode when no entry override is already configured.
+- Keep newly loaded scene input paused when the retained console already has focus, and repair a missing bridge reference without clearing authored input settings.
+- Preserve existing scenes, startup settings, console configuration, unrelated build entries and unsaved work. Reject conflicting paths, linked destinations, incomplete resources and dirty target scenes; repeated setup avoids duplicate objects.
+
 ## 0.3.2 — 2026-09-08
 
 - Fix the Documentation card throwing a null-reference exception after an update restores an incomplete window style cache.

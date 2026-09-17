@@ -171,6 +171,9 @@ namespace Geurts.GameForge.God.Editor
 
         private void DrawToolbar()
         {
+            using (new EditorGUI.DisabledScope(BuildForgeSetup.Busy || _controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating))
+                if (GUILayout.Button(new GUIContent("Build Forge", "Create the project folders, bootstrap and development scenes, and set up Quantum Console."), GUILayout.Height(32)))
+                    Defer(BuildForgeSetup.ShowBuildForge);
             using (new EditorGUI.DisabledScope(_controller.Busy))
             {
                 using (new EditorGUILayout.HorizontalScope())

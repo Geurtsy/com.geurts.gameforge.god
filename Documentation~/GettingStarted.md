@@ -4,6 +4,27 @@ Import the licensed Odin Inspector and Quantum Console assets, install `com.geur
 
 God detects installed packages immediately. The catalogue belongs to the authoritative Geurts documentation snapshot and refreshes only on window opening or explicit Refresh. Only real released catalogue entries have Install actions. Unknown update state and local development sources are labelled explicitly.
 
+## Build Forge
+
+Update the Documentation companion's project snapshot to **documentation 0.14.0 or later**, then select **Tools → Geurts Game Forge → Build Forge**, or **Build Forge** in Brick Manager. The action requires Edit Mode and the installed licensed Odin Inspector and Quantum Console assets.
+
+Build Forge creates missing directories from the documentation's `full-project-structure` profile (currently 67 folders, including Boot, Frontend, Gameplay, Test and Sandbox). It creates and enables these scenes in the global scene list and every existing Build Profile scene override:
+
+| Index | Scene asset | Initial contents |
+| --- | --- | --- |
+| 0 | `Assets/_Project/Scenes/Boot/SCN_BigBang.unity` | Forge Bootstrap, Quantum Console, its input bridge and an Input System EventSystem. |
+| 1 | `Assets/_Project/Scenes/Test/SCN_DevPlayground.unity` | Unity's default camera and light. |
+
+When `SCN_BigBang` starts, **Forge Bootstrap** loads DevPlayground additively and makes it the active scene. BigBang stays loaded, keeping its console and services available. Change **Initial Scene Path** or **Load On Start** in the bootstrap's Inspector to customize startup. The target must be enabled in the effective Build Profile scene list. An already loaded target is reused.
+
+Build Forge also selects BigBang as the Play Mode entry scene when no entry override exists. Press Play to exercise the boot flow. A deliberately configured existing Play Mode entry remains intact; change or clear that override to exercise BigBang if it points elsewhere. Other scene assets stay in their existing locations, and additional enabled build scenes follow at index 2 or later.
+
+The console uses the installed SRP prefab when a render pipeline is configured. It is accessible in the Editor and development players, with release access disabled by default. Active `PlayerInput` maps pause while the console has focus; assign extra action assets on **Developer Console Bridge** when needed. Since the bootstrap retains the EventSystem, development scenes should use it rather than adding a second active EventSystem.
+
+If TMP settings are missing in a fresh project, setup waits for Unity to import **TMP Essential Resources** from the installed Unity UI package. An existing but incomplete `Assets/TextMesh Pro` folder requires reviewing the normal TMP import workflow before setup; Build Forge does not overwrite those assets automatically.
+
+Rerunning adds only missing folders, scenes and bootstrap components, and repairs the two required scene-list entries. Existing scene contents, console configuration and startup choices remain intact. Save a dirty BigBang or DevPlayground scene, or an untitled scene containing unsaved work, before running; unsaved changes in other named scenes are preserved. Resolve duplicate bootstrap/console/EventSystem components, conflicting files or read-only targets when reported. If an import or save fails, already created folders remain and unsaved scene changes stay available for inspection; correct the reported problem and rerun.
+
 ## Dependencies
 
 The **Dependencies** section tracks Odin Inspector and Quantum Console separately from Geurts bricks. It shows installed/imported state and version (when Unity has recorded one), downloaded-cache state, and ownership in the current Unity account. A cached download does not mean the asset is installed or that the current account owns it.
@@ -24,6 +45,6 @@ Updates preserve project settings. Disable stops functionality while preserving 
 
 God's `IBrick`, `[Brick]`, `BrickContext` and per-brick settings store are the integration boundary. Preserve attributed runtime implementations for stripped builds. Optional cooperation uses God-owned contracts, scoped capabilities and events; concrete multi-package integrations belong in separate packages.
 
-Use **Add Developer Console to Scene** explicitly in a test scene to instantiate the installed Quantum Console prefab and input bridge. No third-party prefab is shipped in God. Quantum Console captures God's Unity logs and exposes `GeurtsGameForge.ListBricks` to developers. Release players do not receive console access through this setup.
+For a scene outside the Build Forge boot flow, use **Add Developer Console to Scene** to instantiate the installed Quantum Console prefab and input bridge. It checks the selected scene for duplicates and imports missing TMP resources in a fresh project. No third-party prefab is shipped in God. Quantum Console captures God's Unity logs and exposes `GeurtsGameForge.ListBricks` to developers. Release players do not receive console access through this setup. Diagnostics 0.2.0 has no logging service; God currently uses the required Unity logging fallback.
 
-Verified version and behaviour evidence is maintained in the repository's `Evidence/Requirements.md`; package metadata is a compatibility declaration, not proof that every Unity patch or target has been tested.
+Build Forge's Unity 6000.3.24f1 setup, Play Mode and Windows player results are recorded in the repository's `Evidence/BuildForge.md`. Earlier foundation evidence remains in `Evidence/Requirements.md`; package metadata is a compatibility declaration, not proof that every Unity patch or target has been tested.

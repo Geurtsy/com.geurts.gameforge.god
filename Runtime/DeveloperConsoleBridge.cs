@@ -4,6 +4,7 @@ using QFSW.QC;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.God
 {
@@ -33,12 +34,19 @@ namespace Geurts.GameForge.God
             if (!_console) return;
             _console.OnActivate += PauseInput;
             _console.OnDeactivate += ResumeInput;
+            SceneManager.sceneLoaded += SceneLoaded;
             if (_console.IsActive) PauseInput();
         }
         private void OnDisable()
         {
+            SceneManager.sceneLoaded -= SceneLoaded;
             if (_console) { _console.OnActivate -= PauseInput; _console.OnDeactivate -= ResumeInput; }
             ResumeInput();
+        }
+        private void SceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            // PlayerInput enables its action map before sceneLoaded. Keep focus across additive startup.
+            if (_console && _console.IsActive) PauseInput();
         }
         private void PauseInput()
         {
