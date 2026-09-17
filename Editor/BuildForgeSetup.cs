@@ -16,6 +16,7 @@ namespace Geurts.GameForge.God.Editor
     {
         public const string BootScenePath = "Assets/_Project/Scenes/Boot/SCN_BigBang.unity";
         public const string DevelopmentScenePath = ForgeBootstrap.DefaultScenePath;
+        private const string TemplateRoot = "Packages/com.geurts.gameforge.god/Editor/SceneTemplates/";
         public static bool Busy { get; private set; }
 
         /// <summary>Runs project setup and reports the result in the Editor.</summary>
@@ -44,16 +45,14 @@ namespace Geurts.GameForge.God.Editor
         public static async Task<string> BuildAsync()
         {
             if (!CanBuild()) throw new InvalidOperationException("Exit Play Mode and wait for compilation, imports and package operations before Build Forge.");
-            for (int index = 0; index < SceneManager.sceneCount; index++)
-            {
-                var scene = SceneManager.GetSceneAt(index);
-                if (scene.isLoaded && scene.isDirty && string.IsNullOrEmpty(scene.path))
-                    throw new InvalidOperationException("Save the untitled scene before Build Forge. Unity cannot create scenes additively while an untitled scene has unsaved work.");
-            }
             string root = Path.GetDirectoryName(Application.dataPath);
             string[] folders = ForgeProjectLayout.Read(root);
             ValidateSceneAsset(root, BootScenePath);
             ValidateSceneAsset(root, DevelopmentScenePath);
+            string developmentTemplate = TemplateRoot + (EditorSettings.defaultBehaviorMode == EditorBehaviorMode.Mode2D ? "ForgeDevelopment2D.unity" : "ForgeDevelopment3D.unity");
+            string bootTemplate = TemplateRoot + "ForgeBootstrap.unity";
+            if (!File.Exists(DevelopmentScenePath)) ValidateTemplate(developmentTemplate);
+            if (!File.Exists(BootScenePath)) ValidateTemplate(bootTemplate);
             var profiles = AssetDatabase.FindAssets("t:BuildProfile", new[] { "Assets" })
                 .Select(id => AssetDatabase.LoadAssetAtPath<BuildProfile>(AssetDatabase.GUIDToAssetPath(id)))
                 .Where(profile => profile && profile.overrideGlobalScenes).ToArray();
@@ -95,13 +94,15 @@ namespace Geurts.GameForge.God.Editor
 
                 if (!File.Exists(DevelopmentScenePath))
                 {
-                    var development = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Additive);
+                    var development = CopySceneTemplate(root, developmentTemplate, DevelopmentScenePath);
                     bool saved = false;
                     try { Save(development, DevelopmentScenePath); saved = true; sceneCount++; }
                     finally { if (saved) EditorSceneManager.CloseScene(development, true); }
                 }
                 bool newBoot = !boot.isLoaded;
-                if (newBoot) { boot = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive); sceneCount++; }
+                if (newBoot) { boot = CopySceneTemplate(root, bootTemplate, BootScenePath); sceneCount++; }
+                // New GameObjects must be born in the bootstrap, without dirtying the user's active scene.
+                SceneManager.SetActiveScene(boot);
                 bool changed = DeveloperConsoleSetup.EnsureInScene(boot, prefab);
                 if (DeveloperConsoleSetup.Components<ForgeBootstrap>(boot).Length == 0)
                 {
@@ -134,6 +135,22 @@ namespace Geurts.GameForge.God.Editor
                 if (!bootWasLoaded && boot.isLoaded && !boot.isDirty) EditorSceneManager.CloseScene(boot, !bootWasPresent);
                 if (originalActive.isLoaded) SceneManager.SetActiveScene(originalActive);
             }
+        }
+
+        private static void ValidateTemplate(string path)
+        {
+            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(path))
+                throw new InvalidOperationException("The God scene template is missing or unimportable. Repair the God package before Build Forge: " + path);
+        }
+
+        // Opening a copied scene additively preserves untitled scenes; NewScene(Additive) requires them to be saved.
+        private static Scene CopySceneTemplate(string root, string template, string path)
+        {
+            ValidateSceneAsset(root, path);
+            if (File.Exists(path)) throw new InvalidOperationException("A scene appeared during setup and was preserved. Run Build Forge again: " + path);
+            ValidateTemplate(template);
+            if (!AssetDatabase.CopyAsset(template, path)) throw new IOException("Unity could not create the scene from its God template: " + path);
+            return EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
         }
 
         internal static EditorBuildSettingsScene[] WithRequiredScenes(EditorBuildSettingsScene[] scenes) =>

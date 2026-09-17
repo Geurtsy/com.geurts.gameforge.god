@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 — 2026-09-17
+
+- Fix Build Forge failing while an untitled scene is open. Create the required scenes from packaged Unity templates so untitled scenes remain open and unsaved, with their contents and dirty state intact.
+- Include default 2D and 3D development templates selected by the project's Editor mode. Existing scene assets are preserved on reruns.
+
 ## 0.4.0 — 2026-09-17
 
 - Add **Build Forge** to the Tools menu and Brick Manager. Create the full project folder structure from the installed documentation definition (0.11.0 or later).

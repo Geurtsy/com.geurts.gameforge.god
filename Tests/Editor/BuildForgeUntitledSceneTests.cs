@@ -1,0 +1,154 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using QFSW.QC;
+using UnityEditor;
+using UnityEditor.Build.Profile;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.SceneManagement;
+
+namespace Geurts.GameForge.God.Tests
+{
+    public sealed class BuildForgeUntitledSceneTests
+    {
+        /// <summary>Builds both scenes and reruns while a fresh 2D scene stays untitled and clean.</summary>
+        [UnityTest, Category("BuildForgeIntegration")]
+        public IEnumerator FreshUntitledSceneRemainsOpenAndUnsaved() => BuildWithUntitledScene(false, EditorBehaviorMode.Mode2D);
+
+        /// <summary>Preserves authored objects and unsaved edits in an untitled scene during setup and reruns.</summary>
+        [UnityTest, Category("BuildForgeIntegration")]
+        public IEnumerator EditedUntitledSceneRetainsItsContentsAndDirtyState() => BuildWithUntitledScene(true, EditorBehaviorMode.Mode2D);
+
+        /// <summary>Uses the 3D development template while leaving the untitled scene untouched.</summary>
+        [UnityTest, Category("BuildForgeIntegration")]
+        public IEnumerator UntitledSceneSupportsThreeDimensionalProjects() => BuildWithUntitledScene(false, EditorBehaviorMode.Mode3D);
+
+        private static IEnumerator BuildWithUntitledScene(bool dirty, EditorBehaviorMode mode)
+        {
+            if (!File.Exists(Path.Combine(Application.dataPath, "../BuildForgeValidation.marker")))
+                Assert.Ignore("Run only in the isolated Build Forge validation project.");
+            var previousSetup = EditorSceneManager.GetSceneManagerSetup();
+            var previousMode = EditorSettings.defaultBehaviorMode;
+            var previousStart = EditorSceneManager.playModeStartScene;
+            var previousBuildScenes = EditorBuildSettings.globalScenes;
+            var previousSelection = Selection.objects;
+            var profiles = AssetDatabase.FindAssets("t:BuildProfile", new[] { "Assets" })
+                .Select(id => AssetDatabase.LoadAssetAtPath<BuildProfile>(AssetDatabase.GUIDToAssetPath(id)))
+                .Where(profile => profile && profile.overrideGlobalScenes)
+                .Select(profile => (profile, scenes: profile.scenes)).ToArray();
+            string fixture = "Assets/_Project/Testing/UntitledSceneTest" + Guid.NewGuid().ToString("N");
+            string bootOriginal = fixture + "/OriginalBoot.unity";
+            string developmentOriginal = fixture + "/OriginalDevelopment.unity";
+            bool bootMoved = false, developmentMoved = false;
+            Assert.That(AssetDatabase.IsValidFolder("Assets/_Project/Testing"), Is.True, "Run BuildForgeValidation.Setup first.");
+            AssetDatabase.CreateFolder("Assets/_Project/Testing", Path.GetFileName(fixture));
+            try
+            {
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                Assert.That(AssetDatabase.MoveAsset(BuildForgeSetup.BootScenePath, bootOriginal), Is.Empty);
+                bootMoved = true;
+                Assert.That(AssetDatabase.MoveAsset(BuildForgeSetup.DevelopmentScenePath, developmentOriginal), Is.Empty);
+                developmentMoved = true;
+                EditorSettings.defaultBehaviorMode = mode;
+                var original = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+                if (dirty)
+                {
+                    var authored = new GameObject("Unsaved user work");
+                    authored.transform.position = new Vector3(7, 8, 9);
+                    EditorSceneManager.MarkSceneDirty(original);
+                }
+                var roots = original.GetRootGameObjects();
+                var rootIds = roots.Select(item => item.GetInstanceID()).ToArray();
+                var positions = roots.Select(item => item.transform.position).ToArray();
+                var rootStates = roots.Select(item => EditorJsonUtility.ToJson(item)).ToArray();
+                // Selecting an uninspected camera makes URP's inspector add camera data during import.
+                // Use a stable selection so the fixture measures mutations from Build Forge itself.
+                UnityEngine.Object selected = dirty ? roots.Last() : AssetDatabase.LoadAssetAtPath<SceneAsset>(bootOriginal);
+                Selection.activeObject = selected;
+                Assert.That(original.path, Is.Empty);
+                Assert.That(original.isDirty, Is.EqualTo(dirty));
+                byte[] bootBytes = null, developmentBytes = null;
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    Task<string> setup = BuildForgeSetup.BuildAsync();
+                    double deadline = EditorApplication.timeSinceStartup + 60;
+                    while (!setup.IsCompleted && EditorApplication.timeSinceStartup < deadline) yield return null;
+                    Assert.That(setup.IsCompleted, Is.True, "Build Forge did not finish.");
+                    Assert.That(setup.IsFaulted, Is.False, setup.Exception?.ToString());
+                    Assert.That(setup.IsCanceled, Is.False);
+                    Assert.That(setup.Result, Does.Contain(pass == 0 ? "Created 2 scenes" : "Created 0 scenes"));
+                    Assert.That(BuildForgeSetup.Busy, Is.False);
+                    Assert.That(original.isLoaded, Is.True);
+                    Assert.That(original.path, Is.Empty, "The user's scene must never be saved by setup.");
+                    Assert.That(original.isDirty, Is.EqualTo(dirty));
+                    Assert.That(SceneManager.GetActiveScene(), Is.EqualTo(original));
+                    Assert.That(SceneManager.sceneCount, Is.EqualTo(1));
+                    Assert.That(original.GetRootGameObjects().Select(item => item.GetInstanceID()), Is.EqualTo(rootIds));
+                    Assert.That(roots.Select(item => item.transform.position), Is.EqualTo(positions));
+                    Assert.That(roots.Select(item => EditorJsonUtility.ToJson(item)), Is.EqualTo(rootStates));
+                    Assert.That(Selection.activeObject, Is.EqualTo(selected));
+                    if (pass == 0)
+                    {
+                        bootBytes = File.ReadAllBytes(BuildForgeSetup.BootScenePath);
+                        developmentBytes = File.ReadAllBytes(BuildForgeSetup.DevelopmentScenePath);
+                    }
+                    else
+                    {
+                        Assert.That(File.ReadAllBytes(BuildForgeSetup.BootScenePath), Is.EqualTo(bootBytes));
+                        Assert.That(File.ReadAllBytes(BuildForgeSetup.DevelopmentScenePath), Is.EqualTo(developmentBytes));
+                    }
+                }
+                var boot = EditorSceneManager.OpenScene(BuildForgeSetup.BootScenePath, OpenSceneMode.Additive);
+                Assert.That(DeveloperConsoleSetup.Components<ForgeBootstrap>(boot).Length, Is.EqualTo(1));
+                Assert.That(DeveloperConsoleSetup.Components<QuantumConsole>(boot).Length, Is.EqualTo(1));
+                Assert.That(DeveloperConsoleSetup.Components<DeveloperConsoleBridge>(boot).Length, Is.EqualTo(1));
+                var development = EditorSceneManager.OpenScene(BuildForgeSetup.DevelopmentScenePath, OpenSceneMode.Additive);
+                Assert.That(DeveloperConsoleSetup.Components<Camera>(development).Single().orthographic, Is.EqualTo(mode == EditorBehaviorMode.Mode2D));
+                Assert.That(DeveloperConsoleSetup.Components<Light>(development).Length, Is.EqualTo(mode == EditorBehaviorMode.Mode2D ? 0 : 1));
+                var requiredPaths = new[] { BuildForgeSetup.BootScenePath, BuildForgeSetup.DevelopmentScenePath };
+                Assert.That(EditorBuildSettings.globalScenes.Take(2).Select(scene => scene.path), Is.EqualTo(requiredPaths));
+                Assert.That(EditorBuildSettings.globalScenes.Take(2).All(scene => scene.enabled), Is.True);
+                foreach (var item in profiles)
+                {
+                    Assert.That(item.profile.scenes.Take(2).Select(scene => scene.path), Is.EqualTo(requiredPaths));
+                    Assert.That(item.profile.scenes.Take(2).All(scene => scene.enabled), Is.True);
+                }
+            }
+            finally
+            {
+                // Only the marked private fixture's generated scenes are discarded; original assets are restored.
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                if (bootMoved)
+                {
+                    AssetDatabase.DeleteAsset(BuildForgeSetup.BootScenePath);
+                    Assert.That(AssetDatabase.MoveAsset(bootOriginal, BuildForgeSetup.BootScenePath), Is.Empty);
+                }
+                if (developmentMoved)
+                {
+                    AssetDatabase.DeleteAsset(BuildForgeSetup.DevelopmentScenePath);
+                    Assert.That(AssetDatabase.MoveAsset(developmentOriginal, BuildForgeSetup.DevelopmentScenePath), Is.Empty);
+                }
+                AssetDatabase.DeleteAsset(fixture);
+                EditorBuildSettings.globalScenes = previousBuildScenes;
+                foreach (var item in profiles)
+                {
+                    item.profile.scenes = item.scenes;
+                    EditorUtility.SetDirty(item.profile);
+                    AssetDatabase.SaveAssetIfDirty(item.profile);
+                }
+                EditorSettings.defaultBehaviorMode = previousMode;
+                EditorSceneManager.playModeStartScene = previousStart;
+                if (previousSetup.Length > 0 && previousSetup.All(scene => !string.IsNullOrEmpty(scene.path)))
+                    EditorSceneManager.RestoreSceneManagerSetup(previousSetup);
+                Selection.objects = previousSelection;
+            }
+        }
+    }
+}
