@@ -122,7 +122,7 @@ namespace Geurts.GameForge.God.Editor
                 Undo.RegisterCreatedObjectUndo(instance, "Add Geurts developer console");
                 console = instance.GetComponentInChildren<QuantumConsole>(true);
                 var serialized = new SerializedObject(console);
-                serialized.FindProperty("_supportedState").intValue = (int)SupportedState.Development;
+                serialized.FindProperty("_supportedState").intValue = (int)SupportedState.Always;
                 serialized.FindProperty("_interceptDebugLogger").boolValue = true;
                 serialized.FindProperty("_interceptWhilstInactive").boolValue = true;
                 serialized.ApplyModifiedProperties();

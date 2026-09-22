@@ -38,4 +38,12 @@ namespace Geurts.GameForge.God
         /// <summary>Persists the current settings object.</summary>
         void Save();
     }
+
+    /// <summary>Optional shared logging contract. God remains fully functional when no Diagnostics provider is installed.</summary>
+    public interface IGameForgeLogSink
+    {
+        void Write(string message, GameForgeLogSeverity severity);
+    }
+
+    public enum GameForgeLogSeverity { Info, Warning, Error }
 }

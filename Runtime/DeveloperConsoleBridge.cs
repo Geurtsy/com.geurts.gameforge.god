@@ -25,10 +25,7 @@ namespace Geurts.GameForge.God
             _console = console;
             if (isActiveAndEnabled) OnEnable();
         }
-        private void Awake()
-        {
-            if (!Application.isEditor && !Debug.isDebugBuild) { if (_console) _console.gameObject.SetActive(false); enabled = false; }
-        }
+        private void Awake() { }
         private void OnEnable()
         {
             if (!_console) return;

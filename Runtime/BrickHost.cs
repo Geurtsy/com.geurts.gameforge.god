@@ -67,19 +67,28 @@ namespace Geurts.GameForge.God
         {
             public string Id => GodId;
             public string DisplayName => "Geurts Game Forge God";
-            public string Version => "0.4.1";
+            public string Version => "0.4.2";
             public string[] Dependencies => Array.Empty<string>();
             public void Start(BrickContext context) { GodLog.Info("Geurts Game Forge God started."); }
             public void Stop() { }
         }
     }
 
-    /// <summary>God's logging is captured by Quantum Console's Unity logging integration, without Diagnostics.</summary>
+    /// <summary>Shared project logging entry point; uses an optional Diagnostics provider and otherwise preserves Unity Console output.</summary>
     public static class GodLog
     {
         /// <summary>Emits one Unity log captured by the configured Quantum Console instance.</summary>
-        public static void Info(string message) { Debug.Log("[Geurts Game Forge] " + message); }
+        public static void Info(string message) { Write(message, GameForgeLogSeverity.Info); }
         /// <summary>Emits a warning captured by Quantum Console's Unity logging integration.</summary>
-        public static void Warning(string message) { Debug.LogWarning("[Geurts Game Forge] " + message); }
+        public static void Warning(string message) { Write(message, GameForgeLogSeverity.Warning); }
+        public static void Error(string message) { Write(message, GameForgeLogSeverity.Error); }
+        private static void Write(string message, GameForgeLogSeverity severity)
+        {
+            var registry = BrickHost.Current;
+            if (registry != null && registry.TryGet<IGameForgeLogSink>(out var sink)) { sink.Write(message, severity); return; }
+            if (severity == GameForgeLogSeverity.Warning) Debug.LogWarning("[Geurts Game Forge] " + message);
+            else if (severity == GameForgeLogSeverity.Error) Debug.LogError("[Geurts Game Forge] " + message);
+            else Debug.Log("[Geurts Game Forge] " + message);
+        }
     }
 }

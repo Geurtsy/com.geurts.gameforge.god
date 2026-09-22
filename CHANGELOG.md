@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 — 2026-09-22
+
+- Add the optional `IGameForgeLogSink` contract and route `GodLog` through it when Diagnostics is running, retaining Unity fallback when it is absent.
+- Configure Build Forge's installed Quantum Console for player-facing availability and retain input focus behavior across scene changes.
+
 ## 0.4.1 — 2026-09-17
 
 - Fix Build Forge failing while an untitled scene is open. Create the required scenes from packaged Unity templates so untitled scenes remain open and unsaved, with their contents and dirty state intact.
