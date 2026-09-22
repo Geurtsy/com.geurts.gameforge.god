@@ -1,0 +1,208 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using UnityEngine;
+
+namespace Geurts.GameForge.God
+{
+    public enum FORGE_AUDIENCE { PLAYER, DEVELOPER }
+    public enum FORGE_SEVERITY { INFO, WARNING, ERROR }
+    public enum FORGE_CHECK_STATUS { PASS, WARNING, FAIL, SKIPPED }
+    public enum FORGE_CHEAT_POLICY { FORBIDDEN, REQUIRED, PLAYER_CHOICE }
+
+    public interface IForgeNetworkContext
+    {
+        bool IsConnected { get; }
+        bool HasHostAuthority { get; }
+        int PingMilliseconds { get; }
+    }
+    [Serializable]
+    public sealed class ForgeGameplaySaveFlags { public string SessionId; public bool CheatsEnabled; }
+    public interface IForgeGameplaySession
+    {
+        bool Active { get; }
+        bool CheatsEnabled { get; }
+        bool TestingOverride { get; }
+        void Begin(string id, FORGE_CHEAT_POLICY policy, bool multiplayer = false, bool enableCheats = false);
+        void End();
+        void EnableCheats();
+        void RequireCheat();
+        bool TryEnter(string destination, bool noCheats, out string reason);
+        void CommitEntry(string destination, bool noCheats);
+        ForgeGameplaySaveFlags CaptureSave();
+        void Restore(ForgeGameplaySaveFlags flags, FORGE_CHEAT_POLICY policy, bool multiplayer = false);
+    }
+
+    /// <summary>Immutable log envelope. Context is retained as a reference without invoking Unity APIs on worker threads.</summary>
+    public sealed class ForgeLogMessage
+    {
+        public readonly DateTime TimestampUtc;
+        public readonly string Message, Details;
+        public readonly FORGE_AUDIENCE Audience;
+        public readonly FORGE_SEVERITY Severity;
+        public readonly string[] Topics;
+        public readonly UnityEngine.Object Context;
+        public readonly bool Response;
+        /// <summary>Creates a captured message; callers retain their own topic arrays.</summary>
+        public ForgeLogMessage(string message, FORGE_SEVERITY severity, FORGE_AUDIENCE audience,
+            string[] topics, string details = null, UnityEngine.Object context = null, bool response = false)
+        {
+            TimestampUtc = DateTime.UtcNow; Message = message ?? ""; Severity = severity; Audience = audience;
+            Topics = topics == null ? Array.Empty<string>() : (string[])topics.Clone(); Details = details ?? ""; Context = context; Response = response;
+        }
+    }
+
+    /// <summary>Optional capture-only service. Implementations must not emit the received message to Unity again.</summary>
+    public interface IForgeLogCapture { int ContractVersion { get; } void Capture(ForgeLogMessage message); }
+
+    /// <summary>The same logging entry point works with and without Diagnostics installed, enabled or initialized.</summary>
+    public static class ForgeLog
+    {
+        private static readonly object _gate = new object();
+        private static readonly HashSet<string> _topics = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static IForgeLogCapture _capture;
+        [ThreadStatic] private static bool _forwarding;
+        internal static bool Forwarding => _forwarding;
+        public static bool CaptureAvailable => Volatile.Read(ref _capture) != null;
+        public static string[] Topics { get { lock (_gate) return _topics.OrderBy(x => x).ToArray(); } }
+
+        /// <summary>Registers game-defined topics before their first use; repeated registrations share one identity.</summary>
+        public static void RegisterTopics(params string[] topics)
+        {
+            lock (_gate) foreach (var topic in topics ?? Array.Empty<string>())
+            {
+                if (string.IsNullOrWhiteSpace(topic) || topic.Length > 64 || topic.Any(char.IsControl))
+                    throw new ArgumentException("Topics must contain 1–64 readable characters.");
+                _topics.Add(topic.Trim());
+            }
+        }
+        /// <summary>Attaches one compatible provider and returns its exact ownership token.</summary>
+        public static IDisposable Attach(IForgeLogCapture capture)
+        {
+            if (capture == null || capture.ContractVersion != 1) throw new ArgumentException("Incompatible logging provider.");
+            lock (_gate)
+            {
+                if (_capture != null) throw new InvalidOperationException("A logging provider is already attached.");
+                Volatile.Write(ref _capture, capture);
+            }
+            return new ForgeRegistration(() => { lock (_gate) if (ReferenceEquals(_capture, capture)) Volatile.Write(ref _capture, null); });
+        }
+        /// <summary>Writes information through optional Diagnostics and exactly once to Unity.</summary>
+        public static void Info(string message, FORGE_AUDIENCE audience = FORGE_AUDIENCE.DEVELOPER, UnityEngine.Object context = null, params string[] topics) => Write(message, FORGE_SEVERITY.INFO, audience, context, null, topics);
+        /// <summary>Writes a warning through optional Diagnostics and exactly once to Unity.</summary>
+        public static void Warning(string message, FORGE_AUDIENCE audience = FORGE_AUDIENCE.DEVELOPER, UnityEngine.Object context = null, params string[] topics) => Write(message, FORGE_SEVERITY.WARNING, audience, context, null, topics);
+        /// <summary>Writes an error through optional Diagnostics and exactly once to Unity.</summary>
+        public static void Error(string message, FORGE_AUDIENCE audience = FORGE_AUDIENCE.DEVELOPER, UnityEngine.Object context = null, params string[] topics) => Write(message, FORGE_SEVERITY.ERROR, audience, context, null, topics);
+        /// <summary>Preserves the exception and Unity object context in both outputs.</summary>
+        public static void Exception(Exception error, UnityEngine.Object context = null, params string[] topics) => Write(error?.Message, FORGE_SEVERITY.ERROR, FORGE_AUDIENCE.DEVELOPER, context, error, topics);
+        private static void Write(string message, FORGE_SEVERITY severity, FORGE_AUDIENCE audience, UnityEngine.Object context, Exception exception, string[] topics)
+        {
+            var capture = Volatile.Read(ref _capture);
+            bool previous = _forwarding;
+            _forwarding = true;
+            try
+            {
+                if (!previous && capture != null)
+                {
+                    try { capture.Capture(new ForgeLogMessage(message, severity, audience, topics, exception?.ToString() ?? Environment.StackTrace, context)); }
+                    catch (Exception error) { Debug.LogWarning("Diagnostics capture failed; Unity output retained: " + error.Message); }
+                }
+                if (exception != null) Debug.LogException(exception, context);
+                else if (severity == FORGE_SEVERITY.ERROR) Debug.LogError(message, context);
+                else if (severity == FORGE_SEVERITY.WARNING) Debug.LogWarning(message, context);
+                else Debug.Log(message, context);
+            }
+            finally { _forwarding = previous; }
+        }
+        /// <summary>Used by supported external adapters; captured messages are not re-emitted to Unity.</summary>
+        public static void CaptureExternal(ForgeLogMessage message)
+        {
+            if (_forwarding || message == null) return;
+            _forwarding = true;
+            try { Volatile.Read(ref _capture)?.Capture(message); }
+            catch (Exception error) { Debug.LogWarning("Diagnostics external capture failed; original source output retained: " + error.Message); }
+            finally { _forwarding = false; }
+        }
+        /// <summary>Explicit response adapter for deferred command work. Capture audience at invocation; check cheat/authority again before any deferred mutation.</summary>
+        public static void CommandResponse(string message, FORGE_AUDIENCE invocationAudience)
+        {
+            CaptureExternal(new ForgeLogMessage(message, FORGE_SEVERITY.INFO, invocationAudience, new[] { "QuantumConsole" }, "Explicit command response", response: true));
+        }
+    }
+
+    /// <summary>Policy metadata consumed by the optional Diagnostics Quantum Console integration.</summary>
+    [AttributeUsage(AttributeTargets.Method | AttributeTargets.Property | AttributeTargets.Field)]
+    public sealed class ForgeCommandAttribute : Attribute
+    {
+        public FORGE_AUDIENCE Audience { get; }
+        public bool Cheat { get; set; }
+        /// <summary>Classifies a real Quantum Console command; unclassified execution is denied by Diagnostics.</summary>
+        public ForgeCommandAttribute(FORGE_AUDIENCE audience) { Audience = audience; }
+    }
+
+    public sealed class ForgeCheckResult
+    {
+        public string Id, Details, NextStep;
+        public FORGE_CHECK_STATUS Status;
+        /// <summary>Creates an actionable result from a system-owned check.</summary>
+        public ForgeCheckResult(string id, FORGE_CHECK_STATUS status, string details, string nextStep = "")
+        { Id = id; Status = status; Details = details; NextStep = nextStep; }
+    }
+    public sealed class ForgeHealthCheck
+    {
+        public string Owner, Id, Description;
+        public bool Deep, ChangesGameplay;
+        public Func<ForgeCheckResult> Run;
+    }
+    public sealed class ForgeInspection
+    {
+        public string Owner, Id, Label;
+        public FORGE_AUDIENCE Audience;
+        public Func<string> Read;
+    }
+    /// <summary>Shared discovery survives an optional Diagnostics provider restarting. Contributors own their lifetime tokens.</summary>
+    public static class ForgeDiagnostics
+    {
+        private static readonly List<ForgeHealthCheck> _checks = new List<ForgeHealthCheck>();
+        private static readonly List<ForgeInspection> _values = new List<ForgeInspection>();
+        private static object _commandPolicy;
+        public static bool CommandPolicyAvailable => Volatile.Read(ref _commandPolicy) != null;
+        /// <summary>Claims explicit command-policy ownership independently of logging capture. Dispose before the provider stops enforcing commands.</summary>
+        public static IDisposable RegisterCommandPolicy(object owner)
+        {
+            if (owner == null || Interlocked.CompareExchange(ref _commandPolicy, owner, null) != null) throw new InvalidOperationException("A command policy is already registered or null.");
+            return new ForgeRegistration(() => Interlocked.CompareExchange(ref _commandPolicy, null, owner));
+        }
+        public static IForgeNetworkContext Network { get; private set; }
+        public static IReadOnlyList<ForgeHealthCheck> Checks => _checks.ToArray();
+        public static IReadOnlyList<ForgeInspection> Values => _values.ToArray();
+        /// <summary>Registers a health check without running it. Call on the main thread and dispose when the owner stops.</summary>
+        public static IDisposable Register(ForgeHealthCheck check)
+        {
+            if (check == null || check.Run == null || string.IsNullOrWhiteSpace(check.Id) || _checks.Any(x => x.Owner == check.Owner && x.Id == check.Id)) throw new ArgumentException("Invalid or duplicate health check.");
+            _checks.Add(check); return new ForgeRegistration(() => _checks.Remove(check));
+        }
+        /// <summary>Registers a read-only value without polling until a consumer requests it.</summary>
+        public static IDisposable Register(ForgeInspection value)
+        {
+            if (value == null || value.Read == null || string.IsNullOrWhiteSpace(value.Id) || _values.Any(x => x.Owner == value.Owner && x.Id == value.Id)) throw new ArgumentException("Invalid or duplicate inspection value.");
+            _values.Add(value); return new ForgeRegistration(() => _values.Remove(value));
+        }
+        /// <summary>Connects the selected game networking integration, without installing a networking framework.</summary>
+        public static IDisposable RegisterNetwork(IForgeNetworkContext network)
+        {
+            if (network == null || Network != null) throw new InvalidOperationException("A network metrics/authority provider is already registered or null.");
+            Network = network; return new ForgeRegistration(() => { if (ReferenceEquals(Network, network)) Network = null; });
+        }
+    }
+    public sealed class ForgeRegistration : IDisposable
+    {
+        private Action _release;
+        /// <summary>Creates a single-use registration cleanup token.</summary>
+        public ForgeRegistration(Action release) { _release = release; }
+        /// <summary>Withdraws exactly this registration once.</summary>
+        public void Dispose() { Interlocked.Exchange(ref _release, null)?.Invoke(); }
+    }
+}

@@ -29,10 +29,14 @@ namespace Geurts.GameForge.God
         /// <summary>Publishes an event through God's shared contracts.</summary>
         public void Publish<T>(T message) { _registry.Publish(message); }
 
+        /// <summary>Releases an owned registration automatically when the brick stops.</summary>
+        public void Own(IDisposable registration) { if (registration == null) throw new ArgumentNullException(nameof(registration)); _cleanup.Add(registration.Dispose); }
+
         /// <summary>Releases registered capabilities and subscriptions.</summary>
         public void Dispose()
         {
-            for (int i = _cleanup.Count - 1; i >= 0; i--) _cleanup[i]();
+            for (int i = _cleanup.Count - 1; i >= 0; i--)
+                try { _cleanup[i](); } catch (Exception error) { GodLog.Warning("Owned registration cleanup failed for " + Owner + ": " + error.Message); }
             _cleanup.Clear();
         }
     }

@@ -1,0 +1,6 @@
+<linker>
+  <assembly fullname="Geurts.GameForge.God">
+    <type fullname="Geurts.GameForge.God.BrickHost" preserve="all" />
+    <type fullname="Geurts.GameForge.God.ForgeFallbackCommandGate" preserve="all" />
+  </assembly>
+</linker>

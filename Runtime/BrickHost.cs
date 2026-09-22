@@ -57,9 +57,9 @@ namespace Geurts.GameForge.God
 
         [Command("GeurtsGameForge.ListBricks", "Lists registered brick versions and lifecycle state. Developer only.")]
         [Preserve]
+        [ForgeCommand(FORGE_AUDIENCE.DEVELOPER)]
         private static string ListBricks()
         {
-            if (!Application.isEditor && !Debug.isDebugBuild) throw new InvalidOperationException("Developer command unavailable in release players.");
             return Current == null ? "Geurts Game Forge God has not started." : string.Join("\n", Current.Registrations.Select(item => item.Brick.DisplayName + " " + item.Brick.Version + " — " + item.Status));
         }
 
@@ -67,9 +67,9 @@ namespace Geurts.GameForge.God
         {
             public string Id => GodId;
             public string DisplayName => "Geurts Game Forge God";
-            public string Version => "0.4.2";
+            public string Version => "0.5.0";
             public string[] Dependencies => Array.Empty<string>();
-            public void Start(BrickContext context) { GodLog.Info("Geurts Game Forge God started."); }
+            public void Start(BrickContext context) { ForgeLog.RegisterTopics("GameForge"); GodHealthChecks.Register(context); GodLog.Info("Geurts Game Forge God started."); }
             public void Stop() { }
         }
     }
@@ -84,11 +84,9 @@ namespace Geurts.GameForge.God
         public static void Error(string message) { Write(message, GameForgeLogSeverity.Error); }
         private static void Write(string message, GameForgeLogSeverity severity)
         {
-            var registry = BrickHost.Current;
-            if (registry != null && registry.TryGet<IGameForgeLogSink>(out var sink)) { sink.Write(message, severity); return; }
-            if (severity == GameForgeLogSeverity.Warning) Debug.LogWarning("[Geurts Game Forge] " + message);
-            else if (severity == GameForgeLogSeverity.Error) Debug.LogError("[Geurts Game Forge] " + message);
-            else Debug.Log("[Geurts Game Forge] " + message);
+            if (severity == GameForgeLogSeverity.Warning) ForgeLog.Warning(message, FORGE_AUDIENCE.DEVELOPER, null, "GameForge");
+            else if (severity == GameForgeLogSeverity.Error) ForgeLog.Error(message, FORGE_AUDIENCE.DEVELOPER, null, "GameForge");
+            else ForgeLog.Info(message, FORGE_AUDIENCE.DEVELOPER, null, "GameForge");
         }
     }
 }

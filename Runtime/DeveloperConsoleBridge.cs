@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.God
 {
-    /// <summary>Developer-only Quantum Console lifecycle and explicit gameplay input focus coordination.</summary>
+    /// <summary>Persistent Quantum Console and explicit gameplay input focus coordination. Simulation time continues.</summary>
     [DefaultExecutionOrder(-10000)]
     public sealed class DeveloperConsoleBridge : MonoBehaviour
     {
@@ -25,18 +25,20 @@ namespace Geurts.GameForge.God
             _console = console;
             if (isActiveAndEnabled) OnEnable();
         }
-        private void Awake() { }
+        private void Awake() { if (_console) DontDestroyOnLoad(_console.transform.root.gameObject); }
         private void OnEnable()
         {
             if (!_console) return;
             _console.OnActivate += PauseInput;
             _console.OnDeactivate += ResumeInput;
+            Application.logMessageReceivedThreaded += CaptureFallback;
             SceneManager.sceneLoaded += SceneLoaded;
             if (_console.IsActive) PauseInput();
         }
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= SceneLoaded;
+            Application.logMessageReceivedThreaded -= CaptureFallback;
             if (_console) { _console.OnActivate -= PauseInput; _console.OnDeactivate -= ResumeInput; }
             ResumeInput();
         }
@@ -44,6 +46,11 @@ namespace Geurts.GameForge.God
         {
             // PlayerInput enables its action map before sceneLoaded. Keep focus across additive startup.
             if (_console && _console.IsActive) PauseInput();
+        }
+        private void CaptureFallback(string message, string details, LogType type)
+        {
+            // QC's public async sink is thread-safe. Diagnostics takes over display only while its capture is available.
+            if (!ForgeLog.CaptureAvailable) _console.LogToConsoleAsync(message + (type == LogType.Exception ? "\n" + details : ""), type);
         }
         private void PauseInput()
         {
