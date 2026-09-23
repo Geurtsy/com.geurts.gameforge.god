@@ -154,8 +154,8 @@ namespace Geurts.GameForge.God.Tests
             {
                 for (int frame = 0; frame < 60 && draws == 0; frame++) { window.Repaint(); yield return null; }
                 Assert.That(draws, Is.GreaterThan(0), "The installed documentation card must finish drawing before simulating a reload.");
-                // A pre-update window can restore the title while a new dependency style is absent.
-                foreach (string name in new[] { "_dependency", "_body", "_small", "_card", "_section", "_title" })
+                // A restored window can retain some styles while a newly introduced style is absent.
+                foreach (string name in new[] { "_dependency", "_body", "_small", "_card", "_section" })
                 {
                     var field = typeof(BrickManagerWindow).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
                     field.SetValue(window, null);

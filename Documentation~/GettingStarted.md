@@ -4,11 +4,13 @@ Import the licensed Odin Inspector and Quantum Console assets, install `com.geur
 
 God detects installed packages immediately. The catalogue belongs to the authoritative Geurts documentation snapshot and refreshes only on window opening or explicit Refresh. Only real released catalogue entries have Install actions. Unknown update state and local development sources are labelled explicitly.
 
+For an older installation, select **Refresh Catalogue** and then **Update All**. When upgrading from God 0.5.0, this updates Documentation before God; alternatively, update Documentation to 0.8.0 first and then update God individually. Commit-pinned installations discover new releases through the published catalogue. God 0.6.2 also includes verified required dependency upgrades in the same confirmation when an installed dependency is too old.
+
 When **Update** is disabled, read the **Update unavailable** notice on the brick card or hover over the button. It explains the current reason, such as Developer Mode protecting a local source, an embedded package, a failed check, no newer release, Play Mode or ongoing Unity work, and gives an applicable next step. **Update All** displays its own explanation when unavailable. Notices clear automatically when updates become available.
 
 ## Build Forge
 
-God **0.6.1** requires Documentation companion **0.8.0** and its project snapshot at **documentation 0.16.0 or later** for the full setup checklist. Select **Tools → Geurts Game Forge → Build Forge**, or **Build Forge** in Brick Manager. Opening the window checks status; setup starts only when you select a step. Setup requires Edit Mode and the installed licensed Odin Inspector and Quantum Console assets.
+God **0.6.2** requires Documentation companion **0.8.0** and its project snapshot at **documentation 0.16.0 or later** for the full setup checklist. Select **Tools → Geurts Game Forge → Build Forge**, or **Build Forge** in Brick Manager. Opening the window checks status; setup starts only when you select a step. Setup requires Edit Mode and the installed licensed Odin Inspector and Quantum Console assets.
 
 1. **Install .gitignore** installs the approved documentation template if the file is missing. An identical file is already complete. A different existing file is preserved and remains unticked for manual review.
 2. **Install Codex guide** lets you choose an existing folder, then confirms the exact `AGENTS.md` destination and documentation entry point before replacing that guide. Cancel leaves the guide unchanged. The selected folder is remembered for this project.

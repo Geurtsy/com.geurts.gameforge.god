@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2 — 2026-09-23
+
+- Replace the Brick Manager tagline with a centered, front-facing military-style furnace illustration. Keep the artwork in the Editor package with a transparent background and preserve its proportions as the window resizes.
+- Include verified required dependency upgrades in the same confirmation when an installed dependency is below the selected release's minimum version. Explain unavailable or unsafe dependency updates before changing packages.
+- Refresh the release catalogue and required package checks when a brick's Check for Updates action is selected, so an already-open window can discover newly published pinned releases.
+
 ## 0.6.1 — 2026-09-23
 
 - Track the four Build Forge setup steps directly in Brick Manager. Show verified readiness or the next incomplete step with a direct Build Forge action and Recheck.

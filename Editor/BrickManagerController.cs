@@ -73,6 +73,7 @@ namespace Geurts.GameForge.God.Editor
         public event Action Changed;
         /// <summary>User confirmation provider; defaults to the real editor dialog.</summary>
         public Func<string, string, string, string, bool> Confirm { get; set; } = EditorUtility.DisplayDialog;
+        internal Func<PackageInfo[]> InstalledPackagesForTests;
 
         /// <summary>Loads cached data and current registered Unity packages immediately.</summary>
         public BrickManagerController() { DeveloperModeSettings.instance.Initialize(PackageInfo.GetAllRegisteredPackages()); Catalogue.LoadLocal(); Catalogue.Changed += Rebuild; Rebuild(); }
@@ -167,12 +168,12 @@ namespace Geurts.GameForge.God.Editor
             try
             {
                 var chosen = selected.Where(item => updating ? UpdateDisabledReason(item) == null : item.IsInstallable).ToDictionary(item => item.Id);
-                AddDependencies(chosen);
+                string[] dependencyWarnings = AddDependencies(chosen);
                 var ordered = BrickInventory.Order(chosen.Values);
                 if (ordered.Count == 0) { Message = "No actionable packages. Check for updates first."; Changed?.Invoke(); return; }
                 string tools = ToolProblem();
                 if (tools != null) { Message = tools; Changed?.Invoke(); return; }
-                string warnings = string.Join("\n", ordered.Select(item => Compatibility(item)).Where(text => text.Length > 0));
+                string warnings = string.Join("\n", dependencyWarnings.Concat(ordered.Select(item => Compatibility(item, true, ordered))).Where(text => text.Length > 0));
                 string details = string.Join("\n", ordered.Select(item => item.Name + ": " + (item.Installed?.version ?? "not installed") + " → " + (item.AvailableVersion ?? item.Catalogue.version)));
                 var overwrites = ordered.Where(item => item.IsLocal).ToArray();
                 foreach (var entry in overwrites) LocalPackageOverwrite.ValidateTarget(entry.Installed.resolvedPath, entry.Id);
@@ -186,22 +187,66 @@ namespace Geurts.GameForge.God.Editor
             catch (Exception error) { Message = error.Message; Changed?.Invoke(); }
         }
 
-        private void AddDependencies(Dictionary<string, BrickEntry> selected)
+        private string[] AddDependencies(Dictionary<string, BrickEntry> selected) =>
+            AddDependencies(selected, Entries, InstalledPackagesForTests != null ? InstalledPackagesForTests() : PackageInfo.GetAllRegisteredPackages());
+
+        // Plan only verified dependency changes; the caller presents the complete group in its one confirmation.
+        internal static string[] AddDependencies(Dictionary<string, BrickEntry> selected, IEnumerable<BrickEntry> entries, IEnumerable<PackageInfo> installedPackages)
         {
-            for (int pass = 0; pass < Entries.Count; pass++)
+            var available = entries.ToArray();
+            var installed = installedPackages.ToDictionary(package => package.name);
+            var warnings = new List<string>();
+            for (int pass = 0; pass < available.Length; pass++)
             {
                 bool added = false;
                 foreach (var item in selected.Values.ToArray())
                     foreach (var dependency in item.Catalogue?.dependencies ?? Array.Empty<CatalogueDependency>())
                     {
-                        if (selected.ContainsKey(dependency.id) || PackageInfo.GetAllRegisteredPackages().Any(package => package.name == dependency.id)) continue;
-                        var candidate = Entries.FirstOrDefault(entry => entry.Id == dependency.id);
-                        if (candidate?.IsInstallable != true) throw new InvalidOperationException("Required package " + dependency.id + " has no installable release in this catalogue. Install its real source through Unity Package Manager first.");
-                        selected.Add(candidate.Id, candidate); added = true;
+                        bool hasMinimum = SemanticVersion.TryParse(dependency.minimumVersion, out var minimum);
+                        if (selected.TryGetValue(dependency.id, out var planned))
+                        {
+                            if (hasMinimum && (!SemanticVersion.TryParse(planned.AvailableVersion, out var plannedVersion) || plannedVersion.CompareTo(minimum) < 0))
+                                warnings.Add(DependencyWarning(dependency, "The selected target " + (planned.AvailableVersion ?? "version is unknown") + " does not satisfy this minimum."));
+                            else if (!hasMinimum && !string.IsNullOrEmpty(dependency.minimumVersion))
+                                warnings.Add(DependencyWarning(dependency, "The required version cannot be verified; the explicitly selected source is unchanged."));
+                            continue;
+                        }
+                        var candidate = available.FirstOrDefault(entry => entry.Id == dependency.id);
+                        if (!installed.TryGetValue(dependency.id, out var current))
+                        {
+                            if (candidate?.IsInstallable != true) throw new InvalidOperationException("Required package " + dependency.id + " has no installable release in this catalogue. Install its real source through Unity Package Manager first.");
+                            selected.Add(candidate.Id, candidate); added = true;
+                            continue;
+                        }
+                        if (string.IsNullOrEmpty(dependency.minimumVersion)) continue;
+                        if (!hasMinimum || !SemanticVersion.TryParse(current.version, out var currentVersion))
+                        {
+                            warnings.Add(DependencyWarning(dependency, "The installed or required version cannot be verified; its source is unchanged."));
+                            continue;
+                        }
+                        if (currentVersion.CompareTo(minimum) >= 0) continue;
+                        if ((current.source == PackageSource.Git || current.source == PackageSource.Registry) &&
+                            candidate != null && !candidate.IsLocal && candidate.CanUpdate &&
+                            SemanticVersion.TryParse(candidate.AvailableVersion, out var nextVersion) && nextVersion.CompareTo(minimum) >= 0)
+                        {
+                            selected.Add(candidate.Id, candidate); added = true;
+                            continue;
+                        }
+                        string reason = current.source == PackageSource.Local || current.source == PackageSource.Embedded
+                            ? "Its local or embedded source is preserved; changing that source requires an explicit package action."
+                            : current.source != PackageSource.Git && current.source != PackageSource.Registry
+                            ? "Its installed source cannot be updated automatically; choose its dependency update explicitly through Unity Package Manager."
+                            : "No verified actionable update meeting this minimum is available. Check for updates or use Unity Package Manager.";
+                        warnings.Add(DependencyWarning(dependency, "Installed " + current.version + ". " + reason));
                     }
-                if (!added) return;
+                if (!added) break;
             }
+            return warnings.Distinct().ToArray();
         }
+
+        private static string DependencyWarning(CatalogueDependency dependency, string reason) => dependency.id +
+            " requires at least " + dependency.minimumVersion + ". " + reason +
+            " Update this dependency first. Continuing can leave compilation errors; choose Cancel to resolve it before proceeding.";
 
         /// <summary>Requires confirmation naming both the package and its settings before removing either.</summary>
         public void Remove(BrickEntry entry)
@@ -264,6 +309,9 @@ namespace Geurts.GameForge.God.Editor
 
         /// <summary>Explains version concerns without treating compatibility alone as an automatic block.</summary>
         public static string Compatibility(BrickEntry entry, bool includeUpdateWarning = true)
+            => Compatibility(entry, includeUpdateWarning, null);
+
+        internal static string Compatibility(BrickEntry entry, bool includeUpdateWarning, IReadOnlyCollection<BrickEntry> plannedUpdates)
         {
             var warnings = new List<string>();
             if (includeUpdateWarning && entry.UpdateState == UPDATE_STATE.VERSION_WARNING) warnings.Add(entry.CheckMessage);
@@ -276,6 +324,9 @@ namespace Geurts.GameForge.God.Editor
             }
             foreach (var dependency in entry.Catalogue?.dependencies ?? Array.Empty<CatalogueDependency>())
             {
+                // The dependency planner already compares installed and queued versions for the confirmation.
+                // Standalone card messages still describe today's installed dependency below.
+                if (plannedUpdates != null) continue;
                 var installed = PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == dependency.id);
                 if (installed != null && SemanticVersion.TryParse(installed.version, out var version) && SemanticVersion.TryParse(dependency.minimumVersion, out var required) && version.CompareTo(required) < 0)
                     warnings.Add(dependency.id + " requires at least " + dependency.minimumVersion + "; installed " + installed.version + ". Unity must resolve this dependency before compilation can succeed.");

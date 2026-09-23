@@ -16,7 +16,8 @@ namespace Geurts.GameForge.God.Editor
     {
         private BrickManagerController _controller;
         private IDisposable _forgeStatusSubscription;
-        [NonSerialized] private GUIStyle _title, _body, _small, _card, _section, _dependency;
+        [NonSerialized] private GUIStyle _body, _small, _card, _section, _dependency;
+        [NonSerialized] private Texture2D _furnace;
         private readonly Dictionary<string, PropertyTree> _settingsTrees = new Dictionary<string, PropertyTree>();
         private readonly HashSet<string> _expanded = new HashSet<string>();
         private string _search = "";
@@ -28,6 +29,7 @@ namespace Geurts.GameForge.God.Editor
         internal Action<BrickEntry, string> UpdateNoticeDrawnForTests;
         internal Action<Rect, bool> DeveloperHeaderDrawnForTests;
         internal Action<string, string, bool, Rect> ForgeStatusDrawnForTests;
+        internal Action<Rect, Texture2D> FurnaceDrawnForTests;
         private static readonly Color _green = new Color(0.26f, 0.76f, 0.50f);
         private static readonly Color _blue = new Color(0.36f, 0.64f, 0.95f);
         private static readonly Color _accent = new Color(0.32f, 0.79f, 0.75f);
@@ -49,6 +51,7 @@ namespace Geurts.GameForge.God.Editor
             base.OnEnable();
             WindowPadding = Vector4.zero;
             UseScrollView = false;
+            _furnace = AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.geurts.gameforge.god/Editor/Art/ForgeFurnace.png");
             OnEndGUI += DrawDeveloperOutline;
             _controller = new BrickManagerController();
             InitializeDependencies();
@@ -138,7 +141,7 @@ namespace Geurts.GameForge.God.Editor
         {
             Styles();
             GUILayout.Label("GEURTS GAME FORGE GOD", _small);
-            GUILayout.Label("Your forge, in one place.", _title);
+            DrawFurnace();
             GUILayout.Label("Install, coordinate and maintain your game development bricks.", _body);
             GUILayout.Space(14);
             int installed = _controller.Entries.Count(item => item.Installed != null);
@@ -176,6 +179,17 @@ namespace Geurts.GameForge.God.Editor
             if (_controller.Entries.Count == 0) GUILayout.Label("No Geurts packages detected. Refresh the catalogue or install God through Unity Package Manager.", _body);
             GUILayout.Space(12);
             GUILayout.Label("Odin Inspector + Quantum Console · Required tools installed separately", _small);
+        }
+
+        private void DrawFurnace()
+        {
+            GUILayout.Space(6);
+            Rect row = GUILayoutUtility.GetRect(0, 144, GUILayout.ExpandWidth(true));
+            float size = Mathf.Min(row.width, row.height);
+            var imageRect = new Rect(row.center.x - size * .5f, row.y, size, size);
+            if (_furnace) GUI.DrawTexture(imageRect, _furnace, ScaleMode.ScaleToFit, true);
+            if (Event.current.type == EventType.Repaint) FurnaceDrawnForTests?.Invoke(imageRect, _furnace);
+            GUILayout.Space(6);
         }
 
         private void DrawToolbar()
@@ -233,7 +247,6 @@ namespace Geurts.GameForge.God.Editor
 
         internal void OpenForgeSetup() => Defer(BuildForgeSetup.ShowBuildForge);
         private async void CheckAll() { await _controller.Check(_controller.Entries); }
-        private async void CheckOne(BrickEntry entry) { await _controller.Check(new[] { entry }); }
 
         // Modal confirmations and package changes must run after Odin's current layout has finished.
         internal void Defer(Action action) { EditorApplication.delayCall += () => { if (this != null) action(); }; }
@@ -331,13 +344,14 @@ namespace Geurts.GameForge.God.Editor
                     {
                         if (entry.PackageState == PACKAGE_STATE.AVAILABLE)
                         {
-                            if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry check" : "Check Availability", GUILayout.Height(28))) Defer(() => CheckOne(entry));
+                            if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry check" : "Check Availability", GUILayout.Height(28))) Defer(RefreshOnOpen);
                             using (new EditorGUI.DisabledScope(!entry.IsInstallable || EditorApplication.isPlayingOrWillChangePlaymode))
                                 if (GUILayout.Button("Install", GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, false));
                         }
                         else if (entry.Installed != null)
                         {
-                            if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry update check" : "Check for Updates", GUILayout.Height(28))) Defer(() => CheckOne(entry));
+                            // Refresh release pins and dependency availability as well as the installed source.
+                            if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry update check" : "Check for Updates", GUILayout.Height(28))) Defer(RefreshOnOpen);
                             using (new EditorGUI.DisabledScope(updateDisabledReason != null))
                             {
                                 if (GUILayout.Button(new GUIContent("Update", updateDisabledReason ?? "Update this brick to the verified release."), GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, true));
@@ -458,8 +472,7 @@ namespace Geurts.GameForge.God.Editor
         private void Styles()
         {
             // Reloaded windows can retain older styles while newly introduced styles are absent.
-            if (_title != null && _body != null && _small != null && _card != null && _section != null && _dependency != null) return;
-            _title = new GUIStyle(EditorStyles.boldLabel) { fontSize = 26, wordWrap = true };
+            if (_body != null && _small != null && _card != null && _section != null && _dependency != null) return;
             _body = new GUIStyle(EditorStyles.wordWrappedLabel) { fontSize = 12, richText = false, padding = new RectOffset(0, 0, 2, 2) };
             _dependency = new GUIStyle(_body) { padding = new RectOffset(8, 8, 6, 6), normal = { textColor = Color.white } };
             _small = new GUIStyle(EditorStyles.miniLabel) { fontSize = 10, wordWrap = true, normal = { textColor = EditorGUIUtility.isProSkin ? new Color(.65f, .7f, .74f) : new Color(.3f, .35f, .4f) } };

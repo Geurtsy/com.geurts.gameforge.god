@@ -303,6 +303,145 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(catalogue, Is.False);
         }
 
+        /// <summary>A God-only update includes the checked provider upgrade and keeps provider-before-consumer ordering.</summary>
+        [Test] public void GodOnlyUpdateQueuesVerifiedInsufficientDependencyBeforeGod()
+        {
+            var god = GodUpdate();
+            var documentation = DocumentationUpdate();
+            var selected = new Dictionary<string, BrickEntry> { { god.Id, god } };
+            string[] warnings = BrickManagerController.AddDependencies(selected, new[] { god, documentation }, new[] { god.Installed, documentation.Installed });
+            var ordered = BrickInventory.Order(selected.Values);
+            Assert.That(warnings, Is.Empty);
+            Assert.That(ordered.Select(entry => entry.Id), Is.EqualTo(new[] { Id, BrickHost.GodId }));
+            Assert.That(selected[Id], Is.SameAs(documentation));
+            Assert.That(documentation.TargetSource, Is.EqualTo(Url + "#" + New));
+            Assert.That(documentation.Installed.version, Is.EqualTo("0.7.0"), "Planning must not alter installed package metadata.");
+            Assert.That(BrickManagerController.Compatibility(god, true, ordered), Does.Not.Contain("requires at least"));
+        }
+
+        /// <summary>Existing providers that already satisfy the consumer are not unnecessarily updated.</summary>
+        [TestCase("0.8.0")]
+        [TestCase("0.9.0")]
+        public void SufficientDependencyIsNotAddedToGodOnlyUpdate(string installedVersion)
+        {
+            var god = GodUpdate();
+            var documentation = DocumentationUpdate(installedVersion);
+            var selected = new Dictionary<string, BrickEntry> { { god.Id, god } };
+            Assert.That(BrickManagerController.AddDependencies(selected, new[] { god, documentation }, new[] { god.Installed, documentation.Installed }), Is.Empty);
+            Assert.That(selected.Keys, Is.EquivalentTo(new[] { god.Id }));
+        }
+
+        /// <summary>Dependency expansion never implicitly replaces local, embedded or unsupported installed sources.</summary>
+        [TestCase(PackageSource.Local)]
+        [TestCase(PackageSource.Embedded)]
+        [TestCase(PackageSource.Unknown)]
+        public void DependencySourceRequiringExplicitChoiceIsPreservedAndExplained(PackageSource source)
+        {
+            var god = GodUpdate();
+            var documentation = DocumentationUpdate(kind: source);
+            var selected = new Dictionary<string, BrickEntry> { { god.Id, god } };
+            string[] warnings = BrickManagerController.AddDependencies(selected, new[] { god, documentation }, new[] { god.Installed, documentation.Installed });
+            Assert.That(selected.Keys, Is.EquivalentTo(new[] { god.Id }));
+            Assert.That(warnings.Single(), Does.Contain(Id).And.Contain("Update this dependency first").And.Contain("compilation errors").And.Contain("Cancel"));
+            Assert.That(documentation.Installed.source, Is.EqualTo(source));
+        }
+
+        /// <summary>An unavailable or unchecked target remains an explicit compatibility decision rather than an automatic install.</summary>
+        [TestCase(UPDATE_STATE.UNKNOWN)]
+        [TestCase(UPDATE_STATE.FAILED)]
+        [TestCase(UPDATE_STATE.UP_TO_DATE)]
+        public void UnverifiedDependencyUpdateIsNotQueuedAndHasContinueCancelWarning(UPDATE_STATE state)
+        {
+            var god = GodUpdate();
+            var documentation = DocumentationUpdate();
+            documentation.UpdateState = state;
+            var selected = new Dictionary<string, BrickEntry> { { god.Id, god } };
+            string[] warnings = BrickManagerController.AddDependencies(selected, new[] { god, documentation }, new[] { god.Installed, documentation.Installed });
+            Assert.That(selected.ContainsKey(Id), Is.False);
+            Assert.That(warnings.Single(), Does.Contain("No verified actionable update").And.Contain("Continuing can leave compilation errors"));
+        }
+
+        /// <summary>A checked upgrade is insufficient when its actual target version still falls below the consumer's requirement.</summary>
+        [Test] public void TooOldDependencyTargetIsNotAutomaticallyQueued()
+        {
+            var god = GodUpdate();
+            var documentation = DocumentationUpdate();
+            documentation.AvailableVersion = "0.7.5";
+            var selected = new Dictionary<string, BrickEntry> { { god.Id, god } };
+            Assert.That(BrickManagerController.AddDependencies(selected, new[] { god, documentation }, new[] { god.Installed, documentation.Installed }).Single(),
+                Does.Contain("0.8.0").And.Contain("Update this dependency first"));
+            Assert.That(selected.ContainsKey(Id), Is.False);
+        }
+
+        /// <summary>An explicitly selected dependency source is retained, with a warning if its selected target is insufficient.</summary>
+        [Test] public void ExplicitlySelectedInsufficientDependencyIsPreservedAndWarned()
+        {
+            var god = GodUpdate();
+            var documentation = DocumentationUpdate();
+            documentation.AvailableVersion = "0.7.5";
+            documentation.TargetSource = Url + "#supported-legacy";
+            var selected = new Dictionary<string, BrickEntry> { { god.Id, god }, { documentation.Id, documentation } };
+            string[] warnings = BrickManagerController.AddDependencies(selected, new[] { god, documentation }, new[] { god.Installed, documentation.Installed });
+            Assert.That(selected[Id].TargetSource, Is.EqualTo(Url + "#supported-legacy"));
+            Assert.That(warnings.Single(), Does.Contain("selected target 0.7.5").And.Contain("compilation errors"));
+        }
+
+        /// <summary>Cancelling the combined dependency confirmation starts no request and preserves manifests and settings.</summary>
+        [Test] public void CancellingGodAndDependencyUpdatePreservesPackageFilesAndSettings()
+        {
+            var god = GodUpdate();
+            var documentation = DocumentationUpdate();
+            var controller = new BrickManagerController { InstalledPackagesForTests = () => new[] { god.Installed, documentation.Installed } };
+            controller.Entries.Clear(); controller.Entries.Add(god); controller.Entries.Add(documentation);
+            string[] paths = { Path.Combine(CatalogueService.ProjectRoot, "Packages/manifest.json"), Path.Combine(CatalogueService.ProjectRoot, "Packages/packages-lock.json"),
+                Path.Combine(CatalogueService.ProjectRoot, "ProjectSettings/GeurtsGameForge/" + BrickHost.GodId + ".json"),
+                Path.Combine(CatalogueService.ProjectRoot, "ProjectSettings/GeurtsGameForge/" + Id + ".json") };
+            var before = paths.Select(path => File.Exists(path) ? File.ReadAllBytes(path) : null).ToArray();
+            int confirmations = 0;
+            string confirmationText = null, acceptLabel = null, cancelLabel = null;
+            controller.Confirm = (title, message, accept, cancel) =>
+            {
+                confirmations++;
+                confirmationText = message; acceptLabel = accept; cancelLabel = cancel;
+                return false;
+            };
+            Assert.That(controller.Busy, Is.False);
+            controller.InstallOrUpdate(new[] { god }, true);
+            Assert.That(confirmations, Is.EqualTo(1), controller.Message);
+            Assert.That(confirmationText, Does.Contain("0.7.0 → 0.8.0").And.Contain("0.5.0 → 0.6.2"));
+            Assert.That(confirmationText.IndexOf(documentation.Name, StringComparison.Ordinal), Is.LessThan(confirmationText.IndexOf(god.Name, StringComparison.Ordinal)));
+            Assert.That(confirmationText, Does.Not.Contain("requires at least"), "The verified queued provider satisfies the consumer already.");
+            Assert.That(acceptLabel, Is.EqualTo("Update")); Assert.That(cancelLabel, Is.EqualTo("Cancel"));
+            Assert.That(PackageOperations.instance.Busy, Is.False);
+            Assert.That(PackageOperations.instance.Record.state, Is.EqualTo(OPERATION_STATE.CANCELLED));
+            Assert.That(PackageOperations.instance.Record.jobs, Is.Empty);
+            for (int index = 0; index < paths.Length; index++)
+                Assert.That(File.Exists(paths[index]) ? File.ReadAllBytes(paths[index]) : null, Is.EqualTo(before[index]), paths[index]);
+        }
+
+        private static BrickEntry DocumentationUpdate(string installedVersion = "0.7.0", PackageSource kind = PackageSource.Git)
+        {
+            var entry = Entry(installedVersion, Old, Url + "#" + Old);
+            entry.Installed = Package(installedVersion, Old, Url + "#" + Old, kind);
+            entry.Catalogue.version = entry.AvailableVersion = "0.8.0";
+            entry.Catalogue.source = entry.TargetSource = Url + "#" + New;
+            entry.TargetCommit = New; entry.UpdateState = UPDATE_STATE.AVAILABLE;
+            return entry;
+        }
+
+        private static BrickEntry GodUpdate()
+        {
+            const string source = "https://github.com/Geurtsy/GeurtsGameForge.git?path=/Packages/com.geurts.gameforge.god";
+            var installed = Package("0.5.0", Old, source + "#" + Old);
+            Set(installed, "m_Name", BrickHost.GodId); Set(installed, "m_DisplayName", "Geurts Game Forge God");
+            Set(installed, "m_PackageId", BrickHost.GodId + "@" + source + "#" + Old);
+            return new BrickEntry { Installed = installed, AvailableVersion = "0.6.2", TargetSource = source + "#" + New,
+                TargetCommit = New, UpdateState = UPDATE_STATE.AVAILABLE,
+                Catalogue = new CatalogueEntry { id = BrickHost.GodId, name = "Geurts Game Forge God", version = "0.6.2", released = true,
+                    sourceKind = "git", source = source + "#" + New,
+                    dependencies = new[] { new CatalogueDependency { id = Id, minimumVersion = "0.8.0" } } } };
+        }
+
         [TestCase("release branch", "\"release branch\"")]
         [TestCase("release\"name", "\"release\\\"name\"")]
         [TestCase("folder\\", "\"folder\\\\\"")]
