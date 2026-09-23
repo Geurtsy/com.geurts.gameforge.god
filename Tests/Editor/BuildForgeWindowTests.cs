@@ -15,7 +15,7 @@ namespace Geurts.GameForge.God.Tests
     {
         /// <summary>Opening the menu displays verified read-only ticks without running any installer or changing scene lists.</summary>
         [UnityTest]
-        public IEnumerator OpeningBuildForgeShowsFourStepsWithoutChangingProjectContent()
+        public IEnumerator OpeningBuildForgeShowsFiveStepsWithoutChangingProjectContent()
         {
             string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
             string[] paths = { Path.Combine(root, ".gitignore"), Path.Combine(root, "AGENTS.md"),
@@ -29,22 +29,25 @@ namespace Geurts.GameForge.God.Tests
             {
                 BuildForgeSetup.ShowBuildForge();
                 window = Resources.FindObjectsOfTypeAll<BuildForgeWindow>().Single();
-                for (int frame = 0; frame < 120 && window.rootVisualElement.Q<Toggle>("step-tick-3") == null; frame++) yield return null;
-                for (int index = 0; index < 4; index++)
+                for (int frame = 0; frame < 120 && window.rootVisualElement.Q<Toggle>("step-tick-4") == null; frame++) yield return null;
+                Assert.That(BuildForgeStatus.StepCount, Is.EqualTo(5));
+                for (int index = 0; index < BuildForgeStatus.StepCount; index++)
                 {
                     var tick = window.rootVisualElement.Q<Toggle>("step-tick-" + index);
                     Assert.That(tick, Is.Not.Null, "Every setup step needs a visible tick.");
                     Assert.That(tick.enabledSelf, Is.False, "Completion cannot be set by clicking a checkbox.");
-                    Assert.That(window.rootVisualElement.Q<Button>("step-action-" + index), Is.Not.Null);
+                    Assert.That(window.rootVisualElement.Q<Button>(index == BuildForgeStatus.GameDesignStep ? "import-game-design" : "step-action-" + index), Is.Not.Null);
                 }
                 Assert.That(window.rootVisualElement.Q<Button>("recheck-setup"), Is.Not.Null);
                 Assert.That(window.rootVisualElement.Q<Button>("next-step"), Is.Not.Null);
                 var import = window.rootVisualElement.Q<Button>("import-game-design");
                 Assert.That(import, Is.Not.Null);
+                Assert.That(window.rootVisualElement.Q<VisualElement>("setup-step-4").Contains(import), Is.True,
+                    "The Game Design import belongs inside its numbered setup card.");
                 Assert.That(import.text, Does.Contain("primary Game Design Document"));
                 Assert.That(import.tooltip, Does.Contain(import.enabledSelf ? ".md" : "Wait"));
                 Assert.That(window.rootVisualElement.Q<Button>("open-game-design"), Is.Not.Null);
-                Assert.That(window.rootVisualElement.Q<Label>("game-design-detail").text, Is.Not.Empty);
+                Assert.That(window.rootVisualElement.Q<Label>("step-detail-4").text, Is.Not.Empty);
                 yield return null;
                 for (int index = 0; index < paths.Length; index++)
                     Assert.That(File.Exists(paths[index]) ? File.ReadAllBytes(paths[index]) : null, Is.EqualTo(before[index]), paths[index]);
@@ -71,7 +74,7 @@ namespace Geurts.GameForge.God.Tests
                 BuildForgeStatus.WaitingReasonForTests = () => waiting;
                 BuildForgeWindow.ShowWindow();
                 window = Resources.FindObjectsOfTypeAll<BuildForgeWindow>().Single();
-                for (int frame = 0; frame < 120 && window.rootVisualElement.Q<Toggle>("step-tick-3") == null; frame++) yield return null;
+                for (int frame = 0; frame < 120 && window.rootVisualElement.Q<Toggle>("step-tick-4") == null; frame++) yield return null;
                 BuildForgeStatus.RequestRefresh();
                 BuildForgeStatus.Tick();
                 AssertStepPresentation(window, complete);

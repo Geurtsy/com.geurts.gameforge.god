@@ -24,8 +24,9 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Shares read-only setup verification between open Forge windows; no completion flag is persisted.</summary>
     internal static class BuildForgeStatus
     {
-        internal const int StepCount = 4;
-        private static readonly string[] _names = { ".gitignore", "Codex guide", "Project folders", "Bootstrap scenes" };
+        internal const int StepCount = 5;
+        internal const int GameDesignStep = 4;
+        private static readonly string[] _names = { ".gitignore", "Codex guide", "Project folders", "Bootstrap scenes", "Game Design Context" };
         private static Action _changed;
         private static bool _pending = true, _checked, _checking;
         private static string _waitingReason;
@@ -34,10 +35,12 @@ namespace Geurts.GameForge.God.Editor
         private static double _nextPoll;
         internal static Func<BuildForgeStepStatus[]> EvaluateForTests;
         internal static Func<string> WaitingReasonForTests;
+        internal static string ProjectRootForTests;
         internal static int ObserverCount { get; private set; }
         internal static int EvaluationCount { get; private set; }
         internal static BuildForgeStepStatus[] Steps { get; private set; } = EmptySteps();
-        internal static string ProjectRoot => Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+        internal static string ProjectRoot => ProjectRootForTests ?? Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+        internal static string PrimaryGameDesignPath { get; private set; }
         private static string GuidePreference => "GeurtsGameForge.BuildForge.CodexTarget." + Hash128.Compute(ProjectRoot);
         internal static string GuideTarget => EditorPrefs.GetString(GuidePreference, Path.Combine(ProjectRoot, "AGENTS.md"));
         internal static string WaitingReason => _waitingReason;
@@ -46,7 +49,7 @@ namespace Geurts.GameForge.God.Editor
         internal static int CompletedCount => Steps.Count(step => step.Complete);
         internal static int NextStep => Array.FindIndex(Steps, step => !step.Complete);
         internal static string ProgressText => _waitingReason != null ? "Setup verification paused" : !IsCurrent ? "Checking setup…" :
-            IsComplete ? "✓ Setup complete — 4 of 4 steps verified" : CompletedCount + " of 4 steps complete";
+            IsComplete ? "✓ Setup complete — " + StepCount + " of " + StepCount + " steps verified" : CompletedCount + " of " + StepCount + " steps complete";
 
         internal static void SetGuideTarget(string target)
         {
@@ -76,6 +79,7 @@ namespace Geurts.GameForge.God.Editor
         {
             _checked = false; _pending = true; _waitingReason = null;
             Steps = EmptySteps();
+            PrimaryGameDesignPath = null;
             _watchedPaths = Array.Empty<string>(); _fingerprint = null; _nextPoll = 0;
             EditorApplication.update += Tick;
             EditorApplication.projectChanged += RequestRefresh;
@@ -98,6 +102,7 @@ namespace Geurts.GameForge.God.Editor
             EditorSceneManager.sceneOpened -= SceneOpened;
             Undo.undoRedoPerformed -= RequestRefresh;
             _checked = false; _pending = true; _waitingReason = null;
+            PrimaryGameDesignPath = null;
             _watchedPaths = Array.Empty<string>(); _fingerprint = null;
         }
 
@@ -118,7 +123,8 @@ namespace Geurts.GameForge.God.Editor
 
             // Poll only exact file metadata and registered directory existence. No directory traversal,
             // scene loading or asset search occurs here unless an observed input actually changes.
-            if (!_pending && EditorApplication.timeSinceStartup >= _nextPoll && EvaluateForTests == null)
+            bool watchInputs = EvaluateForTests == null || ProjectRootForTests != null;
+            if (!_pending && EditorApplication.timeSinceStartup >= _nextPoll && watchInputs)
             {
                 _nextPoll = EditorApplication.timeSinceStartup + 2;
                 if (Fingerprint(_watchedPaths) != _fingerprint) _pending = true;
@@ -131,7 +137,7 @@ namespace Geurts.GameForge.God.Editor
                 if (result == null || result.Length != StepCount || result.Any(step => step == null))
                     throw new InvalidOperationException("Setup verification returned an incomplete result. Recheck the forge.");
                 Steps = result;
-                if (EvaluateForTests == null)
+                if (watchInputs)
                 {
                     _watchedPaths = WatchedPaths();
                     _fingerprint = Fingerprint(_watchedPaths);
@@ -171,8 +177,15 @@ namespace Geurts.GameForge.God.Editor
         {
             Check(0, (out string detail) => BuildForgeFiles.GitIgnoreComplete(ProjectRoot, out detail)),
             Check(1, (out string detail) => BuildForgeFiles.CodexGuideComplete(ProjectRoot, GuideTarget, out detail)),
-            Check(2, BuildForgeSetup.FoldersComplete), Check(3, BuildForgeSetup.ScenesComplete)
+            Check(2, BuildForgeSetup.FoldersComplete), Check(3, BuildForgeSetup.ScenesComplete), EvaluateGameDesign(ProjectRoot)
         };
+
+        internal static BuildForgeStepStatus EvaluateGameDesign(string root)
+        {
+            bool complete = BuildForgeGameDesign.TryGetPrimary(root, out string path, out string detail);
+            PrimaryGameDesignPath = path;
+            return new BuildForgeStepStatus(_names[GameDesignStep], complete, detail);
+        }
 
         private static BuildForgeStepStatus[] EmptySteps() => _names.Select(name => new BuildForgeStepStatus(name, false, "Waiting for verification…")).ToArray();
 
@@ -184,26 +197,50 @@ namespace Geurts.GameForge.God.Editor
                 Path.Combine(documentation, "GeurtsTechniques/GeurtsAgentTechnique.md"),
                 Path.Combine(documentation, "GeurtsTechniques/GeurtsGitIgnoreTechnique.md"),
                 Path.Combine(ProjectRoot, ForgeProjectLayout.DefinitionPath),
-                Path.Combine(ProjectRoot, BuildForgeSetup.BootScenePath), Path.Combine(ProjectRoot, BuildForgeSetup.DevelopmentScenePath) };
+                Path.Combine(ProjectRoot, BuildForgeSetup.BootScenePath), Path.Combine(ProjectRoot, BuildForgeSetup.DevelopmentScenePath),
+                Path.Combine(ProjectRoot, "Docs"), Path.Combine(ProjectRoot, "Docs/GameDesign"),
+                Path.Combine(ProjectRoot, BuildForgeGameDesign.ManifestPath) };
+            // Observe the bounded selected path parent-first: visibility and link changes can invalidate
+            // the source without changing its own metadata. Retain it while missing or unreadable.
+            if (!string.IsNullOrEmpty(PrimaryGameDesignPath))
+            {
+                string selected = ProjectRoot;
+                foreach (string segment in PrimaryGameDesignPath.Split('/'))
+                {
+                    selected = Path.Combine(selected, segment);
+                    paths.Add(selected);
+                }
+            }
             try { paths.AddRange(ForgeProjectLayout.Read(ProjectRoot, false).Select(path => Path.Combine(ProjectRoot, path))); }
             catch { /* The normal folder validator already explains an invalid or missing definition. */ }
-            return paths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            return paths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         }
 
         private static string Fingerprint(IEnumerable<string> paths)
         {
             var result = new StringBuilder();
+            var linkedParents = new List<string>();
             foreach (string path in paths)
             {
+                if (linkedParents.Any(parent => path.StartsWith(parent + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
+                {
+                    result.Append("linked-parent;");
+                    continue;
+                }
                 try
                 {
-                    if (Directory.Exists(path)) result.Append("directory:").Append((int)(File.GetAttributes(path) & FileAttributes.ReparsePoint)).Append(';');
-                    else if (File.Exists(path))
+                    FileAttributes attributes = File.GetAttributes(path);
+                    if ((attributes & FileAttributes.ReparsePoint) != 0)
+                    {
+                        result.Append("link:").Append((int)attributes).Append(';');
+                        linkedParents.Add(path);
+                    }
+                    else if ((attributes & FileAttributes.Directory) != 0) result.Append("directory:").Append((int)attributes).Append(';');
+                    else
                     {
                         var file = new FileInfo(path);
                         result.Append(file.Length).Append(':').Append(file.LastWriteTimeUtc.Ticks).Append(':').Append((int)file.Attributes).Append(';');
                     }
-                    else result.Append("missing;");
                 }
                 catch (Exception error) { result.Append(error.GetType().Name).Append(';'); }
             }

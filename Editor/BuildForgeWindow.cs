@@ -11,10 +11,10 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Explicit project setup with independently verified, repeatable steps.</summary>
     public sealed class BuildForgeWindow : EditorWindow
     {
-        private readonly VisualElement[] _cards = new VisualElement[4];
-        private readonly Toggle[] _ticks = new Toggle[4];
-        private readonly Label[] _details = new Label[4];
-        private readonly Button[] _actions = new Button[4];
+        private readonly VisualElement[] _cards = new VisualElement[BuildForgeStatus.StepCount];
+        private readonly Toggle[] _ticks = new Toggle[BuildForgeStatus.StepCount];
+        private readonly Label[] _details = new Label[BuildForgeStatus.StepCount];
+        private readonly Button[] _actions = new Button[BuildForgeStatus.StepCount];
         private bool _running;
         private IDisposable _statusSubscription;
         private Label _progress;
@@ -26,11 +26,6 @@ namespace Geurts.GameForge.God.Editor
         private Button _documentation;
         private Button _importGameDesign;
         private Button _openGameDesign;
-        private Label _gameDesignDetail;
-        private string _primaryGameDesign;
-        private bool _primaryGameDesignAvailable;
-        private string _gameDesignFingerprint;
-        private double _nextGameDesignCheck;
         private static string ProjectRoot => BuildForgeStatus.ProjectRoot;
         private bool Busy => _running || BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ||
             BuildForgeIntegration.IsBusy || PackageOperations.instance.Busy || EditorApplication.isPlayingOrWillChangePlaymode ||
@@ -59,11 +54,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         private void OnFocus() => RequestRefresh();
-        private void RequestRefresh()
-        {
-            BuildForgeStatus.RequestRefresh();
-            RefreshGameDesign();
-        }
+        private void RequestRefresh() => BuildForgeStatus.RequestRefresh();
 
         /// <summary>Builds the setup checklist. Status checks never run from a repaint.</summary>
         public void CreateGUI()
@@ -85,8 +76,8 @@ namespace Geurts.GameForge.God.Editor
             _progress.style.marginTop = 14; _progress.style.marginBottom = 8;
             _progress.style.unityFontStyleAndWeight = FontStyle.Bold;
             scroll.Add(_progress);
-            string[] titles = { "Install .gitignore", "Install Codex guide", "Create project folders", "Set up bootstrap scenes" };
-            string[] buttons = { "Install .gitignore", "Choose folder and install", "Create folders", "Set up bootstrap" };
+            string[] titles = { "Install .gitignore", "Install Codex guide", "Create project folders", "Set up bootstrap scenes", "Game Design Context" };
+            string[] buttons = { "Install .gitignore", "Choose folder and install", "Create folders", "Set up bootstrap", "Import primary Game Design Document" };
             for (int index = 0; index < titles.Length; index++)
             {
                 int step = index;
@@ -103,6 +94,8 @@ namespace Geurts.GameForge.God.Editor
                 _ticks[index].SetEnabled(false);
                 _ticks[index].style.unityFontStyleAndWeight = FontStyle.Bold;
                 card.Add(_ticks[index]);
+                if (index == BuildForgeStatus.GameDesignStep)
+                    card.Add(Wrapped("Import a Markdown (.md) document as the primary source of context about your game. GeurtsGameForgeDocumentation points to it through the project design manifest and remains the source of technical design guidance."));
                 _details[index] = Wrapped("Waiting for verification…");
                 _details[index].name = "step-detail-" + index;
                 _details[index].style.marginTop = 5; _details[index].style.marginBottom = 7;
@@ -111,6 +104,16 @@ namespace Geurts.GameForge.God.Editor
                 _actions[index].style.alignSelf = Align.FlexStart;
                 _actions[index].style.minHeight = 25;
                 card.Add(_actions[index]);
+                if (index == BuildForgeStatus.GameDesignStep)
+                {
+                    _importGameDesign = _actions[index];
+                    _importGameDesign.name = "import-game-design";
+                    _openGameDesign = new Button(OpenGameDesign) { text = "Open primary document", name = "open-game-design" };
+                    _openGameDesign.style.alignSelf = Align.FlexStart;
+                    _openGameDesign.style.minHeight = 25;
+                    card.Add(_openGameDesign);
+                    card.Add(Wrapped("Import another document to change the primary selection. Previously imported documents are preserved."));
+                }
                 scroll.Add(card);
             }
             _busyNotice = new HelpBox("Exit Play Mode, resolve script errors or missing required tools, and wait for imports, compilation or package operations to finish before setup.", HelpBoxMessageType.Info);
@@ -123,25 +126,6 @@ namespace Geurts.GameForge.God.Editor
             _next.style.flexGrow = 1; _next.style.height = 32;
             _refresh = new Button(RequestRefresh) { text = "Recheck", name = "recheck-setup" };
             controls.Add(_next); controls.Add(_refresh); scroll.Add(controls);
-            var gameDesign = new VisualElement { name = "game-design-context" };
-            gameDesign.style.marginTop = 18;
-            var gameDesignTitle = new Label("Game design context");
-            gameDesignTitle.style.fontSize = 18;
-            gameDesignTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
-            gameDesign.Add(gameDesignTitle);
-            gameDesign.Add(Wrapped("Import a Markdown (.md) document as the primary source of context about your game. GeurtsGameForgeDocumentation points to it through the project design manifest and remains the source of technical design guidance."));
-            _gameDesignDetail = Wrapped("Checking the primary game design document…");
-            _gameDesignDetail.name = "game-design-detail";
-            _gameDesignDetail.style.marginTop = 6;
-            _gameDesignDetail.style.marginBottom = 6;
-            gameDesign.Add(_gameDesignDetail);
-            _importGameDesign = new Button(ImportGameDesign) { text = "Import primary Game Design Document", name = "import-game-design" };
-            _importGameDesign.tooltip = "Choose a .md file. Build Forge copies it into Docs/GameDesign and records it as the primary game context. Existing documents are preserved.";
-            _openGameDesign = new Button(OpenGameDesign) { text = "Open primary document", name = "open-game-design" };
-            gameDesign.Add(_importGameDesign);
-            gameDesign.Add(_openGameDesign);
-            gameDesign.Add(Wrapped("Importing another document changes the primary selection. Game design context is optional for the four setup checks above."));
-            scroll.Add(gameDesign);
             var extras = new Foldout { text = "Other setup tools", value = false };
             extras.style.marginTop = 12;
             extras.Add(Wrapped("Bootstrap setup includes Quantum Console. For another scene, use the separate console action below."));
@@ -164,11 +148,6 @@ namespace Geurts.GameForge.God.Editor
         {
             if (_progress == null) return;
             UpdateControls();
-            if (!Busy && EditorApplication.timeSinceStartup >= _nextGameDesignCheck)
-            {
-                _nextGameDesignCheck = EditorApplication.timeSinceStartup + 2;
-                if (GameDesignFingerprint() != _gameDesignFingerprint) RefreshGameDesign();
-            }
         }
 
         private void ApplyStatus()
@@ -195,52 +174,22 @@ namespace Geurts.GameForge.God.Editor
         {
             bool busy = Busy;
             for (int index = 0; index < _actions.Length; index++)
-                _actions[index]?.SetEnabled(!busy && (index == 1 || !BuildForgeStatus.IsCurrent || !BuildForgeStatus.Steps[index].Complete));
+                _actions[index]?.SetEnabled(!busy && (index == 1 || index == BuildForgeStatus.GameDesignStep || !BuildForgeStatus.IsCurrent || !BuildForgeStatus.Steps[index].Complete));
             int next = BuildForgeStatus.NextStep;
             _next.SetEnabled(!busy && next >= 0 && BuildForgeStatus.IsCurrent);
             _next.text = _running ? "Setting up…" : !BuildForgeStatus.IsCurrent ? "Checking setup…" : next < 0 ? "Setup complete" : "Run step " + (next + 1);
             _refresh.SetEnabled(!busy);
             _console.SetEnabled(!busy);
             _documentation.SetEnabled(!busy);
-            _importGameDesign.SetEnabled(!busy);
             _importGameDesign.tooltip = busy
                 ? "Wait for setup, imports, compilation, builds and package operations to finish, and exit Play Mode."
                 : "Choose a .md file. Build Forge copies it into Docs/GameDesign and records it as the primary game context. Existing documents are preserved.";
-            _openGameDesign.SetEnabled(!busy && _primaryGameDesignAvailable);
-            _openGameDesign.tooltip = busy ? _importGameDesign.tooltip : !_primaryGameDesignAvailable
+            bool primaryAvailable = BuildForgeStatus.IsCurrent && BuildForgeStatus.Steps[BuildForgeStatus.GameDesignStep].Complete;
+            _openGameDesign.SetEnabled(!busy && primaryAvailable);
+            _openGameDesign.tooltip = busy ? _importGameDesign.tooltip : !primaryAvailable
                 ? "Import a Markdown document, or restore the missing primary document, before opening it."
-                : "Open " + _primaryGameDesign;
+                : "Open " + BuildForgeStatus.PrimaryGameDesignPath;
             _busyNotice.style.display = busy && !_running ? DisplayStyle.Flex : DisplayStyle.None;
-        }
-
-        private void RefreshGameDesign()
-        {
-            if (_gameDesignDetail == null) return;
-            bool available = BuildForgeGameDesign.TryGetPrimary(ProjectRoot, out string path, out string detail);
-            _primaryGameDesign = path;
-            _primaryGameDesignAvailable = available;
-            _gameDesignDetail.text = detail;
-            _gameDesignFingerprint = GameDesignFingerprint();
-            _nextGameDesignCheck = EditorApplication.timeSinceStartup + 2;
-        }
-
-        // Watch the exact routing file and selected source, never scan the design directory on repaint.
-        private string GameDesignFingerprint()
-        {
-            try
-            {
-                string fingerprint = FileFingerprint(ForgeProjectLayout.SafePath(ProjectRoot, BuildForgeGameDesign.ManifestPath));
-                if (!string.IsNullOrEmpty(_primaryGameDesign))
-                    fingerprint += "|" + FileFingerprint(ForgeProjectLayout.SafePath(ProjectRoot, _primaryGameDesign));
-                return fingerprint;
-            }
-            catch (Exception error) { return error.GetType().Name + ":" + error.Message; }
-        }
-
-        private static string FileFingerprint(string path)
-        {
-            var file = new FileInfo(path);
-            return file.Exists ? file.Length + ":" + file.LastWriteTimeUtc.Ticks : "missing";
         }
 
         private void ImportGameDesign()
@@ -273,9 +222,13 @@ namespace Geurts.GameForge.God.Editor
         private void OpenGameDesign()
         {
             if (Busy) return;
-            RefreshGameDesign();
-            if (!_primaryGameDesignAvailable) { ShowResult(_gameDesignDetail.text, true); return; }
-            EditorUtility.OpenWithDefaultApp(ForgeProjectLayout.SafePath(ProjectRoot, _primaryGameDesign));
+            if (!BuildForgeGameDesign.TryGetPrimary(ProjectRoot, out string path, out string detail))
+            {
+                RequestRefresh();
+                ShowResult(detail, true);
+                return;
+            }
+            EditorUtility.OpenWithDefaultApp(ForgeProjectLayout.SafePath(ProjectRoot, path));
         }
 
         private void RunNext()
@@ -287,6 +240,7 @@ namespace Geurts.GameForge.God.Editor
         private async void RunStep(int step)
         {
             if (Busy) return;
+            if (step == BuildForgeStatus.GameDesignStep) { ImportGameDesign(); return; }
             _running = true;
             UpdateControls();
             try

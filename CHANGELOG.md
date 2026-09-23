@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 — 2026-09-23
+
+- Make Game Design Context the fifth Build Forge step, with import and open actions inside its verified checklist card.
+- Require a valid primary Game Design Document for setup completion and Brick Manager's Forge ready state.
+- Share document status across both windows and recheck the exact manifest, selected file and its parent folders when they change, including deletion, restoration, invalid text and hidden-file repairs.
+
 ## 0.7.0 — 2026-09-23
 
 - Add a Markdown Game Design Document import to Build Forge, with a visible primary-document status and an action to open it.

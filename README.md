@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.7.0 · **Unity:** 6000.3 LTS
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.7.1 · **Unity:** 6000.3 LTS
 
 God provides Build Forge project setup, the Brick Manager, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. This is its standalone Unity package repository. The package lives at the repository root.
 
@@ -10,7 +10,7 @@ Import your licensed **Odin Inspector** and **Quantum Console** assets first. In
 
 ```text
 https://github.com/Geurtsy/com.geurts.gameforge.documentation.git
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.7.0
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.7.1
 ```
 
 Documentation must resolve to **0.8.1 or newer**. Git must be available to Unity and authenticated for these private repositories. The version tag selects this exact release; use `#main` instead to follow the main branch when checking for updates. No `?path=` argument is required.

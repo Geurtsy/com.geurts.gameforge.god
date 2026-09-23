@@ -99,7 +99,9 @@ namespace Geurts.GameForge.God.Editor
                     detail = "No primary Game Design Document is configured. Import a Markdown (.md) document.";
                     return false;
                 }
-                var section = ReadSection(root, ReadText(File.ReadAllBytes(manifestPath), "The Game Design manifest").Text);
+                // Expose only a structurally valid, safe relative reference before checking file state.
+                // Status observers must keep watching a hidden, linked or missing source for later repair.
+                var section = ReadSection(root, ReadText(File.ReadAllBytes(manifestPath), "The Game Design manifest").Text, false);
                 relativePath = section.Path;
                 if (relativePath == null)
                 {
@@ -149,9 +151,7 @@ namespace Geurts.GameForge.God.Editor
 
         private static string ValidateDocumentPath(string root, string relative)
         {
-            if (relative == null || !relative.StartsWith(DesignFolder + "/", StringComparison.Ordinal) || relative.IndexOf('`') >= 0 || relative.Any(char.IsControl))
-                throw new InvalidOperationException("The primary document must use an unambiguous project-relative Markdown path inside Docs/GameDesign/.");
-            ValidateFileName(Path.GetFileName(relative));
+            ValidateDocumentReference(relative);
             string path = ForgeProjectLayout.SafePath(root, relative);
             string current = root;
             foreach (string part in relative.Split('/'))
@@ -160,6 +160,19 @@ namespace Geurts.GameForge.God.Editor
                 CheckVisible(current);
             }
             return path;
+        }
+
+        // This lexical check is deliberately independent of disk state. Full containment, link and
+        // visibility checks still run in ValidateDocumentPath before reading or importing a document.
+        private static void ValidateDocumentReference(string relative)
+        {
+            if (relative == null || !relative.StartsWith(DesignFolder + "/", StringComparison.Ordinal) ||
+                relative.Contains('\\') || relative.IndexOf('`') >= 0 || relative.Any(char.IsControl) ||
+                relative.Split('/').Any(part => string.IsNullOrWhiteSpace(part) || part == "." || part == ".." ||
+                    part.EndsWith(".", StringComparison.Ordinal) || part.EndsWith(" ", StringComparison.Ordinal) ||
+                    part.IndexOfAny(new[] { ':', '*', '?', '"', '<', '>', '|', '\0' }) >= 0))
+                throw new InvalidOperationException("The primary document must use an unambiguous project-relative Markdown path inside Docs/GameDesign/.");
+            ValidateFileName(Path.GetFileName(relative));
         }
 
         private static void ValidateFileName(string name)
@@ -254,7 +267,7 @@ namespace Geurts.GameForge.God.Editor
             internal string Path;
         }
 
-        private static Section ReadSection(string root, string text)
+        private static Section ReadSection(string root, string text, bool checkDocument = true)
         {
             var index = FindBlock(text, "GEURTS-GDD-MANIFEST", IndexBegin, IndexEnd);
             var primary = FindBlock(text, "GEURTS-GDD-PRIMARY", PrimaryBegin, PrimaryEnd);
@@ -270,10 +283,11 @@ namespace Geurts.GameForge.God.Editor
             var match = Regex.Match(block, @"(?:\A|\r\n|\n|\r)\*\*Primary document:\*\* `([^`\r\n]+)`(?=\r\n|\n|\r|\z)");
             if (!match.Success) throw new InvalidOperationException("The primary Game Design section has no valid primary-document path.");
             primary.Path = match.Groups[1].Value;
-            ValidateDocumentPath(root, primary.Path);
+            ValidateDocumentReference(primary.Path);
             if (NormalizeNewlines(block) != RenderPrimary(primary.Path, "\n") ||
                 text.Remove(primary.Start, primary.Length).Contains(PrimaryLabel))
                 throw new InvalidOperationException("The primary Game Design section is modified or ambiguous. Preserve manual notes outside its markers and resolve the section before importing.");
+            if (checkDocument) ValidateDocumentPath(root, primary.Path);
             return primary;
         }
 

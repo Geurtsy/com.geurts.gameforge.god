@@ -221,13 +221,13 @@ namespace Geurts.GameForge.God.Editor
             string heading = ready ? "✓ Forge ready" : current ? "Forge setup needs attention" :
                 BuildForgeStatus.WaitingReason != null ? "Forge verification paused" : "Checking forge setup…";
             string detail;
-            if (!current) detail = BuildForgeStatus.WaitingReason ?? "Checking your ignore rules, Codex guide, project folders and bootstrap scenes.";
-            else if (ready) detail = "All four setup steps are verified. Your forge is ready to use.";
+            if (!current) detail = BuildForgeStatus.WaitingReason ?? "Checking your ignore rules, Codex guide, project folders, bootstrap scenes and game design context.";
+            else if (ready) detail = "All " + BuildForgeStatus.StepCount + " setup steps are verified. Your forge is ready to use.";
             else
             {
                 int next = BuildForgeStatus.NextStep;
                 var step = BuildForgeStatus.Steps[next];
-                detail = BuildForgeStatus.CompletedCount + " of 4 steps complete. Next: " + step.Name + ".\n" + step.Detail +
+                detail = BuildForgeStatus.CompletedCount + " of " + BuildForgeStatus.StepCount + " steps complete. Next: " + step.Name + ".\n" + step.Detail +
                     "\nOpen Build Forge to complete the highlighted setup steps.";
             }
             using (var card = new EditorGUILayout.VerticalScope(_card))
