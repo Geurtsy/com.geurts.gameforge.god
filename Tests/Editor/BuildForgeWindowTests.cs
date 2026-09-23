@@ -118,7 +118,7 @@ namespace Geurts.GameForge.God.Tests
 
         private static void AssertStepPresentation(BuildForgeWindow window, bool[] complete)
         {
-            Color verified = EditorGUIUtility.isProSkin ? new Color(.26f, .76f, .50f) : new Color(.13f, .48f, .28f);
+            Color verified = ForgeEditorTheme.Green;
             for (int index = 0; index < complete.Length; index++)
             {
                 var card = window.rootVisualElement.Q<VisualElement>("setup-step-" + index);
@@ -127,7 +127,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(tick, Is.Not.Null, "Setup tick " + index);
                 Assert.That(tick.value, Is.EqualTo(complete[index]), "Tick for step " + index);
                 Assert.That(card.ClassListContains("setup-step-complete"), Is.EqualTo(complete[index]), "Completion styling for step " + index);
-                Color expected = complete[index] ? verified : Color.clear;
+                Color expected = complete[index] ? verified : ForgeEditorTheme.Border;
                 Assert.That(new[] { card.style.borderTopColor.value, card.style.borderRightColor.value,
                     card.style.borderBottomColor.value, card.style.borderLeftColor.value }, Is.All.EqualTo(expected), "Border colors for step " + index);
                 Assert.That(new[] { card.style.borderTopWidth.value, card.style.borderRightWidth.value,

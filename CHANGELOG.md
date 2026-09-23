@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — 2026-09-23
+
+- Add the mandatory shared dark sci-fi Editor theme with green accents to Game Forge God, Build Forge and Forge-owned inspectors, retaining semantic warnings/errors and the red Developer Mode outline.
+- Expose `ForgeEditorTheme` and `ForgeThemedEditor` from `Geurts.GameForge.God.Editor` for dependent bricks: cached IMGUI/Odin styles and drawing scopes, scoped UI Toolkit USS, and an Odin inspector base that preserves normal authoring behavior.
+- Generate the independent Documentation companion's namespaced theme and stylesheet from God's canonical source, with a parity check; the companion gains no God dependency.
+- Include the God-first installation, optional Documentation integration, interface rename and furnace activity animation from the 0.8.0 candidate below. Preserve real status, disabled-action explanations, confirmation boundaries and scene work.
+
 ## 0.8.0 — Unreleased
 
 - Install God before Documentation: remove the mandatory package and assembly dependency, and keep the dashboard usable without a local documentation snapshot.

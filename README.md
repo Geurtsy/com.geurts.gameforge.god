@@ -1,14 +1,14 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.8.0 (unreleased) · **Unity:** 6000.3 LTS
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.9.0 · **Unity:** 6000.3 LTS
 
-God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. This is its standalone Unity package repository. The package lives at the repository root.
+God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
 ## Installation
 
-Import your licensed **Odin Inspector** and **Quantum Console** assets first. God 0.8.0 installs without the Documentation companion or a documentation snapshot. For this unreleased checkout, use **Window → Package Manager → + → Install package from disk** and select its root `package.json`.
+Import your licensed **Odin Inspector** and **Quantum Console** assets first. God 0.9.0 installs without the Documentation companion or a documentation snapshot. In **Window → Package Manager → + → Install package from git URL**, use the standalone source below.
 
-After publication, the standalone Git installation uses:
+The standalone Git installation uses:
 
 ```text
 https://github.com/Geurtsy/com.geurts.gameforge.god.git#main
@@ -27,6 +27,8 @@ Older Brick Manager versions restrict catalogue updates to the same repository a
 ## Development
 
 Clone this repository, then use **Install package from disk** and select its root `package.json`. Keep the consuming Unity project separate. The package includes its Editor tests; the existing integration project, validation runners and historical evidence remain in [GeurtsGameForge](https://github.com/Geurtsy/GeurtsGameForge).
+
+God 0.9.0 introduces two public Editor APIs in `Geurts.GameForge.God.Editor`: `ForgeEditorTheme` supplies shared colors, cached IMGUI/Odin styles, temporary drawing scopes and `ApplyToolkit(root)` for the shared USS; `ForgeThemedEditor` is the reusable Odin inspector base that preserves its property tree and serialized authoring behavior. Dependent bricks reuse these APIs instead of copying themes. See [Shared Editor theme](Documentation~/GettingStarted.md#shared-editor-theme) for ownership and lifecycle details. Runtime and game-authored UI are outside this Editor-only standard.
 
 Read the consuming project's `GeurtsGameForgeDocumentation/AI_READ_FIRST.md` and its manifest-selected techniques before changing God. Every released update must advance the package version and changelog. [Authoritative guidance and the release catalogue](https://github.com/Geurtsy/GeurtsGameForge_Documentation) are maintained separately.
 

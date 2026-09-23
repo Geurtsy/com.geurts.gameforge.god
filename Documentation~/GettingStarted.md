@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God **0.8.0 (unreleased)** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then install this checkout through Unity Package Manager's **Install package from disk**, selecting the root `package.json`. After publication the Git source is `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main`; no `?path=` argument is needed. Open **Tools → Geurts Game Forge → Game Forge God**.
+God **0.9.0** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main`; no `?path=` argument is needed. For source development, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 ## Install and maintain documentation
 
@@ -11,6 +11,20 @@ God **0.8.0 (unreleased)** installs without Documentation. Import the licensed O
 Companion **0.9.0** adds the direct content controls and status used by God. With an older companion, the dashboard explains the missing support and offers **Open Documentation**; update the package when its release is available. The companion remains usable independently of God. Cancelling a content-update confirmation leaves the content unchanged. Project game-design files remain outside that update.
 
 The furnace has an outline and plays a smoke-puff and bounce loop while catalogue checks, package operations, documentation work or setup are active. It rests while idle. The package includes the GIF and matching frames for Unity playback.
+
+## Shared Editor theme
+
+God 0.9.0 introduces the shared dark sci-fi theme with green accents for all Forge-owned Editor windows, setup pages, settings and inspectors. Documentation 0.19.0's manifest-selected **Editor UI Theme Technique 1.0.0** makes this a strict standard for existing and future bricks. Warnings remain yellow, errors remain red, and Developer Mode retains its fixed warning and red outline. Disabled actions retain their actual reason and next step. Runtime, player-facing game UI and Unity's global skin are outside this Editor-only theme.
+
+Both public APIs are in namespace and Editor assembly `Geurts.GameForge.God.Editor`; dependent brick Editor assemblies reference that assembly and require God 0.9.0 or newer. Do not reference it from runtime assemblies.
+
+- **`ForgeEditorTheme`** owns the shared palette and cached IMGUI/Odin styles. Create and cache one instance inside an active IMGUI draw context for the owning window, use its instance `Scope()` in a `using` block around drawing, then dispose the instance when the window closes or disables. The scope temporarily applies supported shared styles and restores them on exit, including exceptional exit. `IncludeLabelStyles`, `IncludeButtonStyles` and `IncludePanelStyles` register additional supported styles before entering the scope; they do not replace serialized configuration or control behavior.
+- **`ForgeEditorTheme.ApplyToolkit(root)`** is the static entry for a Forge-owned UI Toolkit root. It attaches the shared `Editor/ForgeEditorTheme.uss` and scoped root class. Use UI Toolkit for new custom Editor UI and reuse the canonical stylesheet; do not create a second per-brick palette or style unrelated Unity roots.
+- **`ForgeThemedEditor`** is the public `OdinEditor` base for Forge-owned custom inspectors. Derive from it when the inspector should preserve Odin's property tree, grouping, validation, serialized fields and multi-object authoring. Its drawing scope and theme resources are owned by the base. If a subclass overrides its drawing or disable callbacks, retain the appropriate base calls so normal Odin drawing and cleanup still occur.
+
+The independent optional Documentation Companion carries a generated, namespaced copy of the canonical theme and identical USS, without a God or other Unity Package Manager package dependency. It retains its separately installed licensed Odin Inspector and Quantum Console assemblies; theming adds no new dependency. Maintainers generate that copy with God's `Tools~/SyncEditorTheme.ps1 -DocumentationPackagePath <companion-source-checkout>` and verify it with the same command plus `-Check`. These are explicit source-maintenance commands, never Unity-open or documentation-content Update work. Change the God source first and regenerate; do not hand-edit the companion copy.
+
+Review actual enabled, disabled, selected, hover, focus and operation states at normal and narrow docked sizes, with light/dark host skins and available display scaling. Source or compilation checks do not certify rendered layout. Release validation is recorded separately from this API guidance.
 
 ## Moving an existing installation
 

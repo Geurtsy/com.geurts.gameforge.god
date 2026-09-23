@@ -287,8 +287,8 @@ namespace Geurts.GameForge.God.Editor
 
         internal static (string Message, Color Background) ToolStatus(string tool)
         {
-            Color waiting = new Color(.46f, .32f, .08f);
-            Color unavailable = new Color(.52f, .16f, .16f);
+            Color waiting = ForgeEditorTheme.Warning;
+            Color unavailable = ForgeEditorTheme.Error;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
                 return ("Checking — Unity is compiling or importing", waiting);
             if (EditorUtility.scriptCompilationFailed)
@@ -300,7 +300,7 @@ namespace Geurts.GameForge.God.Editor
                 case "Quantum Console": available = _quantumAvailable; break;
                 default: return ("Not verified", waiting);
             }
-            return available ? ("Installed and ready", new Color(.12f, .38f, .20f))
+            return available ? ("Installed and ready", ForgeEditorTheme.Green)
                 : ("Missing or unavailable", unavailable);
         }
 
