@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System.Collections;
 using System.Linq;
+using System.Reflection;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
 using UnityEditor;
@@ -93,6 +94,39 @@ namespace Geurts.GameForge.God.Tests
                 if (window) window.Close();
                 Assert.That(BuildForgeStatus.ObserverCount, Is.EqualTo(observers), "Closing the dashboard must release its observer.");
             }
+        }
+
+        /// <summary>An already-open dashboard recovers missing imported images without owning their lifetime.</summary>
+        [UnityTest]
+        public IEnumerator DashboardRecoversTexturesMissingDuringPackageImport()
+        {
+            var idle = AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.geurts.gameforge.god/Editor/Art/ForgeFurnaceIdle.png");
+            var workingAtlas = AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.geurts.gameforge.god/Editor/Art/ForgeFurnaceWorking.png");
+            Assert.That(idle, Is.Not.Null);
+            Assert.That(workingAtlas, Is.Not.Null);
+            BrickManagerWindow window = null;
+            Texture2D drawn = null;
+            bool working = false;
+            try
+            {
+                BrickManagerWindow.Open();
+                window = EditorWindow.GetWindow<BrickManagerWindow>();
+                window.ActivityForTests = () => working ? "Texture recovery test" : null;
+                window.FurnaceDrawnForTests = (rect, image) => drawn = image;
+                // Reproduce the cached-null state when OnEnable runs before the package image imports finish.
+                const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(BrickManagerWindow).GetField("_furnace", fields).SetValue(window, null);
+                typeof(BrickManagerWindow).GetField("_workingFurnace", fields).SetValue(window, null);
+                double deadline = EditorApplication.timeSinceStartup + 4;
+                while (drawn != idle && EditorApplication.timeSinceStartup < deadline) { window.Repaint(); yield return null; }
+                Assert.That(drawn, Is.SameAs(idle), "Recover the original imported idle asset without reopening the window.");
+                working = true;
+                deadline = EditorApplication.timeSinceStartup + 4;
+                while (drawn != workingAtlas && EditorApplication.timeSinceStartup < deadline) { window.Repaint(); yield return null; }
+                Assert.That(drawn, Is.SameAs(workingAtlas), "The working atlas must also recover after import.");
+            }
+            finally { if (window) window.Close(); }
+            Assert.That(idle != null && workingAtlas != null, Is.True, "Closing the dashboard must not destroy imported textures.");
         }
     }
 }
