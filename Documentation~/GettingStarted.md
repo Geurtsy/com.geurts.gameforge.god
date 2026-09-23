@@ -1,12 +1,12 @@
 # Geurts Game Forge God
 
-Import the licensed Odin Inspector and Quantum Console assets, install `com.geurts.gameforge.documentation` version 0.8.1 or newer directly from its real source, then install God through Unity Package Manager using `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.6.4`. The package is at the repository root; no `?path=` argument is needed. Open **Tools → Geurts Game Forge → Brick Manager**.
+Import the licensed Odin Inspector and Quantum Console assets, install `com.geurts.gameforge.documentation` version 0.8.1 or newer directly from its real source, then install God through Unity Package Manager using `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.7.0`. The package is at the repository root; no `?path=` argument is needed. Open **Tools → Geurts Game Forge → Brick Manager**.
 
 ## Moving an existing installation
 
 God 0.6.4 moves from the `Packages/com.geurts.gameforge.god` subfolder of `Geurtsy/GeurtsGameForge` into its own repository. In **Window → Package Manager → + → Install package from git URL**, enter the new URL above to replace the existing God source. Install or update Documentation to 0.8.1 or newer first. Keep God installed during the switch; do not use Remove, which deletes its saved settings.
 
-The identity remains `com.geurts.gameforge.god`, and the package retains its assembly names and asset GUIDs. Existing scene references, dependent bricks and saved settings continue to use that identity. Historical commit-pinned installation URLs still resolve in the original repository, but old Brick Manager versions restrict catalogue updates to the same repository and package folder, so this first source switch is explicit. For automatic discovery of later releases after the switch, install the new URL with `#main`; the `#v0.6.4` URL intentionally stays on this release.
+The identity remains `com.geurts.gameforge.god`, and the package retains its assembly names and asset GUIDs. Existing scene references, dependent bricks and saved settings continue to use that identity. Historical commit-pinned installation URLs still resolve in the original repository, but old Brick Manager versions restrict catalogue updates to the same repository and package folder, so this first source switch is explicit. For automatic discovery of later releases after the switch, install the new URL with `#main`; the `#v0.7.0` URL intentionally stays on this release.
 
 God detects installed packages immediately. The catalogue belongs to the authoritative Geurts documentation snapshot and refreshes only on window opening or explicit Refresh. Only real released catalogue entries have Install actions. Unknown update state and local development sources are labelled explicitly.
 
@@ -16,7 +16,7 @@ When **Update** is disabled, read the **Update unavailable** notice on the brick
 
 ## Build Forge
 
-God **0.6.4** requires Documentation companion **0.8.1** and its project snapshot at **documentation 0.16.0 or later** for the full setup checklist. Select **Tools → Geurts Game Forge → Build Forge**, or **Build Forge** in Brick Manager. Opening the window checks status; setup starts only when you select a step. Setup requires Edit Mode and the installed licensed Odin Inspector and Quantum Console assets.
+God **0.7.0** requires Documentation companion **0.8.1** and its project snapshot at **documentation 0.16.0 or later** for the full setup checklist. Select **Tools → Geurts Game Forge → Build Forge**, or **Build Forge** in Brick Manager. Opening the window checks status; setup starts only when you select a step. Setup requires Edit Mode and the installed licensed Odin Inspector and Quantum Console assets.
 
 1. **Install .gitignore** installs the approved documentation template if the file is missing. A file with the approved contents is already complete, including Windows or Unix line endings; verification preserves the original bytes and timestamp. A different existing file is preserved and remains unticked for manual review.
 2. **Install Codex guide** lets you choose an existing folder, then confirms the exact `AGENTS.md` destination and documentation entry point before replacing that guide. Cancel leaves the guide unchanged. The selected folder is remembered for this project.
@@ -24,6 +24,14 @@ God **0.6.4** requires Documentation companion **0.8.1** and its project snapsho
 4. **Set up bootstrap scenes** creates or completes the scene baseline and its console after the folder step.
 
 Use **Run step** to advance to the next incomplete step, or use an individual step's button. Each step gains a tick and green border only after verifying its actual files or saved scenes; reopening the window and **Recheck** refresh the result. Incomplete or failed steps keep an explanation and can be retried. Documentation updates remain in the Documentation window, accessible under **Other setup tools**.
+
+### Import the game's design document
+
+In **Game design context**, select **Import primary Game Design Document** and choose a Markdown (`.md`) file. Build Forge copies the file into `Docs/GameDesign/`, retaining its exact contents, and records its project-relative path in the primary-context section of `Docs/GameDesign/GameDesignManifest.md`. A document already inside that directory can be selected in place. Importing the same document again is safe; a different file with the same destination name is preserved and reported as a conflict. Rename the new file before importing it to keep both.
+
+The selected document supplies the primary context about the game. **GeurtsGameForgeDocumentation continues to supply technical design and implementation guidance**, routing through its Game Design Documentation Technique to the project's manifest and selected document. Use documentation **0.17.0 or later** for the explicit primary-context routing contract. The selection lives outside the replaceable documentation snapshot, so documentation updates cannot erase it.
+
+**Open primary document** opens the selected file. Import another document to change the primary selection; previous imports and other project notes remain intact. Missing or invalid files show an actionable status. **Recheck** and reopening the window refresh the selection. No game-design document is required to complete the four technical setup checks. Import does not create game facts, convert Word/PDF files, modify scenes, or run general design-document discovery.
 
 Brick Manager shows **Forge ready** only while all four checks are current and complete. Otherwise its setup card shows progress and the next step that needs attention, with **Build Forge — complete setup** opening the checklist. Both windows share the selected guide location and verification result. Scene, build-list and project changes refresh status; exact setup-file metadata and folder existence are checked every two seconds while either window is open. Play Mode, compilation, imports and package operations pause verification and withdraw a stale ready state. Closing both windows stops monitoring. Use **Recheck** to request a full verification immediately.
 

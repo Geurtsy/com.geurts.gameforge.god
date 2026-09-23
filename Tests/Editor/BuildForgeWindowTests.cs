@@ -19,7 +19,9 @@ namespace Geurts.GameForge.God.Tests
         {
             string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
             string[] paths = { Path.Combine(root, ".gitignore"), Path.Combine(root, "AGENTS.md"),
-                Path.Combine(root, BuildForgeSetup.BootScenePath), Path.Combine(root, BuildForgeSetup.DevelopmentScenePath) };
+                Path.Combine(root, BuildForgeSetup.BootScenePath), Path.Combine(root, BuildForgeSetup.DevelopmentScenePath),
+                Path.Combine(root, BuildForgeGameDesign.ManifestPath) };
+            bool designDirectoryExisted = Directory.Exists(Path.Combine(root, "Docs/GameDesign"));
             var before = paths.Select(path => File.Exists(path) ? File.ReadAllBytes(path) : null).ToArray();
             var scenes = EditorBuildSettings.globalScenes.Select(scene => (scene.path, scene.enabled)).ToArray();
             BuildForgeWindow window = null;
@@ -37,10 +39,17 @@ namespace Geurts.GameForge.God.Tests
                 }
                 Assert.That(window.rootVisualElement.Q<Button>("recheck-setup"), Is.Not.Null);
                 Assert.That(window.rootVisualElement.Q<Button>("next-step"), Is.Not.Null);
+                var import = window.rootVisualElement.Q<Button>("import-game-design");
+                Assert.That(import, Is.Not.Null);
+                Assert.That(import.text, Does.Contain("primary Game Design Document"));
+                Assert.That(import.tooltip, Does.Contain(import.enabledSelf ? ".md" : "Wait"));
+                Assert.That(window.rootVisualElement.Q<Button>("open-game-design"), Is.Not.Null);
+                Assert.That(window.rootVisualElement.Q<Label>("game-design-detail").text, Is.Not.Empty);
                 yield return null;
                 for (int index = 0; index < paths.Length; index++)
                     Assert.That(File.Exists(paths[index]) ? File.ReadAllBytes(paths[index]) : null, Is.EqualTo(before[index]), paths[index]);
                 Assert.That(EditorBuildSettings.globalScenes.Select(scene => (scene.path, scene.enabled)), Is.EqualTo(scenes));
+                Assert.That(Directory.Exists(Path.Combine(root, "Docs/GameDesign")), Is.EqualTo(designDirectoryExisted));
             }
             finally { if (window) window.Close(); }
         }

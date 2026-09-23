@@ -24,6 +24,13 @@ namespace Geurts.GameForge.God.Editor
         private Button _refresh;
         private Button _console;
         private Button _documentation;
+        private Button _importGameDesign;
+        private Button _openGameDesign;
+        private Label _gameDesignDetail;
+        private string _primaryGameDesign;
+        private bool _primaryGameDesignAvailable;
+        private string _gameDesignFingerprint;
+        private double _nextGameDesignCheck;
         private static string ProjectRoot => BuildForgeStatus.ProjectRoot;
         private bool Busy => _running || BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ||
             BuildForgeIntegration.IsBusy || PackageOperations.instance.Busy || EditorApplication.isPlayingOrWillChangePlaymode ||
@@ -52,7 +59,11 @@ namespace Geurts.GameForge.God.Editor
         }
 
         private void OnFocus() => RequestRefresh();
-        private void RequestRefresh() => BuildForgeStatus.RequestRefresh();
+        private void RequestRefresh()
+        {
+            BuildForgeStatus.RequestRefresh();
+            RefreshGameDesign();
+        }
 
         /// <summary>Builds the setup checklist. Status checks never run from a repaint.</summary>
         public void CreateGUI()
@@ -112,6 +123,25 @@ namespace Geurts.GameForge.God.Editor
             _next.style.flexGrow = 1; _next.style.height = 32;
             _refresh = new Button(RequestRefresh) { text = "Recheck", name = "recheck-setup" };
             controls.Add(_next); controls.Add(_refresh); scroll.Add(controls);
+            var gameDesign = new VisualElement { name = "game-design-context" };
+            gameDesign.style.marginTop = 18;
+            var gameDesignTitle = new Label("Game design context");
+            gameDesignTitle.style.fontSize = 18;
+            gameDesignTitle.style.unityFontStyleAndWeight = FontStyle.Bold;
+            gameDesign.Add(gameDesignTitle);
+            gameDesign.Add(Wrapped("Import a Markdown (.md) document as the primary source of context about your game. GeurtsGameForgeDocumentation points to it through the project design manifest and remains the source of technical design guidance."));
+            _gameDesignDetail = Wrapped("Checking the primary game design document…");
+            _gameDesignDetail.name = "game-design-detail";
+            _gameDesignDetail.style.marginTop = 6;
+            _gameDesignDetail.style.marginBottom = 6;
+            gameDesign.Add(_gameDesignDetail);
+            _importGameDesign = new Button(ImportGameDesign) { text = "Import primary Game Design Document", name = "import-game-design" };
+            _importGameDesign.tooltip = "Choose a .md file. Build Forge copies it into Docs/GameDesign and records it as the primary game context. Existing documents are preserved.";
+            _openGameDesign = new Button(OpenGameDesign) { text = "Open primary document", name = "open-game-design" };
+            gameDesign.Add(_importGameDesign);
+            gameDesign.Add(_openGameDesign);
+            gameDesign.Add(Wrapped("Importing another document changes the primary selection. Game design context is optional for the four setup checks above."));
+            scroll.Add(gameDesign);
             var extras = new Foldout { text = "Other setup tools", value = false };
             extras.style.marginTop = 12;
             extras.Add(Wrapped("Bootstrap setup includes Quantum Console. For another scene, use the separate console action below."));
@@ -134,6 +164,11 @@ namespace Geurts.GameForge.God.Editor
         {
             if (_progress == null) return;
             UpdateControls();
+            if (!Busy && EditorApplication.timeSinceStartup >= _nextGameDesignCheck)
+            {
+                _nextGameDesignCheck = EditorApplication.timeSinceStartup + 2;
+                if (GameDesignFingerprint() != _gameDesignFingerprint) RefreshGameDesign();
+            }
         }
 
         private void ApplyStatus()
@@ -167,7 +202,80 @@ namespace Geurts.GameForge.God.Editor
             _refresh.SetEnabled(!busy);
             _console.SetEnabled(!busy);
             _documentation.SetEnabled(!busy);
+            _importGameDesign.SetEnabled(!busy);
+            _importGameDesign.tooltip = busy
+                ? "Wait for setup, imports, compilation, builds and package operations to finish, and exit Play Mode."
+                : "Choose a .md file. Build Forge copies it into Docs/GameDesign and records it as the primary game context. Existing documents are preserved.";
+            _openGameDesign.SetEnabled(!busy && _primaryGameDesignAvailable);
+            _openGameDesign.tooltip = busy ? _importGameDesign.tooltip : !_primaryGameDesignAvailable
+                ? "Import a Markdown document, or restore the missing primary document, before opening it."
+                : "Open " + _primaryGameDesign;
             _busyNotice.style.display = busy && !_running ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        private void RefreshGameDesign()
+        {
+            if (_gameDesignDetail == null) return;
+            bool available = BuildForgeGameDesign.TryGetPrimary(ProjectRoot, out string path, out string detail);
+            _primaryGameDesign = path;
+            _primaryGameDesignAvailable = available;
+            _gameDesignDetail.text = detail;
+            _gameDesignFingerprint = GameDesignFingerprint();
+            _nextGameDesignCheck = EditorApplication.timeSinceStartup + 2;
+        }
+
+        // Watch the exact routing file and selected source, never scan the design directory on repaint.
+        private string GameDesignFingerprint()
+        {
+            try
+            {
+                string fingerprint = FileFingerprint(ForgeProjectLayout.SafePath(ProjectRoot, BuildForgeGameDesign.ManifestPath));
+                if (!string.IsNullOrEmpty(_primaryGameDesign))
+                    fingerprint += "|" + FileFingerprint(ForgeProjectLayout.SafePath(ProjectRoot, _primaryGameDesign));
+                return fingerprint;
+            }
+            catch (Exception error) { return error.GetType().Name + ":" + error.Message; }
+        }
+
+        private static string FileFingerprint(string path)
+        {
+            var file = new FileInfo(path);
+            return file.Exists ? file.Length + ":" + file.LastWriteTimeUtc.Ticks : "missing";
+        }
+
+        private void ImportGameDesign()
+        {
+            if (Busy) return;
+            string source = EditorUtility.OpenFilePanel("Import primary Game Design Document (.md)", ProjectRoot, "md");
+            if (string.IsNullOrEmpty(source)) { ShowResult("Game design document import cancelled.", false); return; }
+            _running = true;
+            UpdateControls();
+            try
+            {
+                string path = BuildForgeGameDesign.Import(ProjectRoot, source);
+                string message = "Primary game context: " + path + ". Technical design guidance remains in GeurtsGameForgeDocumentation.";
+                GodLog.Info(message);
+                ShowResult(message, false);
+            }
+            catch (Exception error)
+            {
+                GodLog.Warning("Game design import: " + error.Message);
+                ShowResult(error.Message, true);
+            }
+            finally
+            {
+                _running = false;
+                RequestRefresh();
+                UpdateControls();
+            }
+        }
+
+        private void OpenGameDesign()
+        {
+            if (Busy) return;
+            RefreshGameDesign();
+            if (!_primaryGameDesignAvailable) { ShowResult(_gameDesignDetail.text, true); return; }
+            EditorUtility.OpenWithDefaultApp(ForgeProjectLayout.SafePath(ProjectRoot, _primaryGameDesign));
         }
 
         private void RunNext()
@@ -222,6 +330,7 @@ namespace Geurts.GameForge.God.Editor
             _result.text = message;
             _result.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info;
             _result.style.display = DisplayStyle.Flex;
+            _result.schedule.Execute(() => _result.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(_result));
         }
     }
 }

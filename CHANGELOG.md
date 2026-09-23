@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 — 2026-09-23
+
+- Add a Markdown Game Design Document import to Build Forge, with a visible primary-document status and an action to open it.
+- Preserve source bytes and existing project documents while recording the primary game context in `Docs/GameDesign/GameDesignManifest.md`. GeurtsGameForgeDocumentation continues to supply technical guidance and routes to this project-owned selection.
+- Keep document import independent of the four setup checks, with explicit collision and invalid-document errors.
+
 ## 0.6.4 — 2026-09-23
 
 - Move God into the standalone `Geurtsy/com.geurts.gameforge.god` repository with the Unity package at its root and the package's prior Git history retained.
