@@ -16,8 +16,10 @@ namespace Geurts.GameForge.God.Editor
     {
         private BrickManagerController _controller;
         private IDisposable _forgeStatusSubscription;
-        [NonSerialized] private GUIStyle _body, _small, _card, _section, _dependency;
-        [NonSerialized] private Texture2D _furnace;
+        [NonSerialized] private GUIStyle _body, _small, _card, _section, _dependency, _frame;
+        [NonSerialized] private ForgeEditorTheme _theme;
+        [NonSerialized] private Texture2D _furnace, _workingFurnace;
+        private readonly ForgeActivityAnimation _furnaceAnimation = new ForgeActivityAnimation();
         private readonly Dictionary<string, PropertyTree> _settingsTrees = new Dictionary<string, PropertyTree>();
         private readonly HashSet<string> _expanded = new HashSet<string>();
         private string _search = "";
@@ -30,18 +32,21 @@ namespace Geurts.GameForge.God.Editor
         internal Action<Rect, bool> DeveloperHeaderDrawnForTests;
         internal Action<string, string, bool, Rect> ForgeStatusDrawnForTests;
         internal Action<Rect, Texture2D> FurnaceDrawnForTests;
-        private static readonly Color _green = new Color(0.26f, 0.76f, 0.50f);
-        private static readonly Color _blue = new Color(0.36f, 0.64f, 0.95f);
-        private static readonly Color _accent = new Color(0.32f, 0.79f, 0.75f);
-        private static readonly Color _amber = new Color(0.96f, 0.72f, 0.36f);
-        private static readonly Color _red = new Color(0.98f, 0.48f, 0.48f);
+        internal Action<Rect, Texture2D, int, bool> FurnaceAnimationDrawnForTests;
+        internal Action<string, bool, Rect> DocumentationContentDrawnForTests;
+        internal Func<string> ActivityForTests;
+        private static readonly Color _green = ForgeEditorTheme.Green;
+        private static readonly Color _blue = ForgeEditorTheme.Muted;
+        private static readonly Color _accent = ForgeEditorTheme.Green;
+        private static readonly Color _amber = ForgeEditorTheme.Warning;
+        private static readonly Color _red = ForgeEditorTheme.Error;
 
         /// <summary>Opens the real Odin interface and schedules a catalogue refresh.</summary>
-        [MenuItem("Tools/Geurts Game Forge/Brick Manager")]
+        [MenuItem("Tools/Geurts Game Forge/Game Forge God")]
         public static void Open()
         {
             var window = GetWindow<BrickManagerWindow>();
-            window.titleContent = new GUIContent("Brick Manager", EditorGUIUtility.IconContent("Package Manager").image);
+            window.titleContent = new GUIContent("Game Forge God", EditorGUIUtility.IconContent("Package Manager").image);
             window.minSize = new Vector2(560, 440);
             window.Show();
         }
@@ -51,7 +56,9 @@ namespace Geurts.GameForge.God.Editor
             base.OnEnable();
             WindowPadding = Vector4.zero;
             UseScrollView = false;
-            _furnace = AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.geurts.gameforge.god/Editor/Art/ForgeFurnace.png");
+            titleContent = new GUIContent("Game Forge God", EditorGUIUtility.IconContent("Package Manager").image);
+            _furnace = AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.geurts.gameforge.god/Editor/Art/ForgeFurnaceIdle.png");
+            _workingFurnace = AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.geurts.gameforge.god/Editor/Art/ForgeFurnaceWorking.png");
             OnEndGUI += DrawDeveloperOutline;
             _controller = new BrickManagerController();
             InitializeDependencies();
@@ -60,12 +67,17 @@ namespace Geurts.GameForge.God.Editor
             Events.registeredPackages += PackagesChanged;
             EditorApplication.update += Tick;
             _forgeStatusSubscription = BuildForgeStatus.Subscribe(Repaint);
+            DocumentationBridge.Changed += DocumentationChanged;
             if (!Application.isBatchMode) EditorApplication.delayCall += RefreshOnOpen;
         }
         protected override void OnDisable()
         {
             _forgeStatusSubscription?.Dispose();
             _forgeStatusSubscription = null;
+            DocumentationBridge.Changed -= DocumentationChanged;
+            _furnaceAnimation.Reset();
+            // These are imported shared assets; release our references, never destroy the assets.
+            _furnace = _workingFurnace = null;
             DisposeDependencies();
             if (_controller != null) _controller.Changed -= Repaint;
             PackageOperations.Changed -= OperationChanged;
@@ -74,6 +86,8 @@ namespace Geurts.GameForge.God.Editor
             EditorApplication.delayCall -= RefreshOnOpen;
             ClearSettingsTrees();
             OnEndGUI -= DrawDeveloperOutline;
+            _theme?.Dispose(); _theme = null;
+            _body = _small = _card = _section = _dependency = _frame = null;
             base.OnDisable();
         }
 
@@ -81,13 +95,17 @@ namespace Geurts.GameForge.God.Editor
         protected override void DrawEditors()
         {
             Styles();
-            bool developerMode = DeveloperModeSettings.instance.Enabled;
-            if (developerMode) DrawDeveloperHeader();
-            using (var scroll = new EditorGUILayout.ScrollViewScope(_scroll))
+            EditorGUI.DrawRect(new Rect(0, 0, position.width, position.height), ForgeEditorTheme.Background);
+            using (_theme.Scope())
             {
-                _scroll = scroll.scrollPosition;
-                if (!developerMode) DrawDeveloperHeader();
-                using (new EditorGUILayout.VerticalScope(new GUIStyle { padding = new RectOffset(22, 22, 18, 18) })) base.DrawEditors();
+                bool developerMode = DeveloperModeSettings.instance.Enabled;
+                if (developerMode) DrawDeveloperHeader();
+                using (var scroll = new EditorGUILayout.ScrollViewScope(_scroll))
+                {
+                    _scroll = scroll.scrollPosition;
+                    if (!developerMode) DrawDeveloperHeader();
+                    using (new EditorGUILayout.VerticalScope(_frame)) base.DrawEditors();
+                }
             }
         }
 
@@ -123,11 +141,14 @@ namespace Geurts.GameForge.God.Editor
         private void OnFocus() => BuildForgeStatus.RequestRefresh();
         private void PackagesChanged(PackageRegistrationEventArgs args) { ClearSettingsTrees(); _controller.Rebuild(); _needsCheck = true; }
         private void OperationChanged() { _controller.Rebuild(); if (PackageOperations.instance.Record.state == OPERATION_STATE.SUCCEEDED) _needsCheck = true; Repaint(); }
+        private void DocumentationChanged() { BuildForgeStatus.RequestRefresh(); Repaint(); }
         private void Tick()
         {
             if (_controller == null) return;
-            if (_controller.Busy) Repaint();
-            else if (_needsCheck) { _needsCheck = false; Defer(CheckAll); }
+            string activity = CurrentActivity;
+            if (_furnaceAnimation.Advance(activity != null, EditorApplication.timeSinceStartup)) Repaint();
+            if (_controller.Busy || DocumentationBridge.IsBusy) return;
+            if (_needsCheck) { _needsCheck = false; Defer(CheckAll); }
             else if (EditorApplication.timeSinceStartup >= _nextDependencyRefresh)
             {
                 _nextDependencyRefresh = EditorApplication.timeSinceStartup + .25;
@@ -140,7 +161,8 @@ namespace Geurts.GameForge.God.Editor
         private void DrawDashboard()
         {
             Styles();
-            GUILayout.Label("GEURTS GAME FORGE GOD", _small);
+            GUILayout.Label("GEURTS  /  GAME FORGE", _theme.Eyebrow);
+            GUILayout.Label("Game Forge God", _theme.Title);
             DrawFurnace();
             GUILayout.Label("Install, coordinate and maintain your game development bricks.", _body);
             GUILayout.Space(14);
@@ -187,9 +209,40 @@ namespace Geurts.GameForge.God.Editor
             Rect row = GUILayoutUtility.GetRect(0, 144, GUILayout.ExpandWidth(true));
             float size = Mathf.Min(row.width, row.height);
             var imageRect = new Rect(row.center.x - size * .5f, row.y, size, size);
-            if (_furnace) GUI.DrawTexture(imageRect, _furnace, ScaleMode.ScaleToFit, true);
-            if (Event.current.type == EventType.Repaint) FurnaceDrawnForTests?.Invoke(imageRect, _furnace);
+            string activity = CurrentActivity;
+            _furnaceAnimation.Advance(activity != null, EditorApplication.timeSinceStartup);
+            bool animated = _furnaceAnimation.IsWorking && _workingFurnace;
+            Texture2D image = animated ? _workingFurnace : _furnace;
+            if (image)
+            {
+                if (animated) GUI.DrawTextureWithTexCoords(imageRect, image, ForgeActivityAnimation.FrameUv(_furnaceAnimation.Frame), true);
+                else GUI.DrawTexture(imageRect, image, ScaleMode.ScaleToFit, true);
+            }
+            if (Event.current.type == EventType.Repaint)
+            {
+                FurnaceDrawnForTests?.Invoke(imageRect, image);
+                FurnaceAnimationDrawnForTests?.Invoke(imageRect, image, _furnaceAnimation.Frame, animated);
+            }
+            GUILayout.Label(activity == null ? "Idle" : "Working · " + activity, _small);
             GUILayout.Space(6);
+        }
+
+        // Only active work animates. Missing setup, missing tools and failures are idle states.
+        private string CurrentActivity
+        {
+            get
+            {
+                if (ActivityForTests != null) return ActivityForTests();
+                if (DocumentationBridge.IsBusy) return "Documentation";
+                if (PackageOperations.instance.Busy) return "Package operation";
+                if (_controller?.Catalogue.Busy == true) return "Refreshing catalogue";
+                if (_controller?.Checking == true) return "Checking package updates";
+                if (BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy) return "Building forge setup";
+                if (EditorApplication.isCompiling) return "Compiling scripts";
+                if (EditorApplication.isUpdating) return "Importing assets";
+                if (!BuildForgeStatus.IsCurrent && BuildForgeStatus.WaitingReason == null) return "Verifying forge setup";
+                return null;
+            }
         }
 
         private void DrawToolbar()
@@ -287,7 +340,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 if (Event.current.type == EventType.Repaint)
                 {
-                    EditorGUI.DrawRect(card.rect, new Color(color.r, color.g, color.b, EditorGUIUtility.isProSkin ? 0.13f : 0.09f));
+                    EditorGUI.DrawRect(card.rect, new Color(color.r, color.g, color.b, 0.06f));
                     EditorGUI.DrawRect(new Rect(card.rect.x, card.rect.y, 4, card.rect.height), color);
                 }
                 GUILayout.Label(entry.Name, _section);
@@ -312,7 +365,11 @@ namespace Geurts.GameForge.God.Editor
                         var dependencyStatus = BrickManagerController.ToolStatus(tool);
                         var content = new GUIContent(tool + " — Required · " + dependencyStatus.Message);
                         Rect box = GUILayoutUtility.GetRect(content, _dependency, GUILayout.ExpandWidth(true));
-                        if (Event.current.type == EventType.Repaint) EditorGUI.DrawRect(box, dependencyStatus.Background);
+                        if (Event.current.type == EventType.Repaint)
+                        {
+                            EditorGUI.DrawRect(box, ForgeEditorTheme.Panel);
+                            EditorGUI.DrawRect(new Rect(box.x, box.y, 3, box.height), dependencyStatus.Background);
+                        }
                         GUI.Label(box, content, _dependency);
                         GUILayout.Space(4);
                     }
@@ -346,7 +403,7 @@ namespace Geurts.GameForge.God.Editor
                         {
                             if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry check" : "Check Availability", GUILayout.Height(28))) Defer(RefreshOnOpen);
                             using (new EditorGUI.DisabledScope(!entry.IsInstallable || EditorApplication.isPlayingOrWillChangePlaymode))
-                                if (GUILayout.Button("Install", GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, false));
+                                if (GUILayout.Button(entry.Id == BrickHost.DocumentationId ? "Install Package" : "Install", GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, false));
                         }
                         else if (entry.Installed != null)
                         {
@@ -354,7 +411,7 @@ namespace Geurts.GameForge.God.Editor
                             if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry update check" : "Check for Updates", GUILayout.Height(28))) Defer(RefreshOnOpen);
                             using (new EditorGUI.DisabledScope(updateDisabledReason != null))
                             {
-                                if (GUILayout.Button(new GUIContent("Update", updateDisabledReason ?? "Update this brick to the verified release."), GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, true));
+                                if (GUILayout.Button(new GUIContent(entry.Id == BrickHost.DocumentationId ? "Update Package" : "Update", updateDisabledReason ?? "Update this brick to the verified release."), GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, true));
                                 if (Event.current.type == EventType.Repaint) UpdateButtonDrawnForTests?.Invoke(entry, GUILayoutUtility.GetLastRect());
                             }
                         }
@@ -370,11 +427,12 @@ namespace Geurts.GameForge.God.Editor
                         }
                         if (registration?.Status == BRICK_STATUS.FAILED && GUILayout.Button("Retry startup", GUILayout.Height(25))) BrickHost.Current.Retry(entry.Id);
                         using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
-                            if (GUILayout.Button("Remove", GUILayout.Height(25))) Defer(() => _controller.Remove(entry));
+                            if (GUILayout.Button("Remove", _theme.DangerButton, GUILayout.Height(25))) Defer(() => _controller.Remove(entry));
                     }
                 }
                 if (updateDisabledReason != null) Notice("Update unavailable: " + updateDisabledReason, _amber);
                 if (Event.current.type == EventType.Repaint) UpdateNoticeDrawnForTests?.Invoke(entry, updateDisabledReason);
+                if (entry.Id == BrickHost.DocumentationId) DrawDocumentationContent(entry);
                 if (DeveloperModeSettings.instance.Enabled && !entry.IsPlanned)
                     using (new EditorGUI.DisabledScope(_controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode))
                         if (GUILayout.Button("Use Local Source Folder", GUILayout.Height(26))) Defer(() =>
@@ -388,6 +446,49 @@ namespace Geurts.GameForge.God.Editor
                 if (next) DrawDetails(entry, registration);
             }
             GUILayout.Space(10);
+        }
+
+        private void DrawDocumentationContent(BrickEntry entry)
+        {
+            GUILayout.Space(12);
+            GUILayout.Label("DOCUMENTATION CONTENT", _section);
+            GUILayout.Label("The project guidance is updated separately from the Documentation editor package above.", _body);
+            if (entry.Installed != null && DocumentationBridge.SupportsContentActions)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    VersionLabel("INSTALLED GUIDANCE", DocumentationBridge.InstalledContentVersion);
+                    VersionLabel("AVAILABLE GUIDANCE", DocumentationBridge.AvailableContentVersion);
+                }
+            }
+            Notice(DocumentationBridge.StatusMessage, DocumentationBridge.ContentFailed ? _red : _accent);
+            string unavailable = _controller.Busy ? "Wait for the current catalogue, package or Unity operation to finish." :
+                DocumentationBridge.ContentActionUnavailableReason;
+            using (new EditorGUI.DisabledScope(unavailable != null))
+            {
+                if (GUILayout.Button(new GUIContent("Update Geurts Game Forge Documentation", unavailable ??
+                    "Install or replace the project guidance. The Documentation companion will show the exact replacement targets for confirmation."), GUILayout.Height(30)))
+                    Defer(() => RunDocumentationAction(DocumentationBridge.UpdateContent));
+                if (Event.current.type == EventType.Repaint)
+                    DocumentationContentDrawnForTests?.Invoke(DocumentationBridge.StatusMessage, unavailable == null, GUILayoutUtility.GetLastRect());
+                if (GUILayout.Button(new GUIContent("Check Documentation Content", unavailable ?? "Check the official documentation source for updates."), GUILayout.Height(25)))
+                    Defer(CheckDocumentationContent);
+            }
+            if (unavailable != null) Notice("Documentation action unavailable: " + unavailable, _amber);
+            using (new EditorGUI.DisabledScope(!DocumentationBridge.IsInstalled))
+                if (GUILayout.Button("Open Documentation", GUILayout.Height(25))) Defer(() => RunDocumentationAction(DocumentationBridge.OpenDocumentation));
+        }
+
+        private async void CheckDocumentationContent()
+        {
+            try { await DocumentationBridge.CheckContentForUpdatesAsync(); }
+            catch (Exception error) { if (this != null) ShowNotification(new GUIContent(error.Message)); }
+        }
+
+        private void RunDocumentationAction(Action action)
+        {
+            try { action(); }
+            catch (Exception error) { ShowNotification(new GUIContent(error.Message)); }
         }
 
         private void DrawDetails(BrickEntry entry, BrickRegistration registration)
@@ -438,8 +539,8 @@ namespace Geurts.GameForge.God.Editor
                 case CARD_TONE.ORANGE: return _amber;
                 case CARD_TONE.BLUE: return _blue;
                 case CARD_TONE.RED: return _red;
-                case CARD_TONE.PURPLE: return new Color(0.68f, 0.55f, 0.88f);
-                default: return new Color(0.57f, 0.64f, 0.70f);
+                case CARD_TONE.PURPLE: return ForgeEditorTheme.Muted;
+                default: return ForgeEditorTheme.Muted;
             }
         }
 
@@ -471,13 +572,14 @@ namespace Geurts.GameForge.God.Editor
         }
         private void Styles()
         {
-            // Reloaded windows can retain older styles while newly introduced styles are absent.
-            if (_body != null && _small != null && _card != null && _section != null && _dependency != null) return;
-            _body = new GUIStyle(EditorStyles.wordWrappedLabel) { fontSize = 12, richText = false, padding = new RectOffset(0, 0, 2, 2) };
+            _theme = _theme ?? new ForgeEditorTheme();
+            if (_body != null && _small != null && _card != null && _section != null && _dependency != null && _frame != null) return;
+            _frame = new GUIStyle { padding = new RectOffset(22, 22, 18, 18) };
+            _body = new GUIStyle(_theme.Body) { richText = false, padding = new RectOffset(0, 0, 2, 2) };
             _dependency = new GUIStyle(_body) { padding = new RectOffset(8, 8, 6, 6), normal = { textColor = Color.white } };
-            _small = new GUIStyle(EditorStyles.miniLabel) { fontSize = 10, wordWrap = true, normal = { textColor = EditorGUIUtility.isProSkin ? new Color(.65f, .7f, .74f) : new Color(.3f, .35f, .4f) } };
-            _section = new GUIStyle(EditorStyles.boldLabel) { fontSize = 14, wordWrap = true };
-            _card = new GUIStyle(EditorStyles.helpBox) { padding = new RectOffset(16, 16, 14, 14), margin = new RectOffset(0, 0, 0, 0) };
+            _small = _theme.Small;
+            _section = _theme.Section;
+            _card = new GUIStyle(_theme.Card) { padding = new RectOffset(16, 16, 14, 14), margin = new RectOffset(0, 0, 0, 0) };
         }
 
         /// <summary>Loads a selected local test catalogue for controlled install/update validation.</summary>

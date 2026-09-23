@@ -70,7 +70,7 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Loads an explicitly selected development catalogue without changing the authoritative source.</summary>
         public void LoadDevelopment(string path)
         {
-            if (!DeveloperModeSettings.instance.Enabled) throw new InvalidOperationException("Enable Developer Mode in Brick Manager first. Test catalogues are for Geurts Game Forge developers only.");
+            if (!DeveloperModeSettings.instance.Enabled) throw new InvalidOperationException("Enable Developer Mode in Game Forge God first. Test catalogues are for Geurts Game Forge developers only.");
             Catalogue = BrickCatalogue.Parse(File.ReadAllText(path));
             SessionState.SetString("GeurtsGod.DevelopmentCatalogue", Path.GetFullPath(path));
             Message = "Development catalogue: " + path + ". Local test packages are not public releases.";

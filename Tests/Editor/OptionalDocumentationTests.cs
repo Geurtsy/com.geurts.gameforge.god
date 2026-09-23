@@ -1,0 +1,111 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Geurts.GameForge.God.Tests
+{
+    public sealed class OptionalDocumentationTests
+    {
+        private Func<string, Type> _previousResolver;
+
+        [SetUp] public void SetUp() { _previousResolver = DocumentationBridge.ResolveTypeForTests; }
+        [TearDown] public void TearDown() { DocumentationBridge.ResolveTypeForTests = _previousResolver; }
+
+        /// <summary>God remains idle and reports an actionable setup prerequisite when the companion assembly is absent.</summary>
+        [Test] public void MissingCompanionDoesNotBlockPackageManagerOrPretendToBeWorking()
+        {
+            DocumentationBridge.ResolveTypeForTests = _ => null;
+            Assert.That(DocumentationBridge.IsInstalled, Is.False);
+            Assert.That(DocumentationBridge.IsBusy, Is.False);
+            Assert.That(DocumentationBridge.IsSetupBlocked, Is.True);
+            Assert.That(DocumentationBridge.StatusMessage, Does.Contain("Install the Documentation package in Game Forge God"));
+            Assert.That(BuildForgeStatus.ReadWaitingReason(), Is.EqualTo(DocumentationBridge.MissingMessage));
+            Assert.That(DocumentationBridge.ContentAvailability, Is.EqualTo("Unknown"));
+            var error = Assert.Throws<InvalidOperationException>(() => DocumentationBridge.UpdateContent());
+            Assert.That(error.Message, Is.EqualTo(DocumentationBridge.MissingMessage));
+            Assert.Throws<InvalidOperationException>(() => DocumentationBridge.InstallGitIgnore("uninspected-project"));
+        }
+
+        /// <summary>A catalogue can install God alone while keeping Documentation as a separate user-selected package.</summary>
+        [Test] public void GodCatalogueDoesNotAutomaticallySelectDocumentation()
+        {
+            CatalogueEntry Entry(string id, string name) => new CatalogueEntry
+            {
+                id = id, name = name, description = "Available package", website = "https://github.com/Geurtsy",
+                version = "0.8.0", released = true, sourceKind = "git",
+                source = "https://github.com/Geurtsy/" + id + ".git#" + new string('a', 40)
+            };
+            var catalogue = BrickCatalogue.Parse(JsonUtility.ToJson(new BrickCatalogue
+            {
+                schemaVersion = 1, bricks = new[] { Entry(BrickHost.GodId, "Geurts Game Forge God"),
+                    Entry(BrickHost.DocumentationId, "Geurts Game Forge Documentation") }
+            }));
+            var entries = BrickInventory.Merge(catalogue, Array.Empty<UnityEditor.PackageManager.PackageInfo>());
+            foreach (var entry in entries) { entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.TargetSource = entry.Catalogue.source; }
+            var god = entries.Single(entry => entry.Id == BrickHost.GodId);
+            var selected = new Dictionary<string, BrickEntry> { [god.Id] = god };
+            BrickManagerController.AddDependencies(selected, entries, Array.Empty<UnityEditor.PackageManager.PackageInfo>());
+            Assert.That(selected.Keys, Is.EquivalentTo(new[] { BrickHost.GodId }));
+            Assert.That(entries.Single(entry => entry.Id == BrickHost.DocumentationId).IsInstallable, Is.True);
+        }
+
+        /// <summary>Existing setup APIs continue working with an older companion, while new content actions explain the needed update.</summary>
+        [Test] public void OldCompanionKeepsSetupAndExplainsContentUpgrade()
+        {
+            DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : null;
+            Assert.That(DocumentationBridge.IsInstalled, Is.True);
+            Assert.That(DocumentationBridge.SupportsContentActions, Is.False);
+            Assert.That(DocumentationBridge.IsBusy, Is.False);
+            Assert.That(DocumentationBridge.IsGitIgnoreInstalled("project"), Is.True);
+            Assert.That(DocumentationBridge.ContentActionUnavailableReason, Is.EqualTo(DocumentationBridge.UpgradeMessage));
+        }
+
+        /// <summary>The bridge forwards content checks, updates and events to one public API and retains useful underlying errors.</summary>
+        [Test] public async Task PublicApiCallsAndEventsAreForwardedWithoutAnotherUpdater()
+        {
+            FakeContent.Checks = FakeContent.Updates = 0;
+            DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : typeof(FakeContent);
+            int changes = 0;
+            Action handler = () => changes++;
+            DocumentationBridge.Changed += handler;
+            try
+            {
+                await DocumentationBridge.CheckContentForUpdatesAsync();
+                DocumentationBridge.UpdateContent();
+                Assert.That(FakeContent.Checks, Is.EqualTo(1));
+                Assert.That(FakeContent.Updates, Is.EqualTo(1));
+                Assert.That(changes, Is.EqualTo(2));
+                Assert.That(DocumentationBridge.ContentProgress, Is.EqualTo(.5f));
+                var error = Assert.Throws<InvalidOperationException>(() => DocumentationBridge.InstallGitIgnore("project"));
+                Assert.That(error.Message, Is.EqualTo("Preserved existing file."));
+            }
+            finally { DocumentationBridge.Changed -= handler; }
+            FakeContent.RaiseChanged();
+            Assert.That(changes, Is.EqualTo(2));
+        }
+
+        private static class FakeSetup
+        {
+            public static bool IsBusy => false;
+            public static bool IsGitIgnoreInstalled(string root) => root == "project";
+            public static bool InstallGitIgnore(string root) => throw new InvalidOperationException("Preserved existing file.");
+        }
+
+        private static class FakeContent
+        {
+            public static int Checks, Updates;
+            public static bool IsBusy => false;
+            public static string ActionUnavailableReason => null;
+            public static float? Progress => .5f;
+            public static event Action Changed;
+            public static Task CheckForUpdatesAsync() { Checks++; Changed?.Invoke(); return Task.CompletedTask; }
+            public static void UpdateDocumentation() { Updates++; Changed?.Invoke(); }
+            public static void RaiseChanged() => Changed?.Invoke();
+        }
+    }
+}

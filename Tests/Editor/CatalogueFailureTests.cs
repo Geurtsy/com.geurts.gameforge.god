@@ -1,11 +1,13 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections;
 using System.IO;
 using System.Threading.Tasks;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Tests
 {
@@ -14,6 +16,7 @@ namespace Geurts.GameForge.God.Tests
         private string _root;
         private string _development;
         private const string Good = "{\"schemaVersion\":1,\"bricks\":[]}";
+        [UnitySetUp] public IEnumerator WaitForEditor() => EditorTestReadiness.WaitForIdle();
         [SetUp] public void SetUp() { _root = Path.Combine(Path.GetTempPath(), "GeurtsCatalogueTests-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(_root); _development = SessionState.GetString("GeurtsGod.DevelopmentCatalogue", ""); SessionState.EraseString("GeurtsGod.DevelopmentCatalogue"); }
         [TearDown] public void TearDown() { SessionState.SetString("GeurtsGod.DevelopmentCatalogue", _development); Directory.Delete(_root, true); }
 

@@ -1,7 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
-using Geurts.GameForge.Documentation;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -28,7 +27,7 @@ namespace Geurts.GameForge.God.Editor
         private Button _openGameDesign;
         private static string ProjectRoot => BuildForgeStatus.ProjectRoot;
         private bool Busy => _running || BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ||
-            BuildForgeIntegration.IsBusy || PackageOperations.instance.Busy || EditorApplication.isPlayingOrWillChangePlaymode ||
+            DocumentationBridge.IsSetupBlocked || PackageOperations.instance.Busy || EditorApplication.isPlayingOrWillChangePlaymode ||
             EditorApplication.isCompiling || EditorApplication.isUpdating || BuildPipeline.isBuildingPlayer;
 
         /// <summary>Opens setup without installing or changing project content.</summary>
@@ -60,14 +59,16 @@ namespace Geurts.GameForge.God.Editor
         public void CreateGUI()
         {
             rootVisualElement.Clear();
+            ForgeEditorTheme.ApplyToolkit(rootVisualElement);
             var scroll = new ScrollView();
             scroll.style.paddingLeft = 22; scroll.style.paddingRight = 22;
             scroll.style.paddingTop = 18; scroll.style.paddingBottom = 18;
             rootVisualElement.Add(scroll);
             var eyebrow = new Label("GEURTS GAME FORGE") { name = "forge-eyebrow" };
-            eyebrow.style.fontSize = 11; eyebrow.style.color = new Color(.45f, .75f, .7f);
+            eyebrow.AddToClassList("forge-eyebrow");
             scroll.Add(eyebrow);
             var title = new Label("Build your forge");
+            title.AddToClassList("forge-title");
             title.style.fontSize = 26; title.style.unityFontStyleAndWeight = FontStyle.Bold;
             title.style.marginBottom = 6;
             scroll.Add(title);
@@ -82,14 +83,15 @@ namespace Geurts.GameForge.God.Editor
             {
                 int step = index;
                 var card = new VisualElement { name = "setup-step-" + index };
+                card.AddToClassList("forge-card");
                 _cards[index] = card;
                 // Reserve the border so verification never changes the card's layout.
                 card.style.borderTopWidth = card.style.borderRightWidth = card.style.borderBottomWidth = card.style.borderLeftWidth = 2;
-                card.style.borderTopColor = card.style.borderRightColor = card.style.borderBottomColor = card.style.borderLeftColor = Color.clear;
+                card.style.borderTopColor = card.style.borderRightColor = card.style.borderBottomColor = card.style.borderLeftColor = ForgeEditorTheme.Border;
                 card.style.paddingTop = 10; card.style.paddingBottom = 10;
                 card.style.paddingLeft = 12; card.style.paddingRight = 12;
                 card.style.marginBottom = 8;
-                card.style.backgroundColor = EditorGUIUtility.isProSkin ? new Color(.19f, .20f, .21f) : new Color(.87f, .89f, .89f);
+                card.style.backgroundColor = ForgeEditorTheme.Panel;
                 _ticks[index] = new Toggle((index + 1) + ". " + titles[index]) { name = "step-tick-" + index };
                 _ticks[index].SetEnabled(false);
                 _ticks[index].style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -123,6 +125,7 @@ namespace Geurts.GameForge.God.Editor
             scroll.Add(_result);
             var controls = new VisualElement(); controls.style.flexDirection = FlexDirection.Row;
             _next = new Button(RunNext) { text = "Start setup", name = "next-step" };
+            _next.AddToClassList("forge-primary");
             _next.style.flexGrow = 1; _next.style.height = 32;
             _refresh = new Button(RequestRefresh) { text = "Recheck", name = "recheck-setup" };
             controls.Add(_next); controls.Add(_refresh); scroll.Add(controls);
@@ -130,7 +133,7 @@ namespace Geurts.GameForge.God.Editor
             extras.style.marginTop = 12;
             extras.Add(Wrapped("Bootstrap setup includes Quantum Console. For another scene, use the separate console action below."));
             _console = new Button(DeveloperConsoleSetup.AddToScene) { text = "Add developer console to active scene" };
-            _documentation = new Button(() => EditorApplication.ExecuteMenuItem("Tools/Geurts Game Forge/Documentation")) { text = "Open Documentation" };
+            _documentation = new Button(DocumentationBridge.OpenDocumentation) { text = "Open Documentation", name = "open-documentation" };
             extras.Add(_console); extras.Add(_documentation); scroll.Add(extras);
             RequestRefresh();
             ApplyStatus();
@@ -159,9 +162,7 @@ namespace Geurts.GameForge.God.Editor
                 bool complete = BuildForgeStatus.IsCurrent && step.Complete;
                 _ticks[index].SetValueWithoutNotify(complete);
                 _cards[index].EnableInClassList("setup-step-complete", complete);
-                Color border = complete
-                    ? (EditorGUIUtility.isProSkin ? new Color(.26f, .76f, .50f) : new Color(.13f, .48f, .28f))
-                    : Color.clear;
+                Color border = complete ? ForgeEditorTheme.Green : ForgeEditorTheme.Border;
                 _cards[index].style.borderTopColor = _cards[index].style.borderRightColor =
                     _cards[index].style.borderBottomColor = _cards[index].style.borderLeftColor = border;
                 _details[index].text = step.Detail;
@@ -177,10 +178,12 @@ namespace Geurts.GameForge.God.Editor
                 _actions[index]?.SetEnabled(!busy && (index == 1 || index == BuildForgeStatus.GameDesignStep || !BuildForgeStatus.IsCurrent || !BuildForgeStatus.Steps[index].Complete));
             int next = BuildForgeStatus.NextStep;
             _next.SetEnabled(!busy && next >= 0 && BuildForgeStatus.IsCurrent);
-            _next.text = _running ? "Setting up…" : !BuildForgeStatus.IsCurrent ? "Checking setup…" : next < 0 ? "Setup complete" : "Run step " + (next + 1);
+            _next.text = !DocumentationBridge.IsInstalled ? "Install Documentation first" : _running ? "Setting up…" : !BuildForgeStatus.IsCurrent ? "Checking setup…" : next < 0 ? "Setup complete" : "Run step " + (next + 1);
             _refresh.SetEnabled(!busy);
             _console.SetEnabled(!busy);
-            _documentation.SetEnabled(!busy);
+            _documentation.text = DocumentationBridge.IsInstalled ? "Open Documentation" : "Install Documentation in Game Forge God";
+            _documentation.SetEnabled(!EditorApplication.isCompiling && !EditorApplication.isUpdating);
+            _busyNotice.text = BuildForgeStatus.WaitingReason ?? "Exit Play Mode, resolve script errors or missing required tools, and wait for imports, compilation or package operations to finish before setup.";
             _importGameDesign.tooltip = busy
                 ? "Wait for setup, imports, compilation, builds and package operations to finish, and exit Play Mode."
                 : "Choose a .md file. Build Forge copies it into Docs/GameDesign and records it as the primary game context. Existing documents are preserved.";
@@ -253,7 +256,7 @@ namespace Geurts.GameForge.God.Editor
                         string folder = EditorUtility.OpenFolderPanel("Choose where to install AGENTS.md", Path.GetDirectoryName(BuildForgeStatus.GuideTarget), "");
                         if (string.IsNullOrEmpty(folder)) { ShowResult("Codex guide installation cancelled.", false); return; }
                         string target = Path.Combine(folder, "AGENTS.md");
-                        if (!BuildForgeIntegration.InstallCodexGuide(ProjectRoot, target)) { ShowResult("Codex guide installation cancelled.", false); return; }
+                        if (!DocumentationBridge.InstallCodexGuide(ProjectRoot, target)) { ShowResult("Codex guide installation cancelled.", false); return; }
                         BuildForgeStatus.SetGuideTarget(target);
                         message = "Installed and verified the Codex guide at " + target;
                         break;
@@ -283,6 +286,7 @@ namespace Geurts.GameForge.God.Editor
             if (this == null || _result == null) return;
             _result.text = message;
             _result.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info;
+            _result.EnableInClassList("forge-error", failed);
             _result.style.display = DisplayStyle.Flex;
             _result.schedule.Execute(() => _result.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(_result));
         }

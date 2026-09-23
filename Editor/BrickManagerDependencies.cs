@@ -67,7 +67,9 @@ namespace Geurts.GameForge.God.Editor
 
         private void DrawDependencies()
         {
-            _showDependencies = EditorGUILayout.Foldout(_showDependencies, "DEPENDENCIES  ·  " + _dependencyStatuses.Values.Count(item => item.Installed) + "/" + _dependencies.Length + " INSTALLED", true, _section);
+            var heading = new GUIContent("DEPENDENCIES  ·  " + _dependencyStatuses.Values.Count(item => item.Installed) + "/" + _dependencies.Length + " INSTALLED");
+            Rect headingRect = GUILayoutUtility.GetRect(heading, _theme.Foldout, GUILayout.ExpandWidth(true));
+            _showDependencies = EditorGUI.Foldout(headingRect, _showDependencies, heading, true, _theme.Foldout);
             if (!_showDependencies) return;
             GUILayout.Label("Your separately licensed tools. Check My Assets with the Unity account that owns them; download and import through Unity.", _body);
             using (new EditorGUILayout.HorizontalScope())

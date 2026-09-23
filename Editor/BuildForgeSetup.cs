@@ -26,7 +26,7 @@ namespace Geurts.GameForge.God.Editor
         [MenuItem("Tools/Geurts Game Forge/Build Forge", priority = 1)]
         public static void ShowBuildForge() => BuildForgeWindow.ShowWindow();
 
-        private static bool CanBuild() => !Busy && !DeveloperConsoleSetup.Busy && !Geurts.GameForge.Documentation.BuildForgeIntegration.IsBusy && !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling &&
+        private static bool CanBuild() => !Busy && !DeveloperConsoleSetup.Busy && !DocumentationBridge.IsSetupBlocked && !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling &&
             !EditorApplication.isUpdating && !BuildPipeline.isBuildingPlayer && !PackageOperations.instance.Busy;
 
         /// <summary>Creates only missing folders from the installed documentation's full project structure.</summary>

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0 — 2026-09-23
+
+- Add the mandatory shared dark sci-fi Editor theme with green accents to Game Forge God, Build Forge and Forge-owned inspectors, retaining semantic warnings/errors and the red Developer Mode outline.
+- Expose `ForgeEditorTheme` and `ForgeThemedEditor` from `Geurts.GameForge.God.Editor` for dependent bricks: cached IMGUI/Odin styles and drawing scopes, scoped UI Toolkit USS, and an Odin inspector base that preserves normal authoring behavior.
+- Generate the independent Documentation companion's namespaced theme and stylesheet from God's canonical source, with a parity check; the companion gains no God dependency.
+- Include the God-first installation, optional Documentation integration, interface rename and furnace activity animation from the 0.8.0 candidate below. Preserve real status, disabled-action explanations, confirmation boundaries and scene work.
+
+## 0.8.0 — Unreleased
+
+- Install God before Documentation: remove the mandatory package and assembly dependency, and keep the dashboard usable without a local documentation snapshot.
+- Install and update the Documentation companion through Game Forge God, with separate checks, versions and confirmed updates for the real documentation content through companion 0.9.0.
+- Explain missing or older companion support in Build Forge and keep existing project setup and confirmation boundaries intact.
+- Rename the dashboard and menu to **Game Forge God**. Outline the furnace and animate its bounce and smoke while Forge work is active.
+
 ## 0.7.1 — 2026-09-23
 
 - Make Game Design Context the fifth Build Forge step, with import and open actions inside its verified checklist card.

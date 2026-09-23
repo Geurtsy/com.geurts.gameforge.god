@@ -1,10 +1,10 @@
 {
   "name": "com.geurts.gameforge.god",
-  "version": "0.7.1",
+  "version": "0.9.0",
   "displayName": "Geurts Game Forge God",
-  "description": "Build Forge project setup, Brick Manager, lifecycle, settings, capabilities and events for Geurts Game Forge. Requires separately installed Odin Inspector and Quantum Console.",
+  "description": "Game Forge God package management, optional Documentation installation and updates, Build Forge project setup, lifecycle, settings, capabilities and events. Requires separately installed Odin Inspector and Quantum Console.",
   "unity": "6000.3",
-  "dependencies": { "com.geurts.gameforge.documentation": "0.8.1" },
+  "dependencies": {},
   "author": { "name": "Geurts Game Forge", "url": "https://github.com/Geurtsy" },
   "repository": { "type": "git", "url": "https://github.com/Geurtsy/com.geurts.gameforge.god.git" },
   "documentationUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/main/Documentation~/GettingStarted.md",

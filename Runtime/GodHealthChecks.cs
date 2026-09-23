@@ -20,7 +20,7 @@ namespace Geurts.GameForge.God
                 var registrations = BrickHost.Current.Registrations.ToArray();
                 var failed = registrations.Where(x => x.Status == BRICK_STATUS.FAILED || x.Status == BRICK_STATUS.WAITING_FOR_DEPENDENCY).ToArray();
                 return new ForgeCheckResult("Bricks", failed.Length == 0 ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.FAIL,
-                    string.Join("\n", registrations.Select(x => x.Brick.DisplayName + ": " + x.Status + " — " + x.Message)), failed.Length == 0 ? "" : "Enable required providers and retry the failed brick in Brick Manager.");
+                    string.Join("\n", registrations.Select(x => x.Brick.DisplayName + ": " + x.Status + " — " + x.Message)), failed.Length == 0 ? "" : "Enable required providers and retry the failed brick in Game Forge God.");
             }}));
             context.Own(ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = BrickHost.GodId, Id = "Settings", Description = "Read and validate each installed brick's retained settings", Run = () =>
             {

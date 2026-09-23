@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Geurts.GameForge.Documentation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -156,13 +155,14 @@ namespace Geurts.GameForge.God.Editor
 
         internal static string ReadWaitingReason()
         {
+            if (!DocumentationBridge.IsInstalled) return DocumentationBridge.MissingMessage;
             if (EditorApplication.isPlayingOrWillChangePlaymode) return "Exit Play Mode to verify the saved forge setup.";
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return "Waiting for Unity to finish compiling or importing. Setup will be checked automatically.";
             if (EditorUtility.scriptCompilationFailed) return "Fix Unity script errors before verifying the forge setup.";
             if (BuildPipeline.isBuildingPlayer) return "Waiting for the player build to finish.";
             if (BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy) return "Build Forge is working. Setup will be checked when it finishes.";
             if (PackageOperations.instance.Busy) return "Waiting for the current package operation to finish.";
-            if (BuildForgeIntegration.IsBusy) return "Wait for Documentation operations to finish and resolve any missing required tools, then setup will be checked automatically.";
+            if (DocumentationBridge.IsSetupBlocked) return "Wait for Documentation operations to finish and resolve any missing required tools, then setup will be checked automatically.";
             return null;
         }
 

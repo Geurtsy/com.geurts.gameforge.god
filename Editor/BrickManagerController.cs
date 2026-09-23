@@ -17,7 +17,7 @@ namespace Geurts.GameForge.God.Editor
         public List<BrickEntry> Entries { get; private set; } = new List<BrickEntry>();
         public bool Checking { get; private set; }
         public string Message { get; private set; }
-        public bool Busy => Checking || Catalogue.Busy || PackageOperations.instance.Busy || EditorApplication.isCompiling || EditorApplication.isUpdating;
+        public bool Busy => Checking || Catalogue.Busy || PackageOperations.instance.Busy || DocumentationBridge.BlocksPackageOperations || EditorApplication.isCompiling || EditorApplication.isUpdating;
         // Keep the visible explanation and the update controls on the same availability policy.
         internal string UpdateDisabledReason(BrickEntry entry) => UpdateBusyReason ?? UpdateDisabledReason(entry, DeveloperModeSettings.instance.Enabled);
 
@@ -34,6 +34,7 @@ namespace Geurts.GameForge.God.Editor
                 if (EditorApplication.isCompiling) return "Unity is compiling scripts. Wait for compilation to finish.";
                 if (EditorApplication.isUpdating) return "Unity is importing assets. Wait for the import to finish.";
                 if (PackageOperations.instance.Busy) return "A package operation is in progress. Wait for it to finish; see Activity for details.";
+                if (DocumentationBridge.BlocksPackageOperations) return "Documentation is busy or needs required tools. Wait for its operation to finish and resolve any missing tools.";
                 if (Catalogue.Busy) return "The catalogue is refreshing. Wait for the refresh to finish.";
                 if (Checking) return "Update checks are in progress. Wait for all checks to finish.";
                 return null;
@@ -256,7 +257,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 PackageOperations.ValidateRemoval(entry.Id);
                 bool confirmed = Confirm("Remove " + entry.Name,
-                    "Remove " + entry.Name + " and permanently delete its own saved settings?\n\nReinstalling will use fresh defaults. Other project files and shared third-party tools are retained." + (entry.Id == BrickHost.GodId ? "\n\nThe Brick Manager will close when God is removed. Its removal result is recorded in Library/GeurtsGameForge/operations.json." : ""), "Remove package and settings", "Cancel");
+                    "Remove " + entry.Name + " and permanently delete its own saved settings?\n\nReinstalling will use fresh defaults. Other project files and shared third-party tools are retained." + (entry.Id == BrickHost.GodId ? "\n\nThe Game Forge God will close when God is removed. Its removal result is recorded in Library/GeurtsGameForge/operations.json." : ""), "Remove package and settings", "Cancel");
                 PackageOperations.instance.Begin(new[] { new PackageJob { id = entry.Id, name = entry.Name, remove = true } }, confirmed);
             }
             catch (Exception error) { Message = error.Message; Changed?.Invoke(); }
@@ -286,8 +287,8 @@ namespace Geurts.GameForge.God.Editor
 
         internal static (string Message, Color Background) ToolStatus(string tool)
         {
-            Color waiting = new Color(.46f, .32f, .08f);
-            Color unavailable = new Color(.52f, .16f, .16f);
+            Color waiting = ForgeEditorTheme.Warning;
+            Color unavailable = ForgeEditorTheme.Error;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
                 return ("Checking — Unity is compiling or importing", waiting);
             if (EditorUtility.scriptCompilationFailed)
@@ -299,7 +300,7 @@ namespace Geurts.GameForge.God.Editor
                 case "Quantum Console": available = _quantumAvailable; break;
                 default: return ("Not verified", waiting);
             }
-            return available ? ("Installed and ready", new Color(.12f, .38f, .20f))
+            return available ? ("Installed and ready", ForgeEditorTheme.Green)
                 : ("Missing or unavailable", unavailable);
         }
 

@@ -1,21 +1,22 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.7.1 · **Unity:** 6000.3 LTS
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.9.0 · **Unity:** 6000.3 LTS
 
-God provides Build Forge project setup, the Brick Manager, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. This is its standalone Unity package repository. The package lives at the repository root.
+God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
 ## Installation
 
-Import your licensed **Odin Inspector** and **Quantum Console** assets first. In **Window → Package Manager → + → Install package from git URL**, install these in order:
+Import your licensed **Odin Inspector** and **Quantum Console** assets first. God 0.9.0 installs without the Documentation companion or a documentation snapshot. In **Window → Package Manager → + → Install package from git URL**, use the standalone source below.
+
+The standalone Git installation uses:
 
 ```text
-https://github.com/Geurtsy/com.geurts.gameforge.documentation.git
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.7.1
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#main
 ```
 
-Documentation must resolve to **0.8.1 or newer**. Git must be available to Unity and authenticated for these private repositories. The version tag selects this exact release; use `#main` instead to follow the main branch when checking for updates. No `?path=` argument is required.
+Git must be available to Unity and authenticated for repositories that require it. No `?path=` argument is required. Use the authoritative catalogue's immutable source for a specific published release.
 
-Open **Tools → Geurts Game Forge → Brick Manager**, then **Build Forge** for project setup. See [Getting Started](Documentation~/GettingStarted.md) for dependencies, setup, updates and preserved project settings.
+Open **Tools → Geurts Game Forge → Game Forge God**. Install the Documentation companion from its catalogue card, then use its documentation-content action to acquire the real guidance and AI routes. Package updates and documentation-content updates have separate controls and status; content replacement uses the companion's existing confirmation. Companion 0.9.0 enables direct content actions in God; older companions can be opened through the same card. See [Getting Started](Documentation~/GettingStarted.md) for setup and updates.
 
 ## Existing projects
 
@@ -26,6 +27,8 @@ Older Brick Manager versions restrict catalogue updates to the same repository a
 ## Development
 
 Clone this repository, then use **Install package from disk** and select its root `package.json`. Keep the consuming Unity project separate. The package includes its Editor tests; the existing integration project, validation runners and historical evidence remain in [GeurtsGameForge](https://github.com/Geurtsy/GeurtsGameForge).
+
+God 0.9.0 introduces two public Editor APIs in `Geurts.GameForge.God.Editor`: `ForgeEditorTheme` supplies shared colors, cached IMGUI/Odin styles, temporary drawing scopes and `ApplyToolkit(root)` for the shared USS; `ForgeThemedEditor` is the reusable Odin inspector base that preserves its property tree and serialized authoring behavior. Dependent bricks reuse these APIs instead of copying themes. See [Shared Editor theme](Documentation~/GettingStarted.md#shared-editor-theme) for ownership and lifecycle details. Runtime and game-authored UI are outside this Editor-only standard.
 
 Read the consuming project's `GeurtsGameForgeDocumentation/AI_READ_FIRST.md` and its manifest-selected techniques before changing God. Every released update must advance the package version and changelog. [Authoritative guidance and the release catalogue](https://github.com/Geurtsy/GeurtsGameForge_Documentation) are maintained separately.
 

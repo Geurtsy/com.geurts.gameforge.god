@@ -23,7 +23,7 @@ namespace Geurts.GameForge.God.Editor
 
         private static bool CanAdd() => !_adding && !BuildForgeSetup.Busy && !EditorApplication.isPlayingOrWillChangePlaymode &&
             !EditorApplication.isCompiling && !EditorApplication.isUpdating && !BuildPipeline.isBuildingPlayer &&
-            !PackageOperations.instance.Busy && !Geurts.GameForge.Documentation.BuildForgeIntegration.IsBusy;
+            !PackageOperations.instance.Busy && !DocumentationBridge.IsBusy;
 
         /// <summary>Adds a developer-only Quantum Console and EventSystem to the open scene with Undo support.</summary>
         public static async void AddToScene()
