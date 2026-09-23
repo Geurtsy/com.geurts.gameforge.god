@@ -26,6 +26,7 @@ namespace Geurts.GameForge.God.Editor
         private bool _showActivity = true;
         private bool _needsCheck;
         private double _nextDependencyRefresh;
+        private double _nextFurnaceRetry;
         private Vector2 _scroll;
         internal Action<BrickEntry, Rect> UpdateButtonDrawnForTests;
         internal Action<BrickEntry, string> UpdateNoticeDrawnForTests;
@@ -57,8 +58,8 @@ namespace Geurts.GameForge.God.Editor
             WindowPadding = Vector4.zero;
             UseScrollView = false;
             titleContent = new GUIContent("Game Forge God", EditorGUIUtility.IconContent("Package Manager").image);
-            _furnace = AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.geurts.gameforge.god/Editor/Art/ForgeFurnaceIdle.png");
-            _workingFurnace = AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.geurts.gameforge.god/Editor/Art/ForgeFurnaceWorking.png");
+            _nextFurnaceRetry = 0;
+            TryLoadFurnaceTextures();
             OnEndGUI += DrawDeveloperOutline;
             _controller = new BrickManagerController();
             InitializeDependencies();
@@ -145,6 +146,7 @@ namespace Geurts.GameForge.God.Editor
         private void Tick()
         {
             if (_controller == null) return;
+            if (TryLoadFurnaceTextures()) Repaint();
             string activity = CurrentActivity;
             if (_furnaceAnimation.Advance(activity != null, EditorApplication.timeSinceStartup)) Repaint();
             if (_controller.Busy || DocumentationBridge.IsBusy) return;
@@ -155,6 +157,27 @@ namespace Geurts.GameForge.God.Editor
                 Repaint();
             }
         }
+
+        // A package's scripts can reload before its images finish importing. Retry only missing assets.
+        private bool TryLoadFurnaceTextures()
+        {
+            if ((_furnace && _workingFurnace) || EditorApplication.isUpdating || EditorApplication.isCompiling ||
+                EditorApplication.timeSinceStartup < _nextFurnaceRetry) return false;
+            _nextFurnaceRetry = EditorApplication.timeSinceStartup + 1;
+            bool loaded = false;
+            if (!_furnace)
+            {
+                _furnace = AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.geurts.gameforge.god/Editor/Art/ForgeFurnaceIdle.png");
+                loaded = _furnace != null;
+            }
+            if (!_workingFurnace)
+            {
+                _workingFurnace = AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.geurts.gameforge.god/Editor/Art/ForgeFurnaceWorking.png");
+                loaded |= _workingFurnace != null;
+            }
+            return loaded;
+        }
+
         private void ClearSettingsTrees() { foreach (var tree in _settingsTrees.Values) tree.Dispose(); _settingsTrees.Clear(); }
 
         [OnInspectorGUI]

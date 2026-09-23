@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1 — 2026-09-23
+
+- Recover missing furnace textures after package import finishes, so a dashboard restored during script reload displays its idle image and working animation without being reopened.
+- Retry only missing image references at a bounded interval after Unity finishes importing or compiling; preserve imported texture ownership and stop loading once both assets are available.
+
 ## 0.9.0 — 2026-09-23
 
 - Add the mandatory shared dark sci-fi Editor theme with green accents to Game Forge God, Build Forge and Forge-owned inspectors, retaining semantic warnings/errors and the red Developer Mode outline.
