@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3 — 2026-09-23
+
+- Recognize the approved .gitignore with Windows or Unix line endings through Documentation companion 0.8.1. Preserve existing file bytes, timestamps and genuinely different rules.
+- Give each verified setup step a green border matching its tick. Clear both while verification is stale or the step becomes incomplete, without shifting the card layout.
+
 ## 0.6.2 — 2026-09-23
 
 - Replace the Brick Manager tagline with a centered, front-facing military-style furnace illustration. Keep the artwork in the Editor package with a transparent background and preserve its proportions as the window resizes.

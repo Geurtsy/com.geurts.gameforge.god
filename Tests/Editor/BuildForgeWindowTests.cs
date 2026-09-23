@@ -44,5 +44,83 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { if (window) window.Close(); }
         }
+
+        /// <summary>Completed borders track the same verified state as ticks, including invalidation and busy transitions.</summary>
+        [UnityTest]
+        public IEnumerator CompletedBordersFollowVerifiedTicksAndClearWhileStatusIsPendingOrBusy()
+        {
+            Assert.That(BuildForgeStatus.ObserverCount, Is.Zero, "Close Forge windows before running isolated window tests.");
+            var previousEvaluator = BuildForgeStatus.EvaluateForTests;
+            var previousWaitingReason = BuildForgeStatus.WaitingReasonForTests;
+            var complete = new bool[BuildForgeStatus.StepCount];
+            string waiting = null;
+            BuildForgeWindow window = null;
+            try
+            {
+                BuildForgeStatus.EvaluateForTests = () => complete.Select((value, index) =>
+                    new BuildForgeStepStatus("Step " + index, value, value ? "Verified" : "Required setup is missing")).ToArray();
+                BuildForgeStatus.WaitingReasonForTests = () => waiting;
+                BuildForgeWindow.ShowWindow();
+                window = Resources.FindObjectsOfTypeAll<BuildForgeWindow>().Single();
+                for (int frame = 0; frame < 120 && window.rootVisualElement.Q<Toggle>("step-tick-3") == null; frame++) yield return null;
+                BuildForgeStatus.RequestRefresh();
+                BuildForgeStatus.Tick();
+                AssertStepPresentation(window, complete);
+
+                for (int index = 0; index < complete.Length; index++) complete[index] = true;
+                BuildForgeStatus.RequestRefresh();
+                BuildForgeStatus.Tick();
+                Assert.That(BuildForgeStatus.IsComplete, Is.True);
+                AssertStepPresentation(window, complete);
+
+                // A stale result must lose both its border and tick before the next verification can run.
+                BuildForgeStatus.RequestRefresh();
+                Assert.That(BuildForgeStatus.IsCurrent, Is.False);
+                AssertStepPresentation(window, new bool[BuildForgeStatus.StepCount]);
+                complete[0] = complete[2] = false;
+                BuildForgeStatus.Tick();
+                Assert.That(BuildForgeStatus.IsCurrent, Is.True);
+                AssertStepPresentation(window, complete);
+
+                int evaluations = BuildForgeStatus.EvaluationCount;
+                waiting = "Unity is importing project assets.";
+                BuildForgeStatus.Tick();
+                Assert.That(BuildForgeStatus.IsCurrent, Is.False);
+                Assert.That(BuildForgeStatus.EvaluationCount, Is.EqualTo(evaluations), "Busy status cannot verify the cached result.");
+                AssertStepPresentation(window, new bool[BuildForgeStatus.StepCount]);
+
+                waiting = null;
+                BuildForgeStatus.Tick();
+                Assert.That(BuildForgeStatus.IsCurrent, Is.True);
+                AssertStepPresentation(window, complete);
+            }
+            finally
+            {
+                if (window) window.Close();
+                BuildForgeStatus.EvaluateForTests = previousEvaluator;
+                BuildForgeStatus.WaitingReasonForTests = previousWaitingReason;
+                BuildForgeStatus.RequestRefresh();
+                Assert.That(BuildForgeStatus.ObserverCount, Is.Zero, "Closing the window must release its status subscription.");
+            }
+        }
+
+        private static void AssertStepPresentation(BuildForgeWindow window, bool[] complete)
+        {
+            Color verified = EditorGUIUtility.isProSkin ? new Color(.26f, .76f, .50f) : new Color(.13f, .48f, .28f);
+            for (int index = 0; index < complete.Length; index++)
+            {
+                var card = window.rootVisualElement.Q<VisualElement>("setup-step-" + index);
+                var tick = window.rootVisualElement.Q<Toggle>("step-tick-" + index);
+                Assert.That(card, Is.Not.Null, "Setup card " + index);
+                Assert.That(tick, Is.Not.Null, "Setup tick " + index);
+                Assert.That(tick.value, Is.EqualTo(complete[index]), "Tick for step " + index);
+                Assert.That(card.ClassListContains("setup-step-complete"), Is.EqualTo(complete[index]), "Completion styling for step " + index);
+                Color expected = complete[index] ? verified : Color.clear;
+                Assert.That(new[] { card.style.borderTopColor.value, card.style.borderRightColor.value,
+                    card.style.borderBottomColor.value, card.style.borderLeftColor.value }, Is.All.EqualTo(expected), "Border colors for step " + index);
+                Assert.That(new[] { card.style.borderTopWidth.value, card.style.borderRightWidth.value,
+                    card.style.borderBottomWidth.value, card.style.borderLeftWidth.value }, Is.All.EqualTo(2f), "Border space remains stable for step " + index);
+            }
+        }
     }
 }

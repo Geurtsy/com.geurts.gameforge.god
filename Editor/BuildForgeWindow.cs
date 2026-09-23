@@ -11,6 +11,7 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Explicit project setup with independently verified, repeatable steps.</summary>
     public sealed class BuildForgeWindow : EditorWindow
     {
+        private readonly VisualElement[] _cards = new VisualElement[4];
         private readonly Toggle[] _ticks = new Toggle[4];
         private readonly Label[] _details = new Label[4];
         private readonly Button[] _actions = new Button[4];
@@ -79,6 +80,10 @@ namespace Geurts.GameForge.God.Editor
             {
                 int step = index;
                 var card = new VisualElement { name = "setup-step-" + index };
+                _cards[index] = card;
+                // Reserve the border so verification never changes the card's layout.
+                card.style.borderTopWidth = card.style.borderRightWidth = card.style.borderBottomWidth = card.style.borderLeftWidth = 2;
+                card.style.borderTopColor = card.style.borderRightColor = card.style.borderBottomColor = card.style.borderLeftColor = Color.clear;
                 card.style.paddingTop = 10; card.style.paddingBottom = 10;
                 card.style.paddingLeft = 12; card.style.paddingRight = 12;
                 card.style.marginBottom = 8;
@@ -137,7 +142,14 @@ namespace Geurts.GameForge.God.Editor
             for (int index = 0; index < BuildForgeStatus.StepCount; index++)
             {
                 var step = BuildForgeStatus.Steps[index];
-                _ticks[index].SetValueWithoutNotify(BuildForgeStatus.IsCurrent && step.Complete);
+                bool complete = BuildForgeStatus.IsCurrent && step.Complete;
+                _ticks[index].SetValueWithoutNotify(complete);
+                _cards[index].EnableInClassList("setup-step-complete", complete);
+                Color border = complete
+                    ? (EditorGUIUtility.isProSkin ? new Color(.26f, .76f, .50f) : new Color(.13f, .48f, .28f))
+                    : Color.clear;
+                _cards[index].style.borderTopColor = _cards[index].style.borderRightColor =
+                    _cards[index].style.borderBottomColor = _cards[index].style.borderLeftColor = border;
                 _details[index].text = step.Detail;
             }
             _progress.text = BuildForgeStatus.ProgressText;
