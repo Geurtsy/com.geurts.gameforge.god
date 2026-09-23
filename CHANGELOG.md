@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.4 — 2026-09-23
+
+- Move God into the standalone `Geurtsy/com.geurts.gameforge.god` repository with the Unity package at its root and the package's prior Git history retained.
+- Keep the package identity, assembly names, asset GUIDs, settings and dependencies unchanged. Update package links and document the one-time Git-source switch for existing projects.
+- Install from the new repository URL without a `?path=` argument. Historical commit-pinned sources in `Geurtsy/GeurtsGameForge` remain available; old Brick Manager versions do not automatically switch repositories.
+
 ## 0.6.3 — 2026-09-23
 
 - Recognize the approved .gitignore with Windows or Unix line endings through Documentation companion 0.8.1. Preserve existing file bytes, timestamps and genuinely different rules.
