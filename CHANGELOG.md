@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.1 — 2026-09-23
+
+- Track the four Build Forge setup steps directly in Brick Manager. Show verified readiness or the next incomplete step with a direct Build Forge action and Recheck.
+- Share one read-only status monitor between both windows. Refresh after setup, scene/build-list changes, save/discard, Undo/Redo and external setup-file changes; pause verification during Unity operations and Play Mode without showing stale success.
+- Preserve the selected Codex-guide destination across windows and stop monitoring when the last Forge window closes. Reject disabled bootstrap input and EventSystem lifetime components during verification.
+
+## 0.6.0 — 2026-09-23 (included in 0.6.1)
+
+- Turn Build Forge into a setup window with four independently verified steps: .gitignore, a user-selected Codex guide, project folders, and bootstrap scenes. Reopening and rechecking derives ticks from current files and saved scene contents.
+- Keep each step explicit and retryable, preserve custom ignore rules, and retain existing scene content and startup choices. Remember the selected guide location per project without treating it as proof of installation.
+- Move the separate developer-console action into Build Forge. Documentation companion 0.8.0 moves its two installer menu entries into the checklist while retaining standalone dashboard access without God.
+- Preserve the combined BuildAsync API for existing automation and add separate folder and scene setup actions.
+
+## 0.5.1 — 2026-09-23 (included in 0.6.1)
+
+- Show a persistent explanation and tooltip whenever a brick's Update button is disabled, including local/developer sources, missing or failed checks, current versions, Play Mode and ongoing Unity work.
+- Explain disabled Update All and share its availability policy with individual update actions.
+
 ## 0.5.0 — 2026-09-22 (review candidate)
 
 - Add shared ForgeLog/IForgeLogCapture, explicit command metadata, health/inspection/network registration and gameplay-session/save/zone contracts. God remains independent of optional Diagnostics.

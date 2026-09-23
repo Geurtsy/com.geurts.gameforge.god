@@ -36,15 +36,29 @@ namespace Geurts.GameForge.God.Editor
             public string[] creationProfiles;
         }
 
-        internal static string[] Read(string root)
+        internal static string[] Read(string root, bool checkFolderConflicts = true)
         {
             string source = SafePath(root, DefinitionPath);
             if (!File.Exists(source))
                 throw new InvalidOperationException("Build Forge needs the installed documentation folder template. Update the Documentation companion first.");
-            return Parse(root, File.ReadAllText(source));
+            return Parse(root, File.ReadAllText(source), checkFolderConflicts);
         }
 
-        internal static string[] Parse(string root, string json)
+        internal static bool Complete(string root, string[] folders, out string detail)
+        {
+            int missing = 0;
+            foreach (string folder in folders)
+            {
+                string path = SafePath(root, folder);
+                if (File.Exists(path)) throw new InvalidOperationException("A file blocks the required folder: " + folder);
+                if (!Directory.Exists(path)) missing++;
+            }
+            detail = missing == 0 ? "All " + folders.Length + " project folders are present." :
+                missing + " of " + folders.Length + " project folders still need to be created.";
+            return missing == 0;
+        }
+
+        internal static string[] Parse(string root, string json, bool checkFolderConflicts = true)
         {
             var definition = JsonUtility.FromJson<Definition>(json);
             if (definition == null || definition.schemaVersion != "1.0.0" ||
@@ -74,7 +88,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 if (!string.IsNullOrEmpty(folder.parent) && !selected.Any(item => item.path == folder.parent))
                     throw new InvalidOperationException("The folder profile omits a parent: " + folder.path);
-                if (File.Exists(SafePath(root, folder.path)))
+                if (checkFolderConflicts && File.Exists(SafePath(root, folder.path)))
                     throw new InvalidOperationException("A file blocks the required folder: " + folder.path);
             }
             foreach (string sceneFolder in new[] { "Boot", "Frontend", "Gameplay", "Test", "Sandbox" })

@@ -15,6 +15,7 @@ namespace Geurts.GameForge.God.Editor
     public sealed partial class BrickManagerWindow : OdinEditorWindow
     {
         private BrickManagerController _controller;
+        private IDisposable _forgeStatusSubscription;
         [NonSerialized] private GUIStyle _title, _body, _small, _card, _section, _dependency;
         private readonly Dictionary<string, PropertyTree> _settingsTrees = new Dictionary<string, PropertyTree>();
         private readonly HashSet<string> _expanded = new HashSet<string>();
@@ -24,7 +25,9 @@ namespace Geurts.GameForge.God.Editor
         private double _nextDependencyRefresh;
         private Vector2 _scroll;
         internal Action<BrickEntry, Rect> UpdateButtonDrawnForTests;
+        internal Action<BrickEntry, string> UpdateNoticeDrawnForTests;
         internal Action<Rect, bool> DeveloperHeaderDrawnForTests;
+        internal Action<string, string, bool, Rect> ForgeStatusDrawnForTests;
         private static readonly Color _green = new Color(0.26f, 0.76f, 0.50f);
         private static readonly Color _blue = new Color(0.36f, 0.64f, 0.95f);
         private static readonly Color _accent = new Color(0.32f, 0.79f, 0.75f);
@@ -53,10 +56,13 @@ namespace Geurts.GameForge.God.Editor
             PackageOperations.Changed += OperationChanged;
             Events.registeredPackages += PackagesChanged;
             EditorApplication.update += Tick;
+            _forgeStatusSubscription = BuildForgeStatus.Subscribe(Repaint);
             if (!Application.isBatchMode) EditorApplication.delayCall += RefreshOnOpen;
         }
         protected override void OnDisable()
         {
+            _forgeStatusSubscription?.Dispose();
+            _forgeStatusSubscription = null;
             DisposeDependencies();
             if (_controller != null) _controller.Changed -= Repaint;
             PackageOperations.Changed -= OperationChanged;
@@ -111,6 +117,7 @@ namespace Geurts.GameForge.God.Editor
             EditorGUI.DrawRect(new Rect(position.width - width, 0, width, position.height), _red);
         }
         private async void RefreshOnOpen() { if (this != null) await _controller.RefreshAndCheck(); }
+        private void OnFocus() => BuildForgeStatus.RequestRefresh();
         private void PackagesChanged(PackageRegistrationEventArgs args) { ClearSettingsTrees(); _controller.Rebuild(); _needsCheck = true; }
         private void OperationChanged() { _controller.Rebuild(); if (PackageOperations.instance.Record.state == OPERATION_STATE.SUCCEEDED) _needsCheck = true; Repaint(); }
         private void Tick()
@@ -141,6 +148,8 @@ namespace Geurts.GameForge.God.Editor
             GUILayout.Label(installed + " INSTALLED     ·     " + available + " AVAILABLE     ·     " + planned + " PLANNED", _small);
             GUILayout.Label(running + " RUNNING     ·     UNITY " + Application.unityVersion, _small);
             GUILayout.Space(14);
+            DrawForgeStatus();
+            GUILayout.Space(10);
             DrawToolbar();
             GUILayout.Space(10);
             Notice(_controller.Catalogue.Message, _controller.Catalogue.Failed ? _amber : _accent);
@@ -171,9 +180,7 @@ namespace Geurts.GameForge.God.Editor
 
         private void DrawToolbar()
         {
-            using (new EditorGUI.DisabledScope(BuildForgeSetup.Busy || _controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating))
-                if (GUILayout.Button(new GUIContent("Build Forge", "Create the project folders, bootstrap and development scenes, and set up Quantum Console."), GUILayout.Height(32)))
-                    Defer(BuildForgeSetup.ShowBuildForge);
+            string updateAllDisabledReason = _controller.UpdateAllDisabledReason;
             using (new EditorGUI.DisabledScope(_controller.Busy))
             {
                 using (new EditorGUILayout.HorizontalScope())
@@ -186,11 +193,45 @@ namespace Geurts.GameForge.God.Editor
                 {
                     using (new EditorGUI.DisabledScope(!_controller.Entries.Any(item => item.IsInstallable)))
                         if (GUILayout.Button("Install All", GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(_controller.Entries, false));
-                    using (new EditorGUI.DisabledScope(!_controller.Entries.Any(item => item.CanUpdate || (!DeveloperModeSettings.instance.Enabled && DeveloperModeSettings.CanUsePublished(item)))))
-                        if (GUILayout.Button("Update All", GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(_controller.Entries, true));
+                    using (new EditorGUI.DisabledScope(updateAllDisabledReason != null))
+                        if (GUILayout.Button(new GUIContent("Update All", updateAllDisabledReason ?? "Update all eligible bricks."), GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(_controller.Entries, true));
                 }
             }
+            if (updateAllDisabledReason != null) Notice("Update All unavailable: " + updateAllDisabledReason, _amber);
         }
+
+        private void DrawForgeStatus()
+        {
+            bool current = BuildForgeStatus.IsCurrent;
+            bool ready = BuildForgeStatus.IsComplete;
+            string heading = ready ? "✓ Forge ready" : current ? "Forge setup needs attention" :
+                BuildForgeStatus.WaitingReason != null ? "Forge verification paused" : "Checking forge setup…";
+            string detail;
+            if (!current) detail = BuildForgeStatus.WaitingReason ?? "Checking your ignore rules, Codex guide, project folders and bootstrap scenes.";
+            else if (ready) detail = "All four setup steps are verified. Your forge is ready to use.";
+            else
+            {
+                int next = BuildForgeStatus.NextStep;
+                var step = BuildForgeStatus.Steps[next];
+                detail = BuildForgeStatus.CompletedCount + " of 4 steps complete. Next: " + step.Name + ".\n" + step.Detail +
+                    "\nOpen Build Forge to complete the highlighted setup steps.";
+            }
+            using (var card = new EditorGUILayout.VerticalScope(_card))
+            {
+                GUILayout.Label(heading, _section);
+                Notice(detail, ready ? _green : current ? _amber : _blue);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button(new GUIContent(ready ? "Open Build Forge" : "Build Forge — complete setup",
+                        "Open the setup checklist. No installation runs until you select a step."), GUILayout.Height(30))) OpenForgeSetup();
+                    using (new EditorGUI.DisabledScope(BuildForgeStatus.WaitingReason != null))
+                        if (GUILayout.Button("Recheck", GUILayout.Width(85), GUILayout.Height(30))) BuildForgeStatus.RequestRefresh();
+                }
+                if (Event.current.type == EventType.Repaint) ForgeStatusDrawnForTests?.Invoke(heading, detail, ready, card.rect);
+            }
+        }
+
+        internal void OpenForgeSetup() => Defer(BuildForgeSetup.ShowBuildForge);
         private async void CheckAll() { await _controller.Check(_controller.Entries); }
         private async void CheckOne(BrickEntry entry) { await _controller.Check(new[] { entry }); }
 
@@ -227,6 +268,7 @@ namespace Geurts.GameForge.God.Editor
         {
             var registration = BrickHost.Current?.Find(entry.Id);
             var status = BrickCardStatus.Read(entry, PackageOperations.instance.Record);
+            string updateDisabledReason = entry.Installed != null ? _controller.UpdateDisabledReason(entry) : null;
             Color color = StatusColor(status.Tone);
             using (var card = new EditorGUILayout.VerticalScope(_card))
             {
@@ -296,9 +338,9 @@ namespace Geurts.GameForge.God.Editor
                         else if (entry.Installed != null)
                         {
                             if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry update check" : "Check for Updates", GUILayout.Height(28))) Defer(() => CheckOne(entry));
-                            using (new EditorGUI.DisabledScope(!(entry.CanUpdate || (!DeveloperModeSettings.instance.Enabled && DeveloperModeSettings.CanUsePublished(entry))) || EditorApplication.isPlayingOrWillChangePlaymode))
+                            using (new EditorGUI.DisabledScope(updateDisabledReason != null))
                             {
-                                if (GUILayout.Button("Update", GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, true));
+                                if (GUILayout.Button(new GUIContent("Update", updateDisabledReason ?? "Update this brick to the verified release."), GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, true));
                                 if (Event.current.type == EventType.Repaint) UpdateButtonDrawnForTests?.Invoke(entry, GUILayoutUtility.GetLastRect());
                             }
                         }
@@ -317,6 +359,8 @@ namespace Geurts.GameForge.God.Editor
                             if (GUILayout.Button("Remove", GUILayout.Height(25))) Defer(() => _controller.Remove(entry));
                     }
                 }
+                if (updateDisabledReason != null) Notice("Update unavailable: " + updateDisabledReason, _amber);
+                if (Event.current.type == EventType.Repaint) UpdateNoticeDrawnForTests?.Invoke(entry, updateDisabledReason);
                 if (DeveloperModeSettings.instance.Enabled && !entry.IsPlanned)
                     using (new EditorGUI.DisabledScope(_controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode))
                         if (GUILayout.Button("Use Local Source Folder", GUILayout.Height(26))) Defer(() =>
@@ -402,9 +446,14 @@ namespace Geurts.GameForge.God.Editor
         private void Notice(string message, Color color)
         {
             if (string.IsNullOrWhiteSpace(message)) return;
-            var rect = GUILayoutUtility.GetRect(new GUIContent(message), _body, GUILayout.ExpandWidth(true));
-            EditorGUI.DrawRect(new Rect(rect.x, rect.y + 2, 3, Mathf.Max(12, rect.height - 4)), color);
-            GUI.Label(new Rect(rect.x + 10, rect.y, rect.width - 10, rect.height), message, _body);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                // Reserve the accent inset before measuring wrapped text so its last line stays visible.
+                GUILayout.Space(10);
+                var rect = GUILayoutUtility.GetRect(new GUIContent(message), _body, GUILayout.ExpandWidth(true));
+                EditorGUI.DrawRect(new Rect(rect.x - 10, rect.y + 2, 3, Mathf.Max(12, rect.height - 4)), color);
+                GUI.Label(rect, message, _body);
+            }
         }
         private void Styles()
         {

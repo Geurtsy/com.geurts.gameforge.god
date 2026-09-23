@@ -4,9 +4,20 @@ Import the licensed Odin Inspector and Quantum Console assets, install `com.geur
 
 God detects installed packages immediately. The catalogue belongs to the authoritative Geurts documentation snapshot and refreshes only on window opening or explicit Refresh. Only real released catalogue entries have Install actions. Unknown update state and local development sources are labelled explicitly.
 
+When **Update** is disabled, read the **Update unavailable** notice on the brick card or hover over the button. It explains the current reason, such as Developer Mode protecting a local source, an embedded package, a failed check, no newer release, Play Mode or ongoing Unity work, and gives an applicable next step. **Update All** displays its own explanation when unavailable. Notices clear automatically when updates become available.
+
 ## Build Forge
 
-Update the Documentation companion's project snapshot to **documentation 0.14.0 or later**, then select **Tools → Geurts Game Forge → Build Forge**, or **Build Forge** in Brick Manager. The action requires Edit Mode and the installed licensed Odin Inspector and Quantum Console assets.
+God **0.6.1** requires Documentation companion **0.8.0** and its project snapshot at **documentation 0.16.0 or later** for the full setup checklist. Select **Tools → Geurts Game Forge → Build Forge**, or **Build Forge** in Brick Manager. Opening the window checks status; setup starts only when you select a step. Setup requires Edit Mode and the installed licensed Odin Inspector and Quantum Console assets.
+
+1. **Install .gitignore** installs the approved documentation template if the file is missing. An identical file is already complete. A different existing file is preserved and remains unticked for manual review.
+2. **Install Codex guide** lets you choose an existing folder, then confirms the exact `AGENTS.md` destination and documentation entry point before replacing that guide. Cancel leaves the guide unchanged. The selected folder is remembered for this project.
+3. **Create project folders** creates the missing folders from the documented structure, preserving existing contents.
+4. **Set up bootstrap scenes** creates or completes the scene baseline and its console after the folder step.
+
+Use **Run step** to advance to the next incomplete step, or use an individual step's button. Each step gains a tick only after verifying its actual files or saved scenes; reopening the window and **Recheck** refresh the result. Incomplete or failed steps keep an explanation and can be retried. Documentation updates remain in the Documentation window, accessible under **Other setup tools**.
+
+Brick Manager shows **Forge ready** only while all four checks are current and complete. Otherwise its setup card shows progress and the next step that needs attention, with **Build Forge — complete setup** opening the checklist. Both windows share the selected guide location and verification result. Scene, build-list and project changes refresh status; exact setup-file metadata and folder existence are checked every two seconds while either window is open. Play Mode, compilation, imports and package operations pause verification and withdraw a stale ready state. Closing both windows stops monitoring. Use **Recheck** to request a full verification immediately.
 
 Build Forge creates missing directories from the documentation's `full-project-structure` profile (currently 67 folders, including Boot, Frontend, Gameplay, Test and Sandbox). It creates and enables these scenes in the global scene list and every existing Build Profile scene override:
 
@@ -45,6 +56,6 @@ Updates preserve project settings. Disable stops functionality while preserving 
 
 God's `IBrick`, `[Brick]`, `BrickContext` and per-brick settings store are the integration boundary. Preserve attributed runtime implementations for stripped builds. Optional cooperation uses God-owned contracts, scoped capabilities and events; concrete multi-package integrations belong in separate packages.
 
-For a scene outside the Build Forge boot flow, use **Add Developer Console to Scene** to instantiate the installed Quantum Console prefab and input bridge. It checks the selected scene for duplicates and imports missing TMP resources in a fresh project. No third-party prefab is shipped in God. Quantum Console remains available in players and God preserves input focus while it is open. God falls back to Unity logging when the optional Diagnostics package is absent.
+For a scene outside the Build Forge boot flow, open **Build Forge → Other setup tools → Add developer console to active scene** to instantiate the installed Quantum Console prefab and input bridge. It checks the selected scene for duplicates and imports missing TMP resources in a fresh project. The separate console, .gitignore and Codex-guide menu entries have moved into Build Forge. Without God, the Documentation companion retains its two installers in its own dashboard. No third-party prefab is shipped in God. Quantum Console remains available in players and God preserves input focus while it is open. God falls back to Unity logging when the optional Diagnostics package is absent.
 
 Build Forge's prior setup/player evidence is recorded in `Evidence/BuildForge.md`. God 0.5.0 adds shared ForgeLog, diagnostics/session/network contracts, on-demand health checks and scoped ownership. Optional Diagnostics 0.3.0 supplies the full console and Odin view; God alone retains Unity/QC logs and only its verified read-only inventory command. New Diagnostics evidence is recorded separately in `Evidence/Diagnostics.md`. Package metadata is a compatibility declaration, not proof that every Unity patch or target has been tested.

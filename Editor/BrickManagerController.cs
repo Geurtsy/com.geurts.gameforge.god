@@ -18,6 +18,58 @@ namespace Geurts.GameForge.God.Editor
         public bool Checking { get; private set; }
         public string Message { get; private set; }
         public bool Busy => Checking || Catalogue.Busy || PackageOperations.instance.Busy || EditorApplication.isCompiling || EditorApplication.isUpdating;
+        // Keep the visible explanation and the update controls on the same availability policy.
+        internal string UpdateDisabledReason(BrickEntry entry) => UpdateBusyReason ?? UpdateDisabledReason(entry, DeveloperModeSettings.instance.Enabled);
+
+        internal string UpdateAllDisabledReason => UpdateBusyReason ??
+            (Entries.Any(item => UpdateDisabledReason(item, DeveloperModeSettings.instance.Enabled) == null) ? null :
+                Entries.Any(item => item.Installed != null) ? "None of the installed bricks can be updated. See each brick's Update unavailable message below." :
+                "No bricks are installed. Install a brick before updating it.");
+
+        private string UpdateBusyReason
+        {
+            get
+            {
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return "Exit Play Mode before updating bricks.";
+                if (EditorApplication.isCompiling) return "Unity is compiling scripts. Wait for compilation to finish.";
+                if (EditorApplication.isUpdating) return "Unity is importing assets. Wait for the import to finish.";
+                if (PackageOperations.instance.Busy) return "A package operation is in progress. Wait for it to finish; see Activity for details.";
+                if (Catalogue.Busy) return "The catalogue is refreshing. Wait for the refresh to finish.";
+                if (Checking) return "Update checks are in progress. Wait for all checks to finish.";
+                return null;
+            }
+        }
+
+        internal static string UpdateDisabledReason(BrickEntry entry, bool developerMode)
+        {
+            if (entry.CanUpdate || (!developerMode && DeveloperModeSettings.CanUsePublished(entry))) return null;
+            if (entry.Installed == null) return "This brick is not installed. Install it before updating it.";
+            if (entry.UpdateState == UPDATE_STATE.CHECKING) return "This brick is being checked for updates. Wait for the check to finish.";
+            if (entry.IsLocal)
+            {
+                if (entry.Installed.source == PackageSource.Embedded)
+                    return "This brick is embedded in the project's Packages folder. Move its source out of Packages using your development workflow before switching to a published release.";
+                if (developerMode)
+                    return "Developer Mode is enabled and this brick uses a local source folder. Turn off Developer Mode to allow updates to a verified published release.";
+                if (entry.Catalogue?.released != true)
+                    return "This local brick has no published catalogue release. Maintain its source folder until a release is available.";
+                if (entry.Catalogue.developmentOnly)
+                    return "This brick only has a local test release. Refresh Catalogue to check for a published release.";
+            }
+            switch (entry.UpdateState)
+            {
+                case UPDATE_STATE.FAILED:
+                    return entry.CheckMessage + " Select Retry update check to try again.";
+                case UPDATE_STATE.UP_TO_DATE:
+                    return "This brick already matches the checked source. No update is needed.";
+                case UPDATE_STATE.INSTALLED_NEWER:
+                    return "The installed version or revision is newer than the checked source. No update is needed.";
+                case UPDATE_STATE.UNKNOWN:
+                    return entry.CheckMessage + " Select Check for Updates to verify availability; use Unity Package Manager if the source is unsupported.";
+                default:
+                    return "No verified update source is available for this brick. Select Check for Updates to verify a release.";
+            }
+        }
         public event Action Changed;
         /// <summary>User confirmation provider; defaults to the real editor dialog.</summary>
         public Func<string, string, string, string, bool> Confirm { get; set; } = EditorUtility.DisplayDialog;
@@ -114,7 +166,7 @@ namespace Geurts.GameForge.God.Editor
             if (Busy || EditorApplication.isPlayingOrWillChangePlaymode) return;
             try
             {
-                var chosen = selected.Where(item => updating ? item.CanUpdate || (!DeveloperModeSettings.instance.Enabled && DeveloperModeSettings.CanUsePublished(item)) : item.IsInstallable).ToDictionary(item => item.Id);
+                var chosen = selected.Where(item => updating ? UpdateDisabledReason(item) == null : item.IsInstallable).ToDictionary(item => item.Id);
                 AddDependencies(chosen);
                 var ordered = BrickInventory.Order(chosen.Values);
                 if (ordered.Count == 0) { Message = "No actionable packages. Check for updates first."; Changed?.Invoke(); return; }

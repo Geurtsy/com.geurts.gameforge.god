@@ -74,10 +74,15 @@ namespace Geurts.GameForge.God.Tests
                 Selection.activeObject = selected;
                 Assert.That(original.path, Is.Empty);
                 Assert.That(original.isDirty, Is.EqualTo(dirty));
+                BuildForgeSetup.CreateFolders();
+                Assert.That(File.Exists(BuildForgeSetup.BootScenePath), Is.False, "The folder step must not create scenes.");
+                Assert.That(File.Exists(BuildForgeSetup.DevelopmentScenePath), Is.False, "The folder step must not create scenes.");
+                Assert.That(BuildForgeSetup.FoldersComplete(out string folderDetail), Is.True, folderDetail);
+                Assert.That(BuildForgeSetup.ScenesComplete(out _), Is.False);
                 byte[] bootBytes = null, developmentBytes = null;
                 for (int pass = 0; pass < 2; pass++)
                 {
-                    Task<string> setup = BuildForgeSetup.BuildAsync();
+                    Task<string> setup = pass == 0 ? BuildForgeSetup.SetupScenesAsync() : BuildForgeSetup.BuildAsync();
                     double deadline = EditorApplication.timeSinceStartup + 60;
                     while (!setup.IsCompleted && EditorApplication.timeSinceStartup < deadline) yield return null;
                     Assert.That(setup.IsCompleted, Is.True, "Build Forge did not finish.");
@@ -85,6 +90,11 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(setup.IsCanceled, Is.False);
                     Assert.That(setup.Result, Does.Contain(pass == 0 ? "Created 2 scenes" : "Created 0 scenes"));
                     Assert.That(BuildForgeSetup.Busy, Is.False);
+                    var beforeStatusBoot = File.ReadAllBytes(BuildForgeSetup.BootScenePath);
+                    var beforeStatusDevelopment = File.ReadAllBytes(BuildForgeSetup.DevelopmentScenePath);
+                    Assert.That(BuildForgeSetup.ScenesComplete(out string sceneDetail), Is.True, sceneDetail);
+                    Assert.That(File.ReadAllBytes(BuildForgeSetup.BootScenePath), Is.EqualTo(beforeStatusBoot), "Completion checks must not write scenes.");
+                    Assert.That(File.ReadAllBytes(BuildForgeSetup.DevelopmentScenePath), Is.EqualTo(beforeStatusDevelopment));
                     Assert.That(original.isLoaded, Is.True);
                     Assert.That(original.path, Is.Empty, "The user's scene must never be saved by setup.");
                     Assert.That(original.isDirty, Is.EqualTo(dirty));

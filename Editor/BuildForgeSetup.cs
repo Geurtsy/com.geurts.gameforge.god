@@ -3,10 +3,13 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using QFSW.QC;
 using UnityEditor;
 using UnityEditor.Build.Profile;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.God.Editor
@@ -19,34 +22,44 @@ namespace Geurts.GameForge.God.Editor
         private const string TemplateRoot = "Packages/com.geurts.gameforge.god/Editor/SceneTemplates/";
         public static bool Busy { get; private set; }
 
-        /// <summary>Runs project setup and reports the result in the Editor.</summary>
+        /// <summary>Opens the staged project setup window without changing project content.</summary>
         [MenuItem("Tools/Geurts Game Forge/Build Forge", priority = 1)]
-        public static async void ShowBuildForge()
+        public static void ShowBuildForge() => BuildForgeWindow.ShowWindow();
+
+        private static bool CanBuild() => !Busy && !DeveloperConsoleSetup.Busy && !Geurts.GameForge.Documentation.BuildForgeIntegration.IsBusy && !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling &&
+            !EditorApplication.isUpdating && !BuildPipeline.isBuildingPlayer && !PackageOperations.instance.Busy;
+
+        /// <summary>Creates only missing folders from the installed documentation's full project structure.</summary>
+        /// <returns>The number of created and existing folders. Existing content is preserved.</returns>
+        public static string CreateFolders()
         {
+            RequireAvailable();
+            Busy = true;
             try
             {
-                string result = await BuildAsync();
-                GodLog.Info(result);
-                if (!Application.isBatchMode) EditorUtility.DisplayDialog("Build Forge", result, "Done");
+                string root = Path.GetDirectoryName(Application.dataPath);
+                string[] folders = ForgeProjectLayout.Read(root);
+                int created = CreateFolders(root, folders);
+                return "Created " + created + " folders; " + (folders.Length - created) + " already existed.";
             }
-            catch (Exception error)
-            {
-                GodLog.Warning("Build Forge: " + error.Message);
-                if (!Application.isBatchMode) EditorUtility.DisplayDialog("Build Forge needs attention", error.Message, "OK");
-            }
+            finally { Busy = false; }
         }
-
-        [MenuItem("Tools/Geurts Game Forge/Build Forge", true)]
-        private static bool CanBuild() => !Busy && !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling &&
-            !EditorApplication.isUpdating && !BuildPipeline.isBuildingPlayer && !PackageOperations.instance.Busy;
 
         /// <summary>Creates missing folders and scenes, configures startup and repairs scene ordering. Existing scene contents and unrelated entries are preserved.</summary>
         /// <returns>A concise report of the completed setup. Throws with an actionable explanation on failure.</returns>
-        public static async Task<string> BuildAsync()
+        public static Task<string> BuildAsync() => SetupAsync(true);
+
+        /// <summary>Sets up the bootstrap and development scenes after the folder step, preserving existing scene content and settings.</summary>
+        /// <returns>A report of scene creation, bootstrap setup and build scene ordering.</returns>
+        public static Task<string> SetupScenesAsync() => SetupAsync(false);
+
+        private static async Task<string> SetupAsync(bool createFolders)
         {
-            if (!CanBuild()) throw new InvalidOperationException("Exit Play Mode and wait for compilation, imports and package operations before Build Forge.");
+            RequireAvailable();
             string root = Path.GetDirectoryName(Application.dataPath);
             string[] folders = ForgeProjectLayout.Read(root);
+            if (!createFolders && !ForgeProjectLayout.Complete(root, folders, out string folderDetail))
+                throw new InvalidOperationException("Complete the project folders step before setting up the bootstrap. " + folderDetail);
             ValidateSceneAsset(root, BootScenePath);
             ValidateSceneAsset(root, DevelopmentScenePath);
             string developmentTemplate = TemplateRoot + (EditorSettings.defaultBehaviorMode == EditorBehaviorMode.Mode2D ? "ForgeDevelopment2D.unity" : "ForgeDevelopment3D.unity");
@@ -77,14 +90,7 @@ namespace Geurts.GameForge.God.Editor
                     if (DeveloperConsoleSetup.Components<ForgeBootstrap>(boot).Length > 1)
                         throw new InvalidOperationException("Resolve duplicate Forge Bootstrap components in SCN_BigBang before setup.");
                 }
-                foreach (string folder in folders)
-                {
-                    string path = ForgeProjectLayout.SafePath(root, folder);
-                    if (Directory.Exists(path)) continue;
-                    Directory.CreateDirectory(path);
-                    created++;
-                }
-                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                if (createFolders) created = CreateFolders(root, folders);
                 await DeveloperConsoleSetup.EnsureResources();
                 if (EditorApplication.isPlayingOrWillChangePlaymode)
                     throw new InvalidOperationException("Exit Play Mode, then run Build Forge again to finish scene setup.");
@@ -136,6 +142,102 @@ namespace Geurts.GameForge.God.Editor
                 if (originalActive.isLoaded) SceneManager.SetActiveScene(originalActive);
             }
         }
+
+        private static void RequireAvailable()
+        {
+            if (!CanBuild()) throw new InvalidOperationException("Exit Play Mode and wait for compilation, imports, builds and package operations before Build Forge.");
+        }
+
+        private static int CreateFolders(string root, string[] folders)
+        {
+            int created = 0;
+            foreach (string folder in folders)
+            {
+                // Recheck every ancestor immediately before creating or accepting a directory.
+                string path = ForgeProjectLayout.SafePath(root, folder);
+                if (Directory.Exists(path)) continue;
+                if (File.Exists(path)) throw new InvalidOperationException("A file blocks the required folder: " + folder);
+                Directory.CreateDirectory(path);
+                created++;
+            }
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            return created;
+        }
+
+        internal static bool FoldersComplete(out string detail)
+        {
+            try
+            {
+                string root = Path.GetDirectoryName(Application.dataPath);
+                return ForgeProjectLayout.Complete(root, ForgeProjectLayout.Read(root), out detail);
+            }
+            catch (Exception error) { detail = error.Message; return false; }
+        }
+
+        // Inspect saved assets in a preview scene so status checks never open, save or dirty the user's scenes.
+        internal static bool ScenesComplete(out string detail)
+        {
+            Scene preview = default;
+            try
+            {
+                RequireAvailable();
+                string root = Path.GetDirectoryName(Application.dataPath);
+                foreach (string path in new[] { BootScenePath, DevelopmentScenePath })
+                {
+                    if (!File.Exists(ForgeProjectLayout.SafePath(root, path)) || !AssetDatabase.LoadAssetAtPath<SceneAsset>(path))
+                        throw new InvalidOperationException("Missing or unimportable scene: " + path);
+                    var openScene = SceneManager.GetSceneByPath(path);
+                    if (openScene.isLoaded && openScene.isDirty)
+                        throw new InvalidOperationException("Save your changes to " + path + " before checking setup.");
+                }
+                if (!HasRequiredScenes(EditorBuildSettings.globalScenes))
+                    throw new InvalidOperationException("The global scene list needs enabled SCN_BigBang at index 0 and SCN_DevPlayground at index 1, without duplicates.");
+                foreach (string id in AssetDatabase.FindAssets("t:BuildProfile", new[] { "Assets" }))
+                {
+                    var profile = AssetDatabase.LoadAssetAtPath<BuildProfile>(AssetDatabase.GUIDToAssetPath(id));
+                    if (profile && profile.overrideGlobalScenes && !HasRequiredScenes(profile.scenes))
+                        throw new InvalidOperationException("Build Profile " + profile.name + " needs the required bootstrap and development scene order.");
+                }
+                if (!Resources.Load<TMPro.TMP_Settings>("TMP Settings"))
+                    throw new InvalidOperationException("The bootstrap console needs TextMesh Pro Essential Resources.");
+                preview = EditorSceneManager.OpenPreviewScene(BootScenePath);
+                DeveloperConsoleSetup.ValidateScene(preview);
+                var bootstraps = DeveloperConsoleSetup.Components<ForgeBootstrap>(preview);
+                var consoles = DeveloperConsoleSetup.Components<QuantumConsole>(preview);
+                var bridges = DeveloperConsoleSetup.Components<DeveloperConsoleBridge>(preview);
+                var events = DeveloperConsoleSetup.Components<EventSystem>(preview);
+                if (bootstraps.Length != 1 || consoles.Length != 1 || bridges.Length != 1 || events.Length != 1)
+                    throw new InvalidOperationException("SCN_BigBang needs one Forge Bootstrap, Quantum Console, console bridge and EventSystem.");
+                if (!bootstraps[0].enabled || !bootstraps[0].gameObject.activeInHierarchy ||
+                    !consoles[0].enabled || !consoles[0].gameObject.activeInHierarchy ||
+                    !bridges[0].enabled || !bridges[0].gameObject.activeInHierarchy ||
+                    !events[0].enabled || !events[0].gameObject.activeInHierarchy)
+                    throw new InvalidOperationException("Enable the bootstrap, console, bridge and EventSystem objects and components in SCN_BigBang, then save the scene.");
+                var input = events[0].GetComponent<InputSystemUIInputModule>();
+                var lifetime = events[0].GetComponent<ForgeEventSystemLifetime>();
+                if (!input || !input.enabled || !lifetime || !lifetime.enabled ||
+                    new SerializedObject(bridges[0]).FindProperty("_console").objectReferenceValue != consoles[0])
+                    throw new InvalidOperationException("The bootstrap console needs its input bridge and persistent Input System EventSystem connections.");
+                var consoleSettings = new SerializedObject(consoles[0]);
+                if (consoleSettings.FindProperty("_supportedState").intValue != (int)SupportedState.Always ||
+                    !consoleSettings.FindProperty("_singletonMode").boolValue ||
+                    !consoleSettings.FindProperty("_initialiseOnStartup").boolValue ||
+                    consoleSettings.FindProperty("_activateOnStartup").boolValue ||
+                    consoleSettings.FindProperty("_interceptDebugLogger").boolValue ||
+                    !consoles[0].KeyConfig || consoles[0].KeyConfig.ToggleConsoleVisibilityKey.Key != KeyCode.BackQuote)
+                    throw new InvalidOperationException("Run bootstrap setup to restore the persistent console configuration and backquote shortcut.");
+                detail = "SCN_BigBang and SCN_DevPlayground are saved, the bootstrap console is connected, and all build scene lists have the required order.";
+                return true;
+            }
+            catch (Exception error) { detail = error.Message; return false; }
+            finally { if (preview.IsValid()) EditorSceneManager.ClosePreviewScene(preview); }
+        }
+
+        internal static bool HasRequiredScenes(EditorBuildSettingsScene[] scenes) => scenes != null && scenes.Length >= 2 &&
+            scenes[0] != null && scenes[0].enabled && scenes[0].path == BootScenePath &&
+            scenes[1] != null && scenes[1].enabled && scenes[1].path == DevelopmentScenePath &&
+            scenes.Count(scene => scene != null && string.Equals(scene.path, BootScenePath, StringComparison.OrdinalIgnoreCase)) == 1 &&
+            scenes.Count(scene => scene != null && string.Equals(scene.path, DevelopmentScenePath, StringComparison.OrdinalIgnoreCase)) == 1;
 
         private static void ValidateTemplate(string path)
         {

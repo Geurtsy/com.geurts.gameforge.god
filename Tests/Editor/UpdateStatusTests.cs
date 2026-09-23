@@ -73,6 +73,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.CanUpdate, Is.False);
             Assert.That(entry.TargetSource, Is.EqualTo(Url + suffix));
             Assert.That(requests.Any(url => url.Contains(Old)), Is.False);
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, false), Does.Contain("No update is needed"));
         }
 
         [Test] public async Task OlderPinnedCatalogueIsNeverAnUpdateOrDowngradeAction()
@@ -82,6 +83,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.INSTALLED_NEWER));
             Assert.That(entry.CanUpdate, Is.False);
             Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.GREEN));
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, false), Does.Contain("newer"));
         }
 
         [Test] public async Task NewerReleaseIsOrangeAndPreservesMovingReferenceForFutureUpdates()
@@ -93,6 +95,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.TargetCommit, Is.EqualTo(New));
             Assert.That(entry.CanUpdate, Is.True);
             Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.ORANGE));
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, false), Is.Null);
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, true), Is.Null);
         }
 
         [Test] public async Task SameVersionAndSamePackageTreeIsCurrentDespiteDifferentCommits()
@@ -113,6 +117,7 @@ namespace Geurts.GameForge.God.Tests
             await UpdateChecker.Check(entry, Remote(identicalTrees: false, comparison: history));
             Assert.That(entry.UpdateState, Is.EqualTo(expected));
             Assert.That(entry.CanUpdate, Is.EqualTo(actionable));
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, false) == null, Is.EqualTo(actionable));
         }
 
         [Test] public async Task FailedRecheckClearsPreviousAvailableVersionAndAction()
@@ -124,6 +129,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.AvailableVersion, Is.Null); Assert.That(entry.TargetCommit, Is.Null); Assert.That(entry.TargetSource, Is.Null);
             Assert.That(entry.CanUpdate, Is.False);
             Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.RED));
+            string reason = BrickManagerController.UpdateDisabledReason(entry, false);
+            Assert.That(reason, Does.Contain(entry.CheckMessage).And.Contain("Offline").And.Contain("Retry update check"));
         }
 
         [Test] public async Task CancelledCheckCannotRetainAnUpdateTarget()
@@ -132,6 +139,8 @@ namespace Geurts.GameForge.God.Tests
             await UpdateChecker.Check(entry, Remote(), cancellation: new CancellationToken(true));
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UNKNOWN));
             Assert.That(entry.TargetSource, Is.Null); Assert.That(entry.AvailableVersion, Is.Null);
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, false),
+                Does.Contain(entry.CheckMessage).And.Contain("Check for Updates"));
         }
 
         [Test] public async Task CatalogueSourceMustMatchItsDeclaredVersionBeforeInstall()
@@ -209,6 +218,66 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.CheckMessage, Does.Contain("local file contents are not compared"));
             Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.NEUTRAL));
             Assert.That(entry.CanUpdate, Is.False);
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, true), Does.Contain("Turn off Developer Mode"));
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, false), Is.Null);
+            Assert.That(entry.CanUpdate, Is.False, "Explaining release switching must not change ordinary local-package eligibility.");
+        }
+
+        /// <summary>Unknown and active checks explain the next step before an update can be selected.</summary>
+        [TestCase(UPDATE_STATE.UNKNOWN, "Check for Updates")]
+        [TestCase(UPDATE_STATE.CHECKING, "Wait for the check to finish")]
+        public void UnverifiedUpdateExplainsHowToProceed(UPDATE_STATE state, string guidance)
+        {
+            var entry = Entry(); entry.UpdateState = state;
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, false), Does.Contain(guidance));
+            Assert.That(entry.CanUpdate, Is.False);
+        }
+
+        /// <summary>An embedded package requires a development workflow even after its published release is verified.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public async Task EmbeddedPackageExplainsWhyDeveloperModeCannotEnableReleaseUpdate(bool developerMode)
+        {
+            var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Embedded);
+            await UpdateChecker.Check(entry, Remote("0.5.1"));
+            Assert.That(entry.AvailableVersion, Is.EqualTo("0.5.1"));
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, developerMode),
+                Does.Contain("embedded").And.Contain("Move its source out of Packages"));
+            Assert.That(DeveloperModeSettings.CanUsePublished(entry), Is.False);
+        }
+
+        /// <summary>A local package needs a verified source before turning Developer Mode off can permit an update.</summary>
+        [Test] public void LocalPackageWithoutVerifiedTargetExplainsThatAReleaseCheckIsRequired()
+        {
+            var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
+            entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT;
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, false),
+                Does.Contain("No verified update source").And.Contain("Check for Updates"));
+            Assert.That(DeveloperModeSettings.CanUsePublished(entry), Is.False);
+        }
+
+        /// <summary>Missing and unpublished catalogue entries report the release limitation for local sources.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public async Task LocalPackageWithoutPublishedCatalogueExplainsTheMissingRelease(bool hasCatalogue)
+        {
+            var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
+            if (hasCatalogue) entry.Catalogue.released = false; else entry.Catalogue = null;
+            await UpdateChecker.Check(entry, Remote("0.5.1"));
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, false), Does.Contain("no published catalogue release"));
+            Assert.That(DeveloperModeSettings.CanUsePublished(entry), Is.False);
+        }
+
+        /// <summary>Verified metadata for a test-only release does not make it a published replacement.</summary>
+        [Test] public async Task LocalTestReleaseExplainsWhyItCannotReplaceTheLocalPackage()
+        {
+            var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
+            entry.Catalogue.developmentOnly = true;
+            await UpdateChecker.Check(entry, Remote("0.5.1"));
+            Assert.That(entry.AvailableVersion, Is.EqualTo("0.5.1"));
+            Assert.That(BrickManagerController.UpdateDisabledReason(entry, false),
+                Does.Contain("local test release").And.Contain("Refresh Catalogue"));
+            Assert.That(DeveloperModeSettings.CanUsePublished(entry), Is.False);
         }
 
         [Test] public async Task ProgressPublishesCheckingAndVersionStagesBeforeCompletion()
@@ -301,6 +370,63 @@ namespace Geurts.GameForge.God.Tests
             finally { window.Close(); }
         }
 
+        /// <summary>The real card explains a disabled local update and removes that notice when release updates become available.</summary>
+        [UnityTest] public IEnumerator LocalUpdateNoticeAndButtonRefreshWhenDeveloperModeChanges()
+        {
+            bool originalMode = DeveloperModeSettings.instance.Enabled;
+            string originalCatalogue = SessionState.GetString("GeurtsGod.DevelopmentCatalogue", "");
+            var previousWindow = EditorWindow.focusedWindow;
+            BrickManagerWindow window = null;
+            try
+            {
+                window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+                // Batch mode suppresses this callback already; remove it for interactive test runs as well.
+                var refresh = (EditorApplication.CallbackFunction)Delegate.CreateDelegate(typeof(EditorApplication.CallbackFunction), window,
+                    typeof(BrickManagerWindow).GetMethod("RefreshOnOpen", BindingFlags.NonPublic | BindingFlags.Instance));
+                EditorApplication.delayCall -= refresh;
+                window.position = new Rect(40, 40, 560, 900); window.Show();
+                var controller = (BrickManagerController)typeof(BrickManagerWindow).GetField("_controller", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
+                Set(window, "_showDependencies", false); Set(window, "_showActivity", false);
+                controller.Entries.Clear();
+                var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
+                entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT; entry.AvailableVersion = "0.5.1";
+                entry.TargetSource = Url + "#" + Old; entry.TargetCommit = Old;
+                controller.Entries.Add(entry);
+                Assert.That(DeveloperModeSettings.CanUsePublished(entry), Is.True);
+
+                bool? buttonEnabled = null; bool noticeDrawn = false; string notice = null;
+                window.UpdateButtonDrawnForTests = (item, rect) => { if (item == entry) buttonEnabled = GUI.enabled; };
+                window.UpdateNoticeDrawnForTests = (item, reason) =>
+                { if (item == entry) { noticeDrawn = true; notice = reason; } };
+                DeveloperModeSettings.instance.SetEnabled(true);
+                double deadline = EditorApplication.timeSinceStartup + 5;
+                while ((!buttonEnabled.HasValue || !noticeDrawn) && EditorApplication.timeSinceStartup < deadline)
+                { window.Repaint(); yield return null; }
+                Assert.That(noticeDrawn, Is.True, "The local brick's update notice must be drawn.");
+                Assert.That(buttonEnabled, Is.EqualTo(false));
+                Assert.That(notice, Does.Contain("Turn off Developer Mode"));
+
+                DeveloperModeSettings.instance.SetEnabled(false);
+                buttonEnabled = null; noticeDrawn = false;
+                deadline = EditorApplication.timeSinceStartup + 5;
+                while ((!buttonEnabled.HasValue || !noticeDrawn) && EditorApplication.timeSinceStartup < deadline)
+                { window.Repaint(); yield return null; }
+                Assert.That(noticeDrawn, Is.True, "The card must repaint after Developer Mode changes.");
+                Assert.That(buttonEnabled, Is.EqualTo(true), "The verified published release must become selectable.");
+                Assert.That(notice, Is.Null, "An eligible update must not retain its previous unavailable notice.");
+                Assert.That(PackageOperations.instance.Busy, Is.False);
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                if (window != null)
+                { window.UpdateButtonDrawnForTests = null; window.UpdateNoticeDrawnForTests = null; window.Close(); }
+                DeveloperModeSettings.instance.SetEnabled(originalMode);
+                SessionState.SetString("GeurtsGod.DevelopmentCatalogue", originalCatalogue);
+                if (previousWindow != null) previousWindow.Focus();
+            }
+        }
+
         [UnityTest] public IEnumerator RealUpdateButtonConfirmsOutsideOdinLayoutAndCancelStartsNoRequest()
         {
             var window = EditorWindow.GetWindow<BrickManagerWindow>();
@@ -324,6 +450,16 @@ namespace Geurts.GameForge.God.Tests
                 window.UpdateButtonDrawnForTests = (item, rect) => button = new Rect(GUIUtility.GUIToScreenPoint(rect.position) - window.position.position, rect.size);
                 for (int frame = 0; frame < 30 && button.width == 0; frame++) { window.Repaint(); yield return null; }
                 Assert.That(button.width, Is.GreaterThan(0));
+                // Scroll the real dashboard before clicking catalogue actions below the setup card.
+                double scrollDeadline = EditorApplication.timeSinceStartup + 5;
+                while (button.yMax >= window.position.height - 25 && EditorApplication.timeSinceStartup < scrollDeadline)
+                {
+                    window.SendEvent(new Event { type = EventType.ScrollWheel,
+                        mousePosition = new Vector2(window.position.width / 2, window.position.height / 2), delta = new Vector2(0, 3) });
+                    window.Repaint(); yield return null;
+                }
+                Assert.That(button.yMax, Is.LessThan(window.position.height - 25), "The catalogue action must be reachable by scrolling.");
+                Assert.That(button.yMin, Is.GreaterThanOrEqualTo(0));
                 Assert.That(controller.Busy, Is.False, "The update button must be enabled before the click.");
                 Assert.That(entry.CanUpdate, Is.True);
                 window.SendEvent(new Event { type = EventType.MouseDown, button = 0, mousePosition = button.center });

@@ -29,6 +29,45 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(repeated.Select(scene => (scene.path, scene.enabled)), Is.EqualTo(scenes.Select(scene => (scene.path, scene.enabled))));
         }
 
+        /// <summary>A completion tick requires the enabled baseline and rejects duplicate or reordered entries.</summary>
+        [Test]
+        public void SceneCompletionRejectsMissingDisabledReorderedAndDuplicateEntries()
+        {
+            var baseline = BuildForgeSetup.WithRequiredScenes(Array.Empty<EditorBuildSettingsScene>());
+            Assert.That(BuildForgeSetup.HasRequiredScenes(baseline), Is.True);
+            Assert.That(BuildForgeSetup.HasRequiredScenes(null), Is.False);
+            Assert.That(BuildForgeSetup.HasRequiredScenes(baseline.Take(1).ToArray()), Is.False);
+            Assert.That(BuildForgeSetup.HasRequiredScenes(baseline.Reverse().ToArray()), Is.False);
+            Assert.That(BuildForgeSetup.HasRequiredScenes(baseline.Concat(new[]
+                { new EditorBuildSettingsScene(BuildForgeSetup.BootScenePath.ToUpperInvariant(), false) }).ToArray()), Is.False);
+            baseline[1].enabled = false;
+            Assert.That(BuildForgeSetup.HasRequiredScenes(baseline), Is.False);
+        }
+
+        /// <summary>Folder progress reflects current disk state without creating missing folders or accepting blocking files.</summary>
+        [Test]
+        public void FolderCompletionIsReadOnlyAndDetectsLaterRemoval()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "ForgeFolderStatus" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            string assets = Path.Combine(root, "Assets");
+            var folders = new[] { "Assets", "Assets/_Project" };
+            try
+            {
+                Assert.That(ForgeProjectLayout.Complete(root, folders, out string missing), Is.False);
+                Assert.That(missing, Does.Contain("2 of 2"));
+                Assert.That(Directory.Exists(assets), Is.False, "Reading setup status must not create folders.");
+                Directory.CreateDirectory(Path.Combine(assets, "_Project"));
+                Assert.That(ForgeProjectLayout.Complete(root, folders, out _), Is.True);
+                Directory.Delete(Path.Combine(assets, "_Project"));
+                Assert.That(ForgeProjectLayout.Complete(root, folders, out _), Is.False);
+                File.WriteAllText(Path.Combine(assets, "_Project"), "Preserve existing content");
+                Assert.Throws<InvalidOperationException>(() => ForgeProjectLayout.Complete(root, folders, out _));
+                Assert.That(File.ReadAllText(Path.Combine(assets, "_Project")), Is.EqualTo("Preserve existing content"));
+            }
+            finally { Directory.Delete(root, true); }
+        }
+
         /// <summary>Rejects paths that could target another location or alias an existing directory.</summary>
         [TestCase("../outside")]
         [TestCase("Assets/../outside")]

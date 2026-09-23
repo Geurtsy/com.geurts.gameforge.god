@@ -17,15 +17,15 @@ namespace Geurts.GameForge.God.Editor
     public static class DeveloperConsoleSetup
     {
         private static bool _adding;
+        internal static bool Busy => _adding;
         /// <summary>Optional installed bricks extend the existing console during explicit setup. Return true when scene data changed.</summary>
         public static event Func<QuantumConsole, bool> ConfigureConsole;
 
-        [MenuItem("Tools/Geurts Game Forge/Add Developer Console to Scene", true)]
         private static bool CanAdd() => !_adding && !BuildForgeSetup.Busy && !EditorApplication.isPlayingOrWillChangePlaymode &&
-            !EditorApplication.isCompiling && !EditorApplication.isUpdating;
+            !EditorApplication.isCompiling && !EditorApplication.isUpdating && !BuildPipeline.isBuildingPlayer &&
+            !PackageOperations.instance.Busy && !Geurts.GameForge.Documentation.BuildForgeIntegration.IsBusy;
 
         /// <summary>Adds a developer-only Quantum Console and EventSystem to the open scene with Undo support.</summary>
-        [MenuItem("Tools/Geurts Game Forge/Add Developer Console to Scene")]
         public static async void AddToScene()
         {
             if (!CanAdd()) { GodLog.Warning("Wait for Editor setup to finish and exit Play Mode before adding a developer console."); return; }

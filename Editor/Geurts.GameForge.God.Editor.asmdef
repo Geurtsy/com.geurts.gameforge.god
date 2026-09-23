@@ -1,7 +1,7 @@
 {
   "name": "Geurts.GameForge.God.Editor",
   "rootNamespace": "Geurts.GameForge.God.Editor",
-  "references": ["Geurts.GameForge.God", "QFSW.QC", "Unity.InputSystem", "Unity.ugui", "Unity.TextMeshPro"],
+  "references": ["Geurts.GameForge.God", "Geurts.GameForge.Documentation.Editor", "QFSW.QC", "Unity.InputSystem", "Unity.ugui", "Unity.TextMeshPro"],
   "includePlatforms": ["Editor"],
   "autoReferenced": true,
   "overrideReferences": true,
