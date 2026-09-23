@@ -1,21 +1,22 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.7.1 · **Unity:** 6000.3 LTS
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.8.0 (unreleased) · **Unity:** 6000.3 LTS
 
-God provides Build Forge project setup, the Brick Manager, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. This is its standalone Unity package repository. The package lives at the repository root.
+God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. This is its standalone Unity package repository. The package lives at the repository root.
 
 ## Installation
 
-Import your licensed **Odin Inspector** and **Quantum Console** assets first. In **Window → Package Manager → + → Install package from git URL**, install these in order:
+Import your licensed **Odin Inspector** and **Quantum Console** assets first. God 0.8.0 installs without the Documentation companion or a documentation snapshot. For this unreleased checkout, use **Window → Package Manager → + → Install package from disk** and select its root `package.json`.
+
+After publication, the standalone Git installation uses:
 
 ```text
-https://github.com/Geurtsy/com.geurts.gameforge.documentation.git
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.7.1
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#main
 ```
 
-Documentation must resolve to **0.8.1 or newer**. Git must be available to Unity and authenticated for these private repositories. The version tag selects this exact release; use `#main` instead to follow the main branch when checking for updates. No `?path=` argument is required.
+Git must be available to Unity and authenticated for repositories that require it. No `?path=` argument is required. Use the authoritative catalogue's immutable source for a specific published release.
 
-Open **Tools → Geurts Game Forge → Brick Manager**, then **Build Forge** for project setup. See [Getting Started](Documentation~/GettingStarted.md) for dependencies, setup, updates and preserved project settings.
+Open **Tools → Geurts Game Forge → Game Forge God**. Install the Documentation companion from its catalogue card, then use its documentation-content action to acquire the real guidance and AI routes. Package updates and documentation-content updates have separate controls and status; content replacement uses the companion's existing confirmation. Companion 0.9.0 enables direct content actions in God; older companions can be opened through the same card. See [Getting Started](Documentation~/GettingStarted.md) for setup and updates.
 
 ## Existing projects
 

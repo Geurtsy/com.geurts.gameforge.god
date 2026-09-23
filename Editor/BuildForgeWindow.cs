@@ -1,7 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
-using Geurts.GameForge.Documentation;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -28,7 +27,7 @@ namespace Geurts.GameForge.God.Editor
         private Button _openGameDesign;
         private static string ProjectRoot => BuildForgeStatus.ProjectRoot;
         private bool Busy => _running || BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ||
-            BuildForgeIntegration.IsBusy || PackageOperations.instance.Busy || EditorApplication.isPlayingOrWillChangePlaymode ||
+            DocumentationBridge.IsSetupBlocked || PackageOperations.instance.Busy || EditorApplication.isPlayingOrWillChangePlaymode ||
             EditorApplication.isCompiling || EditorApplication.isUpdating || BuildPipeline.isBuildingPlayer;
 
         /// <summary>Opens setup without installing or changing project content.</summary>
@@ -130,7 +129,7 @@ namespace Geurts.GameForge.God.Editor
             extras.style.marginTop = 12;
             extras.Add(Wrapped("Bootstrap setup includes Quantum Console. For another scene, use the separate console action below."));
             _console = new Button(DeveloperConsoleSetup.AddToScene) { text = "Add developer console to active scene" };
-            _documentation = new Button(() => EditorApplication.ExecuteMenuItem("Tools/Geurts Game Forge/Documentation")) { text = "Open Documentation" };
+            _documentation = new Button(DocumentationBridge.OpenDocumentation) { text = "Open Documentation", name = "open-documentation" };
             extras.Add(_console); extras.Add(_documentation); scroll.Add(extras);
             RequestRefresh();
             ApplyStatus();
@@ -177,10 +176,12 @@ namespace Geurts.GameForge.God.Editor
                 _actions[index]?.SetEnabled(!busy && (index == 1 || index == BuildForgeStatus.GameDesignStep || !BuildForgeStatus.IsCurrent || !BuildForgeStatus.Steps[index].Complete));
             int next = BuildForgeStatus.NextStep;
             _next.SetEnabled(!busy && next >= 0 && BuildForgeStatus.IsCurrent);
-            _next.text = _running ? "Setting up…" : !BuildForgeStatus.IsCurrent ? "Checking setup…" : next < 0 ? "Setup complete" : "Run step " + (next + 1);
+            _next.text = !DocumentationBridge.IsInstalled ? "Install Documentation first" : _running ? "Setting up…" : !BuildForgeStatus.IsCurrent ? "Checking setup…" : next < 0 ? "Setup complete" : "Run step " + (next + 1);
             _refresh.SetEnabled(!busy);
             _console.SetEnabled(!busy);
-            _documentation.SetEnabled(!busy);
+            _documentation.text = DocumentationBridge.IsInstalled ? "Open Documentation" : "Install Documentation in Game Forge God";
+            _documentation.SetEnabled(!EditorApplication.isCompiling && !EditorApplication.isUpdating);
+            _busyNotice.text = BuildForgeStatus.WaitingReason ?? "Exit Play Mode, resolve script errors or missing required tools, and wait for imports, compilation or package operations to finish before setup.";
             _importGameDesign.tooltip = busy
                 ? "Wait for setup, imports, compilation, builds and package operations to finish, and exit Play Mode."
                 : "Choose a .md file. Build Forge copies it into Docs/GameDesign and records it as the primary game context. Existing documents are preserved.";
@@ -253,7 +254,7 @@ namespace Geurts.GameForge.God.Editor
                         string folder = EditorUtility.OpenFolderPanel("Choose where to install AGENTS.md", Path.GetDirectoryName(BuildForgeStatus.GuideTarget), "");
                         if (string.IsNullOrEmpty(folder)) { ShowResult("Codex guide installation cancelled.", false); return; }
                         string target = Path.Combine(folder, "AGENTS.md");
-                        if (!BuildForgeIntegration.InstallCodexGuide(ProjectRoot, target)) { ShowResult("Codex guide installation cancelled.", false); return; }
+                        if (!DocumentationBridge.InstallCodexGuide(ProjectRoot, target)) { ShowResult("Codex guide installation cancelled.", false); return; }
                         BuildForgeStatus.SetGuideTarget(target);
                         message = "Installed and verified the Codex guide at " + target;
                         break;

@@ -34,6 +34,7 @@ namespace Geurts.GameForge.God.Tests
         {
             if (!File.Exists(Path.Combine(Application.dataPath, "../BuildForgeValidation.marker")))
                 Assert.Ignore("Run only in the isolated Build Forge validation project.");
+            yield return EditorTestReadiness.WaitForIdle();
             var previousSetup = EditorSceneManager.GetSceneManagerSetup();
             var previousMode = EditorSettings.defaultBehaviorMode;
             var previousStart = EditorSceneManager.playModeStartScene;
@@ -74,6 +75,7 @@ namespace Geurts.GameForge.God.Tests
                 Selection.activeObject = selected;
                 Assert.That(original.path, Is.Empty);
                 Assert.That(original.isDirty, Is.EqualTo(dirty));
+                yield return EditorTestReadiness.WaitForIdle();
                 BuildForgeSetup.CreateFolders();
                 Assert.That(File.Exists(BuildForgeSetup.BootScenePath), Is.False, "The folder step must not create scenes.");
                 Assert.That(File.Exists(BuildForgeSetup.DevelopmentScenePath), Is.False, "The folder step must not create scenes.");
@@ -82,6 +84,7 @@ namespace Geurts.GameForge.God.Tests
                 byte[] bootBytes = null, developmentBytes = null;
                 for (int pass = 0; pass < 2; pass++)
                 {
+                    yield return EditorTestReadiness.WaitForIdle();
                     Task<string> setup = pass == 0 ? BuildForgeSetup.SetupScenesAsync() : BuildForgeSetup.BuildAsync();
                     double deadline = EditorApplication.timeSinceStartup + 60;
                     while (!setup.IsCompleted && EditorApplication.timeSinceStartup < deadline) yield return null;

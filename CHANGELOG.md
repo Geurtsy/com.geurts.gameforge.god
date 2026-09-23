@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 — Unreleased
+
+- Install God before Documentation: remove the mandatory package and assembly dependency, and keep the dashboard usable without a local documentation snapshot.
+- Install and update the Documentation companion through Game Forge God, with separate checks, versions and confirmed updates for the real documentation content through companion 0.9.0.
+- Explain missing or older companion support in Build Forge and keep existing project setup and confirmation boundaries intact.
+- Rename the dashboard and menu to **Game Forge God**. Outline the furnace and animate its bounce and smoke while Forge work is active.
+
 ## 0.7.1 — 2026-09-23
 
 - Make Game Design Context the fifth Build Forge step, with import and open actions inside its verified checklist card.

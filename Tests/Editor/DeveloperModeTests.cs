@@ -18,6 +18,7 @@ namespace Geurts.GameForge.God.Tests
         private const string Id = "com.geurts.gameforge.documentation";
         private string _root, _catalogue;
         private bool _enabled;
+        [UnitySetUp] public IEnumerator WaitForEditor() => EditorTestReadiness.WaitForIdle();
 
         [SetUp] public void SetUp()
         {

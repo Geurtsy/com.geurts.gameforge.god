@@ -1,0 +1,741 @@
+fileFormatVersion: 2
+guid: 62891538a2a03b84eb58ead30a30e260
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1270593904625651477
+    second: ForgeFurnaceWorking_0
+  - first:
+      213: 1973311613397295377
+    second: ForgeFurnaceWorking_1
+  - first:
+      213: 981830933465665326
+    second: ForgeFurnaceWorking_2
+  - first:
+      213: 4015872840452291531
+    second: ForgeFurnaceWorking_3
+  - first:
+      213: 2541077593075198315
+    second: ForgeFurnaceWorking_4
+  - first:
+      213: 8732919202467112297
+    second: ForgeFurnaceWorking_5
+  - first:
+      213: -2324949045152067935
+    second: ForgeFurnaceWorking_6
+  - first:
+      213: 4073110212502279566
+    second: ForgeFurnaceWorking_7
+  - first:
+      213: -3078731273923343428
+    second: ForgeFurnaceWorking_8
+  - first:
+      213: -7390794738019801804
+    second: ForgeFurnaceWorking_9
+  - first:
+      213: 1946973444388428253
+    second: ForgeFurnaceWorking_10
+  - first:
+      213: 3926089262040386237
+    second: ForgeFurnaceWorking_11
+  - first:
+      213: -5570360381885437452
+    second: ForgeFurnaceWorking_12
+  - first:
+      213: -7405503171435922433
+    second: ForgeFurnaceWorking_13
+  - first:
+      213: 2097416686370854743
+    second: ForgeFurnaceWorking_14
+  - first:
+      213: 6092778428815372542
+    second: ForgeFurnaceWorking_15
+  - first:
+      213: -845361044915839270
+    second: ForgeFurnaceWorking_16
+  - first:
+      213: 1643308676643581407
+    second: ForgeFurnaceWorking_17
+  - first:
+      213: 7004218074329028688
+    second: ForgeFurnaceWorking_18
+  - first:
+      213: 1571241499047161237
+    second: ForgeFurnaceWorking_19
+  - first:
+      213: 4853085372320575102
+    second: ForgeFurnaceWorking_20
+  - first:
+      213: -8276918416131630502
+    second: ForgeFurnaceWorking_21
+  - first:
+      213: -9153010356470918734
+    second: ForgeFurnaceWorking_22
+  - first:
+      213: 1773186140797664642
+    second: ForgeFurnaceWorking_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_0
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 775
+        width: 200
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be0f20d5391fd5ee0800000000000000
+      internalID: -1270593904625651477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_1
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 775
+        width: 181
+        height: 236
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 111e2b3157c926b10800000000000000
+      internalID: 1973311613397295377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_2
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 777
+        width: 200
+        height: 238
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2f06b2380a20ad00800000000000000
+      internalID: 981830933465665326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_3
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 779
+        width: 200
+        height: 240
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcb3c46421f3bb730800000000000000
+      internalID: 4015872840452291531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_4
+      rect:
+        serializedVersion: 2
+        x: 1051
+        y: 781
+        width: 200
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b69a3f19b98b34320800000000000000
+      internalID: 2541077593075198315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_5
+      rect:
+        serializedVersion: 2
+        x: 1324
+        y: 782
+        width: 181
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9656d33eebf813970800000000000000
+      internalID: 8732919202467112297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_6
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 527
+        width: 200
+        height: 238
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1aec3da592f1cbfd0800000000000000
+      internalID: -2324949045152067935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_7
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 526
+        width: 181
+        height: 241
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e85d6337828968830800000000000000
+      internalID: 4073110212502279566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_8
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 525
+        width: 200
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbbc9ead7362645d0800000000000000
+      internalID: -3078731273923343428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_9
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 523
+        width: 200
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 435e088085f9e6990800000000000000
+      internalID: -7390794738019801804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_10
+      rect:
+        serializedVersion: 2
+        x: 1051
+        y: 521
+        width: 200
+        height: 238
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd914eb380a050b10800000000000000
+      internalID: 1946973444388428253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_11
+      rect:
+        serializedVersion: 2
+        x: 1324
+        y: 519
+        width: 181
+        height: 241
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dba846ce1654c7630800000000000000
+      internalID: 3926089262040386237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_12
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 263
+        width: 200
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f92fc6eeba12b2b0800000000000000
+      internalID: -5570360381885437452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_13
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 263
+        width: 181
+        height: 236
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffb78830a1e5a3990800000000000000
+      internalID: -7405503171435922433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_14
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 265
+        width: 200
+        height: 238
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7579c191d558b1d10800000000000000
+      internalID: 2097416686370854743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_15
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 267
+        width: 200
+        height: 240
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef0f3b833b5ed8450800000000000000
+      internalID: 6092778428815372542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_16
+      rect:
+        serializedVersion: 2
+        x: 1051
+        y: 269
+        width: 200
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ade96dacb9ca444f0800000000000000
+      internalID: -845361044915839270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_17
+      rect:
+        serializedVersion: 2
+        x: 1324
+        y: 270
+        width: 181
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdd68a7e8843ec610800000000000000
+      internalID: 1643308676643581407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_18
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 15
+        width: 200
+        height: 238
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05890c98a3bf33160800000000000000
+      internalID: 7004218074329028688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_19
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 14
+        width: 181
+        height: 241
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59dee0f81db2ec510800000000000000
+      internalID: 1571241499047161237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_20
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 13
+        width: 200
+        height: 232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7eefc1fe6f995340800000000000000
+      internalID: 4853085372320575102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_21
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 11
+        width: 200
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5ad593bd8a722d80800000000000000
+      internalID: -8276918416131630502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_22
+      rect:
+        serializedVersion: 2
+        x: 1051
+        y: 9
+        width: 200
+        height: 238
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b154155399f9f080800000000000000
+      internalID: -9153010356470918734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ForgeFurnaceWorking_23
+      rect:
+        serializedVersion: 2
+        x: 1324
+        y: 7
+        width: 181
+        height: 241
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28df3ea766f9b9810800000000000000
+      internalID: 1773186140797664642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ForgeFurnaceWorking_0: -1270593904625651477
+      ForgeFurnaceWorking_1: 1973311613397295377
+      ForgeFurnaceWorking_10: 1946973444388428253
+      ForgeFurnaceWorking_11: 3926089262040386237
+      ForgeFurnaceWorking_12: -5570360381885437452
+      ForgeFurnaceWorking_13: -7405503171435922433
+      ForgeFurnaceWorking_14: 2097416686370854743
+      ForgeFurnaceWorking_15: 6092778428815372542
+      ForgeFurnaceWorking_16: -845361044915839270
+      ForgeFurnaceWorking_17: 1643308676643581407
+      ForgeFurnaceWorking_18: 7004218074329028688
+      ForgeFurnaceWorking_19: 1571241499047161237
+      ForgeFurnaceWorking_2: 981830933465665326
+      ForgeFurnaceWorking_20: 4853085372320575102
+      ForgeFurnaceWorking_21: -8276918416131630502
+      ForgeFurnaceWorking_22: -9153010356470918734
+      ForgeFurnaceWorking_23: 1773186140797664642
+      ForgeFurnaceWorking_3: 4015872840452291531
+      ForgeFurnaceWorking_4: 2541077593075198315
+      ForgeFurnaceWorking_5: 8732919202467112297
+      ForgeFurnaceWorking_6: -2324949045152067935
+      ForgeFurnaceWorking_7: 4073110212502279566
+      ForgeFurnaceWorking_8: -3078731273923343428
+      ForgeFurnaceWorking_9: -7390794738019801804
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

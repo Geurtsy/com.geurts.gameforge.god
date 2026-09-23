@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Geurts.GameForge.Documentation;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
 using UnityEditor;
@@ -440,9 +439,10 @@ namespace Geurts.GameForge.God.Tests
         [UnityTest]
         public IEnumerator ExternalGuideCreationAndDeletionRefreshAutomatically()
         {
+            if (!DocumentationBridge.IsInstalled) Assert.Ignore("The optional Documentation companion is not installed.");
             string directory = Path.Combine(Path.GetTempPath(), "ForgeGuidePolling" + Guid.NewGuid().ToString("N"));
             string target = Path.Combine(directory, "AGENTS.md");
-            byte[] payload = BuildForgeIntegration.LoadCodexGuide(BuildForgeStatus.ProjectRoot);
+            byte[] payload = DocumentationBridge.LoadCodexGuide(BuildForgeStatus.ProjectRoot);
             Assert.That(Directory.Exists(directory), Is.False);
             Directory.CreateDirectory(directory);
             IDisposable observer = null;
@@ -486,7 +486,7 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
-        /// <summary>Brick Manager guides an incomplete project to the same read-only checklist and both windows show its repaired state.</summary>
+        /// <summary>Game Forge God guides an incomplete project to the same read-only checklist and both windows show its repaired state.</summary>
         [UnityTest]
         public IEnumerator BrickManagerGuidanceOpensSharedChecklistWithoutRunningSetup()
         {
@@ -510,7 +510,7 @@ namespace Geurts.GameForge.God.Tests
                 BuildForgeStatus.Tick();
                 for (int frame = 0; frame < 120 && (drawnReady != false || drawnDetail == null || !drawnDetail.Contains("Bootstrap")); frame++)
                 { manager.Repaint(); yield return null; }
-                Assert.That(drawnReady, Is.False, "Brick Manager must visibly report incomplete setup.");
+                Assert.That(drawnReady, Is.False, "Game Forge God must visibly report incomplete setup.");
                 Assert.That(drawnDetail, Does.Contain("Bootstrap"));
 
                 manager.OpenForgeSetup();
@@ -529,7 +529,7 @@ namespace Geurts.GameForge.God.Tests
                 BuildForgeStatus.RequestRefresh();
                 BuildForgeStatus.Tick();
                 for (int frame = 0; frame < 120 && drawnReady != true; frame++) { manager.Repaint(); yield return null; }
-                Assert.That(drawnReady, Is.True, "Brick Manager should reflect a successfully rechecked setup without reopening.");
+                Assert.That(drawnReady, Is.True, "Game Forge God should reflect a successfully rechecked setup without reopening.");
                 Assert.That(BuildForgeStatus.IsComplete, Is.True);
                 for (int index = 0; index < BuildForgeStatus.StepCount; index++)
                     Assert.That(setup.rootVisualElement.Q<Toggle>("step-tick-" + index).value, Is.True);

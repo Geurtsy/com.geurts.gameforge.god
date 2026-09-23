@@ -1,0 +1,115 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Reflection;
+using System.Runtime.ExceptionServices;
+using System.Threading.Tasks;
+using UnityEditor;
+
+namespace Geurts.GameForge.God.Editor
+{
+    /// <summary>Uses only the optional companion's public Editor API; God has no compile-time or package dependency on it.</summary>
+    [InitializeOnLoad]
+    internal static class DocumentationBridge
+    {
+        private const string Assembly = ", Geurts.GameForge.Documentation.Editor";
+        private const string SetupName = "Geurts.GameForge.Documentation.BuildForgeIntegration" + Assembly;
+        private const string ContentName = "Geurts.GameForge.Documentation.DocumentationIntegration" + Assembly;
+        internal const string MissingMessage = "Install the Documentation package in Game Forge God, then use Update Documentation to install the project guidance before Build Forge setup.";
+        internal const string UpgradeMessage = "Update the Documentation package to 0.9.0 or later to check and update documentation here. You can also open its Documentation window.";
+        private static readonly Type _setupType = Type.GetType(SetupName, false);
+        private static readonly Type _contentType = Type.GetType(ContentName, false);
+        private static readonly IDisposable _operationGuard;
+        internal static Func<string, Type> ResolveTypeForTests;
+        private static Type SetupType => ResolveTypeForTests != null ? ResolveTypeForTests(SetupName) : _setupType;
+        private static Type ContentType => ResolveTypeForTests != null ? ResolveTypeForTests(ContentName) : _contentType;
+
+        internal static bool IsInstalled => SetupType != null;
+        internal static bool SupportsContentActions => ContentType != null;
+        internal static bool IsBusy => SupportsContentActions && Read(ContentType, "IsBusy", false);
+        internal static bool BlocksPackageOperations => SupportsContentActions ? IsBusy : IsInstalled && Read(SetupType, "IsBusy", false);
+        internal static bool IsSetupBlocked => !IsInstalled || Read(SetupType, "IsBusy", false);
+        internal static string StatusMessage => !IsInstalled ? MissingMessage : !SupportsContentActions ? UpgradeMessage :
+            Read(ContentType, "StatusMessage", "Check for documentation updates to retrieve its current source status.");
+        internal static string InstalledContentVersion => Read(ContentType, "InstalledVersion", "Unknown");
+        internal static string AvailableContentVersion => Read(ContentType, "AvailableVersion", "Not checked");
+        internal static string ContentAvailability => Read(ContentType, "Availability", "Unknown");
+        internal static bool ContentFailed => Read(ContentType, "Failed", false);
+        internal static float? ContentProgress => Read<float?>(ContentType, "Progress", null);
+        internal static string ContentActionUnavailableReason => !IsInstalled ? MissingMessage :
+            !SupportsContentActions ? UpgradeMessage : PackageOperations.instance.Busy ? "Wait for the package operation to finish." :
+            BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ? "Wait for Build Forge setup to finish." :
+            Read<string>(ContentType, "ActionUnavailableReason", null);
+
+        internal static event Action Changed
+        {
+            add { ContentType?.GetEvent("Changed", BindingFlags.Public | BindingFlags.Static)?.AddEventHandler(null, value); }
+            remove { ContentType?.GetEvent("Changed", BindingFlags.Public | BindingFlags.Static)?.RemoveEventHandler(null, value); }
+        }
+
+        static DocumentationBridge()
+        {
+            if (_contentType?.GetMethod("RegisterOperationGuard", BindingFlags.Public | BindingFlags.Static) == null) return;
+            _operationGuard = (IDisposable)Invoke(_contentType, "RegisterOperationGuard", (Func<string>)(() =>
+                PackageOperations.instance.Busy ? "Wait for the Game Forge God package operation to finish." :
+                BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ? "Wait for Build Forge setup to finish." : null));
+            AssemblyReloadEvents.beforeAssemblyReload += () => _operationGuard.Dispose();
+        }
+
+        internal static Task CheckContentForUpdatesAsync()
+        {
+            EnsureContent();
+            return (Task)Invoke(ContentType, "CheckForUpdatesAsync");
+        }
+
+        internal static void UpdateContent()
+        {
+            EnsureContent();
+            Invoke(ContentType, "UpdateDocumentation");
+        }
+
+        internal static void OpenDocumentation()
+        {
+            if (!IsInstalled) { BrickManagerWindow.Open(); return; }
+            if (SupportsContentActions) Invoke(ContentType, "OpenWindow");
+            else if (!EditorApplication.ExecuteMenuItem("Tools/Geurts Game Forge/Documentation"))
+                throw new InvalidOperationException("The Documentation window is unavailable. Update the Documentation package in Game Forge God.");
+        }
+
+        internal static byte[] LoadCodexGuide(string projectRoot) => (byte[])InvokeSetup("LoadCodexGuide", projectRoot);
+        internal static bool IsGitIgnoreInstalled(string projectRoot) => (bool)InvokeSetup("IsGitIgnoreInstalled", projectRoot);
+        internal static bool InstallGitIgnore(string projectRoot) => (bool)InvokeSetup("InstallGitIgnore", projectRoot);
+        internal static bool IsCodexGuideInstalled(string projectRoot, string target) => (bool)InvokeSetup("IsCodexGuideInstalled", projectRoot, target);
+        internal static bool InstallCodexGuide(string projectRoot, string target) => (bool)InvokeSetup("InstallCodexGuide", projectRoot, target);
+
+        private static object InvokeSetup(string method, params object[] arguments)
+        {
+            if (!IsInstalled) throw new InvalidOperationException(MissingMessage);
+            return Invoke(SetupType, method, arguments);
+        }
+
+        private static void EnsureContent()
+        {
+            if (!IsInstalled) throw new InvalidOperationException(MissingMessage);
+            if (!SupportsContentActions) throw new InvalidOperationException(UpgradeMessage);
+            if (ContentActionUnavailableReason != null) throw new InvalidOperationException(ContentActionUnavailableReason);
+        }
+
+        private static T Read<T>(Type type, string property, T fallback)
+        {
+            var member = type?.GetProperty(property, BindingFlags.Public | BindingFlags.Static);
+            return member == null ? fallback : (T)member.GetValue(null);
+        }
+
+        private static object Invoke(Type type, string method, params object[] arguments)
+        {
+            var member = type.GetMethod(method, BindingFlags.Public | BindingFlags.Static);
+            if (member == null) throw new InvalidOperationException(UpgradeMessage);
+            try { return member.Invoke(null, arguments); }
+            catch (TargetInvocationException error) when (error.InnerException != null)
+            {
+                ExceptionDispatchInfo.Capture(error.InnerException).Throw();
+                throw;
+            }
+        }
+    }
+}
