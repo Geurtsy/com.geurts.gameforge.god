@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God **0.9.1** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main`; no `?path=` argument is needed. For source development, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
+God **0.10.0** is an unreleased development update and installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the published release; no `?path=` argument is needed. To validate this development update, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 ## Install and maintain documentation
 
@@ -67,7 +67,7 @@ Build Forge creates missing directories from the documentation's `full-project-s
 | 0 | `Assets/_Project/Scenes/Boot/SCN_BigBang.unity` | Forge Bootstrap, Quantum Console, its input bridge and an Input System EventSystem. |
 | 1 | `Assets/_Project/Scenes/Test/SCN_DevPlayground.unity` | Unity's default camera and light. |
 
-When `SCN_BigBang` starts, **Forge Bootstrap** loads DevPlayground additively and makes it the active scene. BigBang stays loaded, keeping its console and services available. Change **Initial Scene Path** or **Load On Start** in the bootstrap's Inspector to customize startup. The target must be enabled in the effective Build Profile scene list. An already loaded target is reused.
+When `SCN_BigBang` starts, **Forge Bootstrap** first offers startup to a running optional `IForgeSceneStartup` provider. Without one, or if it declines, the legacy loader loads DevPlayground additively and makes it the active scene. BigBang stays loaded, keeping its console and services available. Change **Initial Scene Path** or **Load On Start** in the bootstrap's Inspector to customize legacy startup. The target must be enabled in the effective Build Profile scene list. An already loaded target is reused, and concurrent legacy bootstraps join one native load of the same path.
 
 Build Forge also selects BigBang as the Play Mode entry scene when no entry override exists. Press Play to exercise the boot flow. A deliberately configured existing Play Mode entry remains intact; change or clear that override to exercise BigBang if it points elsewhere. Other scene assets stay in their existing locations, and additional enabled build scenes follow at index 2 or later.
 
@@ -76,6 +76,28 @@ The console uses the installed SRP prefab when a render pipeline is configured. 
 If TMP settings are missing in a fresh project, setup waits for Unity to import **TMP Essential Resources** from the installed Unity UI package. An existing but incomplete `Assets/TextMesh Pro` folder requires reviewing the normal TMP import workflow before setup; Build Forge does not overwrite those assets automatically.
 
 Rerunning adds only missing folders, scenes and bootstrap components, and repairs the two required scene-list entries. Existing scene contents, console configuration and startup choices remain intact. Build Forge creates its scenes from packaged Unity templates and preserves any open untitled scene, including unsaved edits, without asking you to save or discard it. The development template follows the project's 2D or 3D Editor mode. Save a dirty BigBang or DevPlayground scene before running; unsaved changes in other named scenes are preserved. Resolve duplicate bootstrap/console/EventSystem components, conflicting files or read-only targets when reported. If an import or save fails, already created folders remain and unsaved scene changes stay available for inspection; correct the reported problem and rerun.
+
+## Scene startup, input and network cooperation
+
+All APIs below live in runtime namespace `Geurts.GameForge.God` and first appear in 0.10.0. God still has no dependency on a scene-loading brick or networking package.
+
+**Startup.** A scene-loading brick publishes `IForgeSceneStartup` with `context.Provide<IForgeSceneStartup>(provider)`. `ForgeBootstrap.Start` calls `TryHandleStartup(this)` before consulting its legacy **Load On Start** toggle. Return `true` synchronously to own startup, then handle asynchronous completion, failure and recovery inside the provider. A provider must tolerate another bootstrap calling it and must not schedule duplicate startup work. Return `false` without starting a load to retain legacy behavior. Missing, stopped or disabled providers are withdrawn by God and legacy startup remains available. A provider exception is logged and stops that bootstrap's legacy fallback, because the provider may already have begun an uncancellable Unity load. Correct/retry through the provider's recovery UI; God never claims to cancel that operation.
+
+**Input.** Call `ForgeInputSuspension.Acquire(gameplayMaps)` on Unity's main thread and keep its `ForgeInputSuspensionLease`. Pass explicit gameplay maps, preserving UI, error controls and unrelated input. `lease.Add(newMaps)` extends the same ownership when scenes activate; `Refresh()` reasserts its suspension. Add maps even if another owner already disabled them. The final lease restores only maps enabled before the first suspension. Individual action/map re-enabling cannot bypass a tracked suspension. `Dispose()` is idempotent; use `finally`, component disable cleanup or `context.Own(lease)` so every exit releases ownership. The existing console bridge uses these leases and adds newly loaded scene maps while focused. This suspends input only; it does not pause simulation. A subsystem reset invalidates previous-session leases, restores their input state and clears subscriptions for repeated Play sessions with domain reload disabled.
+
+```csharp
+using (var input = ForgeInputSuspension.Acquire(gameplayMaps))
+{
+    // Perform owned work. Add arriving gameplay maps when scene activation completes.
+    input.Add(arrivingGameplayMaps);
+}
+```
+
+**Network adapter boundary.** A future selected-network integration publishes `IForgeSceneNetworkCoordinator` through its `BrickContext`. `ForgeSceneRequest` distinguishes `LOCAL` from `SHARED` intent and `REPLACE`, `ADD` or `REMOVE`; immutable scene paths and a designated main scene carry shared destination state without local UI settings. Shared changes require authority-issued `ForgeSceneTicket` values with a unique operation ID, session identity and positive monotonic revision. Creating a ticket is not evidence of authority. The real adapter must authenticate and validate requests/tickets, reject stale and conflicting messages, resolve disconnect/failure policy and maintain player membership. Its callbacks and task completions return on Unity's main thread.
+
+`RequestChangeAsync` returns the same accepted ticket distributed through `ChangeAuthorized`, so consumers must deduplicate both routes. After local scene activation and asynchronous setup, report the exact ticket through `ReportReadyAsync` and await `WaitForPlayersReadyAsync` before revealing gameplay. Failed setup/disconnects cannot silently count as ready. `GetSessionSnapshotAsync` returns committed gameplay scene paths/main scene and a newer pending ticket for joining an existing session; the adapter registers the joining player in the applicable barrier and reconciles snapshot/event races. `ReportSnapshotReadyAsync` acknowledges the state actually prepared and admits a joining player only after the adapter revalidates that snapshot's session/revision, including when no shared change is pending. Cancellation tokens cancel the caller's waits; they do not assert that Unity loading or distributed work was cancelled.
+
+God supplies these contracts and data validation only. A concrete adapter, network runtime integration, authoritative validation and end-to-end multiplayer testing remain dependent on a future networking-framework choice.
 
 ## Dependencies
 

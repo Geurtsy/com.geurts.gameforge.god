@@ -16,7 +16,7 @@ namespace Geurts.GameForge.God
         private QuantumConsole _console;
         [BoxGroup("Gameplay input"), SerializeField, Tooltip("Additional gameplay action assets paused while the console is open. Active PlayerInput maps are handled automatically.")]
         private InputActionAsset[] _gameplayInput = System.Array.Empty<InputActionAsset>();
-        private readonly List<InputActionMap> _paused = new List<InputActionMap>();
+        private ForgeInputSuspensionLease _inputLease;
 
         /// <summary>Assigns a Quantum Console instance during explicit editor setup.</summary>
         public void Configure(QuantumConsole console)
@@ -54,11 +54,19 @@ namespace Geurts.GameForge.God
         }
         private void PauseInput()
         {
-            foreach (var player in PlayerInput.all) Pause(player.currentActionMap);
-            foreach (var asset in _gameplayInput)
-                if (asset) foreach (var map in asset.actionMaps) Pause(map);
+            if (_inputLease == null || _inputLease.IsDisposed) _inputLease = ForgeInputSuspension.Acquire(GameplayMaps());
+            else _inputLease.Add(GameplayMaps());
         }
-        private void Pause(InputActionMap map) { if (map != null && map.enabled && !_paused.Contains(map)) { _paused.Add(map); map.Disable(); } }
-        private void ResumeInput() { foreach (var map in _paused) map.Enable(); _paused.Clear(); }
+        private IEnumerable<InputActionMap> GameplayMaps()
+        {
+            foreach (var player in PlayerInput.all) yield return player.currentActionMap;
+            foreach (var asset in _gameplayInput)
+                if (asset) foreach (var map in asset.actionMaps) yield return map;
+        }
+        private void ResumeInput()
+        {
+            try { _inputLease?.Dispose(); }
+            finally { _inputLease = null; }
+        }
     }
 }

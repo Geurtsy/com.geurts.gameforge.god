@@ -1,12 +1,12 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.9.1 · **Unity:** 6000.3 LTS
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.10.0 (unreleased) · **Unity:** 6000.3 LTS
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
 ## Installation
 
-Import your licensed **Odin Inspector** and **Quantum Console** assets first. God 0.9.1 installs without the Documentation companion or a documentation snapshot. In **Window → Package Manager → + → Install package from git URL**, use the standalone source below.
+Import your licensed **Odin Inspector** and **Quantum Console** assets first. God installs without the Documentation companion or a documentation snapshot. In **Window → Package Manager → + → Install package from git URL**, use the standalone source below. The 0.10.0 cooperation APIs in this checkout are unreleased; use a local package source to validate them.
 
 The standalone Git installation uses:
 
@@ -25,6 +25,8 @@ If God is installed from `Geurtsy/GeurtsGameForge.git?path=/Packages/com.geurts.
 Older Brick Manager versions restrict catalogue updates to the same repository and package folder, so switching repositories is a one-time explicit operation. Old commit-pinned URLs remain available in the original repository's history. Its `main` branch no longer hosts the package.
 
 ## Development
+
+God 0.10.0 adds optional scene-startup and network-scene cooperation contracts plus shared gameplay-input suspension leases. The Quantum Console and a scene transition can hold separate leases without releasing each other's focus. [Cooperation APIs](Documentation~/GettingStarted.md#scene-startup-input-and-network-cooperation) describes startup fallback, cleanup and the future networking adapter boundary.
 
 Clone this repository, then use **Install package from disk** and select its root `package.json`. Keep the consuming Unity project separate. The package includes its Editor tests; the existing integration project, validation runners and historical evidence remain in [GeurtsGameForge](https://github.com/Geurtsy/GeurtsGameForge).
 

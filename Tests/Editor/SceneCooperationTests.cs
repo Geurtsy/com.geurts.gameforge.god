@@ -1,0 +1,294 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.God.Tests
+{
+    public sealed class InputSuspensionTests
+    {
+        private readonly List<IDisposable> _owned = new List<IDisposable>();
+
+        [TearDown]
+        public void TearDown()
+        {
+            for (int i = _owned.Count - 1; i >= 0; i--) _owned[i].Dispose();
+            _owned.Clear();
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ConsoleAndSceneLeasesRestoreOnlyAfterLastOwner(bool consoleClosesFirst)
+        {
+            var map = Map("Gameplay", true);
+            var console = Own(ForgeInputSuspension.Acquire(new[] { map }));
+            var scene = Own(ForgeInputSuspension.Acquire(new[] { map }));
+            Assert.That(map.enabled, Is.False);
+            (consoleClosesFirst ? console : scene).Dispose();
+            Assert.That(map.enabled, Is.False, "Closing one owner must not release the other owner's suspension.");
+            (consoleClosesFirst ? scene : console).Dispose();
+            Assert.That(map.enabled, Is.True);
+        }
+
+        [Test]
+        public void DisabledMapsStayDisabledAndUnrelatedUiStaysEnabled()
+        {
+            var gameplay = Map("Gameplay", true);
+            var inactive = Map("Inactive gameplay", false);
+            var ui = Map("Interface", true);
+            var lease = Own(ForgeInputSuspension.Acquire(new[] { gameplay, inactive }));
+            Assert.That(ui.enabled, Is.True);
+            lease.Dispose();
+            Assert.That(gameplay.enabled, Is.True);
+            Assert.That(inactive.enabled, Is.False);
+            Assert.That(ui.enabled, Is.True);
+        }
+
+        [Test]
+        public void SceneEnableAndIndividualActionEnableCannotBypassOutstandingLease()
+        {
+            var map = Map("Gameplay", true);
+            var lease = Own(ForgeInputSuspension.Acquire(new[] { map }));
+            map.Enable();
+            Assert.That(map.enabled, Is.False, "A scene's OnEnable must not defeat console or transition focus.");
+            map.actions[0].Enable();
+            Assert.That(map.enabled, Is.False);
+            lease.Dispose();
+            Assert.That(map.enabled, Is.True);
+        }
+
+        [Test]
+        public void RefreshAddsNewSceneMapsAndDuplicateMapsDoNotLeakOwnership()
+        {
+            var original = Map("Original", true);
+            var lease = Own(ForgeInputSuspension.Acquire(new[] { original, original, null }));
+            var arriving = Map("Arriving scene", true);
+            lease.Add(new[] { arriving, original, arriving });
+            lease.Refresh();
+            Assert.That(original.enabled, Is.False);
+            Assert.That(arriving.enabled, Is.False);
+            lease.Dispose();
+            lease.Dispose();
+            Assert.That(original.enabled, Is.True);
+            Assert.That(arriving.enabled, Is.True);
+        }
+
+        [Test]
+        public void SubsystemResetInvalidatesOldLeasesAndRestoresOriginalState()
+        {
+            var map = Map("Gameplay", true);
+            var oldLease = Own(ForgeInputSuspension.Acquire(new[] { map }));
+            typeof(ForgeInputSuspension).GetMethod("Reset", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
+            Assert.That(oldLease.IsDisposed, Is.True);
+            Assert.That(map.enabled, Is.True);
+            var nextSession = Own(ForgeInputSuspension.Acquire(new[] { map }));
+            oldLease.Dispose();
+            Assert.That(map.enabled, Is.False, "A stale lease must never release a new session's ownership.");
+            nextSession.Dispose();
+            Assert.That(map.enabled, Is.True);
+        }
+
+        [Test]
+        public void ConsoleBridgeAddsItsOwnLeaseEvenWhenTransitionAlreadyDisabledMap()
+        {
+            var asset = ScriptableObject.CreateInstance<InputActionAsset>();
+            var map = new InputActionMap("Gameplay");
+            map.AddAction("Move", binding: "<Keyboard>/space");
+            asset.AddActionMap(map);
+            map.Enable();
+            var root = new GameObject("Input focus test");
+            root.SetActive(false);
+            try
+            {
+                var bridge = root.AddComponent<DeveloperConsoleBridge>();
+                typeof(DeveloperConsoleBridge).GetField("_gameplayInput", BindingFlags.NonPublic | BindingFlags.Instance)
+                    .SetValue(bridge, new[] { asset });
+                var scene = Own(ForgeInputSuspension.Acquire(new[] { map }));
+                typeof(DeveloperConsoleBridge).GetMethod("PauseInput", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(bridge, null);
+                scene.Dispose();
+                Assert.That(map.enabled, Is.False, "Console focus remains after the scene transition releases input.");
+                typeof(DeveloperConsoleBridge).GetMethod("ResumeInput", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(bridge, null);
+                Assert.That(map.enabled, Is.True);
+            }
+            finally { Object.DestroyImmediate(root); Object.DestroyImmediate(asset); }
+        }
+
+        private InputActionMap Map(string name, bool enabled)
+        {
+            var map = Own(new InputActionMap(name));
+            map.AddAction("Action", binding: "<Keyboard>/space");
+            if (enabled) map.Enable();
+            return map;
+        }
+        private T Own<T>(T item) where T : IDisposable { _owned.Add(item); return item; }
+    }
+
+    public sealed class SceneStartupCooperationTests
+    {
+        private BrickRegistry _previous;
+        private BrickRegistry _registry;
+        private GameObject _object;
+        private string _settingsRoot;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _previous = BrickHost.Current;
+            _settingsRoot = Path.Combine(Path.GetTempPath(), "ForgeSceneStartup-" + Guid.NewGuid().ToString("N"));
+            _registry = new BrickRegistry(new BrickSettingsStore(_settingsRoot));
+            typeof(BrickHost).GetProperty(nameof(BrickHost.Current)).SetValue(null, _registry);
+            _object = new GameObject("Bootstrap cooperation test");
+            _object.SetActive(false);
+            _object.AddComponent<ForgeBootstrap>();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(_object);
+            _registry.Dispose();
+            typeof(BrickHost).GetProperty(nameof(BrickHost.Current)).SetValue(null, _previous);
+            if (Directory.Exists(_settingsRoot)) Directory.Delete(_settingsRoot, true);
+        }
+
+        [Test]
+        public void ProviderClaimsBeforeLegacyToggleAndRunsOncePerBootstrap()
+        {
+            var provider = new StartupBrick { Handles = true };
+            _registry.Register(provider);
+            Configure(false);
+            Assert.That(Start().MoveNext(), Is.False);
+            Assert.That(Start().MoveNext(), Is.False);
+            Assert.That(provider.Calls, Is.EqualTo(1));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AbsentOrDisabledProviderRetainsLegacyValidation(bool disabled)
+        {
+            StartupBrick provider = null;
+            if (disabled)
+            {
+                provider = new StartupBrick { Handles = true };
+                _registry.Register(provider);
+                _registry.SetEnabled(provider.Id, false);
+            }
+            Configure(true);
+            LogAssert.Expect(LogType.Warning, "Bootstrap requires an initial scene other than its own scene. Check Forge Bootstrap in the Inspector.");
+            Assert.That(Start().MoveNext(), Is.False);
+            if (provider != null) Assert.That(provider.Calls, Is.Zero);
+        }
+
+        [Test]
+        public void DecliningProviderRetainsLegacyValidation()
+        {
+            var provider = new StartupBrick { Handles = false };
+            _registry.Register(provider);
+            Configure(true);
+            LogAssert.Expect(LogType.Warning, "Bootstrap requires an initial scene other than its own scene. Check Forge Bootstrap in the Inspector.");
+            Assert.That(Start().MoveNext(), Is.False);
+            Assert.That(provider.Calls, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ThrowingProviderDoesNotStartCompetingLegacyLoad()
+        {
+            _registry.Register(new StartupBrick { Throw = true });
+            Configure(true);
+            LogAssert.Expect(LogType.Error, new Regex("Scene startup provider failed; bootstrap retained"));
+            LogAssert.Expect(LogType.Exception, new Regex("InvalidOperationException: Provider failed"));
+            Assert.That(Start().MoveNext(), Is.False);
+        }
+
+        private void Configure(bool loadOnStart)
+        {
+            var bootstrap = _object.GetComponent<ForgeBootstrap>();
+            typeof(ForgeBootstrap).GetField("_loadOnStart", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(bootstrap, loadOnStart);
+            typeof(ForgeBootstrap).GetField("_initialScenePath", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(bootstrap, string.Empty);
+        }
+        private IEnumerator Start() => (IEnumerator)typeof(ForgeBootstrap).GetMethod("Start", BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(_object.GetComponent<ForgeBootstrap>(), null);
+
+        private sealed class StartupBrick : IBrick, IForgeSceneStartup
+        {
+            public int Calls;
+            public bool Handles, Throw;
+            public string Id => "com.geurts.gameforge.testscenestartup";
+            public string DisplayName => "Scene startup test";
+            public string Version => "1.0.0";
+            public string[] Dependencies => Array.Empty<string>();
+            public void Start(BrickContext context) { context.Provide<IForgeSceneStartup>(this); }
+            public void Stop() { }
+            public bool TryHandleStartup(ForgeBootstrap bootstrap)
+            {
+                Calls++;
+                if (Throw) throw new InvalidOperationException("Provider failed");
+                return Handles;
+            }
+        }
+    }
+
+    public sealed class NetworkSceneContractTests
+    {
+        private const string Main = "Assets/_Project/Scenes/Gameplay/Main.unity";
+        private const string Additional = "Assets/_Project/Scenes/Gameplay/Additional.unity";
+
+        [Test]
+        public void RequestsDefensivelyCopyScenePathsAndRequireMainMembership()
+        {
+            string[] paths = { Main, Additional };
+            var request = new ForgeSceneRequest(FORGE_SCENE_OPERATION.REPLACE, FORGE_SCENE_INTENT.SHARED, paths, Main);
+            paths[0] = "Assets/Changed.unity";
+            Assert.That(request.ScenePaths[0], Is.EqualTo(Main));
+            Assert.Throws<NotSupportedException>(() => ((IList<string>)request.ScenePaths)[0] = Additional);
+            Assert.Throws<ArgumentException>(() => new ForgeSceneRequest(FORGE_SCENE_OPERATION.ADD, FORGE_SCENE_INTENT.LOCAL, new[] { Additional }, Main));
+            Assert.Throws<ArgumentException>(() => new ForgeSceneRequest(FORGE_SCENE_OPERATION.ADD, FORGE_SCENE_INTENT.LOCAL, new[] { Main, Main }, Main));
+        }
+
+        [TestCase("../Main.unity")]
+        [TestCase("Assets/../Main.unity")]
+        [TestCase("Assets\\Main.unity")]
+        [TestCase("Main")]
+        public void NetworkRequestsRejectAmbiguousPaths(string path)
+        {
+            Assert.Throws<ArgumentException>(() => new ForgeSceneRequest(FORGE_SCENE_OPERATION.ADD, FORGE_SCENE_INTENT.SHARED, new[] { path }, path));
+        }
+
+        [Test]
+        public void LocalIntentCannotBecomeAnAuthorityTicket()
+        {
+            var request = new ForgeSceneRequest(FORGE_SCENE_OPERATION.ADD, FORGE_SCENE_INTENT.LOCAL, new[] { Main }, Main);
+            Assert.Throws<ArgumentException>(() => new ForgeSceneTicket("change-1", "session-1", 1, request));
+        }
+
+        /// <summary>Background operations preserve active-scene intent by default, with explicit opt-in for additions.</summary>
+        [Test]
+        public void ActiveSceneIntentDefaultsToReplacementOnly()
+        {
+            Assert.That(new ForgeSceneRequest(FORGE_SCENE_OPERATION.REPLACE, FORGE_SCENE_INTENT.SHARED, new[] { Main }, Main).SetActiveScene, Is.True);
+            Assert.That(new ForgeSceneRequest(FORGE_SCENE_OPERATION.ADD, FORGE_SCENE_INTENT.SHARED, new[] { Main }, Main).SetActiveScene, Is.False);
+            Assert.That(new ForgeSceneRequest(FORGE_SCENE_OPERATION.ADD, FORGE_SCENE_INTENT.SHARED, new[] { Main }, Main, true).SetActiveScene, Is.True);
+            Assert.Throws<ArgumentException>(() => new ForgeSceneRequest(FORGE_SCENE_OPERATION.REMOVE, FORGE_SCENE_INTENT.SHARED, new[] { Main }, Main, true));
+        }
+
+        [Test]
+        public void JoinSnapshotRejectsStaleOrOtherSessionPendingChanges()
+        {
+            var request = new ForgeSceneRequest(FORGE_SCENE_OPERATION.REPLACE, FORGE_SCENE_INTENT.SHARED, new[] { Main }, Main);
+            var current = new ForgeSceneTicket("change-2", "session-1", 2, request);
+            var snapshot = new ForgeSceneSessionSnapshot("session-1", 1, new[] { Additional }, Additional, current);
+            Assert.That(snapshot.PendingOperation, Is.SameAs(current));
+            Assert.Throws<ArgumentException>(() => new ForgeSceneSessionSnapshot("session-2", 1, new[] { Additional }, Additional, current));
+            Assert.Throws<ArgumentException>(() => new ForgeSceneSessionSnapshot("session-1", 2, new[] { Additional }, Additional, current));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new ForgeSceneTicket("change-1", "session-1", 0, request));
+        }
+    }
+}

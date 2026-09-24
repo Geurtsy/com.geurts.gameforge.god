@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0 — Unreleased
+
+- Let an optional `IForgeSceneStartup` provider claim bootstrap startup before the legacy automatic-load toggle; absent/disabled/declining providers retain legacy behavior. Duplicate legacy startup components join the same native load.
+- Share input suspension ownership between the Quantum Console and scene transitions through `ForgeInputSuspension` leases. Overlapping leases cannot prematurely re-enable gameplay, and newly enabled tracked maps remain suspended until the last owner releases them.
+- Add framework-independent scene intent, authority ticket, readiness barrier and join-in-progress snapshot contracts. These are adapter boundaries, not a network transport or a claim of working multiplayer integration.
+- Add focused Editor regression tests for startup cooperation, overlapping input ownership, input re-enabling and immutable network scene data.
+
 ## 0.9.1 — 2026-09-23
 
 - Recover missing furnace textures after package import finishes, so a dashboard restored during script reload displays its idle image and working animation without being reopened.
