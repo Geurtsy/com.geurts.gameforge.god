@@ -28,12 +28,14 @@ namespace Geurts.GameForge.God.Editor
         private double _nextDependencyRefresh;
         private double _nextFurnaceRetry;
         private Vector2 _scroll;
+        private string _displayedActivity;
         internal Action<BrickEntry, Rect> UpdateButtonDrawnForTests;
         internal Action<BrickEntry, string> UpdateNoticeDrawnForTests;
         internal Action<Rect, bool> DeveloperHeaderDrawnForTests;
         internal Action<string, string, bool, Rect> ForgeStatusDrawnForTests;
         internal Action<Rect, Texture2D> FurnaceDrawnForTests;
         internal Action<Rect, Texture2D, int, bool> FurnaceAnimationDrawnForTests;
+        internal Action<Rect, Rect, Rect, string, int, bool> PinnedActivityDrawnForTests;
         internal Action<string, bool, Rect> DocumentationContentDrawnForTests;
         internal Func<string> ActivityForTests;
         private static readonly Color _green = ForgeEditorTheme.Green;
@@ -99,6 +101,10 @@ namespace Geurts.GameForge.God.Editor
             EditorGUI.DrawRect(new Rect(0, 0, position.width, position.height), ForgeEditorTheme.Background);
             using (_theme.Scope())
             {
+                // Sample once for the whole draw: both furnaces share the same state and frame.
+                if (Event.current.type == EventType.Layout) _displayedActivity = CurrentActivity;
+                _furnaceAnimation.Advance(_displayedActivity != null, EditorApplication.timeSinceStartup);
+                DrawPinnedActivity();
                 bool developerMode = DeveloperModeSettings.instance.Enabled;
                 if (developerMode) DrawDeveloperHeader();
                 using (var scroll = new EditorGUILayout.ScrollViewScope(_scroll))
@@ -107,6 +113,31 @@ namespace Geurts.GameForge.God.Editor
                     if (!developerMode) DrawDeveloperHeader();
                     using (new EditorGUILayout.VerticalScope(_frame)) base.DrawEditors();
                 }
+            }
+        }
+
+        private void DrawPinnedActivity()
+        {
+            const float padding = 12, inset = 16, iconSize = 48, gap = 12;
+            string message = _displayedActivity == null ? "Idle · No operation in progress." : "Working · " + _displayedActivity;
+            var content = new GUIContent(message, message);
+            float textWidth = Mathf.Max(1, position.width - inset * 2 - iconSize - gap);
+            float textHeight = _body.CalcHeight(content, textWidth);
+            float height = Mathf.Max(iconSize, textHeight) + padding * 2;
+            Rect row = GUILayoutUtility.GetRect(0, height, GUILayout.ExpandWidth(true));
+            var imageRect = new Rect(row.xMax - inset - iconSize, row.center.y - iconSize * .5f, iconSize, iconSize);
+            var textRect = new Rect(row.x + inset, row.center.y - textHeight * .5f,
+                Mathf.Max(1, imageRect.x - gap - row.x - inset), textHeight);
+            EditorGUI.DrawRect(row, ForgeEditorTheme.Panel);
+            EditorGUI.DrawRect(new Rect(row.x, row.yMax - 1, row.width, 1), ForgeEditorTheme.Border);
+            GUI.Label(textRect, content, _body);
+            DrawFurnaceImage(imageRect);
+            if (Event.current.type == EventType.Repaint)
+            {
+                Vector2 offset = GUIUtility.GUIToScreenPoint(Vector2.zero) - position.position;
+                PinnedActivityDrawnForTests?.Invoke(new Rect(row.position + offset, row.size),
+                    new Rect(textRect.position + offset, textRect.size), new Rect(imageRect.position + offset, imageRect.size),
+                    message, _furnaceAnimation.Frame, _furnaceAnimation.IsWorking && _workingFurnace);
             }
         }
 
@@ -232,8 +263,18 @@ namespace Geurts.GameForge.God.Editor
             Rect row = GUILayoutUtility.GetRect(0, 144, GUILayout.ExpandWidth(true));
             float size = Mathf.Min(row.width, row.height);
             var imageRect = new Rect(row.center.x - size * .5f, row.y, size, size);
-            string activity = CurrentActivity;
-            _furnaceAnimation.Advance(activity != null, EditorApplication.timeSinceStartup);
+            Texture2D image = DrawFurnaceImage(imageRect);
+            if (Event.current.type == EventType.Repaint)
+            {
+                FurnaceDrawnForTests?.Invoke(imageRect, image);
+                FurnaceAnimationDrawnForTests?.Invoke(imageRect, image, _furnaceAnimation.Frame, _furnaceAnimation.IsWorking && _workingFurnace);
+            }
+            GUILayout.Label(_displayedActivity == null ? "Idle" : "Working · " + _displayedActivity, _small);
+            GUILayout.Space(6);
+        }
+
+        private Texture2D DrawFurnaceImage(Rect imageRect)
+        {
             bool animated = _furnaceAnimation.IsWorking && _workingFurnace;
             Texture2D image = animated ? _workingFurnace : _furnace;
             if (image)
@@ -241,13 +282,7 @@ namespace Geurts.GameForge.God.Editor
                 if (animated) GUI.DrawTextureWithTexCoords(imageRect, image, ForgeActivityAnimation.FrameUv(_furnaceAnimation.Frame), true);
                 else GUI.DrawTexture(imageRect, image, ScaleMode.ScaleToFit, true);
             }
-            if (Event.current.type == EventType.Repaint)
-            {
-                FurnaceDrawnForTests?.Invoke(imageRect, image);
-                FurnaceAnimationDrawnForTests?.Invoke(imageRect, image, _furnaceAnimation.Frame, animated);
-            }
-            GUILayout.Label(activity == null ? "Idle" : "Working · " + activity, _small);
-            GUILayout.Space(6);
+            return image;
         }
 
         // Only active work animates. Missing setup, missing tools and failures are idle states.
@@ -256,10 +291,10 @@ namespace Geurts.GameForge.God.Editor
             get
             {
                 if (ActivityForTests != null) return ActivityForTests();
-                if (DocumentationBridge.IsBusy) return "Documentation";
-                if (PackageOperations.instance.Busy) return "Package operation";
-                if (_controller?.Catalogue.Busy == true) return "Refreshing catalogue";
-                if (_controller?.Checking == true) return "Checking package updates";
+                if (DocumentationBridge.IsBusy) return "Documentation companion operation in progress.";
+                if (PackageOperations.instance.Busy) return PackageOperations.instance.Record.message;
+                if (_controller?.Catalogue.Busy == true) return _controller.Catalogue.Message;
+                if (_controller?.Checking == true) return _controller.Message;
                 if (BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy) return "Building forge setup";
                 if (EditorApplication.isCompiling) return "Compiling scripts";
                 if (EditorApplication.isUpdating) return "Importing assets";

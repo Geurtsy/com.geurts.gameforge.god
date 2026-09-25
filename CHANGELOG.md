@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1 — 2026-09-26
+
+- Keep a compact forge activity strip pinned above the dashboard while scrolling: current work on the left, outlined animated icon on the right.
+- Share the existing animation frames between the small and large furnaces, show current package/check stages, and return both icons to their resting state when work ends. Preserve the fixed Developer Mode warning and outline.
+
 ## 0.10.0 — 2026-09-25
 
 - Let an optional `IForgeSceneStartup` provider claim bootstrap startup before the legacy automatic-load toggle; absent/disabled/declining providers retain legacy behavior. Duplicate legacy startup components join the same native load.
