@@ -28,6 +28,29 @@ namespace Geurts.GameForge.God.Tests
             service.LoadLocal(); Assert.That(contacted, Is.False); Assert.That(service.Message, Does.Contain("Local catalogue"));
         }
 
+        /// <summary>A previous Developer Mode selection cannot divert normal loading or explicit refresh after upgrading.</summary>
+        [Test] public async Task LegacyDevelopmentSelectionCannotOverrideTheCatalogue()
+        {
+            string cache = Path.Combine(_root, "cache.json"), legacy = Path.Combine(_root, "legacy.json");
+            File.WriteAllText(cache, Good);
+            File.WriteAllText(legacy, "invalid catalogue that must never be loaded");
+            SessionState.SetString("GeurtsGod.DevelopmentCatalogue", legacy);
+            int requests = 0;
+            var service = new CatalogueService(cache, Path.Combine(_root, "local.json"), (url, token) =>
+            {
+                Assert.That(url, Is.EqualTo(CatalogueService.RemoteUrl));
+                requests++;
+                return Task.FromResult(Good);
+            });
+            service.LoadLocal();
+            Assert.That(service.Failed, Is.False);
+            Assert.That(requests, Is.Zero);
+            await service.Refresh();
+            Assert.That(requests, Is.EqualTo(1));
+            Assert.That(service.Failed, Is.False);
+            Assert.That(File.ReadAllText(legacy), Is.EqualTo("invalid catalogue that must never be loaded"));
+        }
+
         [Test] public async Task OfflineRefreshRetainsUsefulCacheAndRetryCanSucceed()
         {
             var cache = Path.Combine(_root, "cache.json"); File.WriteAllText(cache, Good);
@@ -36,6 +59,24 @@ namespace Geurts.GameForge.God.Tests
             service.LoadLocal(); var before = service.Catalogue;
             await service.Refresh(); Assert.That(service.Failed, Is.True); Assert.That(service.Catalogue, Is.SameAs(before)); Assert.That(File.ReadAllText(cache), Is.EqualTo(Good));
             offline = false; await service.Refresh(); Assert.That(service.Failed, Is.False); Assert.That(service.Message, Does.Contain("refreshed"));
+        }
+
+        /// <summary>Existing validation callers can load fixtures without creating a persistent catalogue override.</summary>
+        [Test] public async Task ExplicitValidationLoadDoesNotRedirectLaterRefresh()
+        {
+            string cache = Path.Combine(_root, "cache.json"), fixture = Path.Combine(_root, "fixture.json");
+            File.WriteAllText(cache, Good); File.WriteAllText(fixture, Good);
+            int requests = 0;
+            var service = new CatalogueService(cache, Path.Combine(_root, "local.json"), (url, token) =>
+            { Assert.That(url, Is.EqualTo(CatalogueService.RemoteUrl)); requests++; return Task.FromResult(Good); });
+            service.LoadDevelopment(fixture);
+            Assert.That(service.Message, Does.Contain("Local validation catalogue"));
+            Assert.That(SessionState.GetString("GeurtsGod.DevelopmentCatalogue", ""), Is.Empty);
+            Assert.That(requests, Is.Zero);
+            File.Delete(fixture);
+            await service.Refresh();
+            Assert.That(requests, Is.EqualTo(1));
+            Assert.That(service.Failed, Is.False, "Refresh must use the standard remote even after a fixture was removed.");
         }
 
         [Test] public async Task MalformedOnlineCatalogueCannotReplaceCache()

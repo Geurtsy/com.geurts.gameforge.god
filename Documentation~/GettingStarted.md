@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God **0.10.1** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or `#v0.10.1` for this fixed version; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
+God **0.11.0** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or `#v0.11.0` for this fixed version; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 ## Install and maintain documentation
 
@@ -12,9 +12,13 @@ Companion **0.9.0** adds the direct content controls and status used by God. Wit
 
 The furnace has an outline and plays a smoke-puff and bounce loop while catalogue checks, package operations, documentation work or setup are active. A compact activity strip stays pinned at the top as you scroll, with the current operation on the left and a synchronized forge icon on the right. Both icons rest while idle. The package includes the GIF and matching frames for Unity playback. If scripts reload before the images finish importing during a package update, the open dashboard automatically loads them when import finishes.
 
+## Package development
+
+Game Forge God has one package-management interface. Developer Mode, its banner and outline, and its source/test-catalogue controls were removed in 0.11.0. Existing saved mode preferences are ignored. Use Unity Package Manager **Install package from disk** to work with a local checkout. Updating a local package to a verified published release still requires confirmation that names the exact source folder and explains that local changes will be lost.
+
 ## Shared Editor theme
 
-God 0.9.0 introduces the shared dark sci-fi theme with green accents for all Forge-owned Editor windows, setup pages, settings and inspectors. Documentation 0.19.0's manifest-selected **Editor UI Theme Technique 1.0.0** makes this a strict standard for existing and future bricks. Warnings remain yellow, errors remain red, and Developer Mode retains its fixed warning and red outline. Disabled actions retain their actual reason and next step. Runtime, player-facing game UI and Unity's global skin are outside this Editor-only theme.
+God 0.9.0 introduces the shared dark sci-fi theme with green accents for all Forge-owned Editor windows, setup pages, settings and inspectors. The manifest-selected **Editor UI Theme Technique** makes this a strict standard for existing and future bricks. Warnings remain yellow and errors remain red. Disabled actions retain their actual reason and next step. Runtime, player-facing game UI and Unity's global skin are outside this Editor-only theme.
 
 Both public APIs are in namespace and Editor assembly `Geurts.GameForge.God.Editor`; dependent brick Editor assemblies reference that assembly and require God 0.9.0 or newer. Do not reference it from runtime assemblies.
 
@@ -36,7 +40,7 @@ God detects installed packages immediately. The catalogue belongs to the authori
 
 After switching to the standalone repository, select **Refresh Catalogue** and then **Update All** for catalogue-managed updates. Commit-pinned installations discover new releases within that repository through the published catalogue; explicit version tags keep following their selected tag. God also includes verified required dependency upgrades in the same confirmation when an installed dependency is too old.
 
-When **Update** is disabled, read the **Update unavailable** notice on the brick card or hover over the button. It explains the current reason, such as Developer Mode protecting a local source, an embedded package, a failed check, no newer release, Play Mode or ongoing Unity work, and gives an applicable next step. **Update All** displays its own explanation when unavailable. Notices clear automatically when updates become available.
+When **Update** is disabled, read the **Update unavailable** notice on the brick card or hover over the button. It explains the current reason, such as an unverified local source, an embedded package, a failed check, no newer release, Play Mode or ongoing Unity work, and gives an applicable next step. **Update All** displays its own explanation when unavailable. Notices clear automatically when updates become available.
 
 ## Build Forge
 

@@ -12,17 +12,16 @@ namespace Geurts.GameForge.God.Tests
 {
     public sealed class ForgeActivityAnimationTests
     {
-        /// <summary>The real dashboard keeps activity readable and animated while its content scrolls in either mode.</summary>
+        /// <summary>The real dashboard keeps activity readable and animated while its content scrolls.</summary>
         [UnityTest]
         public IEnumerator PinnedActivitySurvivesScrollingAndSharesTheLargeFurnaceFrame()
         {
-            bool previousMode = DeveloperModeSettings.instance.Enabled;
             int observers = BuildForgeStatus.ObserverCount;
             BrickManagerWindow window = null;
             bool working = true, animated = false, synchronized = true;
             int frame = -1, paints = 0;
             string message = null;
-            Rect header = default, text = default, icon = default, developer = default;
+            Rect header = default, text = default, icon = default;
             const string stage = "Resolving and installing Geurts Game Forge Documentation. Unity is downloading packages, resolving dependencies and preparing scripts. This stage has no measurable percentage.";
             var scrollField = typeof(BrickManagerWindow).GetField("_scroll", BindingFlags.Instance | BindingFlags.NonPublic);
             try
@@ -34,11 +33,8 @@ namespace Geurts.GameForge.God.Tests
                 { header = row; text = label; icon = image; message = current; frame = index; animated = active; paints++; };
                 window.FurnaceAnimationDrawnForTests = (rect, image, index, active) =>
                     synchronized &= frame == index && animated == active;
-                window.DeveloperHeaderDrawnForTests = (rect, enabled) => { if (enabled) developer = rect; };
-                foreach (bool mode in new[] { false, true })
                 foreach (Vector2 size in new[] { new Vector2(720, 900), new Vector2(560, 440) })
                 {
-                    DeveloperModeSettings.instance.SetEnabled(mode);
                     window.position = new Rect(30, 30, size.x, size.y);
                     scrollField.SetValue(window, Vector2.zero);
                     int targetPaints = paints + 3;
@@ -55,7 +51,7 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(icon.width, Is.EqualTo(48));
                     Assert.That(header.yMax, Is.LessThan(size.y * .3f), "The compact header leaves room for scrolling content.");
                     if (size.x == 560) Assert.That(text.height, Is.GreaterThan(35), "A long progress message must wrap at narrow width.");
-                    Rect before = header, developerBefore = developer;
+                    Rect before = header;
                     scrollField.SetValue(window, new Vector2(0, 1800));
                     targetPaints = paints + 3;
                     deadline = EditorApplication.timeSinceStartup + 5;
@@ -63,11 +59,7 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(paints, Is.GreaterThanOrEqualTo(targetPaints));
                     Assert.That(((Vector2)scrollField.GetValue(window)).y, Is.GreaterThan(0), "The test must actually scroll.");
                     Assert.That(header, Is.EqualTo(before), "Scrolling must not move the activity strip.");
-                    if (mode)
-                    {
-                        Assert.That(developer, Is.EqualTo(developerBefore), "Developer Mode warning must remain fixed.");
-                        Assert.That(developer.yMin, Is.GreaterThanOrEqualTo(header.yMax));
-                    }
+
                     int firstFrame = frame;
                     deadline = EditorApplication.timeSinceStartup + 3;
                     while (frame == firstFrame && EditorApplication.timeSinceStartup < deadline) { window.Repaint(); yield return null; }
@@ -84,7 +76,6 @@ namespace Geurts.GameForge.God.Tests
             finally
             {
                 if (window) window.Close();
-                DeveloperModeSettings.instance.SetEnabled(previousMode);
                 Assert.That(BuildForgeStatus.ObserverCount, Is.EqualTo(observers));
             }
         }

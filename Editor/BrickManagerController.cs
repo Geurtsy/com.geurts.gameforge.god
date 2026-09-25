@@ -19,10 +19,10 @@ namespace Geurts.GameForge.God.Editor
         public string Message { get; private set; }
         public bool Busy => Checking || Catalogue.Busy || PackageOperations.instance.Busy || DocumentationBridge.BlocksPackageOperations || EditorApplication.isCompiling || EditorApplication.isUpdating;
         // Keep the visible explanation and the update controls on the same availability policy.
-        internal string UpdateDisabledReason(BrickEntry entry) => UpdateBusyReason ?? UpdateDisabledReason(entry, DeveloperModeSettings.instance.Enabled);
+        internal string UpdateDisabledReason(BrickEntry entry) => UpdateBusyReason ?? PackageUpdateDisabledReason(entry);
 
         internal string UpdateAllDisabledReason => UpdateBusyReason ??
-            (Entries.Any(item => UpdateDisabledReason(item, DeveloperModeSettings.instance.Enabled) == null) ? null :
+            (Entries.Any(item => PackageUpdateDisabledReason(item) == null) ? null :
                 Entries.Any(item => item.Installed != null) ? "None of the installed bricks can be updated. See each brick's Update unavailable message below." :
                 "No bricks are installed. Install a brick before updating it.");
 
@@ -41,17 +41,15 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
-        internal static string UpdateDisabledReason(BrickEntry entry, bool developerMode)
+        internal static string PackageUpdateDisabledReason(BrickEntry entry)
         {
-            if (entry.CanUpdate || (!developerMode && DeveloperModeSettings.CanUsePublished(entry))) return null;
+            if (entry.CanUpdate || CanUsePublished(entry)) return null;
             if (entry.Installed == null) return "This brick is not installed. Install it before updating it.";
             if (entry.UpdateState == UPDATE_STATE.CHECKING) return "This brick is being checked for updates. Wait for the check to finish.";
             if (entry.IsLocal)
             {
                 if (entry.Installed.source == PackageSource.Embedded)
                     return "This brick is embedded in the project's Packages folder. Move its source out of Packages using your development workflow before switching to a published release.";
-                if (developerMode)
-                    return "Developer Mode is enabled and this brick uses a local source folder. Turn off Developer Mode to allow updates to a verified published release.";
                 if (entry.Catalogue?.released != true)
                     return "This local brick has no published catalogue release. Maintain its source folder until a release is available.";
                 if (entry.Catalogue.developmentOnly)
@@ -71,13 +69,18 @@ namespace Geurts.GameForge.God.Editor
                     return "No verified update source is available for this brick. Select Check for Updates to verify a release.";
             }
         }
+
+        internal static bool CanUsePublished(BrickEntry entry) => entry.IsLocal && entry.Installed.source != PackageSource.Embedded &&
+            entry.Catalogue?.released == true && entry.Catalogue.developmentOnly == false && entry.UpdateState == UPDATE_STATE.LOCAL_DEVELOPMENT &&
+            !string.IsNullOrEmpty(entry.TargetSource) && !string.IsNullOrEmpty(entry.AvailableVersion);
+
         public event Action Changed;
         /// <summary>User confirmation provider; defaults to the real editor dialog.</summary>
         public Func<string, string, string, string, bool> Confirm { get; set; } = EditorUtility.DisplayDialog;
         internal Func<PackageInfo[]> InstalledPackagesForTests;
 
         /// <summary>Loads cached data and current registered Unity packages immediately.</summary>
-        public BrickManagerController() { DeveloperModeSettings.instance.Initialize(PackageInfo.GetAllRegisteredPackages()); Catalogue.LoadLocal(); Catalogue.Changed += Rebuild; Rebuild(); }
+        public BrickManagerController() { Catalogue.LoadLocal(); Catalogue.Changed += Rebuild; Rebuild(); }
 
         /// <summary>Refreshes installed state without discarding successful update checks for unchanged packages.</summary>
         public void Rebuild()
@@ -126,42 +129,6 @@ namespace Geurts.GameForge.God.Editor
             finally { Checking = false; Changed?.Invoke(); }
         }
 
-        internal void SetDeveloperMode(bool enabled)
-        {
-            if (Busy || EditorApplication.isPlayingOrWillChangePlaymode) return;
-            try
-            {
-                var settings = DeveloperModeSettings.instance;
-                var jobs = enabled ? Entries.Where(item => item.Installed != null && !item.IsLocal && settings.SourceFor(item.Id) != null)
-                    .Select(item => DeveloperModeSettings.LocalJob(item, settings.SourceFor(item.Id))).ToArray() : Array.Empty<PackageJob>();
-                if (jobs.Length > 0 && !Confirm("Enable Developer Mode — Geurts Game Forge developers only",
-                    "Switch Unity to these remembered local source folders?\n\n" + string.Join("\n", jobs.Select(job => job.name + " " + job.version + "\n" + job.localPath)) +
-                    "\n\nSaved settings are retained. Unity will recompile the local packages.", "Use local sources", "Cancel")) return;
-                settings.SetEnabled(enabled);
-                if (jobs.Length > 0) PackageOperations.instance.Begin(jobs, true);
-                if (!enabled) { Catalogue.LoadLocal(); Rebuild(); }
-                Message = enabled ? "Developer Mode enabled for Geurts Game Forge package development. Use Local Source on a card to select another checkout." :
-                    "Developer Mode disabled. Choose Update to overwrite a local package with its published version. A warning lists the source folder and local changes that will be lost.";
-            }
-            catch (Exception error) { Message = error.Message; }
-            Changed?.Invoke();
-        }
-
-        internal void UseLocalSource(BrickEntry entry, string folder)
-        {
-            if (!DeveloperModeSettings.instance.Enabled || Busy || EditorApplication.isPlayingOrWillChangePlaymode) return;
-            try
-            {
-                var job = DeveloperModeSettings.LocalJob(entry, folder);
-                if (!Confirm("Use local package source", entry.Name + " " + job.version + "\n" + job.localPath +
-                    "\n\nFor Geurts Game Forge developers only. Unity will use this source folder. Saved settings are retained.", "Use local source", "Cancel")) return;
-                DeveloperModeSettings.instance.Remember(entry.Id, job.localPath);
-                PackageOperations.instance.Begin(new[] { job }, true);
-            }
-            catch (Exception error) { Message = error.Message; }
-            Changed?.Invoke();
-        }
-
         /// <summary>Builds and confirms an install/update group, including missing mandatory catalogue dependencies.</summary>
         public void InstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating)
         {
@@ -182,7 +149,6 @@ namespace Geurts.GameForge.God.Editor
                     string.Join("\n", overwrites.Select(item => item.Installed.resolvedPath)) + "\n\nUnity will use the published packages. Git repository metadata and files outside these package folders are retained. A published version may be older than your local version.";
                 bool confirmed = Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",
                     details + "\n\n" + warnings + "\nUnity may download dependencies and reload scripts. Existing settings are retained.", overwrites.Length > 0 ? "Overwrite local changes" : warnings.Length > 0 ? "Continue" : updating ? "Update" : "Install", "Cancel");
-                if (confirmed) foreach (var entry in overwrites) DeveloperModeSettings.instance.Remember(entry.Id, entry.Installed.resolvedPath);
                 PackageOperations.instance.Begin(ordered.Select(item => new PackageJob { id = item.Id, name = item.Name, source = item.TargetSource ?? item.Catalogue.source, version = item.AvailableVersion ?? item.Catalogue.version, commit = item.TargetCommit, overwritePath = item.IsLocal ? item.Installed.resolvedPath : null }), confirmed);
             }
             catch (Exception error) { Message = error.Message; Changed?.Invoke(); }

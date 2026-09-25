@@ -144,8 +144,6 @@ namespace Geurts.GameForge.God.Tests
         /// <summary>Exercises a restored window with an incomplete style cache, including newly added styles.</summary>
         [UnityTest] public IEnumerator DocumentationCardSurvivesPartiallyRestoredStyles()
         {
-            bool developerMode = DeveloperModeSettings.instance.Enabled;
-            DeveloperModeSettings.instance.SetEnabled(false);
             var window = EditorWindow.GetWindow<BrickManagerWindow>();
             window.position = new Rect(40, 40, 560, 900); window.Show();
             int draws = 0;
@@ -166,7 +164,7 @@ namespace Geurts.GameForge.God.Tests
                     LogAssert.NoUnexpectedReceived();
                 }
             }
-            finally { window.Close(); DeveloperModeSettings.instance.SetEnabled(developerMode); }
+            finally { window.Close(); }
         }
     }
 }

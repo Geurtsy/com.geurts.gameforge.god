@@ -175,7 +175,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT;
                 entry.CheckMessage = "Unity uses the local source folder. Published version " + entry.AvailableVersion +
-                    " is verified; local file contents are not compared with Git. Turn off Developer Mode to replace the package link with this release.";
+                    " is verified; local file contents are not compared with Git. Replacing local source files requires an explicit overwrite confirmation.";
                 return;
             }
             if (entry.Installed == null) { entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.CheckMessage = "Installable source verified."; return; }

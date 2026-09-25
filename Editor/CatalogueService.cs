@@ -3,7 +3,6 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -31,12 +30,6 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Reads cache or installed documentation with no network access.</summary>
         public void LoadLocal()
         {
-            string development = SessionState.GetString("GeurtsGod.DevelopmentCatalogue", "");
-            if (DeveloperModeSettings.instance.Enabled && !string.IsNullOrEmpty(development))
-            {
-                try { LoadDevelopment(development); return; }
-                catch (Exception error) { Message = "Development catalogue unavailable: " + error.Message; Failed = true; return; }
-            }
             foreach (string path in new[] { _cachePath, _localPath })
             {
                 if (!File.Exists(path)) continue;
@@ -53,8 +46,6 @@ namespace Geurts.GameForge.God.Editor
             Busy = true; Failed = false; Message = "Contacting the Geurts Game Forge Documentation catalogue…"; Changed?.Invoke();
             try
             {
-                string development = SessionState.GetString("GeurtsGod.DevelopmentCatalogue", "");
-                if (DeveloperModeSettings.instance.Enabled && !string.IsNullOrEmpty(development)) { LoadDevelopment(development); return; }
                 string json = await _readText(RemoteUrl, cancellation);
                 var candidate = BrickCatalogue.Parse(json);
                 Directory.CreateDirectory(Path.GetDirectoryName(_cachePath));
@@ -67,13 +58,12 @@ namespace Geurts.GameForge.God.Editor
             finally { Busy = false; Changed?.Invoke(); }
         }
 
-        /// <summary>Loads an explicitly selected development catalogue without changing the authoritative source.</summary>
+        /// <summary>Loads an explicit validation catalogue into this reader only; normal loading and refresh keep their standard sources.</summary>
+        /// <param name="path">Local data-only catalogue used by an isolated validation caller.</param>
         public void LoadDevelopment(string path)
         {
-            if (!DeveloperModeSettings.instance.Enabled) throw new InvalidOperationException("Enable Developer Mode in Game Forge God first. Test catalogues are for Geurts Game Forge developers only.");
             Catalogue = BrickCatalogue.Parse(File.ReadAllText(path));
-            SessionState.SetString("GeurtsGod.DevelopmentCatalogue", Path.GetFullPath(path));
-            Message = "Development catalogue: " + path + ". Local test packages are not public releases.";
+            Message = "Local validation catalogue: " + path + ". Test packages are not public releases.";
             Failed = false;
             Changed?.Invoke();
         }

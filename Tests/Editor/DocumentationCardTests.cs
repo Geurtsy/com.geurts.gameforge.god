@@ -18,7 +18,6 @@ namespace Geurts.GameForge.God.Tests
         public IEnumerator ContentUpdateWorksIndependentlyOfPackageUpdateAndExplainsMissingCompanion()
         {
             var previousResolver = DocumentationBridge.ResolveTypeForTests;
-            bool previousDeveloperMode = DeveloperModeSettings.instance.Enabled;
             var previousWindow = EditorWindow.focusedWindow;
             BrickManagerWindow window = null;
             FakeContent.Updates = 0;
@@ -46,14 +45,14 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(contentStatus, Is.EqualTo(FakeContent.StatusMessage), "The content status must be independent of the package status.");
 
                 // Local package development also must not block the independent guidance lifecycle.
-                DeveloperModeSettings.instance.SetEnabled(true);
                 entry.Installed = UpdateStatusTests.Package("0.9.0", null, "file:documentation-source", PackageSource.Local);
                 entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT;
+                entry.TargetSource = null; entry.TargetCommit = null;
                 packageEnabled = contentEnabled = null;
                 deadline = EditorApplication.timeSinceStartup + 5;
                 while ((!packageEnabled.HasValue || !contentEnabled.HasValue) && EditorApplication.timeSinceStartup < deadline)
                 { window.Repaint(); yield return null; }
-                Assert.That(packageEnabled, Is.False, "A local source cannot be replaced by the package Update button in Developer Mode.");
+                Assert.That(packageEnabled, Is.False, "An unverified local source cannot be replaced by the package Update button.");
                 Assert.That(contentEnabled, Is.True, "Local package source must not disable updating real documentation.");
 
                 // Scroll and click the actual drawn button; never invoke its handler directly.
@@ -99,7 +98,6 @@ namespace Geurts.GameForge.God.Tests
             {
                 if (window) window.Close();
                 DocumentationBridge.ResolveTypeForTests = previousResolver;
-                DeveloperModeSettings.instance.SetEnabled(previousDeveloperMode);
                 if (previousWindow) previousWindow.Focus();
             }
         }

@@ -31,7 +31,6 @@ namespace Geurts.GameForge.God.Editor
         private string _displayedActivity;
         internal Action<BrickEntry, Rect> UpdateButtonDrawnForTests;
         internal Action<BrickEntry, string> UpdateNoticeDrawnForTests;
-        internal Action<Rect, bool> DeveloperHeaderDrawnForTests;
         internal Action<string, string, bool, Rect> ForgeStatusDrawnForTests;
         internal Action<Rect, Texture2D> FurnaceDrawnForTests;
         internal Action<Rect, Texture2D, int, bool> FurnaceAnimationDrawnForTests;
@@ -62,7 +61,6 @@ namespace Geurts.GameForge.God.Editor
             titleContent = new GUIContent("Game Forge God", EditorGUIUtility.IconContent("Package Manager").image);
             _nextFurnaceRetry = 0;
             TryLoadFurnaceTextures();
-            OnEndGUI += DrawDeveloperOutline;
             _controller = new BrickManagerController();
             InitializeDependencies();
             _controller.Changed += Repaint;
@@ -88,7 +86,6 @@ namespace Geurts.GameForge.God.Editor
             EditorApplication.update -= Tick;
             EditorApplication.delayCall -= RefreshOnOpen;
             ClearSettingsTrees();
-            OnEndGUI -= DrawDeveloperOutline;
             _theme?.Dispose(); _theme = null;
             _body = _small = _card = _section = _dependency = _frame = null;
             base.OnDisable();
@@ -105,12 +102,9 @@ namespace Geurts.GameForge.God.Editor
                 if (Event.current.type == EventType.Layout) _displayedActivity = CurrentActivity;
                 _furnaceAnimation.Advance(_displayedActivity != null, EditorApplication.timeSinceStartup);
                 DrawPinnedActivity();
-                bool developerMode = DeveloperModeSettings.instance.Enabled;
-                if (developerMode) DrawDeveloperHeader();
                 using (var scroll = new EditorGUILayout.ScrollViewScope(_scroll))
                 {
                     _scroll = scroll.scrollPosition;
-                    if (!developerMode) DrawDeveloperHeader();
                     using (new EditorGUILayout.VerticalScope(_frame)) base.DrawEditors();
                 }
             }
@@ -141,34 +135,6 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
-        private void DrawDeveloperHeader()
-        {
-            bool enabled = DeveloperModeSettings.instance.Enabled;
-            using (var header = new EditorGUILayout.VerticalScope(_card))
-            {
-                if (enabled && Event.current.type == EventType.Repaint) EditorGUI.DrawRect(header.rect, new Color(.55f, .08f, .08f, .25f));
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    GUILayout.Label(enabled ? "DEVELOPER MODE" : "PACKAGE RELEASE MODE", _section);
-                    using (new EditorGUI.DisabledScope(_controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode))
-                        if (GUILayout.Button(enabled ? "Turn Off Developer Mode" : "Enable Developer Mode", GUILayout.Width(205), GUILayout.Height(28)))
-                            Defer(() => { _controller.SetDeveloperMode(!enabled); Repaint(); if (!_controller.Busy) CheckAll(); });
-                }
-                GUILayout.Label("Developer Mode is for Geurts Game Forge package developers only.", _body);
-                if (enabled) GUILayout.Label("Local source folders and test catalogues are enabled.", _small);
-                if (Event.current.type == EventType.Repaint) DeveloperHeaderDrawnForTests?.Invoke(new Rect(GUIUtility.GUIToScreenPoint(header.rect.position) - position.position, header.rect.size), enabled);
-            }
-        }
-
-        private void DrawDeveloperOutline()
-        {
-            if (!DeveloperModeSettings.instance.Enabled || Event.current.type != EventType.Repaint) return;
-            const float width = 4;
-            EditorGUI.DrawRect(new Rect(0, 0, position.width, width), _red);
-            EditorGUI.DrawRect(new Rect(0, position.height - width, position.width, width), _red);
-            EditorGUI.DrawRect(new Rect(0, 0, width, position.height), _red);
-            EditorGUI.DrawRect(new Rect(position.width - width, 0, width, position.height), _red);
-        }
         private async void RefreshOnOpen() { if (this != null) await _controller.RefreshAndCheck(); }
         private void OnFocus() => BuildForgeStatus.RequestRefresh();
         private void PackagesChanged(PackageRegistrationEventArgs args) { ClearSettingsTrees(); _controller.Rebuild(); _needsCheck = true; }
@@ -237,7 +203,7 @@ namespace Geurts.GameForge.God.Editor
             string tools = BrickManagerController.ToolProblem();
             if (tools != null) Notice(tools, _red);
             if (!string.IsNullOrEmpty(_controller.Message)) Notice(_controller.Message, _accent);
-            if (!DeveloperModeSettings.instance.Enabled && _controller.Entries.Any(item => item.IsLocal))
+            if (_controller.Entries.Any(item => item.IsLocal))
                 Notice("Local package sources are still active. Update overwrites their local changes with the published version after a warning.", _amber);
             GUILayout.Space(10);
             DrawActivity();
@@ -491,13 +457,6 @@ namespace Geurts.GameForge.God.Editor
                 if (updateDisabledReason != null) Notice("Update unavailable: " + updateDisabledReason, _amber);
                 if (Event.current.type == EventType.Repaint) UpdateNoticeDrawnForTests?.Invoke(entry, updateDisabledReason);
                 if (entry.Id == BrickHost.DocumentationId) DrawDocumentationContent(entry);
-                if (DeveloperModeSettings.instance.Enabled && !entry.IsPlanned)
-                    using (new EditorGUI.DisabledScope(_controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode))
-                        if (GUILayout.Button("Use Local Source Folder", GUILayout.Height(26))) Defer(() =>
-                        {
-                            string folder = EditorUtility.OpenFolderPanel("Select " + entry.Name + " source folder", DeveloperModeSettings.instance.SourceFor(entry.Id) ?? "", "");
-                            if (!string.IsNullOrEmpty(folder)) _controller.UseLocalSource(entry, folder);
-                        });
                 bool expanded = _expanded.Contains(entry.Id);
                 bool next = EditorGUILayout.Foldout(expanded, "Dependencies, source and settings", true);
                 if (next) _expanded.Add(entry.Id); else _expanded.Remove(entry.Id);
@@ -640,31 +599,5 @@ namespace Geurts.GameForge.God.Editor
             _card = new GUIStyle(_theme.Card) { padding = new RectOffset(16, 16, 14, 14), margin = new RectOffset(0, 0, 0, 0) };
         }
 
-        /// <summary>Loads a selected local test catalogue for controlled install/update validation.</summary>
-        [MenuItem("Tools/Geurts Game Forge/Development/Load Test Catalogue")]
-        public static void LoadTestCatalogue()
-        {
-            if (!DeveloperModeSettings.instance.Enabled) { Open(); return; }
-            string path = EditorUtility.OpenFilePanel("Select a data-only test catalogue", "", "json");
-            if (string.IsNullOrEmpty(path)) return;
-            Open();
-            var window = GetWindow<BrickManagerWindow>();
-            try { window._controller.Catalogue.LoadDevelopment(path); } catch (Exception error) { EditorUtility.DisplayDialog("Catalogue could not be loaded", error.Message, "Close"); }
-        }
-
-        [MenuItem("Tools/Geurts Game Forge/Development/Load Test Catalogue", true)]
-        private static bool CanLoadTestCatalogue() => DeveloperModeSettings.instance.Enabled;
-
-        /// <summary>Leaves controlled local catalogue mode and resumes the authoritative documentation source.</summary>
-        [MenuItem("Tools/Geurts Game Forge/Development/Use Authoritative Catalogue")]
-        public static void UseAuthoritativeCatalogue()
-        {
-            SessionState.EraseString("GeurtsGod.DevelopmentCatalogue");
-            Open();
-            var window = GetWindow<BrickManagerWindow>();
-            window._controller.Catalogue.LoadLocal();
-            window._controller.Rebuild();
-            window.RefreshOnOpen();
-        }
     }
 }

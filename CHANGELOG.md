@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 — 2026-09-26
+
+- Remove Developer Mode, its saved mode/source selection, switch, banner, red outline, local-source buttons and development catalogue menus. The dashboard opens directly below the pinned activity strip.
+- Use one verified package-update policy, retaining explicit local-overwrite warnings, cancellation, embedded-package restrictions and safe path validation. Old development catalogue selections no longer redirect catalogue loading.
+- Package developers can select local checkouts through Unity Package Manager. Removed development-menu APIs are no longer available; controlled catalogue tests use the existing injectable reader paths and transport.
+
 ## 0.10.1 — 2026-09-26
 
 - Keep a compact forge activity strip pinned above the dashboard while scrolling: current work on the left, outlined animated icon on the right.
