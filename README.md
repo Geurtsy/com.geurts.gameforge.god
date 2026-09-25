@@ -1,12 +1,12 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.10.0 (unreleased) · **Unity:** 6000.3 LTS
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.10.0 · **Unity:** 6000.3 LTS
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
 ## Installation
 
-Import your licensed **Odin Inspector** and **Quantum Console** assets first. God installs without the Documentation companion or a documentation snapshot. In **Window → Package Manager → + → Install package from git URL**, use the standalone source below. The 0.10.0 cooperation APIs in this checkout are unreleased; use a local package source to validate them.
+Import your licensed **Odin Inspector** and **Quantum Console** assets first. God installs without the Documentation companion or a documentation snapshot. In **Window → Package Manager → + → Install package from git URL**, use the standalone source below. For the fixed 0.10.0 release, replace `#main` with `#v0.10.0`.
 
 The standalone Git installation uses:
 

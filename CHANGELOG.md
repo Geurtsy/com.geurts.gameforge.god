@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.0 — Unreleased
+## 0.10.0 — 2026-09-25
 
 - Let an optional `IForgeSceneStartup` provider claim bootstrap startup before the legacy automatic-load toggle; absent/disabled/declining providers retain legacy behavior. Duplicate legacy startup components join the same native load.
 - Share input suspension ownership between the Quantum Console and scene transitions through `ForgeInputSuspension` leases. Overlapping leases cannot prematurely re-enable gameplay, and newly enabled tracked maps remain suspended until the last owner releases them.
