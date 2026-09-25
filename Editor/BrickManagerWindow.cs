@@ -30,6 +30,8 @@ namespace Geurts.GameForge.God.Editor
         private Vector2 _scroll;
         private string _displayedActivity;
         internal Action<BrickEntry, Rect> UpdateButtonDrawnForTests;
+        internal Action<BrickEntry, Rect, Rect> BrickMenuDrawnForTests;
+        internal Action<BrickEntry> OpenBrickMenuForTests;
         internal Action<BrickEntry, string> UpdateNoticeDrawnForTests;
         internal Action<string, string, bool, Rect> ForgeStatusDrawnForTests;
         internal Action<Rect, Texture2D> FurnaceDrawnForTests;
@@ -193,6 +195,8 @@ namespace Geurts.GameForge.God.Editor
             GUILayout.Label(installed + " INSTALLED     ·     " + available + " AVAILABLE     ·     " + planned + " PLANNED", _small);
             GUILayout.Label(running + " RUNNING     ·     UNITY " + Application.unityVersion, _small);
             GUILayout.Space(14);
+            DrawInstalledBrickMenus();
+            GUILayout.Space(10);
             DrawForgeStatus();
             GUILayout.Space(10);
             DrawToolbar();
@@ -221,6 +225,44 @@ namespace Geurts.GameForge.God.Editor
             if (_controller.Entries.Count == 0) GUILayout.Label("No Geurts packages detected. Refresh the catalogue or install God through Unity Package Manager.", _body);
             GUILayout.Space(12);
             GUILayout.Label("Odin Inspector + Quantum Console · Required tools installed separately", _small);
+        }
+
+        private void DrawInstalledBrickMenus()
+        {
+            using (new EditorGUILayout.VerticalScope(_card))
+            {
+                GUILayout.Label("INSTALLED BRICK MENUS", _section);
+                GUILayout.Label("Open your installed bricks' tools and information.", _small);
+                GUILayout.Space(6);
+                bool any = false;
+                const float actionWidth = 112;
+                // Reserve the action and scrollbar before Unity measures a wrapped name.
+                float nameWidth = Mathf.Max(100, position.width - _frame.padding.horizontal - _card.padding.horizontal - actionWidth - 24);
+                foreach (var entry in BrickEditorMenus.Installed(_controller.Entries))
+                {
+                    any = true;
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        Rect nameRect;
+                        using (new EditorGUILayout.VerticalScope(GUILayout.Width(nameWidth)))
+                        {
+                            nameRect = GUILayoutUtility.GetRect(new GUIContent(entry.Name), _body, GUILayout.Width(nameWidth));
+                            GUI.Label(nameRect, entry.Name, _body);
+                            GUILayout.Label("Installed " + entry.Installed.version, _small);
+                        }
+                        string label = BrickEditorMenus.Shared.ActionLabel(entry);
+                        Rect buttonRect = GUILayoutUtility.GetRect(new GUIContent(label), GUI.skin.button, GUILayout.Width(actionWidth), GUILayout.Height(30));
+                        if (GUI.Button(buttonRect, label)) Defer(() =>
+                        {
+                            if (OpenBrickMenuForTests != null) OpenBrickMenuForTests(entry);
+                            else BrickEditorMenus.Shared.Open(entry);
+                        });
+                        if (Event.current.type == EventType.Repaint) BrickMenuDrawnForTests?.Invoke(entry, nameRect, buttonRect);
+                    }
+                    GUILayout.Space(5);
+                }
+                if (!any) GUILayout.Label("No Geurts bricks are installed.", _body);
+            }
         }
 
         private void DrawFurnace()

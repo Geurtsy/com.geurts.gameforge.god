@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 — 2026-09-26
+
+- Add Installed Brick Menus to Game Forge God. Only actually installed Geurts packages appear, including disabled bricks and packages absent from the catalogue.
+- Open the existing Build Forge, Documentation, Diagnostics and Scene Loading menus. Bricks without an available menu open a shared information page instead, with installed version, description and status.
+- Add the Editor-only `BrickEditorMenuAttribute` for future brick menu openers. Menu availability comes from local code and installed packages; catalogue content never supplies executable menu routes. Package removal is rechecked before opening.
+
 ## 0.11.0 — 2026-09-26
 
 - Remove Developer Mode, its saved mode/source selection, switch, banner, red outline, local-source buttons and development catalogue menus. The dashboard opens directly below the pinned activity strip.

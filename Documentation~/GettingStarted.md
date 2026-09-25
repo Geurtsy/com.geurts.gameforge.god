@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God **0.11.0** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or `#v0.11.0` for this fixed version; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
+God **0.12.0** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or `#v0.12.0` for this fixed version; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 ## Install and maintain documentation
 
@@ -11,6 +11,12 @@ God **0.11.0** installs without Documentation. Import the licensed Odin Inspecto
 Companion **0.9.0** adds the direct content controls and status used by God. With an older companion, the dashboard explains the missing support and offers **Open Documentation**; update the package when its release is available. The companion remains usable independently of God. Cancelling a content-update confirmation leaves the content unchanged. Project game-design files remain outside that update.
 
 The furnace has an outline and plays a smoke-puff and bounce loop while catalogue checks, package operations, documentation work or setup are active. A compact activity strip stays pinned at the top as you scroll, with the current operation on the left and a synchronized forge icon on the right. Both icons rest while idle. The package includes the GIF and matching frames for Unity playback. If scripts reload before the images finish importing during a package update, the open dashboard automatically loads them when import finishes.
+
+## Installed brick menus
+
+The **Installed Brick Menus** section opens tools for packages installed in the current Unity project. Uninstalled and planned-only bricks are hidden from this section. Installed disabled bricks and packages missing from the catalogue remain accessible. God's entry opens **Build Forge**; Documentation, Diagnostics and Scene Loading open their existing windows. Every other installed brick has an **Information** page showing its version, description and status. Missing or failed menu openers also show that page with an explanation.
+
+To provide a primary menu in a new brick, reference `Geurts.GameForge.God.Editor` from its Editor-only assembly and apply `[BrickEditorMenu("com.geurts.gameforge.example")]` to one synchronous static, parameterless `void` method that opens its tools. The attribute is in `Geurts.GameForge.God.Editor` and requires God 0.12.0 or newer. Opening a menu must not install packages or change project content. Existing released bricks are supported without acquiring new dependencies; the independent Documentation companion stays optional.
 
 ## Package development
 
