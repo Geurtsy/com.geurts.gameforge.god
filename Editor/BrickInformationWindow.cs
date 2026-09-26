@@ -23,9 +23,8 @@ namespace Geurts.GameForge.God.Editor
 
         internal static void ShowInformation(BrickEntry entry, string reason)
         {
-            var window = GetWindow<BrickInformationWindow>();
+            var window = ForgeEditorTheme.OpenWindow<BrickInformationWindow>(new Vector2(360, 320));
             window.SetInformation(entry, reason);
-            window.minSize = new Vector2(360, 320);
             window.Show();
             window.RefreshInformation();
         }

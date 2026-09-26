@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God **0.13.2** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or `#v0.13.2` for this fixed version; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
+God **0.14.0** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or `#v0.14.0` for this fixed version; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 ## Install and maintain documentation
 
@@ -18,6 +18,10 @@ Recent package results can be folded or scrolled within the pinned panel. Retry 
 
 Select a catalogue entry's heading or arrow to collapse or expand it. Every entry can be folded independently, including installed, available and planned bricks. Closed entries keep their name, installation/lifecycle state and update status visible. Expand them to see their existing details and actions. Every catalogue entry and the Dependencies section start folded. Newly discovered entries also start folded. This window retains your individual catalogue expansion choices through catalogue refreshes, search filtering and script reloads.
 
+## Larger Editor windows
+
+Newly opened Game Forge God, Build Forge and brick Information windows aim for 1000 × 760 Editor points, centered within the main Unity Editor area and reduced when space is limited, subject to each window's supported minimum size. They remain resizable. Reopening a window that is already open preserves its size, position and docking; close and reopen an older small window to apply the new opening size.
+
 ## Installed brick menus
 
 The **Installed Brick Menus** section opens tools for packages installed in the current Unity project. Uninstalled and planned-only bricks are hidden from this section. Installed disabled bricks and packages missing from the catalogue remain accessible. God's entry opens **Build Forge**; Documentation, Diagnostics and Scene Loading open their existing windows. Every other installed brick has an **Information** page showing its version, description and status. Missing or failed menu openers also show that page with an explanation.
@@ -32,10 +36,11 @@ Game Forge God has one package-management interface. Developer Mode, its banner 
 
 God 0.9.0 introduces the shared dark sci-fi theme with green accents for all Forge-owned Editor windows, setup pages, settings and inspectors. The manifest-selected **Editor UI Theme Technique** makes this a strict standard for existing and future bricks. Warnings remain yellow and errors remain red. Disabled actions retain their actual reason and next step. Runtime, player-facing game UI and Unity's global skin are outside this Editor-only theme.
 
-Both public APIs are in namespace and Editor assembly `Geurts.GameForge.God.Editor`; dependent brick Editor assemblies reference that assembly and require God 0.9.0 or newer. Do not reference it from runtime assemblies.
+The public theme APIs are in namespace and Editor assembly `Geurts.GameForge.God.Editor`; dependent brick Editor assemblies reference that assembly and require God 0.9.0 or newer for the original theming APIs, or 0.14.0 for the window-opening helper. Do not reference it from runtime assemblies.
 
 - **`ForgeEditorTheme`** owns the shared palette and cached IMGUI/Odin styles. Create and cache one instance inside an active IMGUI draw context for the owning window, use its instance `Scope()` in a `using` block around drawing, then dispose the instance when the window closes or disables. The scope temporarily applies supported shared styles and restores them on exit, including exceptional exit. `IncludeLabelStyles`, `IncludeButtonStyles` and `IncludePanelStyles` register additional supported styles before entering the scope; they do not replace serialized configuration or control behavior.
 - **`ForgeEditorTheme.ApplyToolkit(root)`** is the static entry for a Forge-owned UI Toolkit root. It attaches the shared `Editor/ForgeEditorTheme.uss` and scoped root class. Use UI Toolkit for new custom Editor UI and reuse the canonical stylesheet; do not create a second per-brick palette or style unrelated Unity roots.
+- **`ForgeEditorTheme.OpenWindow<T>(minimumSize, title)`**, available in God 0.14.0, opens a resizable brick window at the larger initial size above. Call it from the brick's existing menu opener, passing its supported minimum size and optional title. Existing windows keep their layout. A brick using this API must declare God 0.14.0 or newer. The independent Documentation companion uses the generated `DocumentationEditorTheme` equivalent without a God dependency.
 - **`ForgeThemedEditor`** is the public `OdinEditor` base for Forge-owned custom inspectors. Derive from it when the inspector should preserve Odin's property tree, grouping, validation, serialized fields and multi-object authoring. Its drawing scope and theme resources are owned by the base. If a subclass overrides its drawing or disable callbacks, retain the appropriate base calls so normal Odin drawing and cleanup still occur.
 
 The independent optional Documentation Companion carries a generated, namespaced copy of the canonical theme and identical USS, without a God or other Unity Package Manager package dependency. It retains its separately installed licensed Odin Inspector and Quantum Console assemblies; theming adds no new dependency. Maintainers generate that copy with God's `Tools~/SyncEditorTheme.ps1 -DocumentationPackagePath <companion-source-checkout>` and verify it with the same command plus `-Check`. These are explicit source-maintenance commands, never Unity-open or documentation-content Update work. Change the God source first and regenerate; do not hand-edit the companion copy.

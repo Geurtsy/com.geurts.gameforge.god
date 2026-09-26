@@ -57,9 +57,8 @@ namespace Geurts.GameForge.God.Editor
         [MenuItem("Tools/Geurts Game Forge/Game Forge God")]
         public static void Open()
         {
-            var window = GetWindow<BrickManagerWindow>();
+            var window = ForgeEditorTheme.OpenWindow<BrickManagerWindow>(new Vector2(560, 440));
             window.titleContent = new GUIContent("Game Forge God", EditorGUIUtility.IconContent("Package Manager").image);
-            window.minSize = new Vector2(560, 440);
             window.Show();
         }
 

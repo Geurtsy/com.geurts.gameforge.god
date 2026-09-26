@@ -33,9 +33,8 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Opens setup without installing or changing project content.</summary>
         public static void ShowWindow()
         {
-            var window = GetWindow<BuildForgeWindow>();
+            var window = ForgeEditorTheme.OpenWindow<BuildForgeWindow>(new Vector2(580, 620));
             window.titleContent = new GUIContent("Build Forge");
-            window.minSize = new Vector2(580, 620);
             window.Show();
         }
 

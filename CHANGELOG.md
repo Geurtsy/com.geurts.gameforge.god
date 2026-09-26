@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 — 2026-09-26
+
+- Open Game Forge God, Build Forge and brick Information in larger, resizable windows, aiming for 1000 × 760 Editor points and fitting the main Editor area where the window's supported minimum permits. Existing open, docked and maximized windows keep their layout.
+- Add the shared `ForgeEditorTheme.OpenWindow<T>` helper for consistent brick window sizing. The independent Documentation companion receives the same helper through its generated theme without a God dependency.
+
 ## 0.13.2 — 2026-09-26
 
 - Start every catalogue entry and the Dependencies section folded. Newly discovered entries also stay folded until opened; each entry still retains the user's expansion choice through refreshes, filtering and script reloads.
