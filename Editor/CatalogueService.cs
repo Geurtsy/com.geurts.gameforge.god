@@ -21,6 +21,8 @@ namespace Geurts.GameForge.God.Editor
         public string Message { get; private set; } = "No catalogue loaded.";
         public bool Busy { get; private set; }
         public bool Failed { get; private set; }
+        internal bool Cancelled { get; private set; }
+        internal long CompletedUtcTicks { get; private set; }
         public event Action Changed;
 
         /// <summary>Creates a catalogue reader; explicit paths/transport support isolated failure testing.</summary>
@@ -43,19 +45,21 @@ namespace Geurts.GameForge.God.Editor
         public async Task Refresh(CancellationToken cancellation = default)
         {
             if (Busy) return;
-            Busy = true; Failed = false; Message = "Contacting the Geurts Game Forge Documentation catalogue…"; Changed?.Invoke();
+            Busy = true; Failed = Cancelled = false; Message = "Contacting the authoritative Geurts Game Forge Documentation catalogue…"; Changed?.Invoke();
             try
             {
                 string json = await _readText(RemoteUrl, cancellation);
+                Message = "Validating the downloaded package catalogue…"; Changed?.Invoke();
                 var candidate = BrickCatalogue.Parse(json);
+                Message = "Saving the verified catalogue for offline use…"; Changed?.Invoke();
                 Directory.CreateDirectory(Path.GetDirectoryName(_cachePath));
                 File.WriteAllText(_cachePath, json);
                 Catalogue = candidate;
                 Message = "Catalogue refreshed at " + DateTime.Now.ToShortTimeString() + ".";
             }
-            catch (OperationCanceledException) { Message = "Catalogue refresh cancelled. Previous catalogue retained."; }
+            catch (OperationCanceledException) { Cancelled = true; Message = "Catalogue refresh cancelled. Previous catalogue retained."; }
             catch (Exception error) { Failed = true; Message = "Catalogue unavailable: " + error.Message + " Previous local data is retained; update availability is unknown until a check succeeds."; }
-            finally { Busy = false; Changed?.Invoke(); }
+            finally { Busy = false; CompletedUtcTicks = DateTime.UtcNow.Ticks; Changed?.Invoke(); }
         }
 
         /// <summary>Loads an explicit validation catalogue into this reader only; normal loading and refresh keep their standard sources.</summary>

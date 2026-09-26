@@ -26,8 +26,7 @@ namespace Geurts.GameForge.God.Tests
             var scrollField = typeof(BrickManagerWindow).GetField("_scroll", BindingFlags.Instance | BindingFlags.NonPublic);
             try
             {
-                BrickManagerWindow.Open();
-                window = EditorWindow.GetWindow<BrickManagerWindow>();
+                window = CreateTestWindow();
                 window.ActivityForTests = () => working ? stage : null;
                 window.PinnedActivityDrawnForTests = (row, label, image, current, index, active) =>
                 { header = row; text = label; icon = image; message = current; frame = index; animated = active; paints++; };
@@ -46,8 +45,8 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(text.yMin, Is.GreaterThanOrEqualTo(header.yMin));
                     Assert.That(text.yMax, Is.LessThanOrEqualTo(header.yMax));
                     Assert.That(icon.xMax, Is.LessThanOrEqualTo(header.xMax));
-                    Assert.That(icon.width, Is.EqualTo(48));
-                    Assert.That(header.yMax, Is.LessThan(size.y * .3f), "The compact header leaves room for scrolling content.");
+                    Assert.That(icon.width, Is.EqualTo(112));
+                    Assert.That(header.height, Is.LessThanOrEqualTo(size.y * .44f + 1), "The pinned activity leaves room for scrolling content.");
                     if (size.x == 560) Assert.That(text.height, Is.GreaterThan(35), "A long progress message must wrap at narrow width.");
                     Rect before = header;
                     scrollField.SetValue(window, new Vector2(0, 1800));
@@ -75,6 +74,108 @@ namespace Geurts.GameForge.God.Tests
                 if (window) window.Close();
                 Assert.That(BuildForgeStatus.ObserverCount, Is.EqualTo(observers));
             }
+        }
+
+        /// <summary>Changing stages, long retained history and deferred actions stay usable above the dashboard.</summary>
+        [UnityTest]
+        public IEnumerator PinnedActivityChangesStagesAndKeepsHistoryAndActionsReachable()
+        {
+            int observers = BuildForgeStatus.ObserverCount;
+            string realOperation = JsonUtility.ToJson(PackageOperations.instance.Record);
+            BrickManagerWindow window = null;
+            var record = new OperationRecord { state = OPERATION_STATE.FAILED };
+            record.jobs.Add(new PackageJob { id = "com.geurts.gameforge.example", name = "Example brick" });
+            record.jobs.Add(new PackageJob { id = "com.geurts.gameforge.next", name = "Next brick" });
+            for (int i = 0; i < 12; i++) record.history.Add("Package " + i + ": completed an earlier operation. This long retained result must remain reachable without taking over the dashboard.");
+            var status = new ForgeActivityStatus("Package Operation Failed", "The package source could not be reached. Check the connection and retry the failed package.", false, CARD_TONE.RED);
+            Rect header = default, action = default;
+            string message = null, actionLabel = null, invoked = null;
+            bool enabled = false, duringGui = false, animated = false;
+            int paints = 0, frame = -1;
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var mainScroll = typeof(BrickManagerWindow).GetField("_scroll", fields);
+            var detailScroll = typeof(BrickManagerWindow).GetField("_activityScroll", fields);
+            try
+            {
+                window = CreateTestWindow();
+                window.ActivityStatusForTests = () => status;
+                window.ActivityRecordForTests = () => record;
+                window.ActivityActionForTests = label => { invoked = label; duringGui = Event.current != null; };
+                window.ActivityActionDrawnForTests = (rect, label, canRun) => { action = new Rect(GUIUtility.GUIToScreenPoint(rect.position) - window.position.position, rect.size); actionLabel = label; enabled = canRun; };
+                window.PinnedActivityDrawnForTests = (row, text, icon, current, index, working) =>
+                { header = row; message = current; animated = working; frame = index; paints++; };
+                window.Show();
+                yield return null;
+                window.position = new Rect(30, 30, 560, 440);
+                int target = paints + 3;
+                yield return WaitForPaint(window, () => paints >= target);
+                Assert.That(header.height, Is.LessThanOrEqualTo(440 * .44f + 1));
+                Assert.That(actionLabel, Is.EqualTo("Retry failed operation"));
+                Assert.That(enabled, Is.True);
+                Assert.That(action.yMin, Is.GreaterThanOrEqualTo(header.yMin));
+                Assert.That(action.yMax, Is.LessThanOrEqualTo(header.yMax));
+                Rect pinned = header;
+                mainScroll.SetValue(window, new Vector2(0, 1800));
+                detailScroll.SetValue(window, new Vector2(0, 1800));
+                target = paints + 3;
+                yield return WaitForPaint(window, () => paints >= target);
+                Assert.That(header, Is.EqualTo(pinned));
+                Assert.That(((Vector2)mainScroll.GetValue(window)).y, Is.GreaterThan(0));
+                Assert.That(((Vector2)detailScroll.GetValue(window)).y, Is.GreaterThan(0), "Long history has its own scroll viewport.");
+                window.SendEvent(new Event { type = EventType.MouseDown, button = 0, mousePosition = action.center });
+                window.SendEvent(new Event { type = EventType.MouseUp, button = 0, mousePosition = action.center });
+                yield return WaitForPaint(window, () => invoked != null);
+                Assert.That(invoked, Is.EqualTo("Retry failed operation"));
+                Assert.That(duringGui, Is.False, "A pinned action must execute after the current GUI event.");
+
+                foreach (string heading in new[] { "Updating Catalogue", "Checking for Updates", "Compiling Scripts" })
+                {
+                    status = new ForgeActivityStatus(heading, "Current stage details change here while prior package results remain available.", true, CARD_TONE.BLUE);
+                    yield return WaitForPaint(window, () => message != null && message.StartsWith(heading));
+                    Assert.That(animated, Is.True);
+                    Assert.That(enabled, Is.False, "A retained failure must not allow retry during another operation.");
+                    Assert.That(((Vector2)detailScroll.GetValue(window)).y, Is.Zero, "A changed stage returns to its current detail.");
+                }
+                record.state = OPERATION_STATE.RUNNING;
+                status = new ForgeActivityStatus("Installing Updates", "Package 1 of 2: Example brick. Waiting for Unity Package Manager.", true, CARD_TONE.BLUE);
+                yield return WaitForPaint(window, () => actionLabel == "Cancel remaining queued operations");
+                Assert.That(enabled, Is.True);
+                invoked = null;
+                window.SendEvent(new Event { type = EventType.MouseDown, button = 0, mousePosition = action.center });
+                window.SendEvent(new Event { type = EventType.MouseUp, button = 0, mousePosition = action.center });
+                yield return WaitForPaint(window, () => invoked != null);
+                Assert.That(invoked, Is.EqualTo("Cancel remaining queued operations"));
+                Assert.That(duringGui, Is.False);
+                record.state = OPERATION_STATE.SUCCEEDED;
+                status = new ForgeActivityStatus("Package Operations Complete", "Both requested packages were installed.", false, CARD_TONE.GREEN);
+                yield return WaitForPaint(window, () => message != null && message.StartsWith("Package Operations Complete"));
+                Assert.That(animated, Is.False);
+                Assert.That(frame, Is.Zero);
+                Assert.That(JsonUtility.ToJson(PackageOperations.instance.Record), Is.EqualTo(realOperation), "Preview callbacks must never mutate the real package queue.");
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                if (window) window.Close();
+                Assert.That(BuildForgeStatus.ObserverCount, Is.EqualTo(observers));
+            }
+        }
+
+        private static BrickManagerWindow CreateTestWindow()
+        {
+            var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+            var refresh = (EditorApplication.CallbackFunction)System.Delegate.CreateDelegate(typeof(EditorApplication.CallbackFunction), window,
+                typeof(BrickManagerWindow).GetMethod("RefreshOnOpen", BindingFlags.NonPublic | BindingFlags.Instance));
+            EditorApplication.delayCall -= refresh;
+            window.minSize = new Vector2(560, 440);
+            window.Show();
+            return window;
+        }
+        private static IEnumerator WaitForPaint(BrickManagerWindow window, System.Func<bool> ready)
+        {
+            double deadline = EditorApplication.timeSinceStartup + 5;
+            while (!ready() && EditorApplication.timeSinceStartup < deadline) { window.Repaint(); yield return null; }
+            Assert.That(ready(), Is.True, "The real pinned panel must draw the requested state.");
         }
 
         /// <summary>The animation advances only for active work, stops immediately and starts fresh for another operation.</summary>
@@ -123,8 +224,7 @@ namespace Geurts.GameForge.God.Tests
             Texture2D texture = null;
             try
             {
-                BrickManagerWindow.Open();
-                window = EditorWindow.GetWindow<BrickManagerWindow>();
+                window = CreateTestWindow();
                 window.position = new Rect(30, 30, 720, 900);
                 window.ActivityForTests = () => working ? "Test operation" : null;
                 window.PinnedForgeDrawnForTests = (rect, image, frame, animated) =>
@@ -174,8 +274,7 @@ namespace Geurts.GameForge.God.Tests
             bool working = false;
             try
             {
-                BrickManagerWindow.Open();
-                window = EditorWindow.GetWindow<BrickManagerWindow>();
+                window = CreateTestWindow();
                 window.ActivityForTests = () => working ? "Texture recovery test" : null;
                 window.PinnedForgeDrawnForTests = (rect, image, frame, animated) => drawn = image;
                 // Reproduce the cached-null state when OnEnable runs before the package image imports finish.

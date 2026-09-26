@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God **0.12.2** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or `#v0.12.2` for this fixed version; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
+God **0.13.0** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or `#v0.13.0` for this fixed version; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 ## Install and maintain documentation
 
@@ -10,7 +10,9 @@ God **0.12.2** installs without Documentation. Import the licensed Odin Inspecto
 
 Companion **0.9.0** adds the direct content controls and status used by God. With an older companion, the dashboard explains the missing support and offers **Open Documentation**; update the package when its release is available. The companion remains usable independently of God. Cancelling a content-update confirmation leaves the content unchanged. Project game-design files remain outside that update.
 
-A compact activity strip stays pinned at the top as you scroll, with the current operation on the left and a forge icon designed for small viewing on the right. The dashboard has no large furnace. The icon has clean natural edges without a decorative outline, plays a smoke-puff and gentle bounce loop while catalogue checks, package operations, documentation work or setup are active, and rests while idle. The package includes the GIF and matching frames for Unity playback. If scripts reload before the images finish importing during a package update, the open dashboard automatically loads them when import finishes.
+The Activity panel stays pinned at the top as you scroll, with a changing stage and details on the left and a larger 112px forge on the right. Stages include Updating Catalogue, Checking for Updates, Installing Updates, Compiling Scripts and Importing Assets. Package checks report the current brick and installed/available versions; package operations report the actual package count, name and requested version. Unity work takes precedence over an older completed package result. Numeric download percentages are not invented.
+
+Recent package results can be folded or scrolled within the pinned panel. Retry and cancel-remaining actions stay reachable below the details, with their existing confirmation and package-operation rules. The bounded panel leaves space for the dashboard even in a narrow window; there is no duplicate Activity section or furnace in the scrolling body. The forge has clean natural edges without a decorative outline, plays smoke puffs and a gentle bounce only while actual work is active, and rests after work ends. The package includes the GIF and matching frames for Unity playback. If scripts reload before the images finish importing during a package update, the open dashboard automatically loads them when import finishes.
 
 ## Installed brick menus
 

@@ -1,0 +1,174 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Threading.Tasks;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Geurts.GameForge.God.Tests
+{
+    public sealed class ForgeActivityStatusTests
+    {
+        /// <summary>Post-install Unity work must supersede a retained package success and keep activity running.</summary>
+        [TestCase(true, false, "Compiling Scripts")]
+        [TestCase(false, true, "Importing Assets")]
+        public void UnityWorkSupersedesStalePackageSuccess(bool compiling, bool importing, string heading)
+        {
+            var status = ForgeActivityStatus.Read(new ForgeActivitySnapshot
+            { Operation = Finished(), Compiling = compiling, Importing = importing });
+            Assert.That(status.Heading, Is.EqualTo(heading));
+            Assert.That(status.IsWorking, Is.True);
+            Assert.That(status.Tone, Is.EqualTo(CARD_TONE.BLUE));
+            Assert.That(status.Detail, Does.Not.Contain("Previous success"));
+        }
+
+        /// <summary>Current metadata and documentation phases report their real stage instead of an older package outcome.</summary>
+        [Test]
+        public void CurrentChecksCatalogueAndDocumentationShowChangingSourceMessages()
+        {
+            var snapshot = new ForgeActivitySnapshot { Operation = Finished(), CatalogueBusy = true,
+                CatalogueMessage = "Validating downloaded package identities." };
+            var status = ForgeActivityStatus.Read(snapshot);
+            Assert.That(status.Heading, Is.EqualTo("Updating Catalogue"));
+            Assert.That(status.Detail, Is.EqualTo(snapshot.CatalogueMessage));
+            snapshot.CatalogueBusy = false; snapshot.Checking = true;
+            snapshot.CheckMessage = "Package 2 of 4: Diagnostics · installed 0.6.0\nResolving the configured Git branch.";
+            status = ForgeActivityStatus.Read(snapshot);
+            Assert.That(status.Heading, Is.EqualTo("Checking for Updates"));
+            Assert.That(status.Detail, Is.EqualTo(snapshot.CheckMessage));
+            Assert.That(status.IsWorking, Is.True);
+            snapshot.CheckMessage = "Package 2 of 4: Diagnostics · available 0.7.0\nComparing the installed package contents.";
+            Assert.That(ForgeActivityStatus.Read(snapshot).Detail, Does.Contain("Comparing the installed package contents"));
+            snapshot.Checking = false; snapshot.DocumentationBusy = true;
+            snapshot.DocumentationMessage = "Downloading the selected documentation archive.";
+            status = ForgeActivityStatus.Read(snapshot);
+            Assert.That(status.Heading, Is.EqualTo("Updating Documentation"));
+            Assert.That(status.Detail, Is.EqualTo(snapshot.DocumentationMessage));
+            Assert.That(status.IsWorking, Is.True);
+        }
+
+        /// <summary>Update groups retain their intent and current ordinal, identity and version through serialized reload state.</summary>
+        [Test]
+        public void SerializedUpdateGroupReportsCurrentPackageAndVersion()
+        {
+            var operation = new OperationRecord { state = OPERATION_STATE.RUNNING, index = 1,
+                message = "Waiting for Unity Package Manager.", updatedUtcTicks = 42 };
+            operation.jobs.Add(new PackageJob { name = "Foundation", version = "0.13.0", updating = true });
+            operation.jobs.Add(new PackageJob { name = "Diagnostics", version = "0.6.0" });
+            var reloaded = JsonUtility.FromJson<OperationRecord>(JsonUtility.ToJson(operation));
+            var status = ForgeActivityStatus.Read(new ForgeActivitySnapshot { Operation = reloaded });
+            Assert.That(status.Heading, Is.EqualTo("Installing Updates"));
+            Assert.That(status.Detail, Does.Contain("Package 2 of 2: Diagnostics 0.6.0"));
+            Assert.That(status.IsWorking, Is.True);
+            Assert.That(reloaded.updatedUtcTicks, Is.EqualTo(42));
+            reloaded.jobs[0].updating = false;
+            Assert.That(ForgeActivityStatus.Read(new ForgeActivitySnapshot { Operation = reloaded }).Heading, Is.EqualTo("Installing Packages"));
+            reloaded.jobs[1].remove = true;
+            Assert.That(ForgeActivityStatus.Read(new ForgeActivitySnapshot { Operation = reloaded }).Heading, Is.EqualTo("Removing Packages"));
+        }
+
+        /// <summary>Newer check outcomes replace stale operation summaries, while a subsequent package result takes precedence.</summary>
+        [Test]
+        public void MostRecentCompletedWorkWinsWithoutLosingFailureSeverity()
+        {
+            var snapshot = new ForgeActivitySnapshot { Operation = Finished(), CheckCompletedUtcTicks = 20,
+                CheckMessage = "Checked four packages: one update available." };
+            var status = ForgeActivityStatus.Read(snapshot);
+            Assert.That(status.Heading, Is.EqualTo("Update Checks Complete"));
+            Assert.That(status.Detail, Is.EqualTo(snapshot.CheckMessage));
+            Assert.That(status.IsWorking, Is.False);
+            snapshot.CheckFailed = true; snapshot.CheckMessage = "The Diagnostics source could not be reached.";
+            status = ForgeActivityStatus.Read(snapshot);
+            Assert.That(status.Heading, Is.EqualTo("Update Checks Failed"));
+            Assert.That(status.Tone, Is.EqualTo(CARD_TONE.RED));
+            snapshot.Operation.state = OPERATION_STATE.FAILED;
+            snapshot.Operation.updatedUtcTicks = 30;
+            snapshot.Operation.message = "The package request was rejected by Unity.";
+            status = ForgeActivityStatus.Read(snapshot);
+            Assert.That(status.Heading, Is.EqualTo("Package Operation Failed"));
+            Assert.That(status.Detail, Is.EqualTo(snapshot.Operation.message));
+        }
+
+        /// <summary>Unavailable catalogue/check data and cancellations remain visibly non-successful and idle.</summary>
+        [Test]
+        public void UnavailableAndCancelledResultsRemainTruthful()
+        {
+            var snapshot = new ForgeActivitySnapshot { Operation = Finished(), CheckCompletedUtcTicks = 20,
+                CheckMessage = "Some sources could not be checked.", CheckUnavailable = true };
+            Assert.That(ForgeActivityStatus.Read(snapshot).Tone, Is.EqualTo(CARD_TONE.ORANGE));
+            snapshot.CheckCompletedUtcTicks = 0; snapshot.CatalogueCompletedUtcTicks = 30;
+            snapshot.CatalogueFailed = true; snapshot.CatalogueMessage = "Offline. Previous catalogue retained.";
+            var status = ForgeActivityStatus.Read(snapshot);
+            Assert.That(status.Heading, Is.EqualTo("Catalogue Update Failed"));
+            Assert.That(status.Tone, Is.EqualTo(CARD_TONE.RED));
+            Assert.That(status.IsWorking, Is.False);
+            snapshot.CatalogueFailed = false; snapshot.CatalogueCancelled = true;
+            Assert.That(ForgeActivityStatus.Read(snapshot).Heading, Is.EqualTo("Catalogue Update Cancelled"));
+            snapshot.CatalogueCompletedUtcTicks = 0; snapshot.Operation.state = OPERATION_STATE.CANCELLED;
+            Assert.That(ForgeActivityStatus.Read(snapshot).Heading, Is.EqualTo("Package Operation Cancelled"));
+            snapshot.CompilationFailed = true;
+            Assert.That(ForgeActivityStatus.Read(snapshot).Heading, Is.EqualTo("Compilation Failed"));
+        }
+
+        /// <summary>The final install message must not promise another queued operation or assert compilation success.</summary>
+        [Test]
+        public void FinalPackageMessageDoesNotWaitForNonexistentNextOperation()
+        {
+            Assert.That(PackageOperations.InstalledItemMessage("0.13.0", false), Does.Not.Contain("next operation"));
+            Assert.That(PackageOperations.InstalledItemMessage("0.13.0", false), Does.Contain("reported separately"));
+            Assert.That(PackageOperations.InstalledItemMessage("0.13.0", true), Does.Contain("before the next operation"));
+        }
+
+        /// <summary>Malformed retained activity must produce a visible error instead of breaking the dashboard draw loop.</summary>
+        [TestCase(-1, false)]
+        [TestCase(2, false)]
+        [TestCase(0, true)]
+        public void MalformedRunningRecordRemainsInspectable(int index, bool missingJobs)
+        {
+            var record = new OperationRecord { state = OPERATION_STATE.RUNNING, index = index };
+            record.jobs.Add(new PackageJob { name = "God", updating = true });
+            if (missingJobs) record.jobs = null;
+            var status = ForgeActivityStatus.Read(new ForgeActivitySnapshot { Operation = record });
+            Assert.That(status.Heading, Is.EqualTo("Package Activity Unavailable"));
+            Assert.That(status.Tone, Is.EqualTo(CARD_TONE.RED));
+            Assert.That(status.IsWorking, Is.False);
+            Assert.That(status.Detail, Does.Contain("Review installed packages"));
+        }
+
+        /// <summary>Pending setup cannot mask script errors; real metadata work may still report its active stage.</summary>
+        [Test]
+        public void CompileErrorOutranksPendingSetupButNotAnActiveCheck()
+        {
+            var state = new ForgeActivitySnapshot { Operation = Finished(), SetupChecking = true, CompilationFailed = true };
+            Assert.That(ForgeActivityStatus.Read(state).Heading, Is.EqualTo("Compilation Failed"));
+            state.Checking = true; state.CheckMessage = "Checking the configured source.";
+            Assert.That(ForgeActivityStatus.Read(state).Heading, Is.EqualTo("Checking for Updates"));
+        }
+
+        /// <summary>Unrelated controller notices cannot change the retained check result used by activity presentation.</summary>
+        [Test]
+        public async Task CompletedCheckSummaryIsStableAndUnexpectedFailureReplacesIt()
+        {
+            var controller = new BrickManagerController();
+            await controller.Check(Array.Empty<BrickEntry>());
+            string completed = controller.CheckResultMessage;
+            Assert.That(completed, Does.Contain("Checked 0 package"));
+            typeof(BrickManagerController).GetProperty("Message").SetValue(controller, "A brick was disabled; settings retained.");
+            Assert.That(controller.CheckResultMessage, Is.EqualTo(completed));
+            var error = Assert.ThrowsAsync<InvalidOperationException>(async () => await controller.Check(FailingEntries()));
+            Assert.That(error.Message, Is.EqualTo("Inventory unavailable"));
+            Assert.That(controller.CheckFailed, Is.True);
+            Assert.That(controller.CheckResultMessage, Does.Contain("could not complete").And.Contain("Inventory unavailable"));
+            Assert.That(controller.Checking, Is.False);
+        }
+
+        private static System.Collections.Generic.IEnumerable<BrickEntry> FailingEntries()
+        {
+            yield return new BrickEntry { Catalogue = new CatalogueEntry { released = false } };
+            throw new InvalidOperationException("Inventory unavailable");
+        }
+
+        private static OperationRecord Finished() => new OperationRecord
+        { state = OPERATION_STATE.SUCCEEDED, message = "Previous success", updatedUtcTicks = 10 };
+    }
+}

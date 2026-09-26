@@ -1,6 +1,6 @@
 # Forge activity icon
 
-The compact furnace is designed for the 48px activity strip. `Editor/Art/ForgeFurnaceOutlined.png` is the transparent source created with Codex's built-in imagegen tool. Its historical filename and asset GUID are retained; version 0.12.2 removes the decorative outer outline.
+The furnace uses a 256px frame and is displayed at 112px in the pinned Activity panel as of God 0.13.0. It was originally designed to remain readable at 48px. `Editor/Art/ForgeFurnaceOutlined.png` is the transparent source created with Codex's built-in imagegen tool. Its historical filename and asset GUID are retained; version 0.12.2 removes the decorative outer outline.
 
 `Tools~/ExportForgeAnimation.ps1` fits the source's visible alpha bounds to a 200px-high silhouette inside each 256px frame. It adds chimney smoke and an 8px vertical bounce (1.5px when shown at 48px), then exports the idle PNG, 24-frame PNG atlas and matching two-second looping GIF. Unity plays the atlas at 12fps only during actual work. Optional `-PreviewDirectory <folder>` produces 48px and 96px contact strips: idle, followed by working frames 0, 3, 6, 9 and 15. Export validation checks transparency, unclipped frame borders, frame count and GIF duration.
 

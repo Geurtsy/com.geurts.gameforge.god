@@ -17,6 +17,7 @@ namespace Geurts.GameForge.God.Editor
     {
         public string id, name, source, version, commit, localPath, overwritePath;
         public bool remove;
+        public bool updating;
     }
     [Serializable]
     public sealed class OperationRecord
@@ -27,6 +28,7 @@ namespace Geurts.GameForge.God.Editor
         public string message = "Ready. Select a package action to begin.";
         public List<string> history = new List<string>();
         public bool dispatched;
+        public long updatedUtcTicks;
     }
 
     /// <summary>One serialized Unity package request at a time; operation intent and results survive editor reloads.</summary>
@@ -137,7 +139,11 @@ namespace Geurts.GameForge.God.Editor
                     if (job.remove) ValidateRemoval(job.id);
                     if (!string.IsNullOrEmpty(job.overwritePath)) LocalPackageOverwrite.ValidateTarget(job.overwritePath, job.id);
                     Record.dispatched = true;
-                    Record.message = (job.remove ? "Removing " : "Resolving and installing ") + job.name + ". Unity is downloading packages, resolving dependencies and preparing scripts. This stage has no measurable percentage.";
+                    Record.message = "Package " + (Record.index + 1) + " of " + Record.jobs.Count + ": " +
+                        (job.remove ? "Removing " : job.updating ? "Installing update for " : "Installing ") + job.name +
+                        (string.IsNullOrEmpty(job.version) ? "" : " " + job.version) +
+                        (job.remove ? ". Waiting for Unity Package Manager to confirm removal." :
+                        ". Waiting for Unity Package Manager to resolve dependencies and return the requested package. Unity does not report a download percentage.");
                     Persist();
                     if (job.remove)
                     {
@@ -154,7 +160,7 @@ namespace Geurts.GameForge.God.Editor
                 if (request.Status == StatusCode.Failure) { Fail("Unity could not " + (job.remove ? "remove " : "install ") + job.name + ": " + (request.Error?.message ?? "No error details were returned.")); return; }
                 if (!job.remove && (_add.Result == null || _add.Result.name != job.id || (!string.IsNullOrEmpty(job.version) && _add.Result.version != job.version) || (!string.IsNullOrEmpty(job.commit) && _add.Result.git?.hash != job.commit) || !LocalSourceMatches(job, _add.Result)))
                 { Fail("Unity resolved a different package, version or commit than requested. Review dependency constraints before Retry. Saved settings have been retained."); return; }
-                CompleteItem(job.remove ? "Package removed." : "Unity installed " + _add.Result.version + ". Waiting for script import/reload before the next operation.");
+                CompleteItem(job.remove ? "Package removed." : InstalledItemMessage(_add.Result.version, Record.index + 1 < Record.jobs.Count));
             }
             catch (Exception error) { Fail(error.Message); }
         }
@@ -171,6 +177,10 @@ namespace Geurts.GameForge.God.Editor
             ((installed.source == PackageSource.Local || installed.source == PackageSource.Embedded) &&
              string.Equals(Path.GetFullPath(job.localPath).TrimEnd('/', '\\'), Path.GetFullPath(installed.resolvedPath).TrimEnd('/', '\\'),
                  Application.platform == RuntimePlatform.WindowsEditor ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal));
+
+        internal static string InstalledItemMessage(string version, bool hasNext) => "Unity installed " + version +
+            (hasNext ? ". Waiting for script import/reload before the next operation." :
+            ". All requested package operations are complete. Script compilation and asset import are reported separately.");
 
         private void CompleteItem(string message)
         {
@@ -210,6 +220,7 @@ namespace Geurts.GameForge.God.Editor
         private void UnlockReload() { if (_reloadLocked) { _reloadLocked = false; EditorApplication.UnlockReloadAssemblies(); } }
         private void Persist()
         {
+            Record.updatedUtcTicks = DateTime.UtcNow.Ticks;
             Directory.CreateDirectory(Path.GetDirectoryName(RecordPath));
             File.WriteAllText(RecordPath, JsonUtility.ToJson(Record, true));
             Changed?.Invoke();

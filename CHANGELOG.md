@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0 — 2026-09-26
+
+- Pin the complete Activity panel above the scrolling dashboard, including current stage, detailed progress, recent package results and existing retry/cancel actions. Bound long details and history in a separate scroll area.
+- Enlarge the clean forge to 112px on the right of the activity text, retaining smoke and bounce during actual work.
+- Show changing catalogue, per-brick update-check, package-installation, compile/import and setup stages. Newer check results replace stale package summaries; active compile/import takes priority over a completed package request.
+- Report real package counts and versions, and stop the final package result from claiming it is waiting for a nonexistent next operation. Package request and confirmation behavior is unchanged.
+
 ## 0.12.2 — 2026-09-26
 
 - Remove the pixelated green outer outline from the pinned forge artwork. Retain the metal body, fire, transparent background and existing smoke-and-bounce animation.

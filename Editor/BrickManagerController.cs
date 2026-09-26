@@ -17,6 +17,10 @@ namespace Geurts.GameForge.God.Editor
         public List<BrickEntry> Entries { get; private set; } = new List<BrickEntry>();
         public bool Checking { get; private set; }
         public string Message { get; private set; }
+        internal long CheckCompletedUtcTicks { get; private set; }
+        internal string CheckResultMessage { get; private set; }
+        internal bool CheckFailed { get; private set; }
+        internal bool CheckUnavailable { get; private set; }
         public bool Busy => Checking || Catalogue.Busy || PackageOperations.instance.Busy || DocumentationBridge.BlocksPackageOperations || EditorApplication.isCompiling || EditorApplication.isUpdating;
         // Keep the visible explanation and the update controls on the same availability policy.
         internal string UpdateDisabledReason(BrickEntry entry) => UpdateBusyReason ?? PackageUpdateDisabledReason(entry);
@@ -113,18 +117,49 @@ namespace Geurts.GameForge.God.Editor
         {
             if (Busy) return;
             Checking = true;
+            CheckFailed = CheckUnavailable = false;
             try
             {
                 var selected = entries.Where(item => !item.IsPlanned).ToArray();
                 foreach (var entry in selected)
                 { entry.UpdateState = UPDATE_STATE.CHECKING; entry.CheckMessage = "Queued for an update check…"; }
+                Message = "Preparing update checks for " + selected.Length + " package(s).";
                 Changed?.Invoke();
                 for (int index = 0; index < selected.Length; index++)
                 {
-                    Message = "Checking " + (index + 1) + " of " + selected.Length + ": " + selected[index].Name + "…";
-                    await UpdateChecker.CheckConfigured(selected[index], () => Changed?.Invoke());
+                    var entry = selected[index];
+                    void PublishStage()
+                    {
+                        Message = "Package " + (index + 1) + " of " + selected.Length + ": " + entry.Name +
+                            " · installed " + (entry.Installed?.version ?? "not installed") +
+                            (string.IsNullOrEmpty(entry.AvailableVersion) ? "" : " · available " + entry.AvailableVersion) +
+                            "\n" + entry.CheckMessage;
+                        Changed?.Invoke();
+                    }
+                    PublishStage();
+                    await UpdateChecker.CheckConfigured(entry, PublishStage);
+                    PublishStage();
                 }
-                Message = "Update checks completed. Each card shows its result.";
+                int failed = selected.Count(entry => entry.UpdateState == UPDATE_STATE.FAILED);
+                int unavailable = selected.Count(entry => entry.UpdateState == UPDATE_STATE.UNKNOWN ||
+                    entry.UpdateState == UPDATE_STATE.LOCAL_DEVELOPMENT && string.IsNullOrEmpty(entry.AvailableVersion));
+                int review = selected.Count(entry => entry.UpdateState == UPDATE_STATE.VERSION_WARNING);
+                CheckFailed = failed > 0; CheckUnavailable = unavailable > 0 || review > 0;
+                Message = "Checked " + selected.Length + " package(s): " + selected.Count(entry => entry.CanUpdate) +
+                    " update(s) available, " + selected.Count(entry => entry.IsInstallable) + " ready to install, " +
+                    selected.Count(entry => entry.UpdateState == UPDATE_STATE.UP_TO_DATE || entry.UpdateState == UPDATE_STATE.INSTALLED_NEWER) +
+                    " current or newer, " + failed + " failed, " + unavailable + " unavailable, " + review +
+                    " needing version review. Each card shows its result.";
+                CheckResultMessage = Message;
+                CheckCompletedUtcTicks = DateTime.UtcNow.Ticks;
+            }
+            catch (Exception error)
+            {
+                CheckFailed = true; CheckUnavailable = false;
+                CheckResultMessage = Message = "Update checks could not complete: " + error.Message +
+                    " Previous availability does not verify this attempt. Retry the update check.";
+                CheckCompletedUtcTicks = DateTime.UtcNow.Ticks;
+                throw;
             }
             finally { Checking = false; Changed?.Invoke(); }
         }
@@ -149,7 +184,7 @@ namespace Geurts.GameForge.God.Editor
                     string.Join("\n", overwrites.Select(item => item.Installed.resolvedPath)) + "\n\nUnity will use the published packages. Git repository metadata and files outside these package folders are retained. A published version may be older than your local version.";
                 bool confirmed = Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",
                     details + "\n\n" + warnings + "\nUnity may download dependencies and reload scripts. Existing settings are retained.", overwrites.Length > 0 ? "Overwrite local changes" : warnings.Length > 0 ? "Continue" : updating ? "Update" : "Install", "Cancel");
-                PackageOperations.instance.Begin(ordered.Select(item => new PackageJob { id = item.Id, name = item.Name, source = item.TargetSource ?? item.Catalogue.source, version = item.AvailableVersion ?? item.Catalogue.version, commit = item.TargetCommit, overwritePath = item.IsLocal ? item.Installed.resolvedPath : null }), confirmed);
+                PackageOperations.instance.Begin(ordered.Select(item => new PackageJob { id = item.Id, name = item.Name, source = item.TargetSource ?? item.Catalogue.source, version = item.AvailableVersion ?? item.Catalogue.version, commit = item.TargetCommit, overwritePath = item.IsLocal ? item.Installed.resolvedPath : null, updating = item.Installed != null }), confirmed);
             }
             catch (Exception error) { Message = error.Message; Changed?.Invoke(); }
         }

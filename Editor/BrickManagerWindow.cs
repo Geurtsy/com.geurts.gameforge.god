@@ -27,8 +27,10 @@ namespace Geurts.GameForge.God.Editor
         private bool _needsCheck;
         private double _nextDependencyRefresh;
         private double _nextFurnaceRetry;
-        private Vector2 _scroll;
-        private string _displayedActivity;
+        private Vector2 _scroll, _activityScroll;
+        private ForgeActivityStatus _displayedActivity;
+        private OperationRecord _displayedOperation;
+        private string[] _displayedHistory = Array.Empty<string>();
         internal Action<BrickEntry, Rect> UpdateButtonDrawnForTests;
         internal Action<BrickEntry, Rect, Rect> BrickMenuDrawnForTests;
         internal Action<BrickEntry> OpenBrickMenuForTests;
@@ -36,6 +38,10 @@ namespace Geurts.GameForge.God.Editor
         internal Action<string, string, bool, Rect> ForgeStatusDrawnForTests;
         internal Action<Rect, Texture2D, int, bool> PinnedForgeDrawnForTests;
         internal Action<Rect, Rect, Rect, string, int, bool> PinnedActivityDrawnForTests;
+        internal Action<Rect, string, bool> ActivityActionDrawnForTests;
+        internal Action<string> ActivityActionForTests;
+        internal Func<ForgeActivityStatus> ActivityStatusForTests;
+        internal Func<OperationRecord> ActivityRecordForTests;
         internal Action<string, bool, Rect> DocumentationContentDrawnForTests;
         internal Func<string> ActivityForTests;
         private static readonly Color _green = ForgeEditorTheme.Green;
@@ -100,8 +106,16 @@ namespace Geurts.GameForge.God.Editor
             using (_theme.Scope())
             {
                 // Keep the message and animation on the same sampled operation state.
-                if (Event.current.type == EventType.Layout) _displayedActivity = CurrentActivity;
-                _furnaceAnimation.Advance(_displayedActivity != null, EditorApplication.timeSinceStartup);
+                if (Event.current.type == EventType.Layout)
+                {
+                    var activity = CurrentActivity;
+                    if (_displayedActivity == null || activity.Heading != _displayedActivity.Heading || activity.Detail != _displayedActivity.Detail)
+                        _activityScroll = Vector2.zero;
+                    _displayedActivity = activity;
+                    _displayedOperation = ActivityRecordForTests?.Invoke() ?? PackageOperations.instance.Record;
+                    _displayedHistory = _displayedOperation.history?.Skip(Math.Max(0, _displayedOperation.history.Count - 8)).ToArray() ?? Array.Empty<string>();
+                }
+                _furnaceAnimation.Advance(_displayedActivity?.IsWorking == true, EditorApplication.timeSinceStartup);
                 DrawPinnedActivity();
                 using (var scroll = new EditorGUILayout.ScrollViewScope(_scroll))
                 {
@@ -113,19 +127,56 @@ namespace Geurts.GameForge.God.Editor
 
         private void DrawPinnedActivity()
         {
-            const float padding = 12, inset = 16, iconSize = 48, gap = 12;
-            string message = _displayedActivity == null ? "Idle · No operation in progress." : "Working · " + _displayedActivity;
-            var content = new GUIContent(message, message);
+            if (_displayedActivity == null) return;
+            const float padding = 12, inset = 16, iconSize = 112, gap = 16;
+            string message = _displayedActivity.Heading + " · " + _displayedActivity.Detail;
+            string title = "Activity · " + _displayedActivity.Heading;
             float textWidth = Mathf.Max(1, position.width - inset * 2 - iconSize - gap);
-            float textHeight = _body.CalcHeight(content, textWidth);
-            float height = Mathf.Max(iconSize, textHeight) + padding * 2;
+            float headingHeight = _section.CalcHeight(new GUIContent(title), textWidth);
+            float historyHeadingHeight = _displayedHistory.Length > 0 ? 22 : 0;
+            string body = _displayedActivity.Detail;
+            if (_showActivity && _displayedHistory.Length > 0) body += "\n\n" + string.Join("\n", _displayedHistory.Select(line => "• " + line));
+            float contentWidth = Mathf.Max(1, textWidth - 16);
+            float textHeight = _body.CalcHeight(new GUIContent(body), contentWidth);
+            int jobCount = _displayedOperation?.jobs?.Count ?? 0;
+            int jobIndex = _displayedOperation?.index ?? -1;
+            string action = jobIndex >= 0 && _displayedOperation?.state == OPERATION_STATE.FAILED && jobCount > jobIndex && _displayedOperation.jobs.All(job => job != null) ? "Retry failed operation" :
+                jobIndex >= 0 && _displayedOperation?.state == OPERATION_STATE.RUNNING && jobCount > jobIndex + 1 ? "Cancel remaining queued operations" : null;
+            string actionUnavailable = action == "Retry failed operation" ?
+                EditorApplication.isPlayingOrWillChangePlaymode ? "Exit Play Mode before retrying the package operation." :
+                _displayedActivity.IsWorking || _controller.Busy ? "Wait for the current operation to finish before retrying." : null : null;
+            float actionReasonHeight = actionUnavailable == null ? 0 : _small.CalcHeight(new GUIContent(actionUnavailable), textWidth) + 4;
+            float actionHeight = action == null ? 0 : 32 + actionReasonHeight;
+            float desiredHeight = Mathf.Max(iconSize, headingHeight + 6 + historyHeadingHeight + textHeight + actionHeight) + padding * 2;
+            // Keep the activity visible without allowing a long result/history to consume the dashboard.
+            float height = Mathf.Min(desiredHeight, Mathf.Max(iconSize + padding * 2, Mathf.Min(260, position.height * .44f)));
             Rect row = GUILayoutUtility.GetRect(0, height, GUILayout.ExpandWidth(true));
             var imageRect = new Rect(row.xMax - inset - iconSize, row.center.y - iconSize * .5f, iconSize, iconSize);
-            var textRect = new Rect(row.x + inset, row.center.y - textHeight * .5f,
-                Mathf.Max(1, imageRect.x - gap - row.x - inset), textHeight);
+            var textRect = new Rect(row.x + inset, row.y + padding, textWidth, row.height - padding * 2);
+            var headingRect = new Rect(textRect.x, textRect.y, textRect.width, headingHeight);
+            var detailRect = new Rect(textRect.x, headingRect.yMax + 6 + historyHeadingHeight, textRect.width,
+                Mathf.Max(20, textRect.height - headingHeight - 6 - historyHeadingHeight - actionHeight));
+            Color color = StatusColor(_displayedActivity.Tone);
             EditorGUI.DrawRect(row, ForgeEditorTheme.Panel);
             EditorGUI.DrawRect(new Rect(row.x, row.yMax - 1, row.width, 1), ForgeEditorTheme.Border);
-            GUI.Label(textRect, content, _body);
+            EditorGUI.DrawRect(new Rect(row.x, row.y, 3, row.height), color);
+            GUI.Label(headingRect, title, _section);
+            if (_displayedHistory.Length > 0)
+                _showActivity = EditorGUI.Foldout(new Rect(textRect.x, headingRect.yMax + 4, textRect.width, 18), _showActivity,
+                    "Recent package results (" + _displayedHistory.Length + ")", true);
+            _activityScroll = GUI.BeginScrollView(detailRect, _activityScroll, new Rect(0, 0, contentWidth, textHeight));
+            GUI.Label(new Rect(0, 0, contentWidth, textHeight), new GUIContent(body, body), _body);
+            GUI.EndScrollView();
+            if (action != null)
+            {
+                var actionRect = new Rect(textRect.x, textRect.yMax - 26, textRect.width, 26);
+                bool enabled = actionUnavailable == null && (ActivityRecordForTests == null || ActivityActionForTests != null);
+                if (actionUnavailable != null)
+                    GUI.Label(new Rect(textRect.x, actionRect.y - actionReasonHeight, textRect.width, actionReasonHeight - 4), actionUnavailable, _small);
+                using (new EditorGUI.DisabledScope(!enabled))
+                    if (GUI.Button(actionRect, action)) Defer(() => InvokeActivityAction(action));
+                if (Event.current.type == EventType.Repaint) ActivityActionDrawnForTests?.Invoke(actionRect, action, enabled);
+            }
             Texture2D image = DrawFurnaceImage(imageRect);
             if (Event.current.type == EventType.Repaint)
             {
@@ -146,15 +197,15 @@ namespace Geurts.GameForge.God.Editor
         {
             if (_controller == null) return;
             if (TryLoadFurnaceTextures()) Repaint();
-            string activity = CurrentActivity;
-            if (_furnaceAnimation.Advance(activity != null, EditorApplication.timeSinceStartup)) Repaint();
-            if (_controller.Busy || DocumentationBridge.IsBusy) return;
-            if (_needsCheck) { _needsCheck = false; Defer(CheckAll); }
-            else if (EditorApplication.timeSinceStartup >= _nextDependencyRefresh)
+            if (_furnaceAnimation.Advance(_displayedActivity?.IsWorking == true, EditorApplication.timeSinceStartup)) Repaint();
+            // Refresh the displayed state even during compile/import or other work without a Changed event.
+            if (EditorApplication.timeSinceStartup >= _nextDependencyRefresh)
             {
                 _nextDependencyRefresh = EditorApplication.timeSinceStartup + .25;
                 Repaint();
             }
+            if (_controller.Busy || DocumentationBridge.IsBusy) return;
+            if (_needsCheck) { _needsCheck = false; Defer(CheckAll); }
         }
 
         // A package's scripts can reload before its images finish importing. Retry only missing assets.
@@ -209,8 +260,6 @@ namespace Geurts.GameForge.God.Editor
             if (_controller.Entries.Any(item => item.IsLocal))
                 Notice("Local package sources are still active. Update overwrites their local changes with the published version after a warning.", _amber);
             GUILayout.Space(10);
-            DrawActivity();
-            GUILayout.Space(12);
             DrawDependencies();
             GUILayout.Space(16);
             using (new EditorGUILayout.HorizontalScope())
@@ -277,20 +326,17 @@ namespace Geurts.GameForge.God.Editor
         }
 
         // Only active work animates. Missing setup, missing tools and failures are idle states.
-        private string CurrentActivity
+        private ForgeActivityStatus CurrentActivity
         {
             get
             {
-                if (ActivityForTests != null) return ActivityForTests();
-                if (DocumentationBridge.IsBusy) return "Documentation companion operation in progress.";
-                if (PackageOperations.instance.Busy) return PackageOperations.instance.Record.message;
-                if (_controller?.Catalogue.Busy == true) return _controller.Catalogue.Message;
-                if (_controller?.Checking == true) return _controller.Message;
-                if (BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy) return "Building forge setup";
-                if (EditorApplication.isCompiling) return "Compiling scripts";
-                if (EditorApplication.isUpdating) return "Importing assets";
-                if (!BuildForgeStatus.IsCurrent && BuildForgeStatus.WaitingReason == null) return "Verifying forge setup";
-                return null;
+                if (ActivityStatusForTests != null) return ActivityStatusForTests();
+                if (ActivityForTests != null)
+                {
+                    string activity = ActivityForTests();
+                    return new ForgeActivityStatus(activity == null ? "Idle" : "Working", activity ?? "No operation in progress.", activity != null, CARD_TONE.NEUTRAL);
+                }
+                return ForgeActivityStatus.Read(_controller);
             }
         }
 
@@ -353,30 +399,19 @@ namespace Geurts.GameForge.God.Editor
         // Modal confirmations and package changes must run after Odin's current layout has finished.
         internal void Defer(Action action) { EditorApplication.delayCall += () => { if (this != null) action(); }; }
 
-        private void DrawActivity()
+        // Keep package actions on the pinned panel; confirmations run after the current GUI event.
+        private void InvokeActivityAction(string action)
         {
+            if (ActivityActionForTests != null) { ActivityActionForTests(action); return; }
+            if (ActivityRecordForTests != null) return;
             var record = PackageOperations.instance.Record;
-            Color color = record.state == OPERATION_STATE.FAILED ? _red : record.state == OPERATION_STATE.CANCELLED ? _amber : _accent;
-            using (new EditorGUILayout.VerticalScope(_card))
+            if (action == "Retry failed operation")
             {
-                _showActivity = EditorGUILayout.Foldout(_showActivity, "ACTIVITY  ·  " + record.state.ToString().Replace('_', ' '), true);
-                if (!_showActivity) return;
-                if (PackageOperations.instance.Busy)
-                {
-                    var spinner = EditorGUIUtility.IconContent("WaitSpin" + ((int)(EditorApplication.timeSinceStartup * 8) % 12).ToString("00"));
-                    using (new EditorGUILayout.HorizontalScope())
-                    { GUILayout.Label(spinner, GUILayout.Width(20), GUILayout.Height(20)); GUILayout.Label("Package " + (record.index + 1) + " of " + record.jobs.Count, _section); }
-                }
-                Notice(record.message, color);
-                // Counts are real, but Unity exposes no download/install percentage for Client.Add.
-                foreach (string line in record.history.Skip(Math.Max(0, record.history.Count - 8))) GUILayout.Label("• " + line, _body);
-                if (record.state == OPERATION_STATE.FAILED && record.jobs.Count > record.index && GUILayout.Button("Retry failed operation", GUILayout.Height(26))) Defer(() =>
-                {
-                    bool confirmed = EditorUtility.DisplayDialog("Retry package operation", string.Join("\n", record.jobs.Skip(record.index).Select(job => job.name + (job.remove ? " — remove package and its saved settings" : " — " + job.source))), "Retry", "Cancel");
-                    try { PackageOperations.instance.Retry(confirmed); } catch (Exception error) { ShowNotification(new GUIContent(error.Message)); }
-                });
-                if (PackageOperations.instance.Busy && record.jobs.Count > record.index + 1 && GUILayout.Button("Cancel remaining queued operations")) Defer(() => PackageOperations.instance.CancelRemaining());
+                if (record.state != OPERATION_STATE.FAILED || record.jobs == null || record.jobs.Any(job => job == null) || record.index < 0 || record.jobs.Count <= record.index || _controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode) return;
+                bool confirmed = EditorUtility.DisplayDialog("Retry package operation", string.Join("\n", record.jobs.Skip(record.index).Select(job => job.name + (job.remove ? " — remove package and its saved settings" : " — " + job.source))), "Retry", "Cancel");
+                try { PackageOperations.instance.Retry(confirmed); } catch (Exception error) { ShowNotification(new GUIContent(error.Message)); }
             }
+            else if (action == "Cancel remaining queued operations") PackageOperations.instance.CancelRemaining();
         }
 
         private void DrawCard(BrickEntry entry)
