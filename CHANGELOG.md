@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1 — 2026-09-26
+
+- Make every catalogue entry independently collapsible using its heading or arrow. Folded entries retain their name and current installation, lifecycle and update status, including visible content and lifecycle failure/warning summaries.
+- Keep existing details and actions inside each expanded entry, with wrapped headings for long names. Remember folded entries through catalogue refreshes, search filtering and script reloads.
+
 ## 0.13.0 — 2026-09-26
 
 - Pin the complete Activity panel above the scrolling dashboard, including current stage, detailed progress, recent package results and existing retry/cancel actions. Bound long details and history in a separate scroll area.

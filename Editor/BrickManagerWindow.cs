@@ -16,12 +16,14 @@ namespace Geurts.GameForge.God.Editor
     {
         private BrickManagerController _controller;
         private IDisposable _forgeStatusSubscription;
-        [NonSerialized] private GUIStyle _body, _small, _card, _section, _dependency, _frame;
+        [NonSerialized] private GUIStyle _body, _small, _card, _section, _dependency, _frame, _catalogueFoldout;
         [NonSerialized] private ForgeEditorTheme _theme;
         [NonSerialized] private Texture2D _furnace, _workingFurnace;
         private readonly ForgeActivityAnimation _furnaceAnimation = new ForgeActivityAnimation();
         private readonly Dictionary<string, PropertyTree> _settingsTrees = new Dictionary<string, PropertyTree>();
         private readonly HashSet<string> _expanded = new HashSet<string>();
+        [SerializeField, HideInInspector, Tooltip("Catalogue entries collapsed in this window; retained across script reloads.")]
+        private List<string> _collapsedCatalogueEntries = new List<string>();
         private string _search = "";
         private bool _showActivity = true;
         private bool _needsCheck;
@@ -32,6 +34,7 @@ namespace Geurts.GameForge.God.Editor
         private OperationRecord _displayedOperation;
         private string[] _displayedHistory = Array.Empty<string>();
         internal Action<BrickEntry, Rect> UpdateButtonDrawnForTests;
+        internal Action<BrickEntry, Rect, bool> CatalogueCardDrawnForTests;
         internal Action<BrickEntry, Rect, Rect> BrickMenuDrawnForTests;
         internal Action<BrickEntry> OpenBrickMenuForTests;
         internal Action<BrickEntry, string> UpdateNoticeDrawnForTests;
@@ -94,7 +97,7 @@ namespace Geurts.GameForge.God.Editor
             EditorApplication.delayCall -= RefreshOnOpen;
             ClearSettingsTrees();
             _theme?.Dispose(); _theme = null;
-            _body = _small = _card = _section = _dependency = _frame = null;
+            _body = _small = _card = _section = _dependency = _frame = _catalogueFoldout = null;
             base.OnDisable();
         }
 
@@ -420,109 +423,145 @@ namespace Geurts.GameForge.God.Editor
             var status = BrickCardStatus.Read(entry, PackageOperations.instance.Record);
             string updateDisabledReason = entry.Installed != null ? _controller.UpdateDisabledReason(entry) : null;
             Color color = StatusColor(status.Tone);
+            bool contentFailed = entry.Id == BrickHost.DocumentationId && DocumentationBridge.ContentFailed;
+            bool lifecycleMissing = entry.Installed != null && registration == null && entry.Id != BrickHost.DocumentationId;
+            bool lifecycleFailed = registration?.Status == BRICK_STATUS.FAILED;
+            bool lifecycleWaiting = registration?.Status == BRICK_STATUS.WAITING_FOR_DEPENDENCY;
+            Color summaryColor = contentFailed || lifecycleFailed ? _red :
+                status.Tone != CARD_TONE.RED && (lifecycleMissing || lifecycleWaiting) ? _amber : color;
             using (var card = new EditorGUILayout.VerticalScope(_card))
             {
                 if (Event.current.type == EventType.Repaint)
                 {
-                    EditorGUI.DrawRect(card.rect, new Color(color.r, color.g, color.b, 0.06f));
-                    EditorGUI.DrawRect(new Rect(card.rect.x, card.rect.y, 4, card.rect.height), color);
+                    EditorGUI.DrawRect(card.rect, new Color(summaryColor.r, summaryColor.g, summaryColor.b, 0.06f));
+                    EditorGUI.DrawRect(new Rect(card.rect.x, card.rect.y, 4, card.rect.height), summaryColor);
                 }
-                GUILayout.Label(entry.Name, _section);
+                bool expanded = !_collapsedCatalogueEntries.Contains(entry.Id);
+                var heading = new GUIContent(entry.Name, "Expand or collapse this catalogue entry.");
+                Rect headingRect = GUILayoutUtility.GetRect(heading, _catalogueFoldout, GUILayout.ExpandWidth(true));
+                // Native foldouts draw within the Inspector label width; match the width used to wrap this heading.
+                float previousLabelWidth = EditorGUIUtility.labelWidth;
+                bool next;
+                try
+                {
+                    EditorGUIUtility.labelWidth = headingRect.width;
+                    next = EditorGUI.Foldout(headingRect, expanded, heading, true, _catalogueFoldout);
+                }
+                finally { EditorGUIUtility.labelWidth = previousLabelWidth; }
+                if (next != expanded)
+                {
+                    if (next) _collapsedCatalogueEntries.Remove(entry.Id); else _collapsedCatalogueEntries.Add(entry.Id);
+                }
+                if (Event.current.type == EventType.Repaint) CatalogueCardDrawnForTests?.Invoke(entry, headingRect, next);
                 string state = entry.PackageState.ToString();
                 if (entry.Id == BrickHost.GodId && entry.Installed != null) state += "  ·  ALWAYS ENABLED";
                 else if (registration != null) state += "  ·  " + registration.Status.ToString().Replace('_', ' ');
                 if (entry.Catalogue?.developmentOnly == true) state += "  ·  LOCAL TEST SOURCE";
                 Color previous = GUI.contentColor;
-                GUI.contentColor = color; GUILayout.Label(state, _small); GUI.contentColor = previous;
+                GUI.contentColor = summaryColor; GUILayout.Label(state, _small); GUI.contentColor = previous;
                 if (!entry.IsPlanned) GUILayout.Label(status.Label, _small);
-                GUILayout.Space(6);
-                GUILayout.Label(entry.Description, _body);
-                if (entry.Id == BrickHost.DocumentationId)
+                if (next) DrawCardContent(entry, registration, status, color, updateDisabledReason);
+                else
                 {
-                    GUILayout.Space(6);
-                    GUILayout.Label("Required external dependencies", _small);
-                    string[] tools = entry.Catalogue?.requiredTools;
-                    if (tools == null || tools.Length == 0)
-                        tools = new[] { "Odin Inspector", "Quantum Console" };
-                    foreach (string tool in tools)
-                    {
-                        var dependencyStatus = BrickManagerController.ToolStatus(tool);
-                        var content = new GUIContent(tool + " — Required · " + dependencyStatus.Message);
-                        Rect box = GUILayoutUtility.GetRect(content, _dependency, GUILayout.ExpandWidth(true));
-                        if (Event.current.type == EventType.Repaint)
-                        {
-                            EditorGUI.DrawRect(box, ForgeEditorTheme.Panel);
-                            EditorGUI.DrawRect(new Rect(box.x, box.y, 3, box.height), dependencyStatus.Background);
-                        }
-                        GUI.Label(box, content, _dependency);
-                        GUILayout.Space(4);
-                    }
-                    GUILayout.Label("Import licensed copies separately before using this package.", _small);
+                    // Package currency must not conceal content or lifecycle problems when details are folded.
+                    if (contentFailed) Notice("Documentation content failed. Expand this entry for details.", _red);
+                    if (lifecycleFailed) Notice("Brick startup failed. Expand this entry for details and retry.", _red);
+                    else if (lifecycleWaiting) Notice("Waiting for a dependency. Expand this entry for details.", _amber);
+                    else if (lifecycleMissing) Notice("Lifecycle unavailable. Expand this entry for details.", _amber);
                 }
-                GUILayout.Space(10);
-                if (!entry.IsPlanned)
-                {
-                    using (new EditorGUILayout.HorizontalScope())
-                    {
-                        VersionLabel("INSTALLED", entry.Installed?.version ?? "—");
-                        VersionLabel(entry.IsLocal ? "PUBLISHED VERSION" : "AVAILABLE FROM SOURCE", entry.AvailableVersion ?? (entry.UpdateState == UPDATE_STATE.CHECKING ? "Checking…" : "Unknown"));
-                    }
-                    if (!entry.IsLocal && (entry.Installed?.git != null || entry.TargetCommit != null))
-                        GUILayout.Label("Installed Git: " + UpdateChecker.Short(entry.Installed?.git?.hash) + "     Available Git: " + UpdateChecker.Short(entry.TargetCommit), _small);
-                    if (entry.LastChecked.HasValue) GUILayout.Label("Last checked: " + entry.LastChecked.Value.ToString("HH:mm:ss, d MMM yyyy"), _small);
-                    GUILayout.Space(8);
-                    DrawProgress(status, color);
-                }
-                Notice(status.Message, color);
-                if (registration != null && registration.Status != BRICK_STATUS.RUNNING && registration.Status != BRICK_STATUS.DISABLED) Notice(registration.Message, _amber);
-                if (entry.Installed != null && registration == null && entry.Id != BrickHost.DocumentationId) Notice("Installed, but no lifecycle implementation registered. Check the Console for compile or registration errors.", _amber);
-                string compatibility = BrickManagerController.Compatibility(entry, false);
-                if (compatibility.Length > 0) Notice(compatibility, _amber);
-                GUILayout.Space(8);
-                using (new EditorGUI.DisabledScope(_controller.Busy))
-                {
-                    using (new EditorGUILayout.HorizontalScope())
-                    {
-                        if (entry.PackageState == PACKAGE_STATE.AVAILABLE)
-                        {
-                            if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry check" : "Check Availability", GUILayout.Height(28))) Defer(RefreshOnOpen);
-                            using (new EditorGUI.DisabledScope(!entry.IsInstallable || EditorApplication.isPlayingOrWillChangePlaymode))
-                                if (GUILayout.Button(entry.Id == BrickHost.DocumentationId ? "Install Package" : "Install", GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, false));
-                        }
-                        else if (entry.Installed != null)
-                        {
-                            // Refresh release pins and dependency availability as well as the installed source.
-                            if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry update check" : "Check for Updates", GUILayout.Height(28))) Defer(RefreshOnOpen);
-                            using (new EditorGUI.DisabledScope(updateDisabledReason != null))
-                            {
-                                if (GUILayout.Button(new GUIContent(entry.Id == BrickHost.DocumentationId ? "Update Package" : "Update", updateDisabledReason ?? "Update this brick to the verified release."), GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, true));
-                                if (Event.current.type == EventType.Repaint) UpdateButtonDrawnForTests?.Invoke(entry, GUILayoutUtility.GetLastRect());
-                            }
-                        }
-                        if (GUILayout.Button(entry.IsPlanned ? "View Plans" : "Open Website", GUILayout.Height(28))) Application.OpenURL(entry.Website);
-                    }
-                    if (entry.Installed != null)
-                    using (new EditorGUILayout.HorizontalScope())
-                    {
-                        if (entry.Id != BrickHost.GodId && registration != null)
-                        {
-                            bool enabled = BrickHost.Current.Settings.Read(entry.Id).enabled;
-                            if (GUILayout.Button(enabled ? "Disable" : "Enable", GUILayout.Height(25))) { _controller.Toggle(entry, !enabled); ClearSettingsTrees(); }
-                        }
-                        if (registration?.Status == BRICK_STATUS.FAILED && GUILayout.Button("Retry startup", GUILayout.Height(25))) BrickHost.Current.Retry(entry.Id);
-                        using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
-                            if (GUILayout.Button("Remove", _theme.DangerButton, GUILayout.Height(25))) Defer(() => _controller.Remove(entry));
-                    }
-                }
-                if (updateDisabledReason != null) Notice("Update unavailable: " + updateDisabledReason, _amber);
-                if (Event.current.type == EventType.Repaint) UpdateNoticeDrawnForTests?.Invoke(entry, updateDisabledReason);
-                if (entry.Id == BrickHost.DocumentationId) DrawDocumentationContent(entry);
-                bool expanded = _expanded.Contains(entry.Id);
-                bool next = EditorGUILayout.Foldout(expanded, "Dependencies, source and settings", true);
-                if (next) _expanded.Add(entry.Id); else _expanded.Remove(entry.Id);
-                if (next) DrawDetails(entry, registration);
             }
             GUILayout.Space(10);
+        }
+
+        // A folded card keeps its live summary above; all existing details and actions remain together here.
+        private void DrawCardContent(BrickEntry entry, BrickRegistration registration, BrickCardStatus status, Color color, string updateDisabledReason)
+        {
+            GUILayout.Space(6);
+            GUILayout.Label(entry.Description, _body);
+            if (entry.Id == BrickHost.DocumentationId)
+            {
+                GUILayout.Space(6);
+                GUILayout.Label("Required external dependencies", _small);
+                string[] tools = entry.Catalogue?.requiredTools;
+                if (tools == null || tools.Length == 0)
+                    tools = new[] { "Odin Inspector", "Quantum Console" };
+                foreach (string tool in tools)
+                {
+                    var dependencyStatus = BrickManagerController.ToolStatus(tool);
+                    var content = new GUIContent(tool + " — Required · " + dependencyStatus.Message);
+                    Rect box = GUILayoutUtility.GetRect(content, _dependency, GUILayout.ExpandWidth(true));
+                    if (Event.current.type == EventType.Repaint)
+                    {
+                        EditorGUI.DrawRect(box, ForgeEditorTheme.Panel);
+                        EditorGUI.DrawRect(new Rect(box.x, box.y, 3, box.height), dependencyStatus.Background);
+                    }
+                    GUI.Label(box, content, _dependency);
+                    GUILayout.Space(4);
+                }
+                GUILayout.Label("Import licensed copies separately before using this package.", _small);
+            }
+            GUILayout.Space(10);
+            if (!entry.IsPlanned)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    VersionLabel("INSTALLED", entry.Installed?.version ?? "—");
+                    VersionLabel(entry.IsLocal ? "PUBLISHED VERSION" : "AVAILABLE FROM SOURCE", entry.AvailableVersion ?? (entry.UpdateState == UPDATE_STATE.CHECKING ? "Checking…" : "Unknown"));
+                }
+                if (!entry.IsLocal && (entry.Installed?.git != null || entry.TargetCommit != null))
+                    GUILayout.Label("Installed Git: " + UpdateChecker.Short(entry.Installed?.git?.hash) + "     Available Git: " + UpdateChecker.Short(entry.TargetCommit), _small);
+                if (entry.LastChecked.HasValue) GUILayout.Label("Last checked: " + entry.LastChecked.Value.ToString("HH:mm:ss, d MMM yyyy"), _small);
+                GUILayout.Space(8);
+                DrawProgress(status, color);
+            }
+            Notice(status.Message, color);
+            if (registration != null && registration.Status != BRICK_STATUS.RUNNING && registration.Status != BRICK_STATUS.DISABLED) Notice(registration.Message, _amber);
+            if (entry.Installed != null && registration == null && entry.Id != BrickHost.DocumentationId) Notice("Installed, but no lifecycle implementation registered. Check the Console for compile or registration errors.", _amber);
+            string compatibility = BrickManagerController.Compatibility(entry, false);
+            if (compatibility.Length > 0) Notice(compatibility, _amber);
+            GUILayout.Space(8);
+            using (new EditorGUI.DisabledScope(_controller.Busy))
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (entry.PackageState == PACKAGE_STATE.AVAILABLE)
+                    {
+                        if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry check" : "Check Availability", GUILayout.Height(28))) Defer(RefreshOnOpen);
+                        using (new EditorGUI.DisabledScope(!entry.IsInstallable || EditorApplication.isPlayingOrWillChangePlaymode))
+                            if (GUILayout.Button(entry.Id == BrickHost.DocumentationId ? "Install Package" : "Install", GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, false));
+                    }
+                    else if (entry.Installed != null)
+                    {
+                        // Refresh release pins and dependency availability as well as the installed source.
+                        if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry update check" : "Check for Updates", GUILayout.Height(28))) Defer(RefreshOnOpen);
+                        using (new EditorGUI.DisabledScope(updateDisabledReason != null))
+                        {
+                            if (GUILayout.Button(new GUIContent(entry.Id == BrickHost.DocumentationId ? "Update Package" : "Update", updateDisabledReason ?? "Update this brick to the verified release."), GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, true));
+                            if (Event.current.type == EventType.Repaint) UpdateButtonDrawnForTests?.Invoke(entry, GUILayoutUtility.GetLastRect());
+                        }
+                    }
+                    if (GUILayout.Button(entry.IsPlanned ? "View Plans" : "Open Website", GUILayout.Height(28))) Application.OpenURL(entry.Website);
+                }
+                if (entry.Installed != null)
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (entry.Id != BrickHost.GodId && registration != null)
+                    {
+                        bool enabled = BrickHost.Current.Settings.Read(entry.Id).enabled;
+                        if (GUILayout.Button(enabled ? "Disable" : "Enable", GUILayout.Height(25))) { _controller.Toggle(entry, !enabled); ClearSettingsTrees(); }
+                    }
+                    if (registration?.Status == BRICK_STATUS.FAILED && GUILayout.Button("Retry startup", GUILayout.Height(25))) BrickHost.Current.Retry(entry.Id);
+                    using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+                        if (GUILayout.Button("Remove", _theme.DangerButton, GUILayout.Height(25))) Defer(() => _controller.Remove(entry));
+                }
+            }
+            if (updateDisabledReason != null) Notice("Update unavailable: " + updateDisabledReason, _amber);
+            if (Event.current.type == EventType.Repaint) UpdateNoticeDrawnForTests?.Invoke(entry, updateDisabledReason);
+            if (entry.Id == BrickHost.DocumentationId) DrawDocumentationContent(entry);
+            bool expanded = _expanded.Contains(entry.Id);
+            bool next = EditorGUILayout.Foldout(expanded, "Dependencies, source and settings", true);
+            if (next) _expanded.Add(entry.Id); else _expanded.Remove(entry.Id);
+            if (next) DrawDetails(entry, registration);
         }
 
         private void DrawDocumentationContent(BrickEntry entry)
@@ -650,12 +689,17 @@ namespace Geurts.GameForge.God.Editor
         private void Styles()
         {
             _theme = _theme ?? new ForgeEditorTheme();
-            if (_body != null && _small != null && _card != null && _section != null && _dependency != null && _frame != null) return;
+            if (_body != null && _small != null && _card != null && _section != null && _dependency != null && _frame != null && _catalogueFoldout != null) return;
             _frame = new GUIStyle { padding = new RectOffset(22, 22, 18, 18) };
             _body = new GUIStyle(_theme.Body) { richText = false, padding = new RectOffset(0, 0, 2, 2) };
             _dependency = new GUIStyle(_body) { padding = new RectOffset(8, 8, 6, 6), normal = { textColor = Color.white } };
             _small = _theme.Small;
             _section = _theme.Section;
+            _catalogueFoldout = new GUIStyle(_theme.Foldout)
+            {
+                fontSize = _section.fontSize, wordWrap = true, fixedHeight = 0, margin = new RectOffset(),
+                padding = new RectOffset(_theme.Foldout.padding.left, _theme.Foldout.padding.right, 2, 2)
+            };
             _card = new GUIStyle(_theme.Card) { padding = new RectOffset(16, 16, 14, 14), margin = new RectOffset(0, 0, 0, 0) };
         }
 
