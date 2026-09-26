@@ -22,8 +22,8 @@ namespace Geurts.GameForge.God.Editor
         private readonly ForgeActivityAnimation _furnaceAnimation = new ForgeActivityAnimation();
         private readonly Dictionary<string, PropertyTree> _settingsTrees = new Dictionary<string, PropertyTree>();
         private readonly HashSet<string> _expanded = new HashSet<string>();
-        [SerializeField, HideInInspector, Tooltip("Catalogue entries collapsed in this window; retained across script reloads.")]
-        private List<string> _collapsedCatalogueEntries = new List<string>();
+        [SerializeField, HideInInspector, Tooltip("Catalogue entries opened in this window; all others start folded. Retained across script reloads.")]
+        private List<string> _expandedCatalogueEntries = new List<string>();
         private string _search = "";
         private bool _showActivity = true;
         private bool _needsCheck;
@@ -436,7 +436,7 @@ namespace Geurts.GameForge.God.Editor
                     EditorGUI.DrawRect(card.rect, new Color(summaryColor.r, summaryColor.g, summaryColor.b, 0.06f));
                     EditorGUI.DrawRect(new Rect(card.rect.x, card.rect.y, 4, card.rect.height), summaryColor);
                 }
-                bool expanded = !_collapsedCatalogueEntries.Contains(entry.Id);
+                bool expanded = _expandedCatalogueEntries.Contains(entry.Id);
                 var heading = new GUIContent(entry.Name, "Expand or collapse this catalogue entry.");
                 Rect headingRect = GUILayoutUtility.GetRect(heading, _catalogueFoldout, GUILayout.ExpandWidth(true));
                 // Native foldouts draw within the Inspector label width; match the width used to wrap this heading.
@@ -450,7 +450,7 @@ namespace Geurts.GameForge.God.Editor
                 finally { EditorGUIUtility.labelWidth = previousLabelWidth; }
                 if (next != expanded)
                 {
-                    if (next) _collapsedCatalogueEntries.Remove(entry.Id); else _collapsedCatalogueEntries.Add(entry.Id);
+                    if (next) _expandedCatalogueEntries.Add(entry.Id); else _expandedCatalogueEntries.Remove(entry.Id);
                 }
                 if (Event.current.type == EventType.Repaint) CatalogueCardDrawnForTests?.Invoke(entry, headingRect, next);
                 string state = entry.PackageState.ToString();

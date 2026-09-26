@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
@@ -124,9 +125,10 @@ namespace Geurts.GameForge.God.Tests
                 typeof(BrickManagerWindow).GetMethod("RefreshOnOpen", BindingFlags.NonPublic | BindingFlags.Instance));
             EditorApplication.delayCall -= refresh;
             window.position = new Rect(40, 40, 700, 900);
-            Set(window, "_showDependencies", false); Set(window, "_showActivity", false);
+            Set(window, "_expandedDependencies", false); Set(window, "_showActivity", false);
             var controller = (BrickManagerController)typeof(BrickManagerWindow).GetField("_controller", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
             controller.Entries.Clear(); controller.Entries.Add(entry);
+            Set(window, "_expandedCatalogueEntries", new List<string> { entry.Id });
             window.Show();
             return window;
         }

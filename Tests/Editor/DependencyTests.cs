@@ -130,6 +130,7 @@ namespace Geurts.GameForge.God.Tests
         [UnityTest] public IEnumerator RealOdinWindowDrawsBothDependencyCardsAtMinimumWidth()
         {
             var window = EditorWindow.GetWindow<BrickManagerWindow>(); window.position = new Rect(40, 40, 560, 900); window.Show();
+            typeof(BrickManagerWindow).GetField("_expandedDependencies", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(window, true);
             var drawn = new HashSet<long>();
             window.DependencyDrawnForTests = (dependency, status) => { drawn.Add(dependency.productId); Assert.That(status.Installed, Is.True); };
             try
@@ -146,6 +147,8 @@ namespace Geurts.GameForge.God.Tests
         {
             var window = EditorWindow.GetWindow<BrickManagerWindow>();
             window.position = new Rect(40, 40, 560, 900); window.Show();
+            typeof(BrickManagerWindow).GetField("_expandedCatalogueEntries", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(window, new List<string> { BrickHost.DocumentationId });
             int draws = 0;
             window.UpdateButtonDrawnForTests = (entry, rect) => { if (entry.Id == BrickHost.DocumentationId) draws++; };
             try

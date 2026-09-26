@@ -489,6 +489,7 @@ namespace Geurts.GameForge.God.Tests
             {
                 var controller = (BrickManagerController)typeof(BrickManagerWindow).GetField("_controller", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
                 if (!controller.Entries.Any(item => item.IsPlanned)) controller.Entries.Add(PlannedCatalogueTests.Planned());
+                Set(window, "_expandedCatalogueEntries", controller.Entries.Select(item => item.Id).ToList());
                 foreach (UPDATE_STATE state in Enum.GetValues(typeof(UPDATE_STATE)))
                 {
                     foreach (var item in controller.Entries) { item.UpdateState = state; item.CheckMessage = "Status test: " + state; }
@@ -520,13 +521,14 @@ namespace Geurts.GameForge.God.Tests
                 EditorApplication.delayCall -= refresh;
                 window.position = new Rect(40, 40, 560, 900); window.Show();
                 var controller = (BrickManagerController)typeof(BrickManagerWindow).GetField("_controller", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
-                Set(window, "_showDependencies", false); Set(window, "_showActivity", false);
+                Set(window, "_expandedDependencies", false); Set(window, "_showActivity", false);
                 controller.Entries.Clear();
                 var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
                 entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT; entry.AvailableVersion = "0.5.1";
                 entry.TargetSource = Url + "#" + Old; entry.TargetCommit = Old;
                 controller.Entries.Add(entry);
                 Assert.That(BrickManagerController.CanUsePublished(entry), Is.True);
+                Set(window, "_expandedCatalogueEntries", new List<string> { entry.Id });
 
                 bool? buttonEnabled = null; bool noticeDrawn = false; string notice = null;
                 window.UpdateButtonDrawnForTests = (item, rect) => { if (item == entry) buttonEnabled = GUI.enabled; };
@@ -567,12 +569,13 @@ namespace Geurts.GameForge.God.Tests
             {
                 var controller = (BrickManagerController)typeof(BrickManagerWindow).GetField("_controller", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
                 // Keep this catalogue interaction visible independently of the dependency section's height.
-                typeof(BrickManagerWindow).GetField("_showDependencies", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, false);
+                typeof(BrickManagerWindow).GetField("_expandedDependencies", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, false);
                 controller.Entries.Clear();
                 var entry = Entry("0.5.1", Old);
                 entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2";
                 entry.TargetSource = Url + "#main"; entry.TargetCommit = New;
                 controller.Entries.Add(entry);
+                Set(window, "_expandedCatalogueEntries", new List<string> { entry.Id });
                 bool asked = false; Rect button = default;
                 controller.Confirm = (title, message, yes, no) =>
                 {

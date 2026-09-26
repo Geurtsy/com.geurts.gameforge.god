@@ -13,7 +13,9 @@ namespace Geurts.GameForge.God.Editor
         private DependencyList _dependencyList;
         private AssetDependency[] _dependencies = Array.Empty<AssetDependency>();
         private readonly Dictionary<long, DependencyStatus> _dependencyStatuses = new Dictionary<long, DependencyStatus>();
-        private bool _showDependencies = true, _addDependency, _dependencyRefreshQueued;
+        [SerializeField, HideInInspector, Tooltip("Whether the Dependencies section is open in this window; folded until selected.")]
+        private bool _expandedDependencies;
+        private bool _addDependency, _dependencyRefreshQueued;
         private string _dependencyName = "", _dependencyProduct = "", _dependencyAssembly = "", _dependencyMessage;
         internal Action<AssetDependency, DependencyStatus> DependencyDrawnForTests;
 
@@ -69,8 +71,8 @@ namespace Geurts.GameForge.God.Editor
         {
             var heading = new GUIContent("DEPENDENCIES  ·  " + _dependencyStatuses.Values.Count(item => item.Installed) + "/" + _dependencies.Length + " INSTALLED");
             Rect headingRect = GUILayoutUtility.GetRect(heading, _theme.Foldout, GUILayout.ExpandWidth(true));
-            _showDependencies = EditorGUI.Foldout(headingRect, _showDependencies, heading, true, _theme.Foldout);
-            if (!_showDependencies) return;
+            _expandedDependencies = EditorGUI.Foldout(headingRect, _expandedDependencies, heading, true, _theme.Foldout);
+            if (!_expandedDependencies) return;
             GUILayout.Label("Your separately licensed tools. Check My Assets with the Unity account that owns them; download and import through Unity.", _body);
             using (new EditorGUILayout.HorizontalScope())
             {

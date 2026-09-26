@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.2 — 2026-09-26
+
+- Start every catalogue entry and the Dependencies section folded. Newly discovered entries also stay folded until opened; each entry still retains the user's expansion choice through refreshes, filtering and script reloads.
+
 ## 0.13.1 — 2026-09-26
 
 - Make every catalogue entry independently collapsible using its heading or arrow. Folded entries retain their name and current installation, lifecycle and update status, including visible content and lifecycle failure/warning summaries.

@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God **0.13.1** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or `#v0.13.1` for this fixed version; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
+God **0.13.2** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or `#v0.13.2` for this fixed version; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 ## Install and maintain documentation
 
@@ -16,7 +16,7 @@ Recent package results can be folded or scrolled within the pinned panel. Retry 
 
 ## Collapsible catalogue entries
 
-Select a catalogue entry's heading or arrow to collapse or expand it. Every entry can be folded independently, including installed, available and planned bricks. Closed entries keep their name, installation/lifecycle state and update status visible. Expand them to see their existing details and actions. Entries start expanded; this window retains your choices through catalogue refreshes, search filtering and script reloads.
+Select a catalogue entry's heading or arrow to collapse or expand it. Every entry can be folded independently, including installed, available and planned bricks. Closed entries keep their name, installation/lifecycle state and update status visible. Expand them to see their existing details and actions. Every catalogue entry and the Dependencies section start folded. Newly discovered entries also start folded. This window retains your individual catalogue expansion choices through catalogue refreshes, search filtering and script reloads.
 
 ## Installed brick menus
 
