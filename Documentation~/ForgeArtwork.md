@@ -1,10 +1,18 @@
 # Forge activity icon
 
-The compact furnace is designed for the 48px activity strip. `Editor/Art/ForgeFurnaceOutlined.png` is the transparent source created with Codex's built-in imagegen tool. The existing asset GUIDs are retained.
+The compact furnace is designed for the 48px activity strip. `Editor/Art/ForgeFurnaceOutlined.png` is the transparent source created with Codex's built-in imagegen tool. Its historical filename and asset GUID are retained; version 0.12.2 removes the decorative outer outline.
 
 `Tools~/ExportForgeAnimation.ps1` fits the source's visible alpha bounds to a 200px-high silhouette inside each 256px frame. It adds chimney smoke and an 8px vertical bounce (1.5px when shown at 48px), then exports the idle PNG, 24-frame PNG atlas and matching two-second looping GIF. Unity plays the atlas at 12fps only during actual work. Optional `-PreviewDirectory <folder>` produces 48px and 96px contact strips: idle, followed by working frames 0, 3, 6, 9 and 15. Export validation checks transparency, unclipped frame borders, frame count and GIF duration.
 
-## Generation provenance
+## Current edit provenance
+
+Tool: built-in `image_gen.imagegen`. Output: `exec-70c286cd-c6d0-41ac-b7a6-23eaea0e62b5.png`. Edit target: the original generated source below.
+
+Exact edit prompt:
+
+> Use case: precise-object-edit. Edit target: attached transparent furnace icon used at48px in Game Forge God. Remove the entire bright mint/neon-green OUTER outline, halo, pixelated fringe and stray edge speckles around the silhouette. Replace it with a clean natural smooth antialiased boundary directly from the dark metal object to full transparent background. Do not add ANY new outline, sticker border, glow, shadow, rim-light border or background. Preserve the existing furnace geometry, size, position, centered chimney, beveled dark metal facets, bright orange/yellow fire, colors inside the object, composition and transparency. Do not redesign or simplify the furnace. Only remove the artificial external green border and repair those edges. No smoke, no particles, no text. Output one transparent PNG icon with smooth alpha edges suitable for tiny48px viewing.
+
+## Original generation provenance
 
 Tool: built-in `image_gen.imagegen`. Output: `exec-02e49d07-cfe3-44ec-8b59-0666eae24dc3.png`.
 

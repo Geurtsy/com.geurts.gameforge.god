@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.2 — 2026-09-26
+
+- Remove the pixelated green outer outline from the pinned forge artwork. Retain the metal body, fire, transparent background and existing smoke-and-bounce animation.
+
 ## 0.12.1 — 2026-09-26
 
 - Remove the large dashboard furnace and its duplicate activity label, leaving more room for installed brick menus and setup.
