@@ -14,11 +14,11 @@ namespace Geurts.GameForge.God.Tests
     {
         /// <summary>The real dashboard keeps activity readable and animated while its content scrolls.</summary>
         [UnityTest]
-        public IEnumerator PinnedActivitySurvivesScrollingAndSharesTheLargeFurnaceFrame()
+        public IEnumerator PinnedActivitySurvivesScrollingAndStopsWhenIdle()
         {
             int observers = BuildForgeStatus.ObserverCount;
             BrickManagerWindow window = null;
-            bool working = true, animated = false, synchronized = true;
+            bool working = true, animated = false;
             int frame = -1, paints = 0;
             string message = null;
             Rect header = default, text = default, icon = default;
@@ -31,8 +31,6 @@ namespace Geurts.GameForge.God.Tests
                 window.ActivityForTests = () => working ? stage : null;
                 window.PinnedActivityDrawnForTests = (row, label, image, current, index, active) =>
                 { header = row; text = label; icon = image; message = current; frame = index; animated = active; paints++; };
-                window.FurnaceAnimationDrawnForTests = (rect, image, index, active) =>
-                    synchronized &= frame == index && animated == active;
                 foreach (Vector2 size in new[] { new Vector2(720, 900), new Vector2(560, 440) })
                 {
                     window.position = new Rect(30, 30, size.x, size.y);
@@ -63,9 +61,8 @@ namespace Geurts.GameForge.God.Tests
                     int firstFrame = frame;
                     deadline = EditorApplication.timeSinceStartup + 3;
                     while (frame == firstFrame && EditorApplication.timeSinceStartup < deadline) { window.Repaint(); yield return null; }
-                    Assert.That(frame, Is.Not.EqualTo(firstFrame), "The pinned icon animates when the large icon is off-screen.");
+                    Assert.That(frame, Is.Not.EqualTo(firstFrame), "The pinned icon keeps animating while dashboard content is scrolled.");
                 }
-                Assert.That(synchronized, Is.True, "Both icons must use the same frame within every repaint.");
                 working = false;
                 double idleDeadline = EditorApplication.timeSinceStartup + 3;
                 while (animated && EditorApplication.timeSinceStartup < idleDeadline) { window.Repaint(); yield return null; }
@@ -130,7 +127,7 @@ namespace Geurts.GameForge.God.Tests
                 window = EditorWindow.GetWindow<BrickManagerWindow>();
                 window.position = new Rect(30, 30, 720, 900);
                 window.ActivityForTests = () => working ? "Test operation" : null;
-                window.FurnaceAnimationDrawnForTests = (rect, image, frame, animated) =>
+                window.PinnedForgeDrawnForTests = (rect, image, frame, animated) =>
                 {
                     drawnWorking = animated;
                     texture = image;
@@ -180,7 +177,7 @@ namespace Geurts.GameForge.God.Tests
                 BrickManagerWindow.Open();
                 window = EditorWindow.GetWindow<BrickManagerWindow>();
                 window.ActivityForTests = () => working ? "Texture recovery test" : null;
-                window.FurnaceDrawnForTests = (rect, image) => drawn = image;
+                window.PinnedForgeDrawnForTests = (rect, image, frame, animated) => drawn = image;
                 // Reproduce the cached-null state when OnEnable runs before the package image imports finish.
                 const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
                 typeof(BrickManagerWindow).GetField("_furnace", fields).SetValue(window, null);

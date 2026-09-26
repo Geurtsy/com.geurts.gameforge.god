@@ -34,8 +34,7 @@ namespace Geurts.GameForge.God.Editor
         internal Action<BrickEntry> OpenBrickMenuForTests;
         internal Action<BrickEntry, string> UpdateNoticeDrawnForTests;
         internal Action<string, string, bool, Rect> ForgeStatusDrawnForTests;
-        internal Action<Rect, Texture2D> FurnaceDrawnForTests;
-        internal Action<Rect, Texture2D, int, bool> FurnaceAnimationDrawnForTests;
+        internal Action<Rect, Texture2D, int, bool> PinnedForgeDrawnForTests;
         internal Action<Rect, Rect, Rect, string, int, bool> PinnedActivityDrawnForTests;
         internal Action<string, bool, Rect> DocumentationContentDrawnForTests;
         internal Func<string> ActivityForTests;
@@ -100,7 +99,7 @@ namespace Geurts.GameForge.God.Editor
             EditorGUI.DrawRect(new Rect(0, 0, position.width, position.height), ForgeEditorTheme.Background);
             using (_theme.Scope())
             {
-                // Sample once for the whole draw: both furnaces share the same state and frame.
+                // Keep the message and animation on the same sampled operation state.
                 if (Event.current.type == EventType.Layout) _displayedActivity = CurrentActivity;
                 _furnaceAnimation.Advance(_displayedActivity != null, EditorApplication.timeSinceStartup);
                 DrawPinnedActivity();
@@ -127,9 +126,10 @@ namespace Geurts.GameForge.God.Editor
             EditorGUI.DrawRect(row, ForgeEditorTheme.Panel);
             EditorGUI.DrawRect(new Rect(row.x, row.yMax - 1, row.width, 1), ForgeEditorTheme.Border);
             GUI.Label(textRect, content, _body);
-            DrawFurnaceImage(imageRect);
+            Texture2D image = DrawFurnaceImage(imageRect);
             if (Event.current.type == EventType.Repaint)
             {
+                PinnedForgeDrawnForTests?.Invoke(imageRect, image, _furnaceAnimation.Frame, _furnaceAnimation.IsWorking && _workingFurnace);
                 Vector2 offset = GUIUtility.GUIToScreenPoint(Vector2.zero) - position.position;
                 PinnedActivityDrawnForTests?.Invoke(new Rect(row.position + offset, row.size),
                     new Rect(textRect.position + offset, textRect.size), new Rect(imageRect.position + offset, imageRect.size),
@@ -185,7 +185,6 @@ namespace Geurts.GameForge.God.Editor
             Styles();
             GUILayout.Label("GEURTS  /  GAME FORGE", _theme.Eyebrow);
             GUILayout.Label("Game Forge God", _theme.Title);
-            DrawFurnace();
             GUILayout.Label("Install, coordinate and maintain your game development bricks.", _body);
             GUILayout.Space(14);
             int installed = _controller.Entries.Count(item => item.Installed != null);
@@ -263,22 +262,6 @@ namespace Geurts.GameForge.God.Editor
                 }
                 if (!any) GUILayout.Label("No Geurts bricks are installed.", _body);
             }
-        }
-
-        private void DrawFurnace()
-        {
-            GUILayout.Space(6);
-            Rect row = GUILayoutUtility.GetRect(0, 144, GUILayout.ExpandWidth(true));
-            float size = Mathf.Min(row.width, row.height);
-            var imageRect = new Rect(row.center.x - size * .5f, row.y, size, size);
-            Texture2D image = DrawFurnaceImage(imageRect);
-            if (Event.current.type == EventType.Repaint)
-            {
-                FurnaceDrawnForTests?.Invoke(imageRect, image);
-                FurnaceAnimationDrawnForTests?.Invoke(imageRect, image, _furnaceAnimation.Frame, _furnaceAnimation.IsWorking && _workingFurnace);
-            }
-            GUILayout.Label(_displayedActivity == null ? "Idle" : "Working · " + _displayedActivity, _small);
-            GUILayout.Space(6);
         }
 
         private Texture2D DrawFurnaceImage(Rect imageRect)

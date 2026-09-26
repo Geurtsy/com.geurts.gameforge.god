@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.1 — 2026-09-26
+
+- Remove the large dashboard furnace and its duplicate activity label, leaving more room for installed brick menus and setup.
+- Replace the pinned forge artwork with a clearer silhouette, broad firebox and green outline for small viewing. Retain smoke puffs and gentle bounce only while actual work is active, with status text on the left and the icon on the right.
+
 ## 0.12.0 — 2026-09-26
 
 - Add Installed Brick Menus to Game Forge God. Only actually installed Geurts packages appear, including disabled bricks and packages absent from the catalogue.
