@@ -25,7 +25,7 @@ namespace Geurts.GameForge.God.Editor
         [SerializeField, HideInInspector, Tooltip("Catalogue entries opened in this window; all others start folded. Retained across script reloads.")]
         private List<string> _expandedCatalogueEntries = new List<string>();
         private string _search = "";
-        private bool _showActivity = true;
+        [NonSerialized] private bool _showActivity, _showActivityDetails;
         private bool _needsCheck;
         private double _nextDependencyRefresh;
         private double _nextFurnaceRetry;
@@ -67,6 +67,7 @@ namespace Geurts.GameForge.God.Editor
             base.OnEnable();
             WindowPadding = Vector4.zero;
             UseScrollView = false;
+            _showActivity = _showActivityDetails = false;
             titleContent = new GUIContent("Game Forge God", EditorGUIUtility.IconContent("Package Manager").image);
             _nextFurnaceRetry = 0;
             TryLoadFurnaceTextures();
@@ -135,11 +136,12 @@ namespace Geurts.GameForge.God.Editor
             string title = "Activity · " + _displayedActivity.Heading;
             float textWidth = Mathf.Max(1, position.width - inset * 2 - iconSize - gap);
             float headingHeight = _section.CalcHeight(new GUIContent(title), textWidth);
-            float historyHeadingHeight = _displayedHistory.Length > 0 ? 22 : 0;
-            string body = _displayedActivity.Detail;
-            if (_showActivity && _displayedHistory.Length > 0) body += "\n\n" + string.Join("\n", _displayedHistory.Select(line => "• " + line));
             float contentWidth = Mathf.Max(1, textWidth - 16);
-            float textHeight = _body.CalcHeight(new GUIContent(body), contentWidth);
+            bool hasDetails = !string.IsNullOrWhiteSpace(_displayedActivity.Detail);
+            float detailHeight = hasDetails && _showActivityDetails ? _body.CalcHeight(new GUIContent(_displayedActivity.Detail), contentWidth) + 4 : 0;
+            string history = _showActivity ? string.Join("\n", _displayedHistory.Select(line => "• " + line)) : "";
+            float historyHeight = history.Length > 0 ? _body.CalcHeight(new GUIContent(history), contentWidth) + 4 : 0;
+            float contentHeight = (hasDetails ? 22 : 0) + detailHeight + (_displayedHistory.Length > 0 ? 22 : 0) + historyHeight;
             int jobCount = _displayedOperation?.jobs?.Count ?? 0;
             int jobIndex = _displayedOperation?.index ?? -1;
             string action = jobIndex >= 0 && _displayedOperation?.state == OPERATION_STATE.FAILED && jobCount > jobIndex && _displayedOperation.jobs.All(job => job != null) ? "Retry failed operation" :
@@ -149,25 +151,37 @@ namespace Geurts.GameForge.God.Editor
                 _displayedActivity.IsWorking || _controller.Busy ? "Wait for the current operation to finish before retrying." : null : null;
             float actionReasonHeight = actionUnavailable == null ? 0 : _small.CalcHeight(new GUIContent(actionUnavailable), textWidth) + 4;
             float actionHeight = action == null ? 0 : 32 + actionReasonHeight;
-            float desiredHeight = Mathf.Max(iconSize, headingHeight + 6 + historyHeadingHeight + textHeight + actionHeight) + padding * 2;
+            float desiredHeight = Mathf.Ceil(Mathf.Max(iconSize, headingHeight + 6 + contentHeight + actionHeight) + padding * 2);
             // Keep the activity visible without allowing a long result/history to consume the dashboard.
             float height = Mathf.Min(desiredHeight, Mathf.Max(iconSize + padding * 2, Mathf.Min(260, position.height * .44f)));
             Rect row = GUILayoutUtility.GetRect(0, height, GUILayout.ExpandWidth(true));
             var imageRect = new Rect(row.xMax - inset - iconSize, row.center.y - iconSize * .5f, iconSize, iconSize);
             var textRect = new Rect(row.x + inset, row.y + padding, textWidth, row.height - padding * 2);
             var headingRect = new Rect(textRect.x, textRect.y, textRect.width, headingHeight);
-            var detailRect = new Rect(textRect.x, headingRect.yMax + 6 + historyHeadingHeight, textRect.width,
-                Mathf.Max(20, textRect.height - headingHeight - 6 - historyHeadingHeight - actionHeight));
+            var detailRect = new Rect(textRect.x, headingRect.yMax + 6, textRect.width,
+                Mathf.Max(20, textRect.height - headingHeight - 6 - actionHeight));
             Color color = StatusColor(_displayedActivity.Tone);
             EditorGUI.DrawRect(row, ForgeEditorTheme.Panel);
             EditorGUI.DrawRect(new Rect(row.x, row.yMax - 1, row.width, 1), ForgeEditorTheme.Border);
             EditorGUI.DrawRect(new Rect(row.x, row.y, 3, row.height), color);
             GUI.Label(headingRect, title, _section);
+            _activityScroll = GUI.BeginScrollView(detailRect, _activityScroll, new Rect(0, 0, contentWidth, contentHeight));
+            float contentY = 0;
+            if (hasDetails)
+            {
+                _showActivityDetails = EditorGUI.Foldout(new Rect(0, contentY, contentWidth, 18), _showActivityDetails, "Details", true);
+                contentY += 22;
+                if (detailHeight > 0)
+                    GUI.Label(new Rect(0, contentY, contentWidth, detailHeight - 4), new GUIContent(_displayedActivity.Detail, _displayedActivity.Detail), _body);
+                contentY += detailHeight;
+            }
             if (_displayedHistory.Length > 0)
-                _showActivity = EditorGUI.Foldout(new Rect(textRect.x, headingRect.yMax + 4, textRect.width, 18), _showActivity,
-                    "Recent package results (" + _displayedHistory.Length + ")", true);
-            _activityScroll = GUI.BeginScrollView(detailRect, _activityScroll, new Rect(0, 0, contentWidth, textHeight));
-            GUI.Label(new Rect(0, 0, contentWidth, textHeight), new GUIContent(body, body), _body);
+            {
+                _showActivity = EditorGUI.Foldout(new Rect(0, contentY, contentWidth, 18), _showActivity,
+                    "Recent results (" + _displayedHistory.Length + ")", true);
+                if (historyHeight > 0)
+                    GUI.Label(new Rect(0, contentY + 22, contentWidth, historyHeight - 4), new GUIContent(history, history), _body);
+            }
             GUI.EndScrollView();
             if (action != null)
             {

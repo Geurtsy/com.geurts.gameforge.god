@@ -99,6 +99,8 @@ namespace Geurts.GameForge.God.Tests
             {
                 window = CreateTestWindow();
                 window.ActivityStatusForTests = () => status;
+                typeof(BrickManagerWindow).GetField("_showActivity", fields).SetValue(window, true);
+                typeof(BrickManagerWindow).GetField("_showActivityDetails", fields).SetValue(window, true);
                 window.ActivityRecordForTests = () => record;
                 window.ActivityActionForTests = label => { invoked = label; duringGui = Event.current != null; };
                 window.ActivityActionDrawnForTests = (rect, label, canRun) => { action = new Rect(GUIUtility.GUIToScreenPoint(rect.position) - window.position.position, rect.size); actionLabel = label; enabled = canRun; };

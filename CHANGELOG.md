@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.1 — 2026-09-26
+
+- Keep pinned Activity messages concise, with the full operation message under **Details** and completed package history under **Recent results**. Both foldouts start collapsed on opening or script reload and expand independently.
+- Retain the changing phase, forge animation and reachable retry/cancel actions while expanded details and history scroll within the pinned panel.
+
 ## 0.14.0 — 2026-09-26
 
 - Open Game Forge God, Build Forge and brick Information in larger, resizable windows, aiming for 1000 × 760 Editor points and fitting the main Editor area where the window's supported minimum permits. Existing open, docked and maximized windows keep their layout.
