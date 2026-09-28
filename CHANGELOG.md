@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.2 — 2026-09-29
+
+- Keep catalogue refresh and package verification together when Unity becomes busy between phases; repeated checks share one pending request and closing the window cancels it.
+- Report why a deferred Update did not start instead of silently dropping the click. Retain that warning through automatic checks and revalidate the exact confirmed source before starting a package change.
+- Show the advertised catalogue release independently from verified source availability, including on folded cards.
+
 ## 0.14.1 — 2026-09-26
 
 - Keep pinned Activity messages concise, with the full operation message under **Details** and completed package history under **Recent results**. Both foldouts start collapsed on opening or script reload and expand independently.

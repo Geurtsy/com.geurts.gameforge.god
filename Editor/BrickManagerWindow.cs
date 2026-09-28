@@ -90,7 +90,7 @@ namespace Geurts.GameForge.God.Editor
             // These are imported shared assets; release our references, never destroy the assets.
             _furnace = _workingFurnace = null;
             DisposeDependencies();
-            if (_controller != null) _controller.Changed -= Repaint;
+            if (_controller != null) { _controller.Changed -= Repaint; _controller.Dispose(); }
             PackageOperations.Changed -= OperationChanged;
             Events.registeredPackages -= PackagesChanged;
             EditorApplication.update -= Tick;
@@ -204,7 +204,11 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
-        private async void RefreshOnOpen() { if (this != null) await _controller.RefreshAndCheck(); }
+        private async void RefreshOnOpen()
+        {
+            try { if (this != null) await _controller.RefreshAndCheck(); }
+            catch (Exception) { /* The controller retains the failure and retry guidance in Activity. */ }
+        }
         private void OnFocus() => BuildForgeStatus.RequestRefresh();
         private void PackagesChanged(PackageRegistrationEventArgs args) { ClearSettingsTrees(); _controller.Rebuild(); _needsCheck = true; }
         private void OperationChanged() { _controller.Rebuild(); if (PackageOperations.instance.Record.state == OPERATION_STATE.SUCCEEDED) _needsCheck = true; Repaint(); }
@@ -221,7 +225,7 @@ namespace Geurts.GameForge.God.Editor
                 Repaint();
             }
             if (_controller.Busy || DocumentationBridge.IsBusy) return;
-            if (_needsCheck) { _needsCheck = false; Defer(CheckAll); }
+            if (_needsCheck) { _needsCheck = false; Defer(CheckAfterPackageChange); }
         }
 
         // A package's scripts can reload before its images finish importing. Retry only missing assets.
@@ -272,7 +276,8 @@ namespace Geurts.GameForge.God.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) Notice("Play Mode: lifecycle toggles are available. Exit Play Mode before installing, updating or removing packages.", _amber);
             string tools = BrickManagerController.ToolProblem();
             if (tools != null) Notice(tools, _red);
-            if (!string.IsNullOrEmpty(_controller.Message)) Notice(_controller.Message, _accent);
+            if (!string.IsNullOrEmpty(_controller.Message)) Notice(_controller.Message,
+                _controller.ActionNoticeUtcTicks > 0 || _controller.MetadataWaitReason != null ? _amber : _controller.CheckFailed ? _red : _accent);
             if (_controller.Entries.Any(item => item.IsLocal))
                 Notice("Local package sources are still active. Update overwrites their local changes with the published version after a warning.", _amber);
             GUILayout.Space(10);
@@ -410,10 +415,27 @@ namespace Geurts.GameForge.God.Editor
         }
 
         internal void OpenForgeSetup() => Defer(BuildForgeSetup.ShowBuildForge);
-        private async void CheckAll() { await _controller.Check(_controller.Entries); }
+        private async void CheckAll()
+        {
+            try { await _controller.Check(_controller.Entries); }
+            catch (Exception) { /* The controller retains the failure and retry guidance in Activity. */ }
+        }
+
+        private async void CheckAfterPackageChange()
+        {
+            try { await _controller.CheckAfterPackageChange(); }
+            catch (Exception) { /* The controller retains the failure and retry guidance in Activity. */ }
+        }
 
         // Modal confirmations and package changes must run after Odin's current layout has finished.
-        internal void Defer(Action action) { EditorApplication.delayCall += () => { if (this != null) action(); }; }
+        internal void Defer(Action action)
+        {
+            var owner = _controller;
+            EditorApplication.delayCall += () =>
+            {
+                if (this != null && owner != null && !owner.IsDisposed && ReferenceEquals(_controller, owner)) action();
+            };
+        }
 
         // Keep package actions on the pinned panel; confirmations run after the current GUI event.
         private void InvokeActivityAction(string action)
@@ -472,7 +494,12 @@ namespace Geurts.GameForge.God.Editor
                 if (entry.Catalogue?.developmentOnly == true) state += "  ·  LOCAL TEST SOURCE";
                 Color previous = GUI.contentColor;
                 GUI.contentColor = summaryColor; GUILayout.Label(state, _small); GUI.contentColor = previous;
-                if (!entry.IsPlanned) GUILayout.Label(status.Label, _small);
+                if (!entry.IsPlanned)
+                {
+                    if (entry.Catalogue?.released == true)
+                        GUILayout.Label("Catalogue release: " + entry.Catalogue.version + "  ·  Installed: " + (entry.Installed?.version ?? "Not installed"), _small);
+                    GUILayout.Label(status.Label, _small);
+                }
                 if (next) DrawCardContent(entry, registration, status, color, updateDisabledReason);
                 else
                 {

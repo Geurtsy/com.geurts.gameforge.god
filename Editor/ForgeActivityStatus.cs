@@ -28,6 +28,9 @@ namespace Geurts.GameForge.God.Editor
             CatalogueBusy = controller?.Catalogue.Busy == true, CatalogueMessage = controller?.Catalogue.Message,
             CatalogueFailed = controller?.Catalogue.Failed == true, CatalogueCancelled = controller?.Catalogue.Cancelled == true,
             CatalogueCompletedUtcTicks = controller?.Catalogue.CompletedUtcTicks ?? 0,
+            MetadataWaitReason = controller?.MetadataWaitReason,
+            ActionNoticeHeading = controller?.ActionNoticeHeading, ActionNoticeMessage = controller?.ActionNoticeMessage,
+            ActionNoticeUtcTicks = controller?.ActionNoticeUtcTicks ?? 0,
             SetupBusy = BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy,
             SetupChecking = !BuildForgeStatus.IsCurrent && BuildForgeStatus.WaitingReason == null,
             SetupMessage = BuildForgeStatus.ProgressText
@@ -56,6 +59,12 @@ namespace Geurts.GameForge.God.Editor
             if (state.Checking) return Working("Checking for Updates", state.CheckMessage);
             if (state.CompilationFailed) return new ForgeActivityStatus("Compilation Failed", "Unity reports script errors. Review the Console before continuing package or setup operations.", false, CARD_TONE.RED);
             if (state.SetupBusy) return Working("Building Forge Setup", state.SetupMessage);
+            if (!string.IsNullOrEmpty(state.MetadataWaitReason))
+                return new ForgeActivityStatus("Update Checks Waiting", state.MetadataWaitReason + " The check will resume automatically when ready.", false, CARD_TONE.ORANGE);
+            // Rejected actions remain actionable guidance after their blocker completes.
+            // The controller clears the notice only when accepting the next explicit action/check.
+            if (state.ActionNoticeUtcTicks > 0)
+                return new ForgeActivityStatus(state.ActionNoticeHeading, state.ActionNoticeMessage, false, CARD_TONE.ORANGE);
             if (state.SetupChecking) return Working("Checking Forge Setup", state.SetupMessage);
 
             // A newer completed check must not remain hidden behind yesterday's package success.
@@ -90,7 +99,8 @@ namespace Geurts.GameForge.God.Editor
         internal OperationRecord Operation;
         internal bool Compiling, Importing, CompilationFailed, DocumentationBusy, Checking, CatalogueBusy,
             CatalogueFailed, CatalogueCancelled, CheckFailed, CheckUnavailable, SetupBusy, SetupChecking;
-        internal string DocumentationMessage, CheckMessage, CatalogueMessage, SetupMessage;
-        internal long CheckCompletedUtcTicks, CatalogueCompletedUtcTicks;
+        internal string DocumentationMessage, CheckMessage, CatalogueMessage, SetupMessage,
+            MetadataWaitReason, ActionNoticeHeading, ActionNoticeMessage;
+        internal long CheckCompletedUtcTicks, CatalogueCompletedUtcTicks, ActionNoticeUtcTicks;
     }
 }

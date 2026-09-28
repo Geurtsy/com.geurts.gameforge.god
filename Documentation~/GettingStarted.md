@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God **0.14.1** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or `#v0.14.1` for this fixed version; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
+God **0.14.2** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or an immutable commit source from the authoritative catalogue for a fixed release; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 ## Install and maintain documentation
 
@@ -58,6 +58,10 @@ God detects installed packages immediately. The catalogue belongs to the authori
 After switching to the standalone repository, select **Refresh Catalogue** and then **Update All** for catalogue-managed updates. Commit-pinned installations discover new releases within that repository through the published catalogue; explicit version tags keep following their selected tag. God also includes verified required dependency upgrades in the same confirmation when an installed dependency is too old.
 
 When **Update** is disabled, read the **Update unavailable** notice on the brick card or hover over the button. It explains the current reason, such as an unverified local source, an embedded package, a failed check, no newer release, Play Mode or ongoing Unity work, and gives an applicable next step. **Update All** displays its own explanation when unavailable. Notices clear automatically when updates become available.
+
+Each card shows **Catalogue release** separately from **Available from source**. A catalogue entry advertises a release; God verifies its package identity and version before offering Update. If verification fails, the advertised version stays visible while source availability remains unknown and Update stays unavailable. Private repositories require saved Git credentials accessible to Unity; a catalogue refresh alone does not establish that access.
+
+If Unity becomes busy between refreshing the catalogue and checking packages, God retains the check briefly and resumes when it can proceed. Repeated checks share that pending work. Closing the window cancels it. A wait that cannot finish reports its reason and a retry step. An Update click that becomes blocked before its deferred action runs reports **Update not started**; it never schedules an installation for later. The warning remains after the blocker and automatic checks finish. Select Update again when the reported blocker has cleared. God rechecks the exact confirmed source before starting; changed or unverified targets require another check and confirmation.
 
 ## Build Forge
 

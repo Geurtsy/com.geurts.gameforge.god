@@ -110,6 +110,39 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(ForgeActivityStatus.Read(snapshot).Heading, Is.EqualTo("Compilation Failed"));
         }
 
+        /// <summary>A rejected click remains visible after unrelated work ends, without changing the verified check result.</summary>
+        [TestCase("Update Not Started")]
+        [TestCase("Update Check Not Started")]
+        public void ActionWarningOutranksOlderSuccessAndPendingSetup(string heading)
+        {
+            var snapshot = new ForgeActivitySnapshot { Operation = Finished(), CheckCompletedUtcTicks = 20,
+                CatalogueCompletedUtcTicks = 25, CatalogueMessage = "Catalogue refreshed.", CheckMessage = "Checked sources.",
+                SetupChecking = true, ActionNoticeHeading = heading, ActionNoticeMessage = "Unity was importing. Try again.", ActionNoticeUtcTicks = 30 };
+            var status = ForgeActivityStatus.Read(snapshot);
+            Assert.That(status.Heading, Is.EqualTo(heading));
+            Assert.That(status.Detail, Is.EqualTo(snapshot.ActionNoticeMessage));
+            Assert.That(status.IsWorking, Is.False); Assert.That(status.Tone, Is.EqualTo(CARD_TONE.ORANGE));
+            snapshot.Importing = true;
+            Assert.That(ForgeActivityStatus.Read(snapshot).Heading, Is.EqualTo("Importing Assets"));
+            snapshot.Importing = false;
+            snapshot.Operation.updatedUtcTicks = 40;
+            snapshot.CatalogueCompletedUtcTicks = 50; snapshot.CheckCompletedUtcTicks = 45;
+            Assert.That(ForgeActivityStatus.Read(snapshot).Heading, Is.EqualTo(heading));
+            snapshot.ActionNoticeUtcTicks = 0; snapshot.SetupChecking = false;
+            Assert.That(ForgeActivityStatus.Read(snapshot).Heading, Is.EqualTo("Catalogue Updated"));
+        }
+
+        /// <summary>Waiting on required tools is an idle warning rather than animated metadata work.</summary>
+        [Test] public void MetadataWaitReportsReasonWithoutClaimingActiveWork()
+        {
+            var snapshot = new ForgeActivitySnapshot { Operation = Finished(), SetupChecking = true,
+                MetadataWaitReason = "Documentation requires its tools." };
+            var status = ForgeActivityStatus.Read(snapshot);
+            Assert.That(status.Heading, Is.EqualTo("Update Checks Waiting"));
+            Assert.That(status.Detail, Does.Contain("requires its tools").And.Contain("resume automatically"));
+            Assert.That(status.Tone, Is.EqualTo(CARD_TONE.ORANGE)); Assert.That(status.IsWorking, Is.False);
+        }
+
         /// <summary>The final install message must not promise another queued operation or assert compilation success.</summary>
         [Test]
         public void FinalPackageMessageDoesNotWaitForNonexistentNextOperation()
