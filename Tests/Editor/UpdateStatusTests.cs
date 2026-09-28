@@ -191,13 +191,290 @@ namespace Geurts.GameForge.God.Tests
 
         [Test] public void RebuildingUnchangedInventoryKeepsAnActiveCheckAttachedToItsCard()
         {
-            var controller = new BrickManagerController();
-            var entry = controller.Entries.First(item => item.Id == Id);
-            entry.UpdateState = UPDATE_STATE.CHECKING;
-            controller.Rebuild();
-            Assert.That(controller.Entries.First(item => item.Id == Id), Is.SameAs(entry));
-            entry.AvailableVersion = "0.5.2"; entry.UpdateState = UPDATE_STATE.UP_TO_DATE;
-            Assert.That(controller.Entries.First(item => item.Id == Id).AvailableVersion, Is.EqualTo("0.5.2"));
+            using (var fixture = new MetadataFixture())
+            {
+                var controller = fixture.Controller;
+                var entry = controller.Entries.Single();
+                entry.UpdateState = UPDATE_STATE.CHECKING;
+                controller.Rebuild();
+                Assert.That(controller.Entries.Single(), Is.SameAs(entry));
+                entry.AvailableVersion = "0.5.2"; entry.UpdateState = UPDATE_STATE.UP_TO_DATE;
+                Assert.That(controller.Entries.Single().AvailableVersion, Is.EqualTo("0.5.2"));
+                Assert.That(fixture.Reads, Is.Zero); Assert.That(fixture.Checks, Is.Zero);
+            }
+        }
+
+        /// <summary>Read-only requests survive a busy Editor without multiplying remote catalogue or package checks.</summary>
+        [Test] public async Task BusyRefreshAndDeferredCheckCoalesceAndResume()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                bool busy = true;
+                var idle = new TaskCompletionSource<bool>();
+                fixture.Controller.ExternalBusyReasonForTests = () => busy ? "Unity is importing assets." : null;
+                fixture.Controller.IdleDelayForTests = token => idle.Task;
+                Task refresh = fixture.Controller.RefreshAndCheck();
+                Task duplicate = fixture.Controller.RefreshAndCheck();
+                Task deferred = fixture.Controller.Check(fixture.Controller.Entries);
+                Assert.That(fixture.Controller.PendingMetadata, Is.True);
+                Assert.That(fixture.Controller.Checking, Is.False);
+                Assert.That(fixture.Controller.MetadataWaitReason, Does.Contain("importing"));
+                Assert.That(fixture.Reads, Is.Zero); Assert.That(fixture.Checks, Is.Zero);
+                busy = false; idle.SetResult(true);
+                await Task.WhenAll(refresh, duplicate, deferred);
+                Assert.That(fixture.Reads, Is.EqualTo(1)); Assert.That(fixture.Checks, Is.EqualTo(1));
+                Assert.That(fixture.Controller.PendingMetadata, Is.False);
+                Assert.That(fixture.Controller.CheckResultMessage, Does.Contain("Checked 1 package"));
+            }
+        }
+
+        /// <summary>Import starting during download must not drop the check or verify a replaced card object.</summary>
+        [Test] public async Task PostRefreshWaitChecksTheCurrentCard()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                bool busy = false;
+                var idle = new TaskCompletionSource<bool>();
+                fixture.Controller.ExternalBusyReasonForTests = () => busy ? "Documentation is updating." : null;
+                fixture.Controller.IdleDelayForTests = token => idle.Task;
+                fixture.Read = token => { busy = true; return Task.FromResult(fixture.Json); };
+                Task refresh = fixture.Controller.RefreshAndCheck();
+                Assert.That(fixture.Reads, Is.EqualTo(1)); Assert.That(fixture.Checks, Is.Zero);
+                var retired = fixture.Controller.Entries.Single();
+                var current = Entry();
+                fixture.Controller.Entries.Clear(); fixture.Controller.Entries.Add(current);
+                busy = false; idle.SetResult(true); await refresh;
+                Assert.That(fixture.CheckedEntry, Is.SameAs(current));
+                Assert.That(retired.LastChecked, Is.Null);
+                Assert.That(current.LastChecked, Is.Not.Null);
+            }
+        }
+
+        /// <summary>Explicit card requests retain IDs, rather than old mutable card references, while waiting.</summary>
+        [Test] public async Task WaitingSelectedCheckUsesCurrentInventoryAndMergesDuplicates()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                bool busy = true;
+                var idle = new TaskCompletionSource<bool>();
+                fixture.Controller.ExternalBusyReasonForTests = () => busy ? "Unity is compiling scripts." : null;
+                fixture.Controller.IdleDelayForTests = token => idle.Task;
+                var retired = fixture.Controller.Entries.Single();
+                Task check = fixture.Controller.Check(new[] { retired });
+                Task duplicate = fixture.Controller.Check(new[] { retired });
+                var current = Entry();
+                fixture.Controller.Entries.Clear(); fixture.Controller.Entries.Add(current);
+                busy = false; idle.SetResult(true); await Task.WhenAll(check, duplicate);
+                Assert.That(fixture.Reads, Is.Zero); Assert.That(fixture.Checks, Is.EqualTo(1));
+                Assert.That(fixture.CheckedEntry, Is.SameAs(current));
+                Assert.That(retired.LastChecked, Is.Null);
+            }
+        }
+
+        /// <summary>A bounded wait ends as a warning, not an invented metadata failure or a successful catalogue-only result.</summary>
+        [Test] public async Task MetadataWaitTimeoutRetainsExplicitWarningAndFreshCheckClearsIt()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                fixture.Controller.ExternalBusyReasonForTests = () => "Documentation requires its tools.";
+                fixture.Controller.MetadataIdleTimeoutForTests = TimeSpan.Zero;
+                await fixture.Controller.RefreshAndCheck();
+                Assert.That(fixture.Reads, Is.Zero); Assert.That(fixture.Checks, Is.Zero);
+                Assert.That(fixture.Controller.PendingMetadata, Is.False);
+                Assert.That(fixture.Controller.ActionNoticeHeading, Is.EqualTo("Update Check Not Started"));
+                Assert.That(fixture.Controller.ActionNoticeMessage, Does.Contain("timed out").And.Contain("requires its tools"));
+                Assert.That(fixture.Controller.CheckFailed, Is.False);
+                fixture.Controller.ExternalBusyReasonForTests = () => null;
+                await fixture.Controller.Check(fixture.Controller.Entries);
+                Assert.That(fixture.Controller.ActionNoticeUtcTicks, Is.Zero);
+                Assert.That(fixture.Checks, Is.EqualTo(1));
+            }
+        }
+
+        /// <summary>Closing a controller cancels queued reads and cannot publish progress into a reopened window.</summary>
+        [Test] public async Task DisposeCancelsWaitingAndSuppressesLateInFlightProgress()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                int notifications = 0;
+                fixture.Controller.Changed += () => notifications++;
+                fixture.Controller.ExternalBusyReasonForTests = () => "Unity is importing assets.";
+                fixture.Controller.IdleDelayForTests = token => Task.Delay(Timeout.Infinite, token);
+                Task waiting = fixture.Controller.RefreshAndCheck();
+                fixture.Controller.Dispose(); int before = notifications;
+                await waiting;
+                Assert.That(fixture.Reads, Is.Zero); Assert.That(fixture.Checks, Is.Zero);
+                Assert.That(notifications, Is.EqualTo(before));
+                Assert.That(fixture.Controller.Message, Does.Contain("cancelled"));
+            }
+            using (var fixture = new MetadataFixture())
+            {
+                Action progress = null;
+                var transport = new TaskCompletionSource<bool>();
+                fixture.Controller.CheckForTests = (entry, changed, token) => { progress = changed; return transport.Task; };
+                int notifications = 0;
+                fixture.Controller.Changed += () => notifications++;
+                Task check = fixture.Controller.Check(fixture.Controller.Entries);
+                fixture.Controller.Dispose(); int before = notifications;
+                progress(); transport.SetResult(true); await check;
+                Assert.That(notifications, Is.EqualTo(before));
+                Assert.That(fixture.Controller.Checking, Is.False);
+                await fixture.Controller.RefreshAndCheck();
+                Assert.That(fixture.Reads, Is.Zero);
+            }
+        }
+
+        /// <summary>A deferred mutation denied by a new busy state is never queued and leaves visible retry guidance.</summary>
+        [Test] public void BlockedOrNoLongerEligibleUpdateDoesNotAskOrCreateAJob()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                int confirmations = 0, notifications = 0;
+                fixture.Controller.Confirm = (title, message, yes, no) => { confirmations++; return false; };
+                fixture.Controller.Changed += () => notifications++;
+                string record = JsonUtility.ToJson(PackageOperations.instance.Record);
+                fixture.Controller.ExternalBusyReasonForTests = () => "Unity is importing assets.";
+                fixture.Controller.InstallOrUpdate(fixture.Controller.Entries, true);
+                Assert.That(fixture.Controller.Message, Does.Contain("Update not started").And.Contain("importing"));
+                Assert.That(fixture.Controller.ActionNoticeUtcTicks, Is.GreaterThan(0));
+                fixture.Controller.ExternalBusyReasonForTests = () => null;
+                fixture.Controller.InstallOrUpdate(fixture.Controller.Entries, true);
+                Assert.That(fixture.Controller.Message, Does.Contain("not started").And.Contain("verified actionable source"));
+                Assert.That(confirmations, Is.Zero); Assert.That(notifications, Is.EqualTo(2));
+                Assert.That(JsonUtility.ToJson(PackageOperations.instance.Record), Is.EqualTo(record));
+            }
+        }
+
+        /// <summary>Deferred actions use the current visible card, even when the captured card retained an older verified target.</summary>
+        [Test] public void DeferredUpdateRejectsRetiredVerifiedCard()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                var retired = fixture.Controller.Entries.Single();
+                retired.UpdateState = UPDATE_STATE.AVAILABLE; retired.TargetSource = Url + "#" + New;
+                retired.TargetCommit = New; retired.AvailableVersion = "0.5.2";
+                var current = Entry(); current.UpdateState = UPDATE_STATE.UP_TO_DATE;
+                fixture.Controller.Entries.Clear(); fixture.Controller.Entries.Add(current);
+                int confirmations = 0, dispatches = 0;
+                fixture.Controller.Confirm = (title, message, yes, no) => { confirmations++; return true; };
+                fixture.Controller.BeginForTests = (jobs, confirmed) => { dispatches++; return true; };
+                fixture.Controller.InstallOrUpdate(new[] { retired }, true);
+                Assert.That(confirmations, Is.Zero); Assert.That(dispatches, Is.Zero);
+                Assert.That(fixture.Controller.Message, Does.Contain("not started").And.Contain("verified actionable source"));
+            }
+        }
+
+        /// <summary>The accepted dialog cannot authorize a different target or an obsolete card after a reentrant refresh.</summary>
+        [TestCase("unverified")]
+        [TestCase("different target")]
+        [TestCase("replaced card")]
+        public void ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(string change)
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                var entry = fixture.Controller.Entries.Single();
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.TargetSource = Url + "#" + New;
+                entry.TargetCommit = New; entry.AvailableVersion = "0.5.2";
+                int confirmations = 0, dispatches = 0;
+                fixture.Controller.BeginForTests = (jobs, confirmed) => { dispatches++; return true; };
+                fixture.Controller.Confirm = (title, message, yes, no) =>
+                {
+                    confirmations++;
+                    Assert.That(message, Does.Contain("0.5.1 → 0.5.2"));
+                    if (change == "unverified") { entry.TargetSource = null; entry.UpdateState = UPDATE_STATE.FAILED; }
+                    else if (change == "different target") entry.TargetSource = Url + "#changed";
+                    else { fixture.Controller.Entries.Clear(); fixture.Controller.Entries.Add(Entry()); }
+                    return true;
+                };
+                fixture.Controller.InstallOrUpdate(new[] { entry }, true);
+                Assert.That(confirmations, Is.EqualTo(1)); Assert.That(dispatches, Is.Zero);
+                Assert.That(fixture.Controller.Message, Does.Contain("not started").And.Contain("changed while confirmation was open"));
+            }
+        }
+
+        /// <summary>A refused operation start is explicit even after a valid confirmation, with no automatic retry.</summary>
+        [Test] public void ConfirmedOperationRefusalProducesRetryNotice()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                var entry = fixture.Controller.Entries.Single();
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.TargetSource = Url + "#" + New;
+                entry.TargetCommit = New; entry.AvailableVersion = "0.5.2";
+                int attempts = 0;
+                fixture.Controller.Confirm = (title, message, yes, no) => true;
+                fixture.Controller.BeginForTests = (jobs, confirmed) =>
+                {
+                    attempts++; Assert.That(confirmed, Is.True);
+                    Assert.That(jobs.Single().source, Is.EqualTo(Url + "#" + New));
+                    return false;
+                };
+                fixture.Controller.InstallOrUpdate(new[] { entry }, true);
+                Assert.That(attempts, Is.EqualTo(1));
+                Assert.That(fixture.Controller.Message, Does.Contain("not started").And.Contain("did not accept").And.Contain("again"));
+            }
+        }
+
+        /// <summary>Closing from a preparation notification cancels before any package transport is invoked.</summary>
+        [Test] public async Task DisposeDuringPreparingStageDoesNotStartMetadataTransport()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                fixture.Controller.Changed += () => { if (fixture.Controller.Checking) fixture.Controller.Dispose(); };
+                await fixture.Controller.Check(fixture.Controller.Entries);
+                Assert.That(fixture.Checks, Is.Zero);
+                Assert.That(fixture.Controller.PendingMetadata, Is.False);
+            }
+        }
+
+        /// <summary>A package-triggered recheck must not erase a rejected user action; an explicit retry clears it.</summary>
+        [Test] public async Task AutomaticCheckRetainsRejectedUpdateUntilExplicitCheck()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                fixture.Controller.ExternalBusyReasonForTests = () => "A package operation is in progress.";
+                fixture.Controller.InstallOrUpdate(fixture.Controller.Entries, true);
+                string notice = fixture.Controller.ActionNoticeMessage;
+                long timestamp = fixture.Controller.ActionNoticeUtcTicks;
+                fixture.Controller.ExternalBusyReasonForTests = () => null;
+                await fixture.Controller.CheckAfterPackageChange();
+                Assert.That(fixture.Checks, Is.EqualTo(1));
+                Assert.That(fixture.Controller.CheckResultMessage, Does.Contain("Checked 1 package"));
+                Assert.That(fixture.Controller.ActionNoticeUtcTicks, Is.EqualTo(timestamp));
+                Assert.That(fixture.Controller.ActionNoticeMessage, Is.EqualTo(notice));
+                Assert.That(fixture.Controller.Message, Is.EqualTo(notice));
+                await fixture.Controller.Check(fixture.Controller.Entries);
+                Assert.That(fixture.Controller.ActionNoticeUtcTicks, Is.Zero);
+                Assert.That(fixture.Checks, Is.EqualTo(2));
+            }
+        }
+
+        private sealed class MetadataFixture : IDisposable
+        {
+            private readonly string _path = Path.Combine(Path.GetTempPath(), "GeurtsMetadataWait-" + Guid.NewGuid().ToString("N"));
+            internal readonly BrickManagerController Controller;
+            internal readonly string Json = JsonUtility.ToJson(new BrickCatalogue { schemaVersion = 1, bricks = new[] { Entry().Catalogue } });
+            internal int Reads, Checks;
+            internal BrickEntry CheckedEntry;
+            internal Func<CancellationToken, Task<string>> Read;
+
+            internal MetadataFixture()
+            {
+                Directory.CreateDirectory(_path);
+                string cache = Path.Combine(_path, "catalogue.json"); File.WriteAllText(cache, Json);
+                var catalogue = new CatalogueService(cache, Path.Combine(_path, "absent.json"), (url, token) =>
+                { Reads++; return Read != null ? Read(token) : Task.FromResult(Json); });
+                Controller = new BrickManagerController(catalogue, () => new[] { Package("0.5.1", Old) });
+                Controller.ExternalBusyReasonForTests = () => null;
+                Controller.CheckForTests = (entry, changed, token) =>
+                {
+                    token.ThrowIfCancellationRequested(); Checks++; CheckedEntry = entry;
+                    entry.UpdateState = UPDATE_STATE.UP_TO_DATE; entry.LastChecked = DateTime.UtcNow;
+                    entry.CheckMessage = "Verified by the isolated metadata fixture."; changed();
+                    return Task.CompletedTask;
+                };
+            }
+
+            public void Dispose() { Controller.Dispose(); Directory.Delete(_path, true); }
         }
 
         [Test] public async Task VersionMismatchAtIdenticalCommitFailsInsteadOfClaimingCurrent()

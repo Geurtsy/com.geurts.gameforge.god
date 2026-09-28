@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEditor;
 using UnityEditor.PackageManager;
@@ -11,9 +12,9 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 namespace Geurts.GameForge.God.Editor
 {
     /// <summary>Shared action policy for cards and bulk controls, with user decisions made before any mutation.</summary>
-    public sealed class BrickManagerController
+    public sealed class BrickManagerController : IDisposable
     {
-        public CatalogueService Catalogue { get; } = new CatalogueService();
+        public CatalogueService Catalogue { get; }
         public List<BrickEntry> Entries { get; private set; } = new List<BrickEntry>();
         public bool Checking { get; private set; }
         public string Message { get; private set; }
@@ -21,7 +22,22 @@ namespace Geurts.GameForge.God.Editor
         internal string CheckResultMessage { get; private set; }
         internal bool CheckFailed { get; private set; }
         internal bool CheckUnavailable { get; private set; }
-        public bool Busy => Checking || Catalogue.Busy || PackageOperations.instance.Busy || DocumentationBridge.BlocksPackageOperations || EditorApplication.isCompiling || EditorApplication.isUpdating;
+        public bool Busy => PendingMetadata || Checking || Catalogue.Busy || ExternalBusyReason != null;
+        private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
+        private readonly HashSet<string> _requestedIds = new HashSet<string>();
+        private Task _metadataTask;
+        private bool _disposed, _checkAllRequested, _refreshRequested, _refreshPerformed;
+        internal bool PendingMetadata => _metadataTask != null && !_metadataTask.IsCompleted;
+        internal bool IsDisposed => _disposed;
+        internal string MetadataWaitReason { get; private set; }
+        internal string ActionNoticeHeading { get; private set; }
+        internal string ActionNoticeMessage { get; private set; }
+        internal long ActionNoticeUtcTicks { get; private set; }
+        internal Func<BrickEntry, Action, CancellationToken, Task> CheckForTests;
+        internal Func<string> ExternalBusyReasonForTests;
+        internal Func<CancellationToken, Task> IdleDelayForTests;
+        internal Func<IEnumerable<PackageJob>, bool, bool> BeginForTests;
+        internal TimeSpan MetadataIdleTimeoutForTests = TimeSpan.FromSeconds(30);
         // Keep the visible explanation and the update controls on the same availability policy.
         internal string UpdateDisabledReason(BrickEntry entry) => UpdateBusyReason ?? PackageUpdateDisabledReason(entry);
 
@@ -34,13 +50,27 @@ namespace Geurts.GameForge.God.Editor
         {
             get
             {
-                if (EditorApplication.isPlayingOrWillChangePlaymode) return "Exit Play Mode before updating bricks.";
+                if (_disposed) return "The God window has closed. Open it again before changing packages.";
+                string external = ExternalBusyReason;
+                if (external != null) return external;
+                if (Catalogue.Busy) return "The catalogue is refreshing. Wait for the refresh to finish.";
+                if (Checking) return "Update checks are in progress. Wait for all checks to finish.";
+                if (PendingMetadata) return MetadataWaitReason ?? "Update checks are pending. Wait for the check result.";
+                return null;
+            }
+        }
+
+        // Excludes this controller's pending task so an idle wait cannot block itself.
+        private string ExternalBusyReason
+        {
+            get
+            {
+                if (ExternalBusyReasonForTests != null) return ExternalBusyReasonForTests();
+                if (EditorApplication.isPlayingOrWillChangePlaymode) return "Exit Play Mode before changing or checking bricks.";
                 if (EditorApplication.isCompiling) return "Unity is compiling scripts. Wait for compilation to finish.";
                 if (EditorApplication.isUpdating) return "Unity is importing assets. Wait for the import to finish.";
                 if (PackageOperations.instance.Busy) return "A package operation is in progress. Wait for it to finish; see Activity for details.";
                 if (DocumentationBridge.BlocksPackageOperations) return "Documentation is busy or needs required tools. Wait for its operation to finish and resolve any missing tools.";
-                if (Catalogue.Busy) return "The catalogue is refreshing. Wait for the refresh to finish.";
-                if (Checking) return "Update checks are in progress. Wait for all checks to finish.";
                 return null;
             }
         }
@@ -84,13 +114,21 @@ namespace Geurts.GameForge.God.Editor
         internal Func<PackageInfo[]> InstalledPackagesForTests;
 
         /// <summary>Loads cached data and current registered Unity packages immediately.</summary>
-        public BrickManagerController() { Catalogue.LoadLocal(); Catalogue.Changed += Rebuild; Rebuild(); }
+        public BrickManagerController() : this(new CatalogueService()) { }
+
+        internal BrickManagerController(CatalogueService catalogue, Func<PackageInfo[]> installedPackages = null)
+        {
+            Catalogue = catalogue ?? throw new ArgumentNullException(nameof(catalogue));
+            InstalledPackagesForTests = installedPackages;
+            Catalogue.LoadLocal(); Catalogue.Changed += Rebuild; Rebuild();
+        }
 
         /// <summary>Refreshes installed state without discarding successful update checks for unchanged packages.</summary>
         public void Rebuild()
         {
+            if (_disposed) return;
             var old = Entries.ToDictionary(item => item.Id);
-            Entries = BrickInventory.Merge(Catalogue.Catalogue, PackageInfo.GetAllRegisteredPackages());
+            Entries = BrickInventory.Merge(Catalogue.Catalogue, InstalledPackagesForTests != null ? InstalledPackagesForTests() : PackageInfo.GetAllRegisteredPackages());
             for (int index = 0; index < Entries.Count; index++)
             {
                 var entry = Entries[index];
@@ -105,41 +143,85 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Refreshes catalogue data and checks every card on opening or explicit refresh.</summary>
-        public async Task RefreshAndCheck()
-        {
-            if (Busy) return;
-            await Catalogue.Refresh();
-            await Check(Entries);
-        }
+        public Task RefreshAndCheck() => RequestMetadata(true, true, Array.Empty<string>());
+
+        // Package registration notifications refresh verification without dismissing an earlier rejected user action.
+        internal Task CheckAfterPackageChange() => RequestMetadata(false, true, Array.Empty<string>(), false);
 
         /// <summary>Serializes individual or bulk metadata checks, including God's source.</summary>
-        public async Task Check(IEnumerable<BrickEntry> entries)
+        public Task Check(IEnumerable<BrickEntry> entries)
         {
-            if (Busy) return;
-            Checking = true;
-            CheckFailed = CheckUnavailable = false;
+            if (_disposed) return Task.CompletedTask;
             try
             {
-                var selected = entries.Where(item => !item.IsPlanned).ToArray();
-                foreach (var entry in selected)
-                { entry.UpdateState = UPDATE_STATE.CHECKING; entry.CheckMessage = "Queued for an update check…"; }
-                Message = "Preparing update checks for " + selected.Length + " package(s).";
-                Changed?.Invoke();
-                for (int index = 0; index < selected.Length; index++)
+                return RequestMetadata(false, ReferenceEquals(entries, Entries), entries.Where(item => !item.IsPlanned).Select(item => item.Id).ToArray());
+            }
+            catch (Exception error)
+            {
+                ReportCheckFailure(error);
+                return Task.FromException(error);
+            }
+        }
+
+        private Task RequestMetadata(bool refresh, bool all, IEnumerable<string> ids, bool clearNotice = true)
+        {
+            if (_disposed) return Task.CompletedTask;
+            bool pending = PendingMetadata;
+            if (!pending)
+            {
+                _requestedIds.Clear(); _checkAllRequested = _refreshRequested = _refreshPerformed = false;
+            }
+            if (clearNotice) ClearActionNotice();
+            _checkAllRequested |= all;
+            _refreshRequested |= refresh && !_refreshPerformed;
+            foreach (string id in ids) _requestedIds.Add(id);
+            if (pending) return _metadataTask;
+            // Publish task ownership before callbacks can request another check.
+            var completion = new TaskCompletionSource<bool>();
+            _metadataTask = completion.Task;
+            _ = RunMetadata(completion, _lifetime.Token);
+            return completion.Task;
+        }
+
+        private async Task RunMetadata(TaskCompletionSource<bool> completion, CancellationToken cancellation)
+        {
+            var checkedEntries = new HashSet<BrickEntry>();
+            Exception failure = null;
+            try
+            {
+                while (true)
                 {
-                    var entry = selected[index];
+                    await WaitForMetadataIdle(cancellation);
+                    if (_refreshRequested)
+                    {
+                        _refreshRequested = false; _refreshPerformed = true;
+                        await Catalogue.Refresh(cancellation);
+                        cancellation.ThrowIfCancellationRequested();
+                        // A compilation/import may have begun while the catalogue was downloading.
+                        continue;
+                    }
+                    // Resolve current cards after waiting; catalogue reloads can replace their objects.
+                    var entry = Entries.FirstOrDefault(item => !item.IsPlanned &&
+                        (_checkAllRequested || _requestedIds.Contains(item.Id)) && !checkedEntries.Contains(item));
+                    if (entry == null) break;
+                    Checking = true;
+                    entry.UpdateState = UPDATE_STATE.CHECKING; entry.CheckMessage = "Preparing the update check…";
                     void PublishStage()
                     {
-                        Message = "Package " + (index + 1) + " of " + selected.Length + ": " + entry.Name +
-                            " · installed " + (entry.Installed?.version ?? "not installed") +
-                            (string.IsNullOrEmpty(entry.AvailableVersion) ? "" : " · available " + entry.AvailableVersion) +
-                            "\n" + entry.CheckMessage;
+                        if (_disposed || cancellation.IsCancellationRequested || !Entries.Contains(entry)) return;
+                        Message = entry.Name + " · installed " + (entry.Installed?.version ?? "not installed") +
+                            (string.IsNullOrEmpty(entry.AvailableVersion) ? "" : " · available " + entry.AvailableVersion) + "\n" + entry.CheckMessage;
                         Changed?.Invoke();
                     }
                     PublishStage();
-                    await UpdateChecker.CheckConfigured(entry, PublishStage);
+                    cancellation.ThrowIfCancellationRequested();
+                    await (CheckForTests != null ? CheckForTests(entry, PublishStage, cancellation) : UpdateChecker.CheckConfigured(entry, PublishStage, cancellation));
+                    cancellation.ThrowIfCancellationRequested();
+                    checkedEntries.Add(entry);
                     PublishStage();
+                    Checking = false;
                 }
+                var selected = Entries.Where(checkedEntries.Contains).ToArray();
                 int failed = selected.Count(entry => entry.UpdateState == UPDATE_STATE.FAILED);
                 int unavailable = selected.Count(entry => entry.UpdateState == UPDATE_STATE.UNKNOWN ||
                     entry.UpdateState == UPDATE_STATE.LOCAL_DEVELOPMENT && string.IsNullOrEmpty(entry.AvailableVersion));
@@ -152,30 +234,103 @@ namespace Geurts.GameForge.God.Editor
                     " needing version review. Each card shows its result.";
                 CheckResultMessage = Message;
                 CheckCompletedUtcTicks = DateTime.UtcNow.Ticks;
+                if (ActionNoticeUtcTicks > 0) Message = ActionNoticeMessage;
+            }
+            catch (OperationCanceledException)
+            {
+                ReportActionNotice("Update Check Cancelled", "Update check cancelled because the God window closed. Open God and check again.");
+            }
+            catch (TimeoutException error)
+            {
+                ReportActionNotice("Update Check Not Started", "Update check timed out: " + error.Message + " Select Check for Updates again when ready.");
             }
             catch (Exception error)
             {
-                CheckFailed = true; CheckUnavailable = false;
-                CheckResultMessage = Message = "Update checks could not complete: " + error.Message +
-                    " Previous availability does not verify this attempt. Retry the update check.";
-                CheckCompletedUtcTicks = DateTime.UtcNow.Ticks;
-                throw;
+                ReportCheckFailure(error);
+                failure = error;
             }
-            finally { Checking = false; Changed?.Invoke(); }
+            finally
+            {
+                Checking = false; MetadataWaitReason = null;
+                if (failure != null) completion.TrySetException(failure); else completion.TrySetResult(true);
+                if (!_disposed) Changed?.Invoke();
+            }
+        }
+
+        private async Task WaitForMetadataIdle(CancellationToken cancellation)
+        {
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            while (true)
+            {
+                cancellation.ThrowIfCancellationRequested();
+                string reason = ExternalBusyReason ?? (Catalogue.Busy ? "The catalogue is refreshing. Wait for the refresh to finish." : null);
+                if (reason == null) { MetadataWaitReason = null; return; }
+                if (elapsed.Elapsed >= MetadataIdleTimeoutForTests) throw new TimeoutException(reason);
+                if (MetadataWaitReason != reason)
+                {
+                    MetadataWaitReason = reason;
+                    Message = "Update checks waiting: " + reason + " The check will resume automatically when ready.";
+                    Changed?.Invoke();
+                }
+                await (IdleDelayForTests != null ? IdleDelayForTests(cancellation) : Task.Delay(100, cancellation));
+            }
+        }
+
+        private void ReportCheckFailure(Exception error)
+        {
+            if (_disposed) return;
+            CheckFailed = true; CheckUnavailable = false;
+            CheckResultMessage = Message = "Update checks could not complete: " + error.Message +
+                " Previous availability does not verify this attempt. Retry the update check.";
+            CheckCompletedUtcTicks = DateTime.UtcNow.Ticks;
+            Changed?.Invoke();
+        }
+
+        private void ReportActionNotice(string heading, string message)
+        {
+            ActionNoticeHeading = heading; ActionNoticeMessage = Message = message; ActionNoticeUtcTicks = DateTime.UtcNow.Ticks;
+            if (!_disposed) Changed?.Invoke();
+        }
+
+        private void ClearActionNotice()
+        {
+            if (Message == ActionNoticeMessage) Message = null;
+            ActionNoticeHeading = ActionNoticeMessage = null; ActionNoticeUtcTicks = 0;
+        }
+
+        /// <summary>Cancels this window's metadata work and releases its subscriptions; no package action is queued.</summary>
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            Catalogue.Changed -= Rebuild;
+            Changed = null;
+            _lifetime.Cancel();
+            _lifetime.Dispose();
         }
 
         /// <summary>Builds and confirms an install/update group, including missing mandatory catalogue dependencies.</summary>
         public void InstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating)
         {
-            if (Busy || EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (_disposed) return;
+            string action = updating ? "Update" : "Install";
+            string blocked = UpdateBusyReason;
+            if (blocked != null)
+            { ReportActionNotice(action + " Not Started", action + " not started: " + blocked + " Select " + action + " again when ready."); return; }
             try
             {
-                var chosen = selected.Where(item => updating ? UpdateDisabledReason(item) == null : item.IsInstallable).ToDictionary(item => item.Id);
+                var selectedIds = new HashSet<string>(selected.Select(item => item.Id));
+                var chosen = Entries.Where(item => selectedIds.Contains(item.Id) &&
+                    (updating ? UpdateDisabledReason(item) == null : item.IsInstallable)).ToDictionary(item => item.Id);
                 string[] dependencyWarnings = AddDependencies(chosen);
                 var ordered = BrickInventory.Order(chosen.Values);
-                if (ordered.Count == 0) { Message = "No actionable packages. Check for updates first."; Changed?.Invoke(); return; }
+                if (ordered.Count == 0)
+                { ReportActionNotice(action + " Not Started", action + " not started: no selected package has a verified actionable source. Check for Updates, then select the package action again."); return; }
                 string tools = ToolProblem();
-                if (tools != null) { Message = tools; Changed?.Invoke(); return; }
+                if (tools != null) { ReportActionNotice(action + " Not Started", action + " not started: " + tools); return; }
+                if (ordered.Any(item => string.IsNullOrEmpty(item.TargetSource) || string.IsNullOrEmpty(item.AvailableVersion)))
+                { ReportActionNotice(action + " Not Started", action + " not started: the selected source is no longer verified. Check for Updates, then select the action again."); return; }
+                var targets = ordered.Select(item => new ConfirmedTarget(item)).ToArray();
                 string warnings = string.Join("\n", dependencyWarnings.Concat(ordered.Select(item => Compatibility(item, true, ordered))).Where(text => text.Length > 0));
                 string details = string.Join("\n", ordered.Select(item => item.Name + ": " + (item.Installed?.version ?? "not installed") + " → " + (item.AvailableVersion ?? item.Catalogue.version)));
                 var overwrites = ordered.Where(item => item.IsLocal).ToArray();
@@ -184,9 +339,44 @@ namespace Geurts.GameForge.God.Editor
                     string.Join("\n", overwrites.Select(item => item.Installed.resolvedPath)) + "\n\nUnity will use the published packages. Git repository metadata and files outside these package folders are retained. A published version may be older than your local version.";
                 bool confirmed = Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",
                     details + "\n\n" + warnings + "\nUnity may download dependencies and reload scripts. Existing settings are retained.", overwrites.Length > 0 ? "Overwrite local changes" : warnings.Length > 0 ? "Continue" : updating ? "Update" : "Install", "Cancel");
-                PackageOperations.instance.Begin(ordered.Select(item => new PackageJob { id = item.Id, name = item.Name, source = item.TargetSource ?? item.Catalogue.source, version = item.AvailableVersion ?? item.Catalogue.version, commit = item.TargetCommit, overwritePath = item.IsLocal ? item.Installed.resolvedPath : null, updating = item.Installed != null }), confirmed);
+                if (_disposed) return;
+                // Confirmation may yield control to other Editor work. Never defer a mutation past this gate.
+                blocked = UpdateBusyReason;
+                if (confirmed && blocked != null)
+                { ReportActionNotice(action + " Not Started", action + " not started: " + blocked + " Select " + action + " again when ready."); return; }
+                if (confirmed && targets.Any(target => !target.Matches(Entries.FirstOrDefault(item => item.Id == target.Id))))
+                { ReportActionNotice(action + " Not Started", action + " not started: package availability or the confirmed source changed while confirmation was open. Check for Updates and review the action again."); return; }
+                ClearActionNotice();
+                var jobs = targets.Select(target => target.Job).ToArray();
+                bool started = BeginForTests != null ? BeginForTests(jobs, confirmed) : PackageOperations.instance.Begin(jobs, confirmed);
+                if (confirmed && !started)
+                    ReportActionNotice(action + " Not Started", action + " not started: " + (UpdateBusyReason ?? "Unity did not accept the package operation.") + " Select " + action + " again when ready.");
             }
-            catch (Exception error) { Message = error.Message; Changed?.Invoke(); }
+            catch (Exception error) { ReportActionNotice(action + " Not Started", action + " not started: " + error.Message); }
+        }
+
+        // Snapshot exactly what the dialog describes; never fall back to unchecked catalogue data afterwards.
+        private sealed class ConfirmedTarget
+        {
+            internal readonly string Id;
+            internal readonly PackageJob Job;
+            private readonly BrickEntry _entry;
+            private readonly UPDATE_STATE _state;
+            private readonly string _installedId, _installedVersion, _installedCommit;
+
+            internal ConfirmedTarget(BrickEntry entry)
+            {
+                _entry = entry; Id = entry.Id; _state = entry.UpdateState;
+                _installedId = entry.Installed?.packageId; _installedVersion = entry.Installed?.version; _installedCommit = entry.Installed?.git?.hash;
+                Job = new PackageJob { id = Id, name = entry.Name, source = entry.TargetSource, version = entry.AvailableVersion,
+                    commit = entry.TargetCommit, overwritePath = entry.IsLocal ? entry.Installed.resolvedPath : null, updating = entry.Installed != null };
+            }
+
+            internal bool Matches(BrickEntry current) => ReferenceEquals(current, _entry) && current.UpdateState == _state &&
+                (current.Installed != null ? PackageUpdateDisabledReason(current) == null : current.IsInstallable) &&
+                current.TargetSource == Job.source && current.AvailableVersion == Job.version && current.TargetCommit == Job.commit &&
+                current.Installed?.packageId == _installedId && current.Installed?.version == _installedVersion && current.Installed?.git?.hash == _installedCommit &&
+                (current.IsLocal ? current.Installed.resolvedPath : null) == Job.overwritePath;
         }
 
         private string[] AddDependencies(Dictionary<string, BrickEntry> selected) =>
@@ -253,7 +443,7 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Requires confirmation naming both the package and its settings before removing either.</summary>
         public void Remove(BrickEntry entry)
         {
-            if (Busy || EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (_disposed || Busy || EditorApplication.isPlayingOrWillChangePlaymode) return;
             try
             {
                 PackageOperations.ValidateRemoval(entry.Id);
@@ -267,6 +457,7 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Stops or starts a registered brick without uninstalling it.</summary>
         public void Toggle(BrickEntry entry, bool enabled)
         {
+            if (_disposed) return;
             try { BrickHost.Current.SetEnabled(entry.Id, enabled); Message = entry.Name + (enabled ? " enabled." : " disabled; settings retained."); }
             catch (Exception error) { Message = error.Message; }
             Changed?.Invoke();

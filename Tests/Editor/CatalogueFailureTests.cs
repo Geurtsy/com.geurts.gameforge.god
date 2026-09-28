@@ -102,6 +102,7 @@ namespace Geurts.GameForge.God.Tests
             var entry = new BrickEntry { Catalogue = new CatalogueEntry { id = "com.geurts.gameforge.test", name = "Geurts Game Forge Test", released = true, version = "1.0.0", minimumUnity = "9999.1", sourceKind = "git", source = "https://github.com/Geurtsy/GeurtsGameForge.git#test" } };
             bool asked = false;
             entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.TargetSource = entry.Catalogue.source; entry.AvailableVersion = entry.Catalogue.version;
+            controller.Entries.Add(entry);
             controller.Confirm = (title, message, yes, no) => { asked = true; Assert.That(message, Does.Contain("below the declared minimum")); Assert.That(yes, Is.EqualTo("Continue")); Assert.That(no, Is.EqualTo("Cancel")); return false; };
             controller.InstallOrUpdate(new[] { entry }, false);
             Assert.That(asked, Is.True); Assert.That(PackageOperations.instance.Record.state, Is.EqualTo(OPERATION_STATE.CANCELLED)); Assert.That(PackageOperations.instance.Busy, Is.False);

@@ -53,7 +53,8 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(text, Does.Contain(path)); Assert.That(text, Does.Contain("0.5.2 → 0.5.1"));
                 Assert.That(yes, Is.EqualTo("Overwrite local changes")); Assert.That(no, Is.EqualTo("Cancel")); return false;
             };
-            controller.InstallOrUpdate(new[] { Local(path) }, true);
+            var entry = Local(path); controller.Entries.Clear(); controller.Entries.Add(entry);
+            controller.InstallOrUpdate(new[] { entry }, true);
             Assert.That(asked, Is.True, controller.Message);
             Assert.That(File.ReadAllText(Path.Combine(path, "edit.txt")), Is.EqualTo("local change"));
             Assert.That(PackageOperations.instance.Busy, Is.False);
