@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 — unreleased
+
+- Add optional object-pooling contracts, exact-use leases, scene preparation declarations and local external-lifetime interfaces; no required peer brick.
+- Expose the existing scoped BrickRegistry.Subscribe operation publicly for capability lifecycle listeners.
+- Validate through the isolated Object Pooling and Scene Loading fixture; publication and catalogue updates remain separate.
+
 ## 0.15.0
 
 - Add an off-by-default, project-saved auto-update-on-open checkbox covering installed packages and managed documentation content. Enabling explains the exact documentation overwrite scope once.

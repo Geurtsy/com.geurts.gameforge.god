@@ -135,7 +135,10 @@ namespace Geurts.GameForge.God
         /// <summary>Resolves an optional running provider without a package reference.</summary>
         public bool TryGet<T>(out T value) where T : class
         { value = _capabilities.TryGetValue(typeof(T), out var entry) ? entry.value as T : null; return value != null; }
-        internal Action Subscribe<T>(Action<T> listener)
+        /// <summary>Observes shared events until the returned unsubscribe action is invoked. Scene components must release it on disable.</summary>
+        /// <param name="listener">Main-thread event consumer.</param>
+        /// <returns>An idempotent unsubscribe action owned by the caller.</returns>
+        public Action Subscribe<T>(Action<T> listener)
         {
             if (!_listeners.TryGetValue(typeof(T), out var list)) _listeners.Add(typeof(T), list = new List<Delegate>());
             list.Add(listener);

@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.15.0 · **Unity:** 6000.3 LTS
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.16.0 (unreleased) · **Unity:** 6000.3 LTS
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
@@ -37,3 +37,7 @@ Read the consuming project's `GeurtsGameForgeDocumentation/AI_READ_FIRST.md` and
 The package history was extracted from `Geurtsy/GeurtsGameForge` at commit `3d0a2d2fa38c8de74b436144ec711c3002f85081`. The extraction retained all 19 package-history commits and the original package tree before the 0.6.4 release edits.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## Optional object pooling contracts
+
+Version 0.16.0 adds IForgeObjectPooling, immutable leases, structured results, scene preparation declarations and a local external-lifetime boundary. God provides no pool implementation or required pooling dependency. BrickRegistry.Subscribe exposes a scoped unsubscribe action for provider lifecycle listeners. See Documentation~/ObjectPoolingContracts.md. This local source version is unpublished.
