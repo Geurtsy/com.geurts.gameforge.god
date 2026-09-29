@@ -202,10 +202,14 @@ namespace Geurts.GameForge.God.Editor
                 Path.Combine(ProjectRoot, BuildForgeGameDesign.ManifestPath) };
             // Observe the bounded selected path parent-first: visibility and link changes can invalidate
             // the source without changing its own metadata. Retain it while missing or unreadable.
-            if (!string.IsNullOrEmpty(PrimaryGameDesignPath))
+            var designPaths = new List<string>();
+            if (!string.IsNullOrEmpty(PrimaryGameDesignPath)) designPaths.Add(PrimaryGameDesignPath);
+            try { designPaths.AddRange(BuildForgeGameDesign.GetDocumentPaths(ProjectRoot)); }
+            catch { /* The document panel reports malformed routing; never scan as a fallback. */ }
+            foreach (string designPath in designPaths.Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 string selected = ProjectRoot;
-                foreach (string segment in PrimaryGameDesignPath.Split('/'))
+                foreach (string segment in designPath.Split('/'))
                 {
                     selected = Path.Combine(selected, segment);
                     paths.Add(selected);

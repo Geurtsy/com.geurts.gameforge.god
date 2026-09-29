@@ -1,11 +1,23 @@
 # Changelog
 
-## 0.16.0 - Unpublished development
+## 0.18.0 - Unpublished development
 
 - Add neutral immutable Settings values, descriptors, provider registration, service facets and consent requests.
 - Add optional preset, recovery, external merge and input capture contracts without a Settings or UI implementation dependency.
 - Add an owned optional provider connection using existing capability lifecycle events in either startup order.
 - Add neutral definition references, coherent group operations, explicit activation boundaries and scoped preset recovery contracts.
+
+## 0.17.0
+
+- Reimport changed Markdown documents after a one-time warning listing the exact files to overwrite; Cancel is the default.
+- Preserve the entire batch on cancellation, retain queued selections, and reject file changes made while the warning is open.
+- Reuse identical content without a warning; keep ambiguous selections and unsafe paths blocked.
+
+## 0.16.0
+
+- Import multiple Markdown game design documents through a reviewable queue, including drag-and-drop batches.
+- Keep one explicit primary while retaining and listing supporting imports; open documents or select another primary without reimporting.
+- Preflight the complete batch, preserve source bytes and manifest notes, and report missing documents and conflicts without overwriting content.
 
 ## 0.15.0
 

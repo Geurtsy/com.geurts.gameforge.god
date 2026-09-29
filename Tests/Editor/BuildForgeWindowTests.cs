@@ -44,7 +44,11 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(import, Is.Not.Null);
                 Assert.That(window.rootVisualElement.Q<VisualElement>("setup-step-4").Contains(import), Is.True,
                     "The Game Design import belongs inside its numbered setup card.");
-                Assert.That(import.text, Does.Contain("primary Game Design Document"));
+                Assert.That(import.text, Does.Contain("Add Markdown file"));
+                var batch = window.rootVisualElement.Q<Button>("import-game-design-batch");
+                Assert.That(batch, Is.Not.Null);
+                Assert.That(batch.enabledSelf, Is.False, "An empty queue must not start an import.");
+                Assert.That(window.rootVisualElement.Q<VisualElement>("game-design-documents"), Is.Not.Null);
                 Assert.That(import.tooltip, Does.Contain(import.enabledSelf ? ".md" : "Wait"));
                 Assert.That(window.rootVisualElement.Q<Button>("open-game-design"), Is.Not.Null);
                 Assert.That(window.rootVisualElement.Q<Label>("step-detail-4").text, Is.Not.Empty);
