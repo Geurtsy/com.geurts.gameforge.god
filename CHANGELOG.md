@@ -5,6 +5,7 @@
 - Add neutral immutable Settings values, descriptors, provider registration, service facets and consent requests.
 - Add optional preset, recovery, external merge and input capture contracts without a Settings or UI implementation dependency.
 - Add an owned optional provider connection using existing capability lifecycle events in either startup order.
+- Add neutral definition references, coherent group operations, explicit activation boundaries and scoped preset recovery contracts.
 
 ## 0.15.0
 
