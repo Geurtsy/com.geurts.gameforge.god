@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 - Unpublished development
+
+- Add neutral immutable Settings values, descriptors, provider registration, service facets and consent requests.
+- Add optional preset, recovery, external merge and input capture contracts without a Settings or UI implementation dependency.
+- Add an owned optional provider connection using existing capability lifecycle events in either startup order.
+
 ## 0.15.0
 
 - Add an off-by-default, project-saved auto-update-on-open checkbox covering installed packages and managed documentation content. Enabling explains the exact documentation overwrite scope once.
