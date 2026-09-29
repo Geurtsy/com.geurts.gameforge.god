@@ -26,19 +26,20 @@ namespace Geurts.GameForge.God.Editor
         // Retain the explicit single-primary operation for existing callers.
         internal static string Import(string root, string sourcePath) => ImportBatch(root, new[] { sourcePath }, sourcePath, false)[0];
 
-        /// <summary>Imports an explicitly selected batch, preserving the primary unless a selected source is supplied.</summary>
-        internal static string[] ImportDocuments(string root, string[] sources, string primarySource = null) =>
-            ImportBatch(root, sources, primarySource, true);
+        /// <summary>Imports an explicitly selected batch, preserving the primary unless a selected source is supplied. Returns null when replacement is cancelled.</summary>
+        internal static string[] ImportDocuments(string root, string[] sources, string primarySource = null, Func<string[], bool> confirmOverwrite = null) =>
+            ImportBatch(root, sources, primarySource, true, confirmOverwrite);
 
         private sealed class PendingDocument
         {
             internal string Source;
             internal string Relative;
             internal byte[] Bytes;
-            internal bool Exists;
+            internal byte[] Expected;
+            internal bool NeedsWrite => Expected == null || !Expected.SequenceEqual(Bytes);
         }
 
-        private static string[] ImportBatch(string root, string[] sources, string primarySource, bool registerImports)
+        private static string[] ImportBatch(string root, string[] sources, string primarySource, bool registerImports, Func<string[], bool> confirmOverwrite = null)
         {
             root = ValidateRoot(root);
             if (sources == null || sources.Length == 0) throw new InvalidOperationException("Select at least one Markdown document.");
@@ -53,12 +54,12 @@ namespace Geurts.GameForge.God.Editor
                 byte[] bytes = File.ReadAllBytes(source);
                 ReadText(bytes, "The selected Game Design Document");
                 if (Directory.Exists(destination)) throw new InvalidOperationException("A folder blocks the imported document: " + relative);
-                bool exists = File.Exists(destination);
-                if (exists && !File.ReadAllBytes(destination).SequenceEqual(bytes))
-                    throw new InvalidOperationException("A different document already exists at " + relative + ". Rename the selected file before importing it; existing documents are never overwritten.");
+                byte[] expected = File.Exists(destination) ? File.ReadAllBytes(destination) : null;
+                if (expected != null && !expected.SequenceEqual(bytes) && (File.GetAttributes(destination) & FileAttributes.ReadOnly) != 0)
+                    throw new InvalidOperationException("The existing document is read-only. Make it writable before importing: " + relative);
                 if (pending.Any(item => string.Equals(item.Relative, relative, StringComparison.OrdinalIgnoreCase) && !item.Bytes.SequenceEqual(bytes)))
                     throw new InvalidOperationException("Selected documents have the same destination: " + relative + ". Rename one before importing.");
-                pending.Add(new PendingDocument { Source = source, Relative = relative, Bytes = bytes, Exists = exists });
+                pending.Add(new PendingDocument { Source = source, Relative = relative, Bytes = bytes, Expected = expected });
             }
             string manifestPath = ForgeProjectLayout.SafePath(root, ManifestPath);
             if (Directory.Exists(manifestPath)) throw new InvalidOperationException("A folder blocks " + ManifestPath + ".");
@@ -108,9 +109,32 @@ namespace Geurts.GameForge.God.Editor
             if (changeManifest && expectedManifest != null && (File.GetAttributes(manifestPath) & FileAttributes.ReadOnly) != 0)
                 throw new InvalidOperationException("The Game Design manifest is read-only. Make it writable before importing: " + ManifestPath);
 
-            var copied = new List<string>();
+            string[] overwritePaths = pending.Where(item => item.Expected != null && item.NeedsWrite).Select(item => item.Relative)
+                .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(path => path, StringComparer.Ordinal).ToArray();
+            if (overwritePaths.Length > 0)
+            {
+                if (confirmOverwrite == null)
+                    throw new InvalidOperationException("Existing documents differ: " + string.Join(", ", overwritePaths) + ". Rename the selected files or explicitly confirm replacement in Build Forge.");
+                // The complete batch and manifest are valid before asking. Cancellation performs no writes.
+                if (!confirmOverwrite(overwritePaths)) return null;
+            }
+
+            var changed = new List<string>();
             try
             {
+                // The warning yields control to the user: reject all drift before beginning this batch.
+                foreach (var item in pending)
+                {
+                    ValidateSourcePath(item.Source);
+                    if (!File.ReadAllBytes(item.Source).SequenceEqual(item.Bytes)) throw new InvalidOperationException("A selected document changed during import. Try importing it again.");
+                    ValidateDocumentPath(root, item.Relative);
+                    RequireExpectedFile(root, item.Relative, item.Expected);
+                    if (item.Expected != null && item.NeedsWrite && (File.GetAttributes(ForgeProjectLayout.SafePath(root, item.Relative)) & FileAttributes.ReadOnly) != 0)
+                        throw new InvalidOperationException("The existing document became read-only: " + item.Relative);
+                }
+                RequireExpectedFile(root, ManifestPath, expectedManifest);
+                if (changeManifest && expectedManifest != null && (File.GetAttributes(ForgeProjectLayout.SafePath(root, ManifestPath)) & FileAttributes.ReadOnly) != 0)
+                    throw new InvalidOperationException("The Game Design manifest became read-only. Make it writable before importing.");
                 EnsureDirectory(root, "Docs");
                 EnsureDirectory(root, DesignFolder);
                 foreach (var item in pending.GroupBy(item => item.Relative, StringComparer.OrdinalIgnoreCase).Select(group => group.First()))
@@ -118,7 +142,11 @@ namespace Geurts.GameForge.God.Editor
                     ValidateSourcePath(item.Source);
                     if (!File.ReadAllBytes(item.Source).SequenceEqual(item.Bytes)) throw new InvalidOperationException("A selected document changed during import. Try importing it again.");
                     ValidateDocumentPath(root, item.Relative);
-                    if (!item.Exists) { AtomicWrite(root, item.Relative, item.Bytes, null); copied.Add(item.Relative); }
+                    if (item.NeedsWrite)
+                    {
+                        AtomicWrite(root, item.Relative, item.Bytes, item.Expected);
+                        changed.Add(item.Relative + (item.Expected == null ? " (copied)" : " (overwritten)"));
+                    }
                 }
                 foreach (var item in pending)
                     if (!File.ReadAllBytes(ValidateDocumentPath(root, item.Relative)).SequenceEqual(item.Bytes))
@@ -130,9 +158,17 @@ namespace Geurts.GameForge.God.Editor
             }
             catch (Exception exception)
             {
-                throw new InvalidOperationException("Game Design import failed. " + (copied.Count > 0
-                    ? "Copied documents remain, but registration did not complete: " + string.Join(", ", copied) + ". " : "Any newly created folders remain. ") + exception.Message, exception);
+                throw new InvalidOperationException("Game Design import failed. " + (changed.Count > 0
+                    ? "These changes remain without rollback; registration did not complete: " + string.Join(", ", changed) + ". " : "No documents were changed. Any newly created folders remain. ") + exception.Message, exception);
             }
+        }
+
+        private static void RequireExpectedFile(string root, string relative, byte[] expected)
+        {
+            CheckAbsolutePath(root);
+            string path = ForgeProjectLayout.SafePath(root, relative);
+            bool matches = !Directory.Exists(path) && (expected == null ? !File.Exists(path) : File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(expected));
+            if (!matches) throw new InvalidOperationException("The file changed while import was being confirmed: " + relative + ". Its current content was preserved. Review the files and try again.");
         }
 
         /// <summary>Reads only registered paths, including legacy primary-only manifests. Does not enumerate design files.</summary>
@@ -465,7 +501,7 @@ namespace Geurts.GameForge.God.Editor
                             read += count;
                         }
                         if (read != actual.Length || !actual.SequenceEqual(expected))
-                            throw new InvalidOperationException("The Game Design manifest changed during import. Its current content was preserved; try again.");
+                            throw new InvalidOperationException("The file changed during import: " + relative + ". Its current content was preserved; try again.");
                         ForgeProjectLayout.SafePath(root, relative);
                         File.Replace(temporary, destination, null);
                     }

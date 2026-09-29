@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0
+
+- Reimport changed Markdown documents after a one-time warning listing the exact files to overwrite; Cancel is the default.
+- Preserve the entire batch on cancellation, retain queued selections, and reject file changes made while the warning is open.
+- Reuse identical content without a warning; keep ambiguous selections and unsafe paths blocked.
+
 ## 0.16.0
 
 - Import multiple Markdown game design documents through a reviewable queue, including drag-and-drop batches.

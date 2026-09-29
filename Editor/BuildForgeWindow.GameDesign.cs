@@ -22,7 +22,7 @@ namespace Geurts.GameForge.God.Editor
 
         private void CreateGameDesignControls(VisualElement card)
         {
-            card.Add(Wrapped("Add files one at a time, or drag several Markdown files here. Review the queue, then import them together. Existing documents are never overwritten."));
+            card.Add(Wrapped("Add files one at a time, or drag several Markdown files here. Review the queue, then import them together. Replacing changed documents requires your confirmation."));
             _designControls = new VisualElement();
             _designQueue = new VisualElement { name = "game-design-queue" };
             _designControls.Add(_designQueue);
@@ -133,7 +133,8 @@ namespace Geurts.GameForge.God.Editor
             RunGameDesignAction(() =>
             {
                 BuildForgeGameDesign.TryGetPrimary(ProjectRoot, out string primary, out _);
-                string[] imported = BuildForgeGameDesign.ImportDocuments(ProjectRoot, _pendingDesignFiles.ToArray(), primary == null ? _pendingPrimary : null);
+                string[] imported = BuildForgeGameDesign.ImportDocuments(ProjectRoot, _pendingDesignFiles.ToArray(), primary == null ? _pendingPrimary : null, paths => GameDesignOverwriteConfirmation.Confirm(ProjectRoot, paths));
+                if (imported == null) return "Import cancelled. No documents were changed. Selected files remain in the queue.";
                 _pendingDesignFiles.Clear();
                 BuildForgeGameDesign.TryGetPrimary(ProjectRoot, out primary, out _);
                 return "Imported documents: " + imported.Length + ". Primary: " + primary + ".";

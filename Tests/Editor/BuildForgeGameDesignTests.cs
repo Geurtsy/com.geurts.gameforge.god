@@ -41,6 +41,129 @@ namespace Geurts.GameForge.God.Tests
             if (Directory.Exists(_fixture)) Directory.Delete(_fixture, true);
         }
 
+        /// <summary>Cancellation preserves the entire batch, including new files and manifest routing.</summary>
+        [Test]
+        public void CancellingOverwriteLeavesEntireBatchUnchanged()
+        {
+            string relative = BuildForgeGameDesign.ImportDocuments(_root, new[] { _source }, _source)[0];
+            byte[] original = File.ReadAllBytes(ProjectPath(relative));
+            byte[] manifest = File.ReadAllBytes(ProjectPath(BuildForgeGameDesign.ManifestPath));
+            File.WriteAllText(_source, "# New version");
+            string extra = Path.Combine(_fixture, "Extra.md");
+            File.WriteAllText(extra, "# Extra");
+            int prompts = 0;
+            Assert.That(BuildForgeGameDesign.ImportDocuments(_root, new[] { extra, _source }, null, paths =>
+            {
+                prompts++;
+                Assert.That(paths, Is.EqualTo(new[] { relative }));
+                return false;
+            }), Is.Null);
+            Assert.That(prompts, Is.EqualTo(1));
+            Assert.That(File.ReadAllBytes(ProjectPath(relative)), Is.EqualTo(original));
+            Assert.That(File.ReadAllBytes(ProjectPath(BuildForgeGameDesign.ManifestPath)), Is.EqualTo(manifest));
+            Assert.That(File.Exists(ProjectPath("Docs/GameDesign/Extra.md")), Is.False);
+            Assert.That(Directory.GetFiles(_root, ".geurts-gdd-import-*"), Is.Empty);
+        }
+
+        /// <summary>One approval replaces only differing destinations and retains the primary, source bytes and manifest notes.</summary>
+        [Test]
+        public void ConfirmedOverwriteReplacesExactBytesAndSkipsIdenticalFiles()
+        {
+            string relative = BuildForgeGameDesign.ImportDocuments(_root, new[] { _source }, _source)[0];
+            byte[] manifest = File.ReadAllBytes(ProjectPath(BuildForgeGameDesign.ManifestPath));
+            byte[] updated = Encode(new UnicodeEncoding(false, true), "# Updated design 世界\r\n");
+            File.WriteAllBytes(_source, updated);
+            int prompts = 0;
+            BuildForgeGameDesign.ImportDocuments(_root, new[] { _source, _source }, null, paths => { prompts++; Assert.That(paths, Is.EqualTo(new[] { relative })); return true; });
+            Assert.That(prompts, Is.EqualTo(1));
+            Assert.That(File.ReadAllBytes(ProjectPath(relative)), Is.EqualTo(updated));
+            Assert.That(File.ReadAllBytes(_source), Is.EqualTo(updated));
+            Assert.That(File.ReadAllBytes(ProjectPath(BuildForgeGameDesign.ManifestPath)), Is.EqualTo(manifest));
+            BuildForgeGameDesign.ImportDocuments(_root, new[] { _source }, null, paths => { Assert.Fail("Identical bytes must not prompt."); return false; });
+            Assert.That(BuildForgeGameDesign.TryGetPrimary(_root, out string primary, out _), Is.True);
+            Assert.That(primary, Is.EqualTo(relative));
+        }
+
+        /// <summary>Approval never authorizes overwriting an edit that arrived while the dialog was open.</summary>
+        [TestCase("source")]
+        [TestCase("destination")]
+        [TestCase("manifest")]
+        [TestCase("new-destination")]
+        public void ChangesDuringWarningAbortBeforeAnyBatchWrite(string changed)
+        {
+            string relative = BuildForgeGameDesign.ImportDocuments(_root, new[] { _source }, _source)[0];
+            byte[] original = File.ReadAllBytes(ProjectPath(relative));
+            File.WriteAllText(_source, "# Selected update");
+            string extra = Path.Combine(_fixture, "Extra.md");
+            File.WriteAllText(extra, "# Extra");
+            string changedPath = changed == "source" ? _source : changed == "destination" ? ProjectPath(relative) :
+                changed == "manifest" ? ProjectPath(BuildForgeGameDesign.ManifestPath) : ProjectPath("Docs/GameDesign/Extra.md");
+            Assert.Throws<InvalidOperationException>(() => BuildForgeGameDesign.ImportDocuments(_root, new[] { extra, _source }, null, paths =>
+            {
+                File.WriteAllText(changedPath, "# Concurrent edit");
+                return true;
+            }));
+            Assert.That(File.ReadAllText(changedPath), Is.EqualTo("# Concurrent edit"));
+            if (changed != "destination") Assert.That(File.ReadAllBytes(ProjectPath(relative)), Is.EqualTo(original));
+            if (changed != "new-destination") Assert.That(File.Exists(ProjectPath("Docs/GameDesign/Extra.md")), Is.False);
+        }
+
+        /// <summary>Read-only changes during the warning abort before any document is replaced or added.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReadOnlyChangeDuringWarningPreventsBatchWrites(bool manifest)
+        {
+            string relative = BuildForgeGameDesign.ImportDocuments(_root, new[] { _source }, _source)[0];
+            byte[] original = File.ReadAllBytes(ProjectPath(relative));
+            File.WriteAllText(_source, "# Update");
+            string extra = Path.Combine(_fixture, "Extra.md");
+            File.WriteAllText(extra, "# New document requiring manifest update");
+            string changedPath = ProjectPath(manifest ? BuildForgeGameDesign.ManifestPath : relative);
+            try
+            {
+                Assert.Throws<InvalidOperationException>(() => BuildForgeGameDesign.ImportDocuments(_root, new[] { _source, extra }, null, paths =>
+                { File.SetAttributes(changedPath, FileAttributes.ReadOnly); return true; }));
+                Assert.That(File.ReadAllBytes(ProjectPath(relative)), Is.EqualTo(original));
+                Assert.That(File.Exists(ProjectPath("Docs/GameDesign/Extra.md")), Is.False);
+            }
+            finally { File.SetAttributes(changedPath, FileAttributes.Normal); }
+        }
+
+        /// <summary>Invalid selected content and ambiguous filenames fail before offering destructive confirmation.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void InvalidBatchNeverAsksForOverwrite(bool collision)
+        {
+            BuildForgeGameDesign.ImportDocuments(_root, new[] { _source }, _source);
+            File.WriteAllText(_source, "# Update");
+            string other = Path.Combine(_fixture, "Other", collision ? Path.GetFileName(_source) : "Invalid.md");
+            Directory.CreateDirectory(Path.GetDirectoryName(other));
+            File.WriteAllBytes(other, collision ? Encoding.UTF8.GetBytes("# Different selection") : new byte[] { 0, 255 });
+            Assert.Throws<InvalidOperationException>(() => BuildForgeGameDesign.ImportDocuments(_root, new[] { _source, other }, null, paths =>
+            { Assert.Fail("An invalid batch cannot reach confirmation."); return true; }));
+        }
+
+        /// <summary>A late write failure reports the exact earlier overwrites retained without falsely promising rollback.</summary>
+        [Test]
+        public void PartialOverwriteReportsFilesAlreadyChanged()
+        {
+            string other = Path.Combine(_fixture, "Supporting.md");
+            File.WriteAllText(other, "# Original supporting");
+            string[] paths = BuildForgeGameDesign.ImportDocuments(_root, new[] { _source, other }, _source);
+            byte[] manifest = File.ReadAllBytes(ProjectPath(BuildForgeGameDesign.ManifestPath));
+            File.WriteAllText(_source, "# Updated primary");
+            File.WriteAllText(other, "# Updated supporting");
+            using (var locked = new FileStream(ProjectPath(paths[1]), FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                var error = Assert.Throws<InvalidOperationException>(() => BuildForgeGameDesign.ImportDocuments(_root, new[] { _source, other }, null, targets => true));
+                Assert.That(error.Message, Does.Contain(paths[0] + " (overwritten)"));
+                Assert.That(error.Message, Does.Contain("without rollback"));
+                Assert.That(File.ReadAllText(ProjectPath(paths[0])), Is.EqualTo("# Updated primary"));
+                Assert.That(File.ReadAllText(ProjectPath(paths[1])), Is.EqualTo("# Original supporting"));
+                Assert.That(File.ReadAllBytes(ProjectPath(BuildForgeGameDesign.ManifestPath)), Is.EqualTo(manifest));
+            }
+        }
+
         /// <summary>Registers a batch and retains all earlier selections across additions, explicit primary changes and reload-style reads.</summary>
         [Test]
         public void MultipleImportsKeepPrimaryAndRemainDiscoverable()
