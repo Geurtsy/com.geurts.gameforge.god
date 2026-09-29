@@ -448,6 +448,91 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        [Test] public async Task AutomaticUpdatesUseVerifiedJobsWithoutOpeningManualDialog()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                await fixture.Controller.Check(fixture.Controller.Entries);
+                var entry = fixture.Controller.Entries.Single();
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2";
+                entry.TargetSource = Url + "#" + New; entry.TargetCommit = New;
+                fixture.Controller.Confirm = (a, b, c, d) => throw new Exception("Automatic opt-in must not open the manual dialog.");
+                PackageJob[] jobs = null;
+                fixture.Controller.BeginForTests = (selected, confirmed) => { Assert.That(confirmed, Is.True); jobs = selected.ToArray(); return true; };
+                Assert.That(fixture.Controller.UpdateAutomatically(() => true), Is.True);
+                Assert.That(jobs.Length, Is.EqualTo(1));
+                Assert.That(jobs[0].commit, Is.EqualTo(New));
+                Assert.That(jobs[0].updating, Is.True);
+                Assert.That(jobs[0].overwritePath, Is.Null);
+            }
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public async Task RevokedAutomaticConsentNeverQueuesWork(bool revokeDuringPlanning)
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                await fixture.Controller.Check(fixture.Controller.Entries);
+                var entry = fixture.Controller.Entries.Single();
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2"; entry.TargetSource = Url + "#" + New;
+                int calls = 0, starts = 0;
+                fixture.Controller.BeginForTests = (jobs, confirmed) => { starts++; return true; };
+                Assert.That(fixture.Controller.UpdateAutomatically(() => revokeDuringPlanning && ++calls == 1), Is.False);
+                Assert.That(starts, Is.Zero);
+            }
+        }
+
+        [TestCase(UPDATE_STATE.VERSION_WARNING)] [TestCase(UPDATE_STATE.UNKNOWN)] [TestCase(UPDATE_STATE.FAILED)]
+        public async Task AutomaticUpdatesNeverAcceptUnverifiedOrWarningSources(UPDATE_STATE state)
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                await fixture.Controller.Check(fixture.Controller.Entries);
+                var entry = fixture.Controller.Entries.Single();
+                entry.UpdateState = state; entry.AvailableVersion = "0.5.2"; entry.TargetSource = Url + "#" + New;
+                fixture.Controller.BeginForTests = (jobs, confirmed) => throw new Exception("No request is allowed.");
+                fixture.Controller.Confirm = (a,b,c,d) => throw new Exception("No automatic warning confirmation is allowed.");
+                Assert.That(fixture.Controller.UpdateAutomatically(() => true), Is.False);
+            }
+        }
+
+        [Test] public async Task AutomaticUpdatesPreserveLocalSourcesAndLeaveUninstalledBricksAlone()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                await fixture.Controller.Check(fixture.Controller.Entries);
+                var entry = fixture.Controller.Entries.Single();
+                entry.Installed = Package("0.5.1", Old, "file:test", PackageSource.Local);
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2"; entry.TargetSource = Url + "#" + New;
+                fixture.Controller.BeginForTests = (jobs, confirmed) => throw new Exception("Local sources must be preserved.");
+                Assert.That(fixture.Controller.UpdateAutomatically(() => true), Is.False);
+                entry.Installed = null;
+                Assert.That(fixture.Controller.UpdateAutomatically(() => true), Is.False);
+            }
+        }
+
+        [Test] public void AutomaticPreferenceDefaultsOffAndPreservesDependencySettings()
+        {
+            string path = Path.Combine(Path.GetTempPath(), "GeurtsAutoSettings-" + Guid.NewGuid().ToString("N"));
+            var store = new BrickSettingsStore(path);
+            var list = new DependencyList(store);
+            try
+            {
+                Assert.That(list.AutoUpdateOnOpen, Is.False);
+                Assert.That(Directory.Exists(path), Is.False);
+                list.Add(AssetDependency.Create("Example", "123456", "Example.Assembly"));
+                list.AutoUpdateOnOpen = true;
+                list.Add(AssetDependency.Create("Second", "123457", "Second.Assembly"));
+                var reopened = new DependencyList(new BrickSettingsStore(path));
+                Assert.That(reopened.AutoUpdateOnOpen, Is.True);
+                Assert.That(reopened.Read().Length, Is.EqualTo(4));
+                reopened.AutoUpdateOnOpen = false;
+                Assert.That(new DependencyList(store).AutoUpdateOnOpen, Is.False);
+                Assert.That(reopened.Read().Length, Is.EqualTo(4));
+            }
+            finally { if (Directory.Exists(path)) Directory.Delete(path, true); }
+        }
+
         private sealed class MetadataFixture : IDisposable
         {
             private readonly string _path = Path.Combine(Path.GetTempPath(), "GeurtsMetadataWait-" + Guid.NewGuid().ToString("N"));

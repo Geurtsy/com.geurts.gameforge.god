@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0
+
+- Add an off-by-default, project-saved auto-update-on-open checkbox covering installed packages and managed documentation content. Enabling explains the exact documentation overwrite scope once.
+- Refresh and verify sources, preserve local development packages and compatibility review, and resume the existing package queue across reloads without starting a second automatic run. Turning off stops future work; active Unity requests finish normally.
+- Use Documentation 0.10.0's optional consent-aware integration; manual package/content updates keep their existing confirmations.
+
 ## 0.14.2 — 2026-09-29
 
 - Keep catalogue refresh and package verification together when Unity becomes busy between phases; repeated checks share one pending request and closing the window cancels it.

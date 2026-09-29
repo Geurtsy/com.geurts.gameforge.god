@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God **0.14.2** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or an immutable commit source from the authoritative catalogue for a fixed release; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
+God **0.15.0** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or an immutable commit source from the authoritative catalogue for a fixed release; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 ## Install and maintain documentation
 
@@ -147,3 +147,11 @@ God's `IBrick`, `[Brick]`, `BrickContext` and per-brick settings store are the i
 For a scene outside the Build Forge boot flow, open **Build Forge → Other setup tools → Add developer console to active scene** to instantiate the installed Quantum Console prefab and input bridge. It checks the selected scene for duplicates and imports missing TMP resources in a fresh project. The separate console, .gitignore and Codex-guide menu entries have moved into Build Forge. Without God, the Documentation companion retains its two installers in its own dashboard. No third-party prefab is shipped in God. Quantum Console remains available in players and God preserves input focus while it is open. God falls back to Unity logging when the optional Diagnostics package is absent.
 
 Build Forge's prior setup/player evidence remains in [the integration repository](https://github.com/Geurtsy/GeurtsGameForge/tree/main/Evidence). God 0.5.0 adds shared ForgeLog, diagnostics/session/network contracts, on-demand health checks and scoped ownership. Optional Diagnostics 0.3.0 supplies the full console and Odin view; God alone retains Unity/QC logs and only its verified read-only inventory command. Package metadata is a compatibility declaration, not proof that every Unity patch or target has been tested.
+
+### Automatic updates on opening God
+
+Enable **Auto-update everything when God opens** to save this project preference (off by default). Confirm the one-time explanation of package updates and the four documentation targets: `GeurtsGameForgeDocumentation/`, `.github/copilot-instructions.md`, `.github/instructions/geurts-unity.instructions.md`, and `.github/instructions/geurts-game-design.instructions.md`. Local edits there are lost, without backup or rollback. Other paths, including `Docs/GameDesign/`, remain outside this operation.
+
+On the next opening, God refreshes the catalogue, checks installed bricks, queues verified package updates (including God), then uses the installed Documentation **0.10.0 or later** companion to check and update content. Uninstalled optional bricks are not added. Mandatory package dependencies still follow Unity's dependency plan. Local development sources and compatibility warnings require manual review. Failed checks do not trigger automatic package mutations. Missing/older companion APIs show an actionable message.
+
+The package queue survives script reloads; the same opening does not start another automatic run. Closing and reopening God, or restoring it after restarting Unity, begins a fresh run. Turning the setting off prevents future work and any documentation replacement that has not started; an active Unity package request must finish. Manual Refresh and Check for Updates remain checks only, and manual Update retains its confirmation.

@@ -31,6 +31,7 @@ namespace Geurts.GameForge.God.Editor
             MetadataWaitReason = controller?.MetadataWaitReason,
             ActionNoticeHeading = controller?.ActionNoticeHeading, ActionNoticeMessage = controller?.ActionNoticeMessage,
             ActionNoticeUtcTicks = controller?.ActionNoticeUtcTicks ?? 0,
+            ActionNoticeTone = controller?.ActionNoticeTone ?? CARD_TONE.ORANGE,
             SetupBusy = BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy,
             SetupChecking = !BuildForgeStatus.IsCurrent && BuildForgeStatus.WaitingReason == null,
             SetupMessage = BuildForgeStatus.ProgressText
@@ -64,7 +65,7 @@ namespace Geurts.GameForge.God.Editor
             // Rejected actions remain actionable guidance after their blocker completes.
             // The controller clears the notice only when accepting the next explicit action/check.
             if (state.ActionNoticeUtcTicks > 0)
-                return new ForgeActivityStatus(state.ActionNoticeHeading, state.ActionNoticeMessage, false, CARD_TONE.ORANGE);
+                return new ForgeActivityStatus(state.ActionNoticeHeading, state.ActionNoticeMessage, false, state.ActionNoticeTone);
             if (state.SetupChecking) return Working("Checking Forge Setup", state.SetupMessage);
 
             // A newer completed check must not remain hidden behind yesterday's package success.
@@ -102,5 +103,6 @@ namespace Geurts.GameForge.God.Editor
         internal string DocumentationMessage, CheckMessage, CatalogueMessage, SetupMessage,
             MetadataWaitReason, ActionNoticeHeading, ActionNoticeMessage;
         internal long CheckCompletedUtcTicks, CatalogueCompletedUtcTicks, ActionNoticeUtcTicks;
+        internal CARD_TONE ActionNoticeTone = CARD_TONE.ORANGE;
     }
 }

@@ -25,6 +25,7 @@ namespace Geurts.GameForge.God.Editor
 
         internal static bool IsInstalled => SetupType != null;
         internal static bool SupportsContentActions => ContentType != null;
+        internal static bool SupportsAutomaticUpdates => ContentType?.GetMethod("UpdateDocumentationAutomaticallyAsync", BindingFlags.Public | BindingFlags.Static) != null;
         internal static bool IsBusy => SupportsContentActions && Read(ContentType, "IsBusy", false);
         internal static bool BlocksPackageOperations => SupportsContentActions ? IsBusy : IsInstalled && Read(SetupType, "IsBusy", false);
         internal static bool IsSetupBlocked => !IsInstalled || Read(SetupType, "IsBusy", false);
@@ -65,6 +66,13 @@ namespace Geurts.GameForge.God.Editor
         {
             EnsureContent();
             Invoke(ContentType, "UpdateDocumentation");
+        }
+
+        internal static Task UpdateContentAutomaticallyAsync(Func<bool> stillAuthorized)
+        {
+            EnsureContent();
+            if (!SupportsAutomaticUpdates) throw new InvalidOperationException("Update the Documentation package to 0.10.0 or later to enable automatic content updates.");
+            return (Task)Invoke(ContentType, "UpdateDocumentationAutomaticallyAsync", stillAuthorized);
         }
 
         internal static void OpenDocumentation()

@@ -39,6 +39,7 @@ namespace Geurts.GameForge.God.Editor
     internal sealed class GodDependencySettings
     {
         public List<AssetDependency> dependencies = new List<AssetDependency>();
+        public bool autoUpdateOnOpen;
     }
 
     /// <summary>Extensible project-owned tracking; removing a row never removes licensed assets.</summary>
@@ -47,6 +48,11 @@ namespace Geurts.GameForge.God.Editor
         private readonly BrickSettingsStore _store;
         internal DependencyList(BrickSettingsStore store) { _store = store; }
         internal static DependencyList ForProject() => new DependencyList(new BrickSettingsStore(Path.Combine(CatalogueService.ProjectRoot, "ProjectSettings/GeurtsGameForge")));
+        internal bool AutoUpdateOnOpen
+        {
+            get => Load().autoUpdateOnOpen;
+            set { var settings = Load(); settings.autoUpdateOnOpen = value; _store.Save(BrickHost.GodId, settings); }
+        }
         private GodDependencySettings Load()
         {
             var settings = _store.Load<GodDependencySettings>(BrickHost.GodId);

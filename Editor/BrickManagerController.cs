@@ -33,6 +33,7 @@ namespace Geurts.GameForge.God.Editor
         internal string ActionNoticeHeading { get; private set; }
         internal string ActionNoticeMessage { get; private set; }
         internal long ActionNoticeUtcTicks { get; private set; }
+        internal CARD_TONE ActionNoticeTone { get; private set; } = CARD_TONE.ORANGE;
         internal Func<BrickEntry, Action, CancellationToken, Task> CheckForTests;
         internal Func<string> ExternalBusyReasonForTests;
         internal Func<CancellationToken, Task> IdleDelayForTests;
@@ -286,8 +287,9 @@ namespace Geurts.GameForge.God.Editor
             Changed?.Invoke();
         }
 
-        private void ReportActionNotice(string heading, string message)
+        internal void ReportActionNotice(string heading, string message, CARD_TONE tone = CARD_TONE.ORANGE)
         {
+            ActionNoticeTone = tone;
             ActionNoticeHeading = heading; ActionNoticeMessage = Message = message; ActionNoticeUtcTicks = DateTime.UtcNow.Ticks;
             if (!_disposed) Changed?.Invoke();
         }
@@ -310,13 +312,23 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Builds and confirms an install/update group, including missing mandatory catalogue dependencies.</summary>
-        public void InstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating)
+        public void InstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating) => TryInstallOrUpdate(selected, updating, null);
+
+        internal bool UpdateAutomatically(Func<bool> stillAuthorized)
         {
-            if (_disposed) return;
+            if (!stillAuthorized()) return false;
+            var eligible = Entries.Where(item => item.Installed != null && !item.IsLocal && item.CanUpdate).ToArray();
+            if (eligible.Length == 0) return false;
+            return TryInstallOrUpdate(eligible, true, stillAuthorized);
+        }
+
+        private bool TryInstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating, Func<bool> automaticAuthorization)
+        {
+            if (_disposed) return false;
             string action = updating ? "Update" : "Install";
             string blocked = UpdateBusyReason;
             if (blocked != null)
-            { ReportActionNotice(action + " Not Started", action + " not started: " + blocked + " Select " + action + " again when ready."); return; }
+            { ReportActionNotice(action + " Not Started", action + " not started: " + blocked + " Select " + action + " again when ready."); return false; }
             try
             {
                 var selectedIds = new HashSet<string>(selected.Select(item => item.Id));
@@ -325,11 +337,11 @@ namespace Geurts.GameForge.God.Editor
                 string[] dependencyWarnings = AddDependencies(chosen);
                 var ordered = BrickInventory.Order(chosen.Values);
                 if (ordered.Count == 0)
-                { ReportActionNotice(action + " Not Started", action + " not started: no selected package has a verified actionable source. Check for Updates, then select the package action again."); return; }
+                { ReportActionNotice(action + " Not Started", action + " not started: no selected package has a verified actionable source. Check for Updates, then select the package action again."); return false; }
                 string tools = ToolProblem();
-                if (tools != null) { ReportActionNotice(action + " Not Started", action + " not started: " + tools); return; }
+                if (tools != null) { ReportActionNotice(action + " Not Started", action + " not started: " + tools); return false; }
                 if (ordered.Any(item => string.IsNullOrEmpty(item.TargetSource) || string.IsNullOrEmpty(item.AvailableVersion)))
-                { ReportActionNotice(action + " Not Started", action + " not started: the selected source is no longer verified. Check for Updates, then select the action again."); return; }
+                { ReportActionNotice(action + " Not Started", action + " not started: the selected source is no longer verified. Check for Updates, then select the action again."); return false; }
                 var targets = ordered.Select(item => new ConfirmedTarget(item)).ToArray();
                 string warnings = string.Join("\n", dependencyWarnings.Concat(ordered.Select(item => Compatibility(item, true, ordered))).Where(text => text.Length > 0));
                 string details = string.Join("\n", ordered.Select(item => item.Name + ": " + (item.Installed?.version ?? "not installed") + " → " + (item.AvailableVersion ?? item.Catalogue.version)));
@@ -337,22 +349,29 @@ namespace Geurts.GameForge.God.Editor
                 foreach (var entry in overwrites) LocalPackageOverwrite.ValidateTarget(entry.Installed.resolvedPath, entry.Id);
                 if (overwrites.Length > 0) warnings += "\n\nWARNING: This will overwrite local changes. All local edits and extra files in these package source folders will be lost, with no backup:\n" +
                     string.Join("\n", overwrites.Select(item => item.Installed.resolvedPath)) + "\n\nUnity will use the published packages. Git repository metadata and files outside these package folders are retained. A published version may be older than your local version.";
-                bool confirmed = Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",
+                if (automaticAuthorization != null && (warnings.Length > 0 || overwrites.Length > 0 || ordered.Any(item => item.UpdateState == UPDATE_STATE.VERSION_WARNING)))
+                {
+                    ReportActionNotice("Automatic packages need review", "Use Update All to review compatibility or local-source changes before updating.\n" + warnings);
+                    return false;
+                }
+                bool confirmed = automaticAuthorization != null ? automaticAuthorization() : Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",
                     details + "\n\n" + warnings + "\nUnity may download dependencies and reload scripts. Existing settings are retained.", overwrites.Length > 0 ? "Overwrite local changes" : warnings.Length > 0 ? "Continue" : updating ? "Update" : "Install", "Cancel");
-                if (_disposed) return;
+                if (_disposed) return false;
+                if (automaticAuthorization != null && !confirmed) return false;
                 // Confirmation may yield control to other Editor work. Never defer a mutation past this gate.
                 blocked = UpdateBusyReason;
                 if (confirmed && blocked != null)
-                { ReportActionNotice(action + " Not Started", action + " not started: " + blocked + " Select " + action + " again when ready."); return; }
+                { ReportActionNotice(action + " Not Started", action + " not started: " + blocked + " Select " + action + " again when ready."); return false; }
                 if (confirmed && targets.Any(target => !target.Matches(Entries.FirstOrDefault(item => item.Id == target.Id))))
-                { ReportActionNotice(action + " Not Started", action + " not started: package availability or the confirmed source changed while confirmation was open. Check for Updates and review the action again."); return; }
+                { ReportActionNotice(action + " Not Started", action + " not started: package availability or the confirmed source changed while confirmation was open. Check for Updates and review the action again."); return false; }
                 ClearActionNotice();
                 var jobs = targets.Select(target => target.Job).ToArray();
                 bool started = BeginForTests != null ? BeginForTests(jobs, confirmed) : PackageOperations.instance.Begin(jobs, confirmed);
                 if (confirmed && !started)
                     ReportActionNotice(action + " Not Started", action + " not started: " + (UpdateBusyReason ?? "Unity did not accept the package operation.") + " Select " + action + " again when ready.");
+                return confirmed && started;
             }
-            catch (Exception error) { ReportActionNotice(action + " Not Started", action + " not started: " + error.Message); }
+            catch (Exception error) { ReportActionNotice(action + " Not Started", action + " not started: " + error.Message); return false; }
         }
 
         // Snapshot exactly what the dialog describes; never fall back to unchecked catalogue data afterwards.

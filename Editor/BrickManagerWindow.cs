@@ -79,7 +79,8 @@ namespace Geurts.GameForge.God.Editor
             EditorApplication.update += Tick;
             _forgeStatusSubscription = BuildForgeStatus.Subscribe(Repaint);
             DocumentationBridge.Changed += DocumentationChanged;
-            if (!Application.isBatchMode) EditorApplication.delayCall += RefreshOnOpen;
+            LoadAutomaticUpdateSetting();
+            if (!Application.isBatchMode) EditorApplication.delayCall += RunOpeningActions;
         }
         protected override void OnDisable()
         {
@@ -95,6 +96,7 @@ namespace Geurts.GameForge.God.Editor
             Events.registeredPackages -= PackagesChanged;
             EditorApplication.update -= Tick;
             EditorApplication.delayCall -= RefreshOnOpen;
+            EditorApplication.delayCall -= RunOpeningActions;
             ClearSettingsTrees();
             _theme?.Dispose(); _theme = null;
             _body = _small = _card = _section = _dependency = _frame = _catalogueFoldout = null;
@@ -224,6 +226,7 @@ namespace Geurts.GameForge.God.Editor
                 _nextDependencyRefresh = EditorApplication.timeSinceStartup + .25;
                 Repaint();
             }
+            if (TickAutomaticUpdates()) return;
             if (_controller.Busy || DocumentationBridge.IsBusy) return;
             if (_needsCheck) { _needsCheck = false; Defer(CheckAfterPackageChange); }
         }
@@ -363,6 +366,7 @@ namespace Geurts.GameForge.God.Editor
 
         private void DrawToolbar()
         {
+            DrawAutomaticUpdateSetting();
             string updateAllDisabledReason = _controller.UpdateAllDisabledReason;
             using (new EditorGUI.DisabledScope(_controller.Busy))
             {

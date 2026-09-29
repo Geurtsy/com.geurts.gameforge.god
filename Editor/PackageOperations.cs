@@ -22,6 +22,7 @@ namespace Geurts.GameForge.God.Editor
     [Serializable]
     public sealed class OperationRecord
     {
+        public string operationId;
         public OPERATION_STATE state;
         public List<PackageJob> jobs = new List<PackageJob>();
         public int index;
@@ -70,7 +71,7 @@ namespace Geurts.GameForge.God.Editor
                 if (job.remove) ValidateRemoval(job.id);
                 else if (string.IsNullOrWhiteSpace(job.source)) throw new ArgumentException("An installable source is required.");
             }
-            _record = new OperationRecord { jobs = list, state = OPERATION_STATE.RUNNING, message = "Preparing " + list.Count + " package operation(s)." };
+            _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), jobs = list, state = OPERATION_STATE.RUNNING, message = "Preparing " + list.Count + " package operation(s)." };
             Persist(); Resume(); return true;
         }
 
