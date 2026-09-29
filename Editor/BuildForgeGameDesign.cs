@@ -1,13 +1,14 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Geurts.GameForge.God.Editor
 {
-    /// <summary>Imports a user-selected Markdown document and owns only its primary routing section in the project manifest.</summary>
+    /// <summary>Imports a user-selected Markdown document and owns only its primary and imported-document routing sections in the project manifest.</summary>
     internal static class BuildForgeGameDesign
     {
         internal const string ManifestPath = "Docs/GameDesign/GameDesignManifest.md";
@@ -19,22 +20,46 @@ namespace Geurts.GameForge.God.Editor
         private const string IndexEnd = "<!-- GEURTS-GDD-MANIFEST-END -->";
         private const string PrimaryLabel = "**Primary document:** `";
 
-        /// <summary>Copies or reuses the selected document without overwriting game content, then records its primary role.</summary>
-        internal static string Import(string root, string sourcePath)
+        private const string ImportsBegin = "<!-- GEURTS-GDD-IMPORTS-BEGIN version=\"1.0.0\" -->";
+        private const string ImportsEnd = "<!-- GEURTS-GDD-IMPORTS-END -->";
+
+        // Retain the explicit single-primary operation for existing callers.
+        internal static string Import(string root, string sourcePath) => ImportBatch(root, new[] { sourcePath }, sourcePath, false)[0];
+
+        /// <summary>Imports an explicitly selected batch, preserving the primary unless a selected source is supplied.</summary>
+        internal static string[] ImportDocuments(string root, string[] sources, string primarySource = null) =>
+            ImportBatch(root, sources, primarySource, true);
+
+        private sealed class PendingDocument
+        {
+            internal string Source;
+            internal string Relative;
+            internal byte[] Bytes;
+            internal bool Exists;
+        }
+
+        private static string[] ImportBatch(string root, string[] sources, string primarySource, bool registerImports)
         {
             root = ValidateRoot(root);
-            string source = ValidateSourcePath(sourcePath);
+            if (sources == null || sources.Length == 0) throw new InvalidOperationException("Select at least one Markdown document.");
+            var pending = new List<PendingDocument>();
             string designRoot = ForgeProjectLayout.SafePath(root, DesignFolder);
-            string relative = IsWithin(source, designRoot) ? source.Substring(designRoot.Length + 1).Replace('\\', '/') : Path.GetFileName(source);
-            relative = DesignFolder + "/" + relative;
-            string destination = ValidateDocumentPath(root, relative);
-            byte[] sourceBytes = File.ReadAllBytes(source);
-            ReadText(sourceBytes, "The selected Game Design Document");
-            if (Directory.Exists(destination)) throw new InvalidOperationException("A folder blocks the imported document: " + relative);
-            bool destinationExists = File.Exists(destination);
-            if (destinationExists && !File.ReadAllBytes(destination).SequenceEqual(sourceBytes))
-                throw new InvalidOperationException("A different document already exists at " + relative + ". Rename the selected file before importing it; existing documents are never overwritten.");
-
+            foreach (string selected in sources)
+            {
+                string source = ValidateSourcePath(selected);
+                string relative = DesignFolder + "/" + (IsWithin(source, designRoot)
+                    ? source.Substring(designRoot.Length + 1).Replace('\\', '/') : Path.GetFileName(source));
+                string destination = ValidateDocumentPath(root, relative);
+                byte[] bytes = File.ReadAllBytes(source);
+                ReadText(bytes, "The selected Game Design Document");
+                if (Directory.Exists(destination)) throw new InvalidOperationException("A folder blocks the imported document: " + relative);
+                bool exists = File.Exists(destination);
+                if (exists && !File.ReadAllBytes(destination).SequenceEqual(bytes))
+                    throw new InvalidOperationException("A different document already exists at " + relative + ". Rename the selected file before importing it; existing documents are never overwritten.");
+                if (pending.Any(item => string.Equals(item.Relative, relative, StringComparison.OrdinalIgnoreCase) && !item.Bytes.SequenceEqual(bytes)))
+                    throw new InvalidOperationException("Selected documents have the same destination: " + relative + ". Rename one before importing.");
+                pending.Add(new PendingDocument { Source = source, Relative = relative, Bytes = bytes, Exists = exists });
+            }
             string manifestPath = ForgeProjectLayout.SafePath(root, ManifestPath);
             if (Directory.Exists(manifestPath)) throw new InvalidOperationException("A folder blocks " + ManifestPath + ".");
             byte[] expectedManifest = File.Exists(manifestPath) ? File.ReadAllBytes(manifestPath) : null;
@@ -46,44 +71,115 @@ namespace Geurts.GameForge.God.Editor
                 manifestBytes = File.ReadAllBytes(template);
             }
             var manifest = ReadText(manifestBytes, "The Game Design manifest");
-            var section = ReadSection(root, manifest.Text);
+            var section = ReadSection(root, manifest.Text, false);
+            var imports = ReadImports(manifest.Text);
+            string primary = section.Path;
+            if (primarySource != null)
+            {
+                string source = ValidateSourcePath(primarySource);
+                primary = pending.FirstOrDefault(item => string.Equals(item.Source, source, StringComparison.OrdinalIgnoreCase))?.Relative;
+                if (primary == null) throw new InvalidOperationException("Choose the primary from the selected documents.");
+            }
+            if (primary == null) throw new InvalidOperationException("Choose one selected document as the primary game context before importing.");
             string newline = FindNewline(section.Length > 0 ? manifest.Text.Substring(section.Start, section.Length) : manifest.Text);
-            string block = RenderPrimary(relative, newline);
-            int start = section.Length > 0 ? section.Start : manifest.Text.Length;
-            int length = section.Length;
-            if (length == 0) block = (manifest.Text.EndsWith("\n", StringComparison.Ordinal) || manifest.Text.EndsWith("\r", StringComparison.Ordinal) ? newline : newline + newline) + block + newline;
-            byte[] updatedManifest = manifest.Replace(start, length, block);
+            var replacements = new List<(Section section, string text)>();
+            string primaryBlock = RenderPrimary(primary, newline);
+            if (section.Length > 0) replacements.Add((section, primaryBlock));
+            string appended = section.Length == 0 ? primaryBlock : "";
+            if (registerImports)
+            {
+                var paths = imports.Paths.Concat(pending.Select(item => item.Relative)).Concat(new[] { primary, section.Path })
+                    .Where(path => path != null).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(path => path, StringComparer.Ordinal).ToArray();
+                string block = RenderImports(paths, imports.Length > 0 ? FindNewline(manifest.Text.Substring(imports.Start, imports.Length)) : newline);
+                if (imports.Length > 0) replacements.Add((imports, block));
+                else appended += (appended.Length > 0 ? newline + newline : "") + block;
+            }
+            if (appended.Length > 0)
+            {
+                if (IsInsideFence(manifest.Text, manifest.Text.Length)) throw new InvalidOperationException("Close the manifest's Markdown code fence before importing.");
+                appended = (manifest.Text.EndsWith("\n", StringComparison.Ordinal) || manifest.Text.EndsWith("\r", StringComparison.Ordinal) ? newline : newline + newline) + appended + newline;
+                replacements.Add((new Section { Start = manifest.Text.Length }, appended));
+            }
+            // Descending edits retain the original offsets and exact bytes outside owned sections.
+            byte[] updatedManifest = manifestBytes;
+            foreach (var replacement in replacements.OrderByDescending(item => item.section.Start))
+                updatedManifest = ReadText(updatedManifest, "The Game Design manifest").Replace(replacement.section.Start, replacement.section.Length, replacement.text);
             bool changeManifest = expectedManifest == null || !updatedManifest.SequenceEqual(expectedManifest);
             if (changeManifest && expectedManifest != null && (File.GetAttributes(manifestPath) & FileAttributes.ReadOnly) != 0)
                 throw new InvalidOperationException("The Game Design manifest is read-only. Make it writable before importing: " + ManifestPath);
 
-            // All content and conflicts are checked before creating project files.
-            bool copied = false;
+            var copied = new List<string>();
             try
             {
                 EnsureDirectory(root, "Docs");
                 EnsureDirectory(root, DesignFolder);
-                ValidateSourcePath(source);
-                if (!File.ReadAllBytes(source).SequenceEqual(sourceBytes))
-                    throw new InvalidOperationException("The selected document changed during import. Try importing it again.");
-                if (!destinationExists)
+                foreach (var item in pending.GroupBy(item => item.Relative, StringComparer.OrdinalIgnoreCase).Select(group => group.First()))
                 {
-                    AtomicWrite(root, relative, sourceBytes, null);
-                    copied = true;
+                    ValidateSourcePath(item.Source);
+                    if (!File.ReadAllBytes(item.Source).SequenceEqual(item.Bytes)) throw new InvalidOperationException("A selected document changed during import. Try importing it again.");
+                    ValidateDocumentPath(root, item.Relative);
+                    if (!item.Exists) { AtomicWrite(root, item.Relative, item.Bytes, null); copied.Add(item.Relative); }
                 }
-                destination = ValidateDocumentPath(root, relative);
-                if (!File.ReadAllBytes(destination).SequenceEqual(sourceBytes))
-                    throw new InvalidOperationException("The imported document changed before it could be registered. Try importing it again.");
+                foreach (var item in pending)
+                    if (!File.ReadAllBytes(ValidateDocumentPath(root, item.Relative)).SequenceEqual(item.Bytes))
+                        throw new InvalidOperationException("An imported document changed before registration. Try importing it again.");
                 if (changeManifest) AtomicWrite(root, ManifestPath, updatedManifest, expectedManifest);
                 if (!File.ReadAllBytes(ForgeProjectLayout.SafePath(root, ManifestPath)).SequenceEqual(updatedManifest))
-                    throw new InvalidOperationException("The Game Design manifest changed before import completed. Recheck its primary document before trying again.");
-                return relative;
+                    throw new InvalidOperationException("The Game Design manifest changed before import completed. Recheck its routing before trying again.");
+                return pending.Select(item => item.Relative).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             }
             catch (Exception exception)
             {
-                throw new InvalidOperationException("Game Design import failed. " + (copied ? "The copied document remains at " + relative + ", but primary registration did not complete. " : "Any newly created folders remain. ") + exception.Message, exception);
+                throw new InvalidOperationException("Game Design import failed. " + (copied.Count > 0
+                    ? "Copied documents remain, but registration did not complete: " + string.Join(", ", copied) + ". " : "Any newly created folders remain. ") + exception.Message, exception);
             }
         }
+
+        /// <summary>Reads only registered paths, including legacy primary-only manifests. Does not enumerate design files.</summary>
+        internal static string[] GetDocumentPaths(string root)
+        {
+            root = ValidateRoot(root);
+            string path = ForgeProjectLayout.SafePath(root, ManifestPath);
+            if (!File.Exists(path)) return Array.Empty<string>();
+            string text = ReadText(File.ReadAllBytes(path), "The Game Design manifest").Text;
+            string primary = ReadSection(root, text, false).Path;
+            return ReadImports(text).Paths.Concat(new[] { primary }).Where(item => item != null)
+                .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(item => item, StringComparer.Ordinal).ToArray();
+        }
+
+        /// <summary>Revalidates one registered document before opening it or selecting it as primary.</summary>
+        internal static string ResolveDocument(string root, string relative)
+        {
+            root = ValidateRoot(root);
+            if (!GetDocumentPaths(root).Contains(relative, StringComparer.OrdinalIgnoreCase))
+                throw new InvalidOperationException("This document is no longer registered. Recheck the document list.");
+            string path = ValidateDocumentPath(root, relative);
+            if (!File.Exists(path)) throw new InvalidOperationException("Missing document: " + relative + ". Restore it or import the original file again.");
+            ReadText(File.ReadAllBytes(path), "The Game Design Document");
+            return path;
+        }
+
+        private static Section ReadImports(string text)
+        {
+            var imports = FindBlock(text, "GEURTS-GDD-IMPORTS", ImportsBegin, ImportsEnd);
+            if (imports.Length == 0) return imports;
+            foreach (var other in new[] { FindBlock(text, "GEURTS-GDD-MANIFEST", IndexBegin, IndexEnd), FindBlock(text, "GEURTS-GDD-PRIMARY", PrimaryBegin, PrimaryEnd) })
+                if (other.Length > 0 && imports.Start < other.Start + other.Length && imports.Start + imports.Length > other.Start)
+                    throw new InvalidOperationException("Imported documents must be outside the primary section and managed index.");
+            string block = NormalizeNewlines(text.Substring(imports.Start, imports.Length));
+            imports.Paths = Regex.Matches(block, @"(?m)^- `([^`\r\n]+)`$").Cast<Match>().Select(match => match.Groups[1].Value).ToArray();
+            foreach (string path in imports.Paths) ValidateDocumentReference(path);
+            if (imports.Paths.Length == 0 || imports.Paths.Distinct(StringComparer.OrdinalIgnoreCase).Count() != imports.Paths.Length || block != RenderImports(imports.Paths, "\n"))
+                throw new InvalidOperationException("The imported-document section is modified or ambiguous. Preserve manual notes outside its markers and resolve the section before importing.");
+            return imports;
+        }
+
+        private static string RenderImports(string[] paths, string newline) => string.Join(newline, new[]
+        {
+            ImportsBegin, "## Imported Game Design Documents", "",
+            "These selected documents supplement the primary game context. Import does not assign design authority or classification.", "",
+            string.Join(newline, paths.Select(path => "- `" + path + "`")), ImportsEnd
+        });
 
         /// <summary>Checks only the exact manifest and selected document; it never scans or changes project content.</summary>
         internal static bool TryGetPrimary(string root, out string relativePath, out string detail)
@@ -101,8 +197,10 @@ namespace Geurts.GameForge.God.Editor
                 }
                 // Expose only a structurally valid, safe relative reference before checking file state.
                 // Status observers must keep watching a hidden, linked or missing source for later repair.
-                var section = ReadSection(root, ReadText(File.ReadAllBytes(manifestPath), "The Game Design manifest").Text, false);
+                string manifestText = ReadText(File.ReadAllBytes(manifestPath), "The Game Design manifest").Text;
+                var section = ReadSection(root, manifestText, false);
                 relativePath = section.Path;
+                ReadImports(manifestText);
                 if (relativePath == null)
                 {
                     detail = "No primary Game Design Document is configured. Import a Markdown (.md) document.";
@@ -265,6 +363,7 @@ namespace Geurts.GameForge.God.Editor
             internal int Start;
             internal int Length;
             internal string Path;
+            internal string[] Paths = Array.Empty<string>();
         }
 
         private static Section ReadSection(string root, string text, bool checkDocument = true)

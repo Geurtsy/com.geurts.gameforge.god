@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0
+
+- Import multiple Markdown game design documents through a reviewable queue, including drag-and-drop batches.
+- Keep one explicit primary while retaining and listing supporting imports; open documents or select another primary without reimporting.
+- Preflight the complete batch, preserve source bytes and manifest notes, and report missing documents and conflicts without overwriting content.
+
 ## 0.15.0
 
 - Add an off-by-default, project-saved auto-update-on-open checkbox covering installed packages and managed documentation content. Enabling explains the exact documentation overwrite scope once.
