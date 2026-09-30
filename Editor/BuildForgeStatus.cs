@@ -23,9 +23,10 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Shares read-only setup verification between open Forge windows; no completion flag is persisted.</summary>
     internal static class BuildForgeStatus
     {
-        internal const int StepCount = 5;
+        internal const int StepCount = 6;
         internal const int GameDesignStep = 4;
-        private static readonly string[] _names = { ".gitignore", "Codex guide", "Project folders", "Bootstrap scenes", "Game Design Context" };
+        internal const int GitAttributesStep = 5;
+        private static readonly string[] _names = { ".gitignore", "Codex guide", "Project folders", "Bootstrap scenes", "Game Design Context", "FMOD .gitattributes" };
         private static Action _changed;
         private static bool _pending = true, _checked, _checking;
         private static string _waitingReason;
@@ -177,7 +178,8 @@ namespace Geurts.GameForge.God.Editor
         {
             Check(0, (out string detail) => BuildForgeFiles.GitIgnoreComplete(ProjectRoot, out detail)),
             Check(1, (out string detail) => BuildForgeFiles.CodexGuideComplete(ProjectRoot, GuideTarget, out detail)),
-            Check(2, BuildForgeSetup.FoldersComplete), Check(3, BuildForgeSetup.ScenesComplete), EvaluateGameDesign(ProjectRoot)
+            Check(2, BuildForgeSetup.FoldersComplete), Check(3, BuildForgeSetup.ScenesComplete), EvaluateGameDesign(ProjectRoot),
+            Check(GitAttributesStep, (out string detail) => BuildForgeGitAttributes.Complete(ProjectRoot, out detail))
         };
 
         internal static BuildForgeStepStatus EvaluateGameDesign(string root)
@@ -192,10 +194,11 @@ namespace Geurts.GameForge.God.Editor
         private static string[] WatchedPaths()
         {
             string documentation = Path.Combine(ProjectRoot, "GeurtsGameForgeDocumentation");
-            var paths = new List<string> { Path.Combine(ProjectRoot, ".gitignore"), GuideTarget,
+            var paths = new List<string> { Path.Combine(ProjectRoot, ".gitignore"), Path.Combine(ProjectRoot, ".gitattributes"), GuideTarget,
                 Path.Combine(documentation, "AI_READ_FIRST.md"), Path.Combine(documentation, "GeurtsTechniqueManifest.md"),
                 Path.Combine(documentation, "GeurtsTechniques/GeurtsAgentTechnique.md"),
                 Path.Combine(documentation, "GeurtsTechniques/GeurtsGitIgnoreTechnique.md"),
+                Path.Combine(ProjectRoot, BuildForgeGitAttributes.DocumentationPath),
                 Path.Combine(ProjectRoot, ForgeProjectLayout.DefinitionPath),
                 Path.Combine(ProjectRoot, BuildForgeSetup.BootScenePath), Path.Combine(ProjectRoot, BuildForgeSetup.DevelopmentScenePath),
                 Path.Combine(ProjectRoot, "Docs"), Path.Combine(ProjectRoot, "Docs/GameDesign"),

@@ -122,21 +122,21 @@ namespace Geurts.GameForge.God.Tests
             BuildForgeStatus.EvaluateForTests = () => Steps(imported ? -1 : BuildForgeStatus.GameDesignStep, "Import a Markdown Game Design Document.");
             Observe();
             BuildForgeStatus.Tick();
-            Assert.That(BuildForgeStatus.StepCount, Is.EqualTo(5));
+            Assert.That(BuildForgeStatus.StepCount, Is.EqualTo(6));
             Assert.That(BuildForgeStatus.IsComplete, Is.False);
-            Assert.That(BuildForgeStatus.CompletedCount, Is.EqualTo(4));
+            Assert.That(BuildForgeStatus.CompletedCount, Is.EqualTo(5));
             Assert.That(BuildForgeStatus.NextStep, Is.EqualTo(4));
             Assert.That(BuildForgeStatus.Steps[4].Name, Is.EqualTo("Game Design Context"));
-            Assert.That(BuildForgeStatus.ProgressText, Is.EqualTo("4 of 5 steps complete"));
+            Assert.That(BuildForgeStatus.ProgressText, Is.EqualTo("5 of 6 steps complete"));
 
             imported = true;
             BuildForgeStatus.RequestRefresh();
             Assert.That(BuildForgeStatus.IsComplete, Is.False, "Import still requires fresh shared verification.");
             BuildForgeStatus.Tick();
             Assert.That(BuildForgeStatus.IsComplete, Is.True);
-            Assert.That(BuildForgeStatus.CompletedCount, Is.EqualTo(5));
+            Assert.That(BuildForgeStatus.CompletedCount, Is.EqualTo(6));
             Assert.That(BuildForgeStatus.NextStep, Is.EqualTo(-1));
-            Assert.That(BuildForgeStatus.ProgressText, Does.Contain("5 of 5 steps verified"));
+            Assert.That(BuildForgeStatus.ProgressText, Does.Contain("6 of 6 steps verified"));
         }
 
         /// <summary>Exact-path polling shares import, source removal, invalid-text and repair evidence between observers.</summary>
@@ -152,7 +152,7 @@ namespace Geurts.GameForge.God.Tests
                 first = Observe(() => firstNotifications++);
                 second = Observe(() => secondNotifications++);
                 BuildForgeStatus.Tick();
-                Assert.That(BuildForgeStatus.CompletedCount, Is.EqualTo(4));
+                Assert.That(BuildForgeStatus.CompletedCount, Is.EqualTo(BuildForgeStatus.StepCount - 1));
                 Assert.That(BuildForgeStatus.PrimaryGameDesignPath, Is.Null);
                 Assert.That(Directory.Exists(Path.Combine(root, "Docs")), Is.False, "Opening status observers must not scaffold game documents.");
 
@@ -167,7 +167,7 @@ namespace Geurts.GameForge.God.Tests
                 string selected = Path.Combine(root, relative);
                 File.Delete(selected);
                 yield return WaitForGameDesign(false, relative);
-                Assert.That(BuildForgeStatus.CompletedCount, Is.EqualTo(4));
+                Assert.That(BuildForgeStatus.CompletedCount, Is.EqualTo(BuildForgeStatus.StepCount - 1));
                 Assert.That(BuildForgeStatus.NextStep, Is.EqualTo(4));
                 Assert.That(BuildForgeStatus.Steps[4].Detail, Does.Contain("missing"));
                 File.Copy(source, selected);
@@ -596,7 +596,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         private static BuildForgeStepStatus[] Steps(int incomplete = -1, string detail = "Setup step needs attention.") =>
-            new[] { "Install .gitignore", "Install Codex guide", "Create project folders", "Set up bootstrap scenes", "Game Design Context" }
+            new[] { "Install .gitignore", "Install Codex guide", "Create project folders", "Set up bootstrap scenes", "Game Design Context", "FMOD .gitattributes" }
                 .Select((name, index) => new BuildForgeStepStatus(name, index != incomplete,
                     index == incomplete ? detail : "Verified.")).ToArray();
     }

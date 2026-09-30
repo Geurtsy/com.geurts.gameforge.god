@@ -76,8 +76,8 @@ namespace Geurts.GameForge.God.Editor
             _progress.style.marginTop = 14; _progress.style.marginBottom = 8;
             _progress.style.unityFontStyleAndWeight = FontStyle.Bold;
             scroll.Add(_progress);
-            string[] titles = { "Install .gitignore", "Install Codex guide", "Create project folders", "Set up bootstrap scenes", "Game Design Context" };
-            string[] buttons = { "Install .gitignore", "Choose folder and install", "Create folders", "Set up bootstrap", "Add Markdown file…" };
+            string[] titles = { "Install .gitignore", "Install Codex guide", "Create project folders", "Set up bootstrap scenes", "Game Design Context", "Install FMOD .gitattributes" };
+            string[] buttons = { "Install .gitignore", "Choose folder and install", "Create folders", "Set up bootstrap", "Add Markdown file…", "Install FMOD .gitattributes" };
             for (int index = 0; index < titles.Length; index++)
             {
                 int step = index;
@@ -97,6 +97,8 @@ namespace Geurts.GameForge.God.Editor
                 card.Add(_ticks[index]);
                 if (index == BuildForgeStatus.GameDesignStep)
                     card.Add(Wrapped("Import Markdown (.md) documents and choose one primary source of context about your game. GeurtsGameForgeDocumentation points to it through the project design manifest and remains the source of technical design guidance."));
+                if (index == BuildForgeStatus.GitAttributesStep)
+                    card.Add(Wrapped("Keep LF line endings for FMOD bundles and Info.plist files. Creates .gitattributes or appends the approved rules while preserving existing content. Requires Documentation 0.28.1 or later."));
                 _details[index] = Wrapped("Waiting for verification…");
                 _details[index].name = "step-detail-" + index;
                 _details[index].style.marginTop = 5; _details[index].style.marginBottom = 7;
@@ -243,6 +245,7 @@ namespace Geurts.GameForge.God.Editor
                         break;
                     case 2: message = BuildForgeSetup.CreateFolders(); break;
                     case 3: message = await BuildForgeSetup.SetupScenesAsync(); break;
+                    case BuildForgeStatus.GitAttributesStep: message = BuildForgeGitAttributes.Install(ProjectRoot); break;
                     default: throw new ArgumentOutOfRangeException(nameof(step));
                 }
                 GodLog.Info(message);

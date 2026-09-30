@@ -15,10 +15,10 @@ namespace Geurts.GameForge.God.Tests
     {
         /// <summary>Opening the menu displays verified read-only ticks without running any installer or changing scene lists.</summary>
         [UnityTest]
-        public IEnumerator OpeningBuildForgeShowsFiveStepsWithoutChangingProjectContent()
+        public IEnumerator OpeningBuildForgeShowsSixStepsWithoutChangingProjectContent()
         {
             string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-            string[] paths = { Path.Combine(root, ".gitignore"), Path.Combine(root, "AGENTS.md"),
+            string[] paths = { Path.Combine(root, ".gitignore"), Path.Combine(root, ".gitattributes"), Path.Combine(root, "AGENTS.md"),
                 Path.Combine(root, BuildForgeSetup.BootScenePath), Path.Combine(root, BuildForgeSetup.DevelopmentScenePath),
                 Path.Combine(root, BuildForgeGameDesign.ManifestPath) };
             bool designDirectoryExisted = Directory.Exists(Path.Combine(root, "Docs/GameDesign"));
@@ -30,7 +30,7 @@ namespace Geurts.GameForge.God.Tests
                 BuildForgeSetup.ShowBuildForge();
                 window = Resources.FindObjectsOfTypeAll<BuildForgeWindow>().Single();
                 for (int frame = 0; frame < 120 && window.rootVisualElement.Q<Toggle>("step-tick-4") == null; frame++) yield return null;
-                Assert.That(BuildForgeStatus.StepCount, Is.EqualTo(5));
+                Assert.That(BuildForgeStatus.StepCount, Is.EqualTo(6));
                 for (int index = 0; index < BuildForgeStatus.StepCount; index++)
                 {
                     var tick = window.rootVisualElement.Q<Toggle>("step-tick-" + index);
@@ -39,6 +39,7 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(window.rootVisualElement.Q<Button>(index == BuildForgeStatus.GameDesignStep ? "import-game-design" : "step-action-" + index), Is.Not.Null);
                 }
                 Assert.That(window.rootVisualElement.Q<Button>("recheck-setup"), Is.Not.Null);
+                Assert.That(window.rootVisualElement.Q<Button>("step-action-5").text, Is.EqualTo("Install FMOD .gitattributes"));
                 Assert.That(window.rootVisualElement.Q<Button>("next-step"), Is.Not.Null);
                 var import = window.rootVisualElement.Q<Button>("import-game-design");
                 Assert.That(import, Is.Not.Null);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0 - Unreleased
+
+- Add the sixth Build Forge step, Install FMOD .gitattributes, using the documentation-owned 1.0.1 template in Documentation 0.28.1 or later.
+- Create missing attributes or append the final LF rule pair without rewriting existing content; verify current state and observe file/template changes.
+- Reject invalid templates/text, unsafe linked paths and blocked files, with actionable setup explanations. Native visual acceptance remains pending; this version has no release tag or catalogue pin.
+
 ## 0.20.0
 
 - Require Git-backed brick installations; remove local-folder overwrite, registry and tarball installation support.
