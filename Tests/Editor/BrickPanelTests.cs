@@ -108,5 +108,24 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { god.Close(); }
         }
+
+        [UnityTest] public IEnumerator LeavingDocumentationCancelsItsPendingNestedNavigation()
+        {
+            var god = ScriptableObject.CreateInstance<BrickManagerWindow>(); god.Show();
+            try
+            {
+                var package = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().First(item => item.name == BrickHost.DocumentationId);
+                god.OpenBrickPanel(new BrickEntry { Installed = package });
+                var child = god.EmbeddedWindowForTests;
+                var navigate = (Action<string>)child.GetType().GetField("EmbeddedNavigation", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(child);
+                Assert.That(navigate, Is.Not.Null);
+                god.BackToGod();
+                navigate(BrickHost.GodId);
+                for (int frame = 0; frame < 3; frame++) yield return null;
+                Assert.That(god.ViewingBrickPanel, Is.False);
+                Assert.That(god.EmbeddedWindowForTests, Is.Null);
+            }
+            finally { god.Close(); }
+        }
     }
 }

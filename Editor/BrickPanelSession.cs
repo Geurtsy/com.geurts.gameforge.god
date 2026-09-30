@@ -23,6 +23,7 @@ namespace Geurts.GameForge.God.Editor
 
         internal BrickPanelSession(BrickEntry entry, Type type, string reason, Action<string> navigate)
         {
+            Action<string> navigateWhileOwned = id => { if (!_disposed) navigate(id); };
             try
             {
                 if (type == null) Window = Information(entry, reason);
@@ -32,7 +33,7 @@ namespace Geurts.GameForge.God.Editor
                     var factory = api?.GetMethod("CreateEmbeddedWindow", BindingFlags.Public | BindingFlags.Static,
                         null, new[] { typeof(Action<string>) }, null);
                     Window = factory == null ? Information(entry, "This Documentation release cannot display its tools inside God. Use Back, then update Documentation to 0.13.0 or later.") :
-                        (EditorWindow)factory.Invoke(null, new object[] { navigate });
+                        (EditorWindow)factory.Invoke(null, new object[] { navigateWhileOwned });
                 }
                 else Window = ScriptableObject.CreateInstance(type) as EditorWindow;
                 if (!Window) throw new InvalidOperationException("The brick did not create a panel view.");
@@ -55,7 +56,7 @@ namespace Geurts.GameForge.God.Editor
                     Content.style.minHeight = 0;
                     HidePackageManagement(Content);
                     var documentation = Content.Q<Button>("open-documentation");
-                    if (documentation != null) documentation.clickable = new Clickable(() => navigate(BrickHost.DocumentationId));
+                    if (documentation != null) documentation.clickable = new Clickable(() => navigateWhileOwned(BrickHost.DocumentationId));
                 }
             }
             catch (Exception error)
