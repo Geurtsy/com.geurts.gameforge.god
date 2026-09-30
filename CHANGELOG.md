@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.0
+
+- Add separate saved checkboxes for automatic updates and automatic catalogue refresh on deliberate God menu openings; both default off. Unity startup stays offline.
+- Update installed packages and documentation using cached catalogue data when automatic refresh is off. Catalogue refresh alone does not check or install packages.
+- Preserve existing update consent, dependency settings, owned package queues and script-reload continuation.
+
 ## 0.18.0 - Unreleased
 
 - Add optional backend-neutral audio playback and player preference contracts. God has no FMOD or Audio package dependency.

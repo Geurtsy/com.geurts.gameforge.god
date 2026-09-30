@@ -40,6 +40,7 @@ namespace Geurts.GameForge.God.Editor
     {
         public List<AssetDependency> dependencies = new List<AssetDependency>();
         public bool autoUpdateOnOpen;
+        public bool autoRefreshCatalogueOnOpen;
     }
 
     /// <summary>Extensible project-owned tracking; removing a row never removes licensed assets.</summary>
@@ -52,6 +53,11 @@ namespace Geurts.GameForge.God.Editor
         {
             get => Load().autoUpdateOnOpen;
             set { var settings = Load(); settings.autoUpdateOnOpen = value; _store.Save(BrickHost.GodId, settings); }
+        }
+        internal bool AutoRefreshCatalogueOnOpen
+        {
+            get => Load().autoRefreshCatalogueOnOpen;
+            set { var settings = Load(); settings.autoRefreshCatalogueOnOpen = value; _store.Save(BrickHost.GodId, settings); }
         }
         private GodDependencySettings Load()
         {

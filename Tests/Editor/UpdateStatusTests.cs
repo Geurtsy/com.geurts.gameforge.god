@@ -511,6 +511,19 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Refreshing catalogue data alone must not imply that installed-package availability was checked.</summary>
+        [Test] public async Task CatalogueOnlyRefreshDoesNotCheckPackagesOrClaimACheckResult()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                await fixture.Controller.RefreshCatalogue();
+                Assert.That(fixture.Reads, Is.EqualTo(1));
+                Assert.That(fixture.Checks, Is.Zero);
+                Assert.That(fixture.Controller.CheckCompletedUtcTicks, Is.Zero);
+                Assert.That(fixture.Controller.Message, Does.StartWith("Catalogue refreshed"));
+            }
+        }
+
         [Test] public void AutomaticPreferenceDefaultsOffAndPreservesDependencySettings()
         {
             string path = Path.Combine(Path.GetTempPath(), "GeurtsAutoSettings-" + Guid.NewGuid().ToString("N"));
@@ -519,15 +532,22 @@ namespace Geurts.GameForge.God.Tests
             try
             {
                 Assert.That(list.AutoUpdateOnOpen, Is.False);
+                Assert.That(list.AutoRefreshCatalogueOnOpen, Is.False);
                 Assert.That(Directory.Exists(path), Is.False);
                 list.Add(AssetDependency.Create("Example", "123456", "Example.Assembly"));
                 list.AutoUpdateOnOpen = true;
+                Assert.That(list.AutoRefreshCatalogueOnOpen, Is.False);
+                list.AutoRefreshCatalogueOnOpen = true;
                 list.Add(AssetDependency.Create("Second", "123457", "Second.Assembly"));
                 var reopened = new DependencyList(new BrickSettingsStore(path));
                 Assert.That(reopened.AutoUpdateOnOpen, Is.True);
+                Assert.That(reopened.AutoRefreshCatalogueOnOpen, Is.True);
                 Assert.That(reopened.Read().Length, Is.EqualTo(4));
                 reopened.AutoUpdateOnOpen = false;
+                Assert.That(reopened.AutoRefreshCatalogueOnOpen, Is.True);
+                reopened.AutoRefreshCatalogueOnOpen = false;
                 Assert.That(new DependencyList(store).AutoUpdateOnOpen, Is.False);
+                Assert.That(new DependencyList(store).AutoRefreshCatalogueOnOpen, Is.False);
                 Assert.That(reopened.Read().Length, Is.EqualTo(4));
             }
             finally { if (Directory.Exists(path)) Directory.Delete(path, true); }

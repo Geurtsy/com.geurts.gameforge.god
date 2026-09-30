@@ -53,7 +53,7 @@ namespace Geurts.GameForge.God.Editor
         private static readonly Color _amber = ForgeEditorTheme.Warning;
         private static readonly Color _red = ForgeEditorTheme.Error;
 
-        /// <summary>Opens cached package state; only an explicitly opted-in opening starts automatic updates.</summary>
+        /// <summary>Opens cached package state; saved independent options enable catalogue refresh and updates for deliberate menu openings.</summary>
         [MenuItem("Tools/Geurts Game Forge/Game Forge God")]
         public static void Open()
         {
@@ -287,7 +287,7 @@ namespace Geurts.GameForge.God.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) Notice("Play Mode: lifecycle toggles are available. Exit Play Mode before installing, updating or removing packages.", _amber);
             string tools = BrickManagerController.ToolProblem();
             if (tools != null) Notice(tools, _red);
-            if (!string.IsNullOrEmpty(_controller.Message)) Notice(_controller.Message,
+            if (!string.IsNullOrEmpty(_controller.Message) && _controller.Message != _controller.Catalogue.Message) Notice(_controller.Message,
                 _controller.ActionNoticeUtcTicks > 0 || _controller.MetadataWaitReason != null ? _amber : _controller.CheckFailed ? _red : _accent);
             if (_controller.Entries.Any(item => item.IsLocal))
                 Notice("Local package sources are still active. Update overwrites their local changes with the published version after a warning.", _amber);

@@ -26,7 +26,7 @@ namespace Geurts.GameForge.God.Editor
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private readonly HashSet<string> _requestedIds = new HashSet<string>();
         private Task _metadataTask;
-        private bool _disposed, _checkAllRequested, _refreshRequested, _refreshPerformed;
+        private bool _disposed, _checkRequested, _checkAllRequested, _refreshRequested, _refreshPerformed;
         internal bool PendingMetadata => _metadataTask != null && !_metadataTask.IsCompleted;
         internal bool IsDisposed => _disposed;
         internal string MetadataWaitReason { get; private set; }
@@ -146,6 +146,9 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Refreshes catalogue data and checks every card after an explicit request or opted-in opening.</summary>
         public Task RefreshAndCheck() => RequestMetadata(true, true, Array.Empty<string>());
 
+        /// <summary>Refreshes catalogue data alone without checking package sources or installing anything.</summary>
+        public Task RefreshCatalogue() => RequestMetadata(true, false, Array.Empty<string>(), check: false);
+
         // Package registration notifications refresh verification without dismissing an earlier rejected user action.
         internal Task CheckAfterPackageChange() => RequestMetadata(false, true, Array.Empty<string>(), false);
 
@@ -164,15 +167,16 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
-        private Task RequestMetadata(bool refresh, bool all, IEnumerable<string> ids, bool clearNotice = true)
+        private Task RequestMetadata(bool refresh, bool all, IEnumerable<string> ids, bool clearNotice = true, bool check = true)
         {
             if (_disposed) return Task.CompletedTask;
             bool pending = PendingMetadata;
             if (!pending)
             {
-                _requestedIds.Clear(); _checkAllRequested = _refreshRequested = _refreshPerformed = false;
+                _requestedIds.Clear(); _checkRequested = _checkAllRequested = _refreshRequested = _refreshPerformed = false;
             }
             if (clearNotice) ClearActionNotice();
+            _checkRequested |= check;
             _checkAllRequested |= all;
             _refreshRequested |= refresh && !_refreshPerformed;
             foreach (string id in ids) _requestedIds.Add(id);
@@ -222,19 +226,23 @@ namespace Geurts.GameForge.God.Editor
                     PublishStage();
                     Checking = false;
                 }
-                var selected = Entries.Where(checkedEntries.Contains).ToArray();
-                int failed = selected.Count(entry => entry.UpdateState == UPDATE_STATE.FAILED);
-                int unavailable = selected.Count(entry => entry.UpdateState == UPDATE_STATE.UNKNOWN ||
-                    entry.UpdateState == UPDATE_STATE.LOCAL_DEVELOPMENT && string.IsNullOrEmpty(entry.AvailableVersion));
-                int review = selected.Count(entry => entry.UpdateState == UPDATE_STATE.VERSION_WARNING);
-                CheckFailed = failed > 0; CheckUnavailable = unavailable > 0 || review > 0;
-                Message = "Checked " + selected.Length + " package(s): " + selected.Count(entry => entry.CanUpdate) +
-                    " update(s) available, " + selected.Count(entry => entry.IsInstallable) + " ready to install, " +
-                    selected.Count(entry => entry.UpdateState == UPDATE_STATE.UP_TO_DATE || entry.UpdateState == UPDATE_STATE.INSTALLED_NEWER) +
-                    " current or newer, " + failed + " failed, " + unavailable + " unavailable, " + review +
-                    " needing version review. Each card shows its result.";
-                CheckResultMessage = Message;
-                CheckCompletedUtcTicks = DateTime.UtcNow.Ticks;
+                if (_checkRequested)
+                {
+                    var selected = Entries.Where(checkedEntries.Contains).ToArray();
+                    int failed = selected.Count(entry => entry.UpdateState == UPDATE_STATE.FAILED);
+                    int unavailable = selected.Count(entry => entry.UpdateState == UPDATE_STATE.UNKNOWN ||
+                        entry.UpdateState == UPDATE_STATE.LOCAL_DEVELOPMENT && string.IsNullOrEmpty(entry.AvailableVersion));
+                    int review = selected.Count(entry => entry.UpdateState == UPDATE_STATE.VERSION_WARNING);
+                    CheckFailed = failed > 0; CheckUnavailable = unavailable > 0 || review > 0;
+                    Message = "Checked " + selected.Length + " package(s): " + selected.Count(entry => entry.CanUpdate) +
+                        " update(s) available, " + selected.Count(entry => entry.IsInstallable) + " ready to install, " +
+                        selected.Count(entry => entry.UpdateState == UPDATE_STATE.UP_TO_DATE || entry.UpdateState == UPDATE_STATE.INSTALLED_NEWER) +
+                        " current or newer, " + failed + " failed, " + unavailable + " unavailable, " + review +
+                        " needing version review. Each card shows its result.";
+                    CheckResultMessage = Message;
+                    CheckCompletedUtcTicks = DateTime.UtcNow.Ticks;
+                }
+                else Message = Catalogue.Message;
                 if (ActionNoticeUtcTicks > 0) Message = ActionNoticeMessage;
             }
             catch (OperationCanceledException)

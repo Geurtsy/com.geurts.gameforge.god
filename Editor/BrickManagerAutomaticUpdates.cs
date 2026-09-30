@@ -15,13 +15,16 @@ namespace Geurts.GameForge.God.Editor
         private AUTO_UPDATE_STAGE _automaticUpdateStage;
         [SerializeField, HideInInspector, Tooltip("The specific automatic package group owned by this opening; other user operations are never cancelled by its checkbox.")]
         private string _automaticOperationId;
-        [NonSerialized] private bool _autoUpdateEnabled, _automaticUpdateRunning;
+        [SerializeField, HideInInspector, Tooltip("A catalogue refresh selected for this opening; retained on reload until it starts, and never restarted automatically.")]
+        private bool _openingCatalogueRefreshPending;
+        [NonSerialized] private bool _autoUpdateEnabled, _autoRefreshCatalogueEnabled, _automaticUpdateRunning;
         [NonSerialized] private double _automaticIdleUntil;
         internal Action<bool, Rect> AutoUpdateToggleDrawnForTests;
+        internal Action<bool, Rect> AutoRefreshToggleDrawnForTests;
         internal Func<bool> ConfirmAutoUpdateForTests;
         internal Func<Task> AutomaticDocumentationForTests;
 
-        internal const string AutoUpdateConsent = "Whenever you open Game Forge God from its menu, refresh the catalogue and update installed Geurts packages, including God, then check and update documentation content. Restoring the window at Unity startup does not start this work. Unity may reload scripts. Local development packages and compatibility warnings still require manual review.\n\n" +
+        internal const string AutoUpdateConsent = "Whenever you open Game Forge God from its menu, check and update installed Geurts packages, including God, then check and update documentation content. The separate catalogue-refresh checkbox controls whether the catalogue is refreshed first; otherwise cached catalogue data is used. Restoring the window at Unity startup does not start this work. Unity may reload scripts. Local development packages and compatibility warnings still require manual review.\n\n" +
             "Documentation updates replace these four managed targets:\n" +
             "GeurtsGameForgeDocumentation/ (entire folder)\n.github/copilot-instructions.md\n.github/instructions/geurts-unity.instructions.md\n.github/instructions/geurts-game-design.instructions.md\n\n" +
             "Local changes in those targets will be overwritten and lost, with no backup or rollback. Docs/GameDesign/ and every unlisted path remain untouched. The Documentation package must be installed.\n\n" +
@@ -29,17 +32,40 @@ namespace Geurts.GameForge.God.Editor
 
         private void LoadAutomaticUpdateSetting()
         {
-            try { _autoUpdateEnabled = DependencyList.ForProject().AutoUpdateOnOpen; }
-            catch (Exception error) { _autoUpdateEnabled = false; _controller.ReportActionNotice("Auto-update unavailable", error.Message); }
+            try
+            {
+                var settings = DependencyList.ForProject();
+                _autoUpdateEnabled = settings.AutoUpdateOnOpen;
+                _autoRefreshCatalogueEnabled = settings.AutoRefreshCatalogueOnOpen;
+            }
+            catch (Exception error)
+            {
+                _autoUpdateEnabled = _autoRefreshCatalogueEnabled = false;
+                _controller.ReportActionNotice("Opening options unavailable", error.Message);
+            }
         }
 
         private void DrawAutomaticUpdateSetting()
         {
-            bool enabled = EditorGUILayout.ToggleLeft(new GUIContent("Auto-update everything when God opens", "Updates installed bricks and managed documentation. Saved for this project; off by default."), _autoUpdateEnabled);
+            bool enabled = EditorGUILayout.ToggleLeft(new GUIContent("Automatically update packages and documentation", "Checks and updates installed bricks and managed documentation when you open God from its menu. Saved for this project; off by default."), _autoUpdateEnabled);
             AutoUpdateToggleDrawnForTests?.Invoke(_autoUpdateEnabled, GUILayoutUtility.GetLastRect());
             if (enabled != _autoUpdateEnabled) Defer(() => SetAutomaticUpdates(enabled));
-            if (_autoUpdateEnabled)
-                GUILayout.Label("Installed bricks + documentation • next menu opening; startup stays offline", _small);
+            bool refresh = EditorGUILayout.ToggleLeft(new GUIContent("Automatically refresh the catalogue", "Refreshes catalogue data when you open God from its menu. Does not install updates. Saved separately for this project; off by default."), _autoRefreshCatalogueEnabled);
+            AutoRefreshToggleDrawnForTests?.Invoke(_autoRefreshCatalogueEnabled, GUILayoutUtility.GetLastRect());
+            if (refresh != _autoRefreshCatalogueEnabled) Defer(() => SetAutomaticCatalogueRefresh(refresh));
+            GUILayout.Label("Applies on the next God menu opening • Unity startup stays offline", _small);
+        }
+
+        internal void SetAutomaticCatalogueRefresh(bool enabled)
+        {
+            try
+            {
+                DependencyList.ForProject().AutoRefreshCatalogueOnOpen = enabled;
+                _autoRefreshCatalogueEnabled = enabled;
+                if (!enabled) _openingCatalogueRefreshPending = false;
+                Repaint();
+            }
+            catch (Exception error) { _controller.ReportActionNotice("Catalogue refresh setting not saved", error.Message); }
         }
 
         internal void SetAutomaticUpdates(bool enabled)
@@ -72,6 +98,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 _automaticUpdateStage = AUTO_UPDATE_STAGE.NONE;
                 _automaticOperationId = null;
+                _openingCatalogueRefreshPending = false;
                 _needsCheck = false;
                 return;
             }
@@ -90,6 +117,7 @@ namespace Geurts.GameForge.God.Editor
             if (_openingSession != session)
             {
                 _openingSession = session;
+                _openingCatalogueRefreshPending = _autoRefreshCatalogueEnabled;
                 _automaticUpdateStage = _autoUpdateEnabled ? AUTO_UPDATE_STAGE.CHECK_PACKAGES : AUTO_UPDATE_STAGE.NONE;
             }
             TickAutomaticUpdates();
@@ -98,13 +126,19 @@ namespace Geurts.GameForge.God.Editor
         private bool AutomaticUpdatesAuthorized() => this != null && _controller != null && !_controller.IsDisposed &&
             _autoUpdateEnabled && DependencyList.ForProject().AutoUpdateOnOpen;
 
+        private bool AutomaticCatalogueRefreshAuthorized() => this != null && _controller != null && !_controller.IsDisposed &&
+            _autoRefreshCatalogueEnabled && DependencyList.ForProject().AutoRefreshCatalogueOnOpen;
+
         private bool TickAutomaticUpdates()
         {
-            if (_automaticUpdateStage == AUTO_UPDATE_STAGE.NONE || _automaticUpdateRunning) return _automaticUpdateRunning;
-            if (!_autoUpdateEnabled) { _automaticUpdateStage = AUTO_UPDATE_STAGE.NONE; return false; }
+            if (_automaticUpdateRunning) return true;
+            if (!_autoUpdateEnabled) _automaticUpdateStage = AUTO_UPDATE_STAGE.NONE;
+            if (!_autoRefreshCatalogueEnabled) _openingCatalogueRefreshPending = false;
+            if (_automaticUpdateStage == AUTO_UPDATE_STAGE.NONE && !_openingCatalogueRefreshPending) return false;
             if (EditorUtility.scriptCompilationFailed)
             {
                 _automaticUpdateStage = AUTO_UPDATE_STAGE.NONE;
+                _openingCatalogueRefreshPending = false;
                 _controller.ReportActionNotice("Auto-update stopped", "Fix Unity script errors, then reopen God to try automatic updates again.");
                 return false;
             }
@@ -122,16 +156,32 @@ namespace Geurts.GameForge.God.Editor
             var controller = _controller;
             try
             {
+                if (_openingCatalogueRefreshPending)
+                {
+                    // Record consumption before the request so reload never restarts a catalogue refresh.
+                    _openingCatalogueRefreshPending = false;
+                    if (AutomaticCatalogueRefreshAuthorized())
+                    {
+                        await controller.RefreshCatalogue();
+                        if (this == null || controller.IsDisposed) return;
+                        if (controller.Catalogue.Failed || controller.Catalogue.Cancelled)
+                        {
+                            _automaticUpdateStage = AUTO_UPDATE_STAGE.NONE;
+                            controller.ReportActionNotice("Automatic catalogue refresh failed", controller.Catalogue.Message + " Select Refresh Catalogue to retry.");
+                            return;
+                        }
+                    }
+                }
                 if (!AutomaticUpdatesAuthorized()) { _automaticUpdateStage = AUTO_UPDATE_STAGE.NONE; return; }
                 if (_automaticUpdateStage == AUTO_UPDATE_STAGE.CHECK_PACKAGES)
                 {
                     long before = controller.CheckCompletedUtcTicks;
-                    await controller.RefreshAndCheck();
+                    await controller.Check(controller.Entries.FindAll(entry => entry.Installed != null));
                     if (!AutomaticUpdatesAuthorized()) return;
-                    if (controller.CheckCompletedUtcTicks <= before || controller.CheckFailed || controller.Catalogue.Failed || controller.Catalogue.Cancelled)
+                    if (controller.CheckCompletedUtcTicks <= before || controller.CheckFailed)
                     {
                         _automaticUpdateStage = AUTO_UPDATE_STAGE.NONE;
-                        controller.ReportActionNotice("Auto-update stopped", "The catalogue or package checks did not complete successfully. Review Details and retry the check; reopen God to try automatic updates again.");
+                        controller.ReportActionNotice("Auto-update stopped", "Installed package checks did not complete successfully. Review Details and retry the check; reopen God to try automatic updates again.");
                         return;
                     }
                     // Persist the next stage before Unity can reload scripts. The package queue already owns resumable jobs.
