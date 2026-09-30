@@ -1,5 +1,13 @@
 # Git-only brick delivery validation
 
+## God 0.24.0 optional pool participants
+
+Unity 6000.6.3f1 resolved God `c379785cc90797eb52c638d45f9cc8041644ef5b`, Object Pooling 0.4.0 `7114c0725e6361ef7e8c6dc0519167dc8f512bfc` and Audio 0.5.0 `a67c0caae9ea4c69655a7a64611c8ac10c3f1bcd` from Git. The combined background Editor/Play suite passed 98 tests with zero failures/skips, including neutral-only pool participants, legacy interfaces, setup and prefab migration, Audio native VCA checks and carried-forward God layout regressions. The child-component FMOD ownership probe passed 121 checks in Editor Play and a Windows x64 IL2CPP High-stripping player; the build succeeded with zero errors and 601 warnings. Atomic UPM migration passed exact Git/version readback and retained open scene state and brick settings.
+
+God exposes the shared lifecycle/completion contracts without referencing Audio, Object Pooling or FMOD. The current upstream 0.23.0 layout work is retained. Later edits to these tested candidates are documentation only. Evidence is retained at `.local/AudioPooling/Evidence` in the integration workspace. These automated API and ownership checks do not certify new rendered Audio UI, desktop input, listening or device handling.
+
+## Historical God 0.20.0 delivery checks
+
 God 0.20.0 was validated on Windows with Unity 6000.3.24f1, Odin Inspector 4.0.2.4, Quantum Console 2.6.7, Input System 1.20.0 and Unity Test Framework 1.6.0.
 
 The isolated Editor regression run resolved God directly from Git candidate commit `075a8401e7f6ab5895fc96098d0bce34d0a829d8`: **306 passed, 0 failed, 6 fixture-dependent skips**. The guards reject local/embedded/registry installations, local archives, moving install targets and a 0.17.1 target over installed 0.18.0, including stale Available state. Existing catalogue, queue/reload, automatic-opening, dependency, settings and rendered card checks passed. Subsequent edits document this evidence and clarify installation instructions; they do not change tested production code.
