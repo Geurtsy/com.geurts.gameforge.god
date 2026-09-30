@@ -18,6 +18,7 @@ namespace Geurts.GameForge.God.Editor
         internal Func<BrickEntry, Type> PanelTypeForTests;
         internal EditorWindow EmbeddedWindowForTests => _brickPanel?.Window;
         internal string EmbeddedDrawFailureForTests => _brickPanel?.DrawFailureForTests;
+        internal bool EmbeddedDrawingReadyForTests => _brickPanel?.DrawingReadyForTests == true;
 
         internal void OpenBrickPanel(BrickEntry entry)
         {

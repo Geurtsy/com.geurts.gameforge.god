@@ -98,15 +98,52 @@ namespace Geurts.GameForge.God.Tests
                 foreach (var package in packages)
                 {
                     god.OpenBrickPanel(new BrickEntry { Installed = package });
+                    double deadline = EditorApplication.timeSinceStartup + 5;
+                    while (!god.EmbeddedDrawingReadyForTests && EditorApplication.timeSinceStartup < deadline) { god.Repaint(); yield return null; }
                     for (int frame = 0; frame < 10; frame++) { god.Repaint(); yield return null; }
                     Assert.That(god.EmbeddedWindowForTests, Is.Not.Null, package.name);
                     Assert.That(god.EmbeddedWindowForTests.GetType().Name, Is.Not.EqualTo("BrickInformationWindow"), package.name + " should display its real primary panel.");
                     Assert.That(god.EmbeddedDrawFailureForTests, Is.Null, package.name + " must draw its tools successfully.");
+                    Assert.That(god.EmbeddedDrawingReadyForTests, Is.True);
                     Assert.That(god.rootVisualElement.Q<Button>("brick_panel_back"), Is.Not.Null);
+                    AssertBodyHasVisibleContent(god, package.name);
                     god.BackToGod(); yield return null;
                 }
             }
             finally { god.Close(); }
+        }
+
+        // A callable Odin handler can still draw an empty panel when its native clipping is nested.
+        // Verify real rendered foreground below the navigation bar, rather than only window existence.
+        private static void AssertBodyHasVisibleContent(EditorWindow window, string id)
+        {
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var parent = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
+            var render = new RenderTexture((int)window.position.width, (int)window.position.height, 0);
+            var previous = RenderTexture.active;
+            Texture2D pixels = null;
+            try
+            {
+                render.Create();
+                parent.GetType().GetMethod("GrabPixels", flags).Invoke(parent, new object[] { render, new Rect(0, 0, window.position.width, window.position.height) });
+                RenderTexture.active = render;
+                pixels = new Texture2D(render.width, render.height, TextureFormat.RGB24, false);
+                pixels.ReadPixels(new Rect(0, 0, render.width, render.height), 0, 0); pixels.Apply();
+                var colors = pixels.GetPixels32(); int foreground = 0;
+                for (int y = 100; y < render.height - 100; y += 2)
+                    for (int x = 10; x < render.width - 10; x += 2)
+                    {
+                        var color = colors[y * render.width + x];
+                        if (color.r > 100 && color.g > 100 && color.b > 100) foreground++;
+                    }
+                Assert.That(foreground, Is.GreaterThan(100), id + " must render actual tools below Back, not a blank embedded body.");
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                if (pixels) UnityEngine.Object.DestroyImmediate(pixels);
+                UnityEngine.Object.DestroyImmediate(render);
+            }
         }
 
         [UnityTest] public IEnumerator LeavingDocumentationCancelsItsPendingNestedNavigation()

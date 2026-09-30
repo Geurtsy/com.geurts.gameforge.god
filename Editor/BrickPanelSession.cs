@@ -132,6 +132,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         internal string DrawFailureForTests => _drawFailure;
+        internal bool DrawingReadyForTests => _imgui == null || _odinReady;
 
         public void Dispose()
         {
