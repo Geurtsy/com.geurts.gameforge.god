@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.0 - Unreleased
+
+- Add optional backend-neutral audio playback and player preference contracts. God has no FMOD or Audio package dependency.
+- Add `BrickSettingsStore.SaveJson` for caller-validated JSON object payloads, retaining the freshly read enabled flag and replacing the completed payload atomically. Audio uses it to preserve unknown payload fields without introducing a JSON library dependency into God.
+
 ## 0.15.0
 
 - Add an off-by-default, project-saved auto-update-on-open checkbox covering installed packages and managed documentation content. Enabling explains the exact documentation overwrite scope once.

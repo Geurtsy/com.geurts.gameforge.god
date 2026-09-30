@@ -66,6 +66,33 @@ namespace Geurts.GameForge.God
             Write(record);
         }
 
+        /// <summary>Persists a caller-validated JSON object payload, retaining a freshly read enabled flag.</summary>
+        public void SaveJson(string id, string json)
+        {
+            if (string.IsNullOrWhiteSpace(json) || !json.TrimStart().StartsWith("{", StringComparison.Ordinal))
+                throw new ArgumentException("A validated JSON object payload is required.", nameof(json));
+            var record = Read(id);
+            record.json = json;
+            WriteJsonAtomically(record);
+        }
+
+        private void WriteJsonAtomically(BrickSettingsRecord record)
+        {
+            string path = PathFor(record.id);
+            Directory.CreateDirectory(_root);
+            string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                byte[] bytes = new System.Text.UTF8Encoding(false).GetBytes(JsonUtility.ToJson(record, true));
+                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                { stream.Write(bytes, 0, bytes.Length); stream.Flush(true); }
+                PathFor(record.id);
+                if (File.Exists(path)) File.Replace(temporary, path, null);
+                else File.Move(temporary, path);
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        }
+
         /// <summary>Persists the enabled state; God is always enabled.</summary>
         public void SetEnabled(string id, bool enabled)
         {
