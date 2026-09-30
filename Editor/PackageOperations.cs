@@ -203,7 +203,7 @@ namespace Geurts.GameForge.God.Editor
             }
             if (_group == null || !_group.IsCompleted) return;
             if (_group.Status != StatusCode.Success) { Fail(_group.Error?.message ?? "Unity grouped package request failed."); return; }
-            if (!Record.jobs.All(Matches)) { Fail("Unity returned a grouped result that does not match every requested identity, version and exact Git commit."); return; }
+            if (!Record.jobs.All(job => Matches(job, _group.Result))) { Fail("Unity returned a grouped result that does not match every requested identity, version and exact Git commit."); return; }
             CompleteGroup();
         }
 
@@ -214,9 +214,11 @@ namespace Geurts.GameForge.God.Editor
             Record.state = OPERATION_STATE.SUCCEEDED; Record.message = "All related Git installations verified. Script compilation and asset import are reported separately."; Persist();
         }
 
-        private static bool Matches(PackageJob job)
+        private static bool Matches(PackageJob job) => Matches(job, PackageInfo.GetAllRegisteredPackages());
+
+        private static bool Matches(PackageJob job, IEnumerable<PackageInfo> packages)
         {
-            var installed = PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id);
+            var installed = packages.FirstOrDefault(item => item.name == job.id);
             if (job.remove) return installed == null;
             return installed != null && !string.IsNullOrEmpty(job.version) && installed.version == job.version &&
                    installed.source == PackageSource.Git && installed.git?.hash == job.commit;
