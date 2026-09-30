@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God **0.19.0** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or an immutable commit source from the authoritative catalogue for a fixed release; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
+God **0.20.0** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.20.0` or the immutable commit source from the authoritative catalogue. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.
 
@@ -32,7 +32,7 @@ To provide a primary menu in a new brick, reference `Geurts.GameForge.God.Editor
 
 ## Package development
 
-Game Forge God has one package-management interface. Developer Mode, its banner and outline, and its source/test-catalogue controls were removed in 0.11.0. Existing saved mode preferences are ignored. Use Unity Package Manager **Install package from disk** to work with a local checkout. Updating a local package to a verified published release still requires confirmation that names the exact source folder and explains that local changes will be lost.
+Game Forge God has one package-management interface. Develop in a separate owning source checkout, push the candidate to Git, and use an isolated Git-backed project for validation. Keep the consuming project on its previous published Git release until the newer release and catalogue are verified remotely. Local folders, embedded copies, registry packages and local archives are unsupported brick installation sources. God never overwrites a source folder or updates to an older version.
 
 ## Shared Editor theme
 
