@@ -32,7 +32,11 @@ namespace Geurts.GameForge.God.Tests
         [TearDown] public void TearDown()
         {
             _controller.Dispose(); _registry.Dispose();
-            if (Directory.Exists(_root)) Directory.Delete(_root, true);
+            if (Directory.Exists(_root))
+            {
+                Assert.That(Path.GetFullPath(_root).StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase), Is.True);
+                Directory.Delete(_root, true);
+            }
         }
         private sealed class Module : IBrick
         {
