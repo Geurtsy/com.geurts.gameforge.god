@@ -8,6 +8,31 @@ using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.God
 {
+    /// <summary>Observed completion for an optional pool participant; failure, pause and unstarted content are never completion.</summary>
+    public enum FORGE_POOL_COMPLETION_STATE { WAITING_TO_START, RUNNING, PAUSED, COMPLETED, FAILED }
+
+    /// <summary>Neutral clone lifecycle for optional bricks. Each use is identified by its complete captured lease.</summary>
+    public interface IForgePoolLifecycle
+    {
+        /// <summary>Initialises once while the clone is inactive, without depending on Awake.</summary>
+        void PoolInitialize();
+        /// <summary>Prepares an inactive clone for the captured generation.</summary>
+        void PoolPrepare(ForgePoolLease lease);
+        /// <summary>Notifies successful activation of that generation.</summary>
+        void PoolSpawned(ForgePoolLease lease);
+        /// <summary>Releases per-use resources before reuse, including partially prepared state.</summary>
+        void PoolReturning(ForgePoolLease lease, FORGE_POOL_RETURN_REASON reason);
+        /// <summary>Releases permanent clone resources before destruction.</summary>
+        void PoolDispose();
+    }
+
+    /// <summary>Optional generation-aware completion participant, without a concrete pooling or audio dependency.</summary>
+    public interface IForgePoolCompletionSource
+    {
+        /// <summary>Observes the exact lease on the main thread; unknown or retired leases return FAILED.</summary>
+        FORGE_POOL_COMPLETION_STATE GetCompletion(ForgePoolLease lease);
+    }
+
     /// <summary>Expected local pooling outcomes. OK alone indicates success.</summary>
     public enum FORGE_POOL_RESULT
     {

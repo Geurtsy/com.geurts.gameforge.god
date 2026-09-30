@@ -1,9 +1,13 @@
 # Changelog
 
-## 0.24.0 - 2026-10-01
+## 0.25.0 - 2026-10-01
 
 - Add visible module enable/disable checkboxes, retaining installed packages and saved settings.
 - Block module changes during active work and preserve independent Documentation integration.
+
+## 0.24.0 - 2026-10-01
+
+- Add backend-neutral pool lifecycle and completion contracts for optional brick participants; God retains no FMOD or Audio dependency.
 
 ## 0.23.0 - 2026-10-01
 
