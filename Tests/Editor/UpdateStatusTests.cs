@@ -86,12 +86,12 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("newer"));
         }
 
-        [Test] public async Task NewerReleaseIsOrangeAndPreservesMovingReferenceForFutureUpdates()
+        [Test] public async Task NewerReleaseIsOrangeAndPinsVerifiedCommit()
         {
             var entry = Entry("0.5.1", Old, Url + "#main");
             await UpdateChecker.Check(entry, Remote());
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.AVAILABLE));
-            Assert.That(entry.TargetSource, Is.EqualTo(Url + "#main"));
+            Assert.That(entry.TargetSource, Is.EqualTo(Url + "#" + New));
             Assert.That(entry.TargetCommit, Is.EqualTo(New));
             Assert.That(entry.CanUpdate, Is.True);
             Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.ORANGE));
@@ -463,7 +463,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(jobs.Length, Is.EqualTo(1));
                 Assert.That(jobs[0].commit, Is.EqualTo(New));
                 Assert.That(jobs[0].updating, Is.True);
-                Assert.That(jobs[0].overwritePath, Is.Null);
+                Assert.That(jobs[0].source, Is.EqualTo(Url + "#" + New));
             }
         }
 
