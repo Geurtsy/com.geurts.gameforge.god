@@ -37,8 +37,8 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo(ForgeBootstrap.DefaultScenePath));
                     var boot = SceneManager.GetSceneByPath(BuildForgeSetup.BootScenePath);
                     Assert.That(boot.isLoaded, Is.True);
-                    Assert.That(Object.FindObjectsByType<ForgeBootstrap>(FindObjectsSortMode.None).Length, Is.EqualTo(1));
-                    var consoles = Object.FindObjectsByType<QuantumConsole>(FindObjectsSortMode.None);
+                    Assert.That(Object.FindObjectsByType<ForgeBootstrap>().Length, Is.EqualTo(1));
+                    var consoles = Object.FindObjectsByType<QuantumConsole>();
                     Assert.That(consoles.Length, Is.EqualTo(1));
                     Assert.That(consoles[0].gameObject.scene.name, Is.EqualTo("DontDestroyOnLoad"), "Console lifetime is now independent of the bootstrap scene.");
                     consoles[0].Activate();

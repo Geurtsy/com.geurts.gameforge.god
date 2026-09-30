@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 - Unreleased
+
+- Target Unity 6000.6.3f1 and replace deprecated object search and identity APIs.
+- Carry forward the pending 0.21.0 Build Forge visual acceptance gate.
+
 ## 0.21.0 - Unreleased
 
 - Add the sixth Build Forge step, Install FMOD .gitattributes, using the documentation-owned 1.0.1 template in Documentation 0.28.1 or later.

@@ -66,7 +66,7 @@ namespace Geurts.GameForge.God.Tests
                     EditorSceneManager.MarkSceneDirty(original);
                 }
                 var roots = original.GetRootGameObjects();
-                var rootIds = roots.Select(item => item.GetInstanceID()).ToArray();
+                var rootIds = roots.Select(item => item.GetEntityId()).ToArray();
                 var positions = roots.Select(item => item.transform.position).ToArray();
                 var rootStates = roots.Select(item => EditorJsonUtility.ToJson(item)).ToArray();
                 // Selecting an uninspected camera makes URP's inspector add camera data during import.
@@ -103,7 +103,7 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(original.isDirty, Is.EqualTo(dirty));
                     Assert.That(SceneManager.GetActiveScene(), Is.EqualTo(original));
                     Assert.That(SceneManager.sceneCount, Is.EqualTo(1));
-                    Assert.That(original.GetRootGameObjects().Select(item => item.GetInstanceID()), Is.EqualTo(rootIds));
+                    Assert.That(original.GetRootGameObjects().Select(item => item.GetEntityId()), Is.EqualTo(rootIds));
                     Assert.That(roots.Select(item => item.transform.position), Is.EqualTo(positions));
                     Assert.That(roots.Select(item => EditorJsonUtility.ToJson(item)), Is.EqualTo(rootStates));
                     Assert.That(Selection.activeObject, Is.EqualTo(selected));
