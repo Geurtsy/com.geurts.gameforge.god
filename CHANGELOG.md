@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.0 - Unreleased
+
+- Add pinned Apply Forge layout controls and a project setting enabled by default for deliberate God menu openings. Ship the supplied Unity layout with the package.
+- Skip layout changes during active Forge operations, Play Mode, imports, compilation and builds; retain opening progress across layout restoration.
+- Carry forward the native Build Forge visual acceptance gate from 0.22.0.
+
 ## 0.22.0 - Unreleased
 
 - Target Unity 6000.6.3f1 and replace deprecated object search and identity APIs. Pool snapshot scene identity now uses Unity's `SceneHandle` type instead of `int`.

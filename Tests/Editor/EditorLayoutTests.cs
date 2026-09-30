@@ -1,0 +1,93 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.IO;
+using System.Reflection;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Geurts.GameForge.God.Tests
+{
+    public sealed class EditorLayoutTests
+    {
+        [Test]
+        public void FreshAndPreviouslySavedSettingsDefaultToApplyingLayout()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "ForgeLayout-" + Guid.NewGuid().ToString("N"));
+            var store = new BrickSettingsStore(root);
+            var settings = new DependencyList(store);
+            try
+            {
+                Assert.That(settings.ApplyEditorLayoutOnOpen, Is.True);
+                Assert.That(Directory.Exists(root), Is.False);
+                store.SaveJson(BrickHost.GodId, "{\"dependencies\":[],\"autoUpdateOnOpen\":true,\"autoRefreshCatalogueOnOpen\":true}");
+                Assert.That(settings.ApplyEditorLayoutOnOpen, Is.True);
+                settings.ApplyEditorLayoutOnOpen = false;
+                settings.Add(AssetDependency.Create("Example", "12345", "Example.Editor"));
+                var reloaded = new DependencyList(new BrickSettingsStore(root));
+                Assert.That(reloaded.ApplyEditorLayoutOnOpen, Is.False);
+                Assert.That(reloaded.AutoUpdateOnOpen && reloaded.AutoRefreshCatalogueOnOpen, Is.True);
+                Assert.That(reloaded.Read().Length, Is.EqualTo(3));
+                reloaded.ApplyEditorLayoutOnOpen = true;
+                Assert.That(new DependencyList(store).ApplyEditorLayoutOnOpen, Is.True);
+            }
+            finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+        }
+
+        [Test]
+        public void PackagedLayoutAndUnityLoaderAreAvailable()
+        {
+            Assert.That(ForgeEditorLayout.Loader, Is.Not.Null);
+            var package = UnityEditor.PackageManager.PackageInfo.FindForAssetPath(ForgeEditorLayout.AssetPath);
+            Assert.That(package, Is.Not.Null);
+            string layout = File.ReadAllText(Path.Combine(package.resolvedPath, "Editor/Layouts/GeurtsGameForgeLayout.wlt"));
+            Assert.That(layout, Does.Contain("guid: b20c37104237e57429769eb35f10589b"));
+            Assert.That(layout, Does.Contain("BrickManagerWindow"));
+            Assert.That(layout, Does.Contain("SceneView"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ManualLayoutPreservesOpeningStateAndReportsFailure(bool fail)
+        {
+            var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+            try
+            {
+                // No remote checks and no native layout manipulation in this policy test.
+                var controller = (BrickManagerController)Field("_controller").GetValue(window);
+                controller.ExternalBusyReasonForTests = () => null;
+                Field("_openingSession").SetValue(window, "current-opening");
+                Field("_openingCatalogueRefreshPending").SetValue(window, true);
+                int loads = 0;
+                window.ApplyEditorLayoutForTests = () => { loads++; if (fail) throw new InvalidOperationException("layout failure"); };
+                typeof(BrickManagerWindow).GetMethod("ApplyEditorLayout", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(window, new object[] { false });
+                Assert.That(loads, Is.EqualTo(1));
+                Assert.That(Field("_openingSession").GetValue(window), Is.EqualTo("current-opening"));
+                Assert.That(Field("_openingCatalogueRefreshPending").GetValue(window), Is.True);
+                Assert.That(controller.ActionNoticeHeading, Is.EqualTo(fail ? "Layout not applied" : "Forge layout applied"));
+                Assert.That(BrickManagerWindow.EditorLayoutBlockedReason(), Is.Null);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(window); }
+        }
+
+        [Test]
+        public void ActiveForgeOperationPreventsLayoutLoading()
+        {
+            var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+            try
+            {
+                int loads = 0;
+                window.ApplyEditorLayoutForTests = () => loads++;
+                var controller = (BrickManagerController)Field("_controller").GetValue(window);
+                controller.ExternalBusyReasonForTests = () => "test operation running";
+                typeof(BrickManagerWindow).GetMethod("ApplyEditorLayout", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(window, new object[] { false });
+                Assert.That(loads, Is.Zero);
+                Assert.That(controller.IsDisposed, Is.False);
+                Assert.That(controller.ActionNoticeHeading, Is.EqualTo("Layout not applied"));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(window); }
+        }
+        private static FieldInfo Field(string name) => typeof(BrickManagerWindow).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+    }
+}
