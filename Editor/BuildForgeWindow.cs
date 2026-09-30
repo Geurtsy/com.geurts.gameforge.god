@@ -134,7 +134,7 @@ namespace Geurts.GameForge.God.Editor
             extras.style.marginTop = 12;
             extras.Add(Wrapped("Bootstrap setup includes Quantum Console. For another scene, use the separate console action below."));
             _console = new Button(DeveloperConsoleSetup.AddToScene) { text = "Add developer console to active scene" };
-            _documentation = new Button(DocumentationBridge.OpenDocumentation) { text = "Open Documentation", name = "open-documentation" };
+            _documentation = new Button(DocumentationBridge.OpenDocumentation) { text = "Open Documentation Companion", name = "open-documentation" };
             extras.Add(_console); extras.Add(_documentation); scroll.Add(extras);
             RequestRefresh();
             ApplyStatus();
@@ -180,10 +180,10 @@ namespace Geurts.GameForge.God.Editor
                 _actions[index]?.SetEnabled(!busy && (index == 1 || index == BuildForgeStatus.GameDesignStep || !BuildForgeStatus.IsCurrent || !BuildForgeStatus.Steps[index].Complete));
             int next = BuildForgeStatus.NextStep;
             _next.SetEnabled(!busy && next >= 0 && BuildForgeStatus.IsCurrent);
-            _next.text = !DocumentationBridge.IsInstalled ? "Install Documentation first" : _running ? "Setting up…" : !BuildForgeStatus.IsCurrent ? "Checking setup…" : next < 0 ? "Setup complete" : "Run step " + (next + 1);
+            _next.text = !DocumentationBridge.IsInstalled ? "Install Documentation Companion first" : _running ? "Setting up…" : !BuildForgeStatus.IsCurrent ? "Checking setup…" : next < 0 ? "Setup complete" : "Run step " + (next + 1);
             _refresh.SetEnabled(!busy);
             _console.SetEnabled(!busy);
-            _documentation.text = DocumentationBridge.IsInstalled ? "Open Documentation" : "Install Documentation in Game Forge God";
+            _documentation.text = DocumentationBridge.IsInstalled ? "Open Documentation Companion" : "Install Documentation Companion in Game Forge God";
             _documentation.SetEnabled(!EditorApplication.isCompiling && !EditorApplication.isUpdating);
             _busyNotice.text = BuildForgeStatus.WaitingReason ?? "Exit Play Mode, resolve script errors or missing required tools, and wait for imports, compilation or package operations to finish before setup.";
             _importGameDesign.tooltip = busy

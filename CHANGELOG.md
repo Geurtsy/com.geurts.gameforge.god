@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.1 - 2026-10-01
+
+- Identify the optional Documentation Companion package, module and tools separately from installed documentation content.
+- Open the renamed Documentation Companion menu and embedded panel while retaining the fixed legacy menu route. Keep the public integration API and package identity unchanged.
+
 ## 0.26.0 - 2026-10-01
 
 - Open installed brick tools inside God with pinned Back navigation and hidden update controls. Retain independent standalone windows and view cleanup.

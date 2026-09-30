@@ -14,12 +14,15 @@ namespace Geurts.GameForge.God.Editor
         private const string Assembly = ", Geurts.GameForge.Documentation.Editor";
         private const string SetupName = "Geurts.GameForge.Documentation.BuildForgeIntegration" + Assembly;
         private const string ContentName = "Geurts.GameForge.Documentation.DocumentationIntegration" + Assembly;
-        internal const string MissingMessage = "Install the Documentation package in Game Forge God, then use Update Documentation to install the project guidance before Build Forge setup.";
-        internal const string UpgradeMessage = "Update the Documentation package to 0.9.0 or later to check and update documentation here. You can also open its Documentation window.";
+        internal const string CompanionMenuPath = "Tools/Geurts Game Forge/Documentation Companion";
+        internal const string LegacyMenuPath = "Tools/Geurts Game Forge/Documentation";
+        internal const string MissingMessage = "Install the Documentation Companion package in Game Forge God, then use Update Geurts Game Forge Documentation to install the project guidance before Build Forge setup.";
+        internal const string UpgradeMessage = "Update the Documentation Companion package to 0.9.0 or later to check and update documentation here. You can also open its Documentation Companion window.";
         private static readonly Type _setupType = Type.GetType(SetupName, false);
         private static readonly Type _contentType = Type.GetType(ContentName, false);
         private static readonly IDisposable _operationGuard;
         internal static Func<string, Type> ResolveTypeForTests;
+        internal static Func<string, bool> ExecuteMenuItemForTests;
         private static Type SetupType => ResolveTypeForTests != null ? ResolveTypeForTests(SetupName) : _setupType;
         private static Type ContentType => ResolveTypeForTests != null ? ResolveTypeForTests(ContentName) : _contentType;
 
@@ -77,7 +80,7 @@ namespace Geurts.GameForge.God.Editor
         {
             if (!ModuleEnabled) return Task.CompletedTask;
             EnsureContent();
-            if (!SupportsAutomaticUpdates) throw new InvalidOperationException("Update the Documentation package to 0.10.0 or later to enable automatic content updates.");
+            if (!SupportsAutomaticUpdates) throw new InvalidOperationException("Update the Documentation Companion package to 0.10.0 or later to enable automatic content updates.");
             return (Task)Invoke(ContentType, "UpdateDocumentationAutomaticallyAsync", stillAuthorized);
         }
 
@@ -85,8 +88,12 @@ namespace Geurts.GameForge.God.Editor
         {
             if (!IsInstalled) { BrickManagerWindow.Open(); return; }
             if (SupportsContentActions) Invoke(ContentType, "OpenWindow");
-            else if (!EditorApplication.ExecuteMenuItem("Tools/Geurts Game Forge/Documentation"))
-                throw new InvalidOperationException("The Documentation window is unavailable. Update the Documentation package in Game Forge God.");
+            else
+            {
+                Func<string, bool> executeMenu = ExecuteMenuItemForTests ?? EditorApplication.ExecuteMenuItem;
+                if (!executeMenu(CompanionMenuPath) && !executeMenu(LegacyMenuPath))
+                    throw new InvalidOperationException("The Documentation Companion window is unavailable. Update the Documentation Companion package in Game Forge God.");
+            }
         }
 
         internal static byte[] LoadCodexGuide(string projectRoot) => (byte[])InvokeSetup("LoadCodexGuide", projectRoot);
@@ -98,7 +105,7 @@ namespace Geurts.GameForge.God.Editor
         private static object InvokeSetup(string method, params object[] arguments)
         {
             if (!IsInstalled) throw new InvalidOperationException(MissingMessage);
-            if (!ModuleEnabled) throw new InvalidOperationException("Enable the Documentation module before using its setup tools.");
+            if (!ModuleEnabled) throw new InvalidOperationException("Enable the Documentation Companion module before using its setup tools.");
             return Invoke(SetupType, method, arguments);
         }
 

@@ -90,12 +90,15 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_fallback, Does.Contain("expected Editor menu"));
         }
 
-        [Test] public void KnownMenuValidationIsRecheckedOnEverySelection()
+        /// <summary>Both companion menu routes recheck their validator before each deliberate opening.</summary>
+        [TestCase("Tools/Geurts Game Forge/Documentation Companion")]
+        [TestCase("Tools/Geurts Game Forge/Documentation")]
+        public void KnownMenuValidationIsRecheckedOnEverySelection(string path)
         {
             _installed = new[] { Package(BrickHost.DocumentationId) };
             var menus = new BrickEditorMenus(() => _installed,
                 () => new[] { Method(nameof(OpenFixture)), Method(nameof(ValidateFixture)) }, Capture,
-                method => new[] { new MenuItem("Tools/Geurts Game Forge/Documentation", method.Name == nameof(ValidateFixture)) });
+                method => new[] { new MenuItem(path, method.Name == nameof(ValidateFixture)) });
             Assert.That(menus.Open(Entry()), Is.False);
             Assert.That(_fallback, Does.Contain("currently unavailable"));
             Assert.That(_opened, Is.Zero);
@@ -104,15 +107,72 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_opened, Is.EqualTo(1));
         }
 
-        [Test] public void ThrowingKnownMenuValidatorProvidesInformation()
+        /// <summary>A failing validator on either companion route reports the underlying error without opening tools.</summary>
+        [TestCase("Tools/Geurts Game Forge/Documentation Companion")]
+        [TestCase("Tools/Geurts Game Forge/Documentation")]
+        public void ThrowingKnownMenuValidatorProvidesInformation(string path)
         {
             _installed = new[] { Package(BrickHost.DocumentationId) };
             var menus = new BrickEditorMenus(() => _installed,
                 () => new[] { Method(nameof(OpenFixture)), Method(nameof(ThrowingValidatorFixture)) }, Capture,
-                method => new[] { new MenuItem("Tools/Geurts Game Forge/Documentation", method.Name == nameof(ThrowingValidatorFixture)) });
+                method => new[] { new MenuItem(path, method.Name == nameof(ThrowingValidatorFixture)) });
             Assert.That(menus.Open(Entry()), Is.False);
             Assert.That(_fallback, Does.Contain("validator failure"));
             Assert.That(_opened, Is.Zero);
+        }
+
+        /// <summary>The current companion route resolves an embedded view without opening it and takes precedence over a legacy alias.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CompanionMenuSupportsStandaloneAndEmbeddedToolsWithOrWithoutTheLegacyRoute(bool includeLegacy)
+        {
+            _installed = new[] { Package(BrickHost.DocumentationId) };
+            var current = typeof(CompanionWindowFixture).GetMethod(nameof(CompanionWindowFixture.Open));
+            var legacy = Method(nameof(UniqueFixture));
+            var menus = new BrickEditorMenus(() => _installed,
+                () => includeLegacy ? new[] { current, legacy } : new[] { current }, Capture,
+                method => new[] { new MenuItem(method == current
+                    ? "Tools/Geurts Game Forge/Documentation Companion" : "Tools/Geurts Game Forge/Documentation") });
+            Assert.That(menus.PanelType(Entry(), out string reason), Is.EqualTo(typeof(CompanionWindowFixture)));
+            Assert.That(reason, Is.Null);
+            Assert.That(_opened, Is.Zero, "Embedding resolves a window without opening a standalone tool.");
+            Assert.That(menus.Open(Entry()), Is.True);
+            Assert.That(_opened, Is.EqualTo(1));
+            Assert.That(_uniqueOpened, Is.Zero, "The current route takes precedence over an older menu alias.");
+            Assert.That(_fallback, Is.Null);
+        }
+
+        /// <summary>An invalid current companion registration cannot bypass its failure through an older menu route.</summary>
+        [Test] public void InvalidCurrentCompanionRouteCannotFallBackToAConflictingLegacyOpener()
+        {
+            _installed = new[] { Package(BrickHost.DocumentationId) };
+            var invalid = Method(nameof(ParameterFixture));
+            var legacy = Method(nameof(UniqueFixture));
+            var menus = new BrickEditorMenus(() => _installed, () => new[] { invalid, legacy }, Capture,
+                method => new[] { new MenuItem(method == invalid
+                    ? "Tools/Geurts Game Forge/Documentation Companion" : "Tools/Geurts Game Forge/Documentation") });
+            Assert.That(menus.Open(Entry()), Is.False);
+            Assert.That(menus.PanelType(Entry(), out string reason), Is.Null);
+            Assert.That(reason, Does.Contain("invalid Editor menu registration"));
+            Assert.That(_fallback, Does.Contain("invalid Editor menu registration"));
+            Assert.That(_opened, Is.Zero);
+            Assert.That(_uniqueOpened, Is.Zero);
+        }
+
+        /// <summary>Conflicting current companion registrations retain their explanation and invoke no current or legacy opener.</summary>
+        [Test] public void DuplicateCurrentCompanionRoutesKeepInformationAvailableInsteadOfUsingTheLegacyRoute()
+        {
+            _installed = new[] { Package(BrickHost.DocumentationId) };
+            var legacy = Method(nameof(UniqueFixture));
+            var menus = new BrickEditorMenus(() => _installed,
+                () => new[] { Method(nameof(OpenFixture)), Method(nameof(DuplicateFixture)), legacy }, Capture,
+                method => new[] { new MenuItem(method == legacy
+                    ? "Tools/Geurts Game Forge/Documentation" : "Tools/Geurts Game Forge/Documentation Companion") });
+            Assert.That(menus.ActionLabel(Entry()), Is.EqualTo("Information"));
+            Assert.That(menus.Open(Entry()), Is.False);
+            Assert.That(_fallback, Does.Contain("Multiple Editor menus"));
+            Assert.That(_opened, Is.Zero);
+            Assert.That(_uniqueOpened, Is.Zero);
         }
 
         [Test] public void DuplicateRegistrationsDoNotSelectAnArbitraryOpener()
@@ -205,6 +265,13 @@ namespace Geurts.GameForge.God.Tests
             typeof(PackageInfo).GetField("m_Name", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(package, id);
             typeof(PackageInfo).GetField("m_DisplayName", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(package, "Geurts Game Forge " + id);
             return package;
+        }
+
+        /// <summary>Provides a locally discovered companion window without registering a production Unity menu.</summary>
+        public sealed class CompanionWindowFixture : EditorWindow
+        {
+            /// <summary>Records deliberate standalone opening separately from resolving an embedded view.</summary>
+            public static void Open() { _opened++; }
         }
 
         [BrickEditorMenu(Id)] private static void OpenFixture() { _opened++; }

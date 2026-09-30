@@ -71,7 +71,7 @@ namespace Geurts.GameForge.God.Editor
                 if (EditorApplication.isCompiling) return "Unity is compiling scripts. Wait for compilation to finish.";
                 if (EditorApplication.isUpdating) return "Unity is importing assets. Wait for the import to finish.";
                 if (PackageOperations.instance.Busy) return "A package operation is in progress. Wait for it to finish; see Activity for details.";
-                if (DocumentationBridge.BlocksPackageOperations) return "Documentation is busy or needs required tools. Wait for its operation to finish and resolve any missing tools.";
+                if (DocumentationBridge.BlocksPackageOperations) return "Documentation Companion is busy or needs required tools. Wait for its operation to finish and resolve any missing tools.";
                 return null;
             }
         }
@@ -500,7 +500,7 @@ namespace Geurts.GameForge.God.Editor
             if (Busy || BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy || BuildPipeline.isBuildingPlayer)
                 return "Wait for the current operation to finish and exit Play Mode before changing modules.";
             if (entry.Id == BrickHost.DocumentationId)
-                return !DocumentationBridge.SupportsModuleToggle ? "Update Documentation to 0.12.0 or later to switch its module on or off." :
+                return !DocumentationBridge.SupportsModuleToggle ? "Update the Documentation Companion package to 0.12.0 or later to switch its module on or off." :
                     DocumentationBridge.ModuleToggleUnavailableReason;
             return ModuleRegistry?.Find(entry.Id) == null ? "No module lifecycle is registered. Resolve compilation or registration errors first." : null;
         }
@@ -513,7 +513,7 @@ namespace Geurts.GameForge.God.Editor
             return odin && quantum ? null : "Required tools are missing: " + (!odin ? "Odin Inspector. " : "") + (!quantum ? "Quantum Console. " : "") + "Import your licensed tools before installing or compiling Geurts packages. These commercial assets are installed separately.";
         }
 
-        // Keep status local to God so older Documentation packages remain compatible.
+        // Keep status local to God so older Documentation Companion packages remain compatible.
         private static readonly bool _odinAvailable = HasToolType("Sirenix.OdinInspector.Editor", "Sirenix.OdinInspector.Editor.OdinEditorWindow") &&
             HasToolType("Sirenix.OdinInspector.Editor", "Sirenix.OdinInspector.Editor.PropertyTree");
         private static readonly bool _quantumAvailable = HasToolType("QFSW.QC", "QFSW.QC.QuantumConsole") &&

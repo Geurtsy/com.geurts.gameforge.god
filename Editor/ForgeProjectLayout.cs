@@ -40,7 +40,7 @@ namespace Geurts.GameForge.God.Editor
         {
             string source = SafePath(root, DefinitionPath);
             if (!File.Exists(source))
-                throw new InvalidOperationException("Build Forge needs the installed documentation folder template. Update the Documentation companion first.");
+                throw new InvalidOperationException("Build Forge needs the installed documentation folder template. Use Update Geurts Game Forge Documentation to install the project guidance first.");
             return Parse(root, File.ReadAllText(source), checkFolderConflicts);
         }
 
