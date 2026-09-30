@@ -60,7 +60,7 @@ namespace Geurts.GameForge.God.Editor
             var window = ForgeEditorTheme.OpenWindow<BrickManagerWindow>(new Vector2(560, 440));
             window.titleContent = new GUIContent("Game Forge God", EditorGUIUtility.IconContent("Package Manager").image);
             window.Show();
-            window.Defer(window.RunOpeningActions);
+            window.Defer(window.RunLayoutOpening);
         }
 
         protected override void OnEnable()
@@ -98,6 +98,7 @@ namespace Geurts.GameForge.God.Editor
             EditorApplication.update -= Tick;
             EditorApplication.delayCall -= RefreshOnOpen;
             EditorApplication.delayCall -= RunOpeningActions;
+            EditorApplication.delayCall -= RunLayoutOpening;
             EditorApplication.delayCall -= ResumeOpeningActions;
             ClearSettingsTrees();
             _theme?.Dispose(); _theme = null;
@@ -123,6 +124,7 @@ namespace Geurts.GameForge.God.Editor
                     _displayedHistory = _displayedOperation.history?.Skip(Math.Max(0, _displayedOperation.history.Count - 8)).ToArray() ?? Array.Empty<string>();
                 }
                 _furnaceAnimation.Advance(_displayedActivity?.IsWorking == true, EditorApplication.timeSinceStartup);
+                DrawEditorLayoutControls();
                 DrawPinnedActivity();
                 using (var scroll = new EditorGUILayout.ScrollViewScope(_scroll))
                 {

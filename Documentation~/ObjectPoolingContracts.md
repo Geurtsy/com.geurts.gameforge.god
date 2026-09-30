@@ -1,8 +1,8 @@
-# Optional object pooling contracts — God 0.23.0
+# Optional object pooling contracts — God 0.24.0
 
 God declares `IForgeObjectPooling`, `IForgePoolScenePreparation`, immutable `ForgePoolLease`, structured `ForgePoolResult`, requests/snapshots and `IForgePoolLifetimeController`. These are optional cooperation boundaries; God does not implement prefab pooling and does not reference its package.
 
-God 0.23.0 also declares `IForgePoolLifecycle`, `IForgePoolCompletionSource` and `FORGE_POOL_COMPLETION_STATE`. Optional bricks can participate in initialization, prepare, spawn, return and dispose without referencing the Object Pooling assembly. Completion distinguishes waiting, running, paused, completed and failed; only completed is natural completion. Unknown or retired leases fail. Object Pooling 0.4.0 supports these contracts alongside its existing pool-local interfaces. Audio 0.5.0 owns the optional FMOD participant and explicit setup, requiring an active provider and an exact captured lease before playback.
+God 0.24.0 also declares `IForgePoolLifecycle`, `IForgePoolCompletionSource` and `FORGE_POOL_COMPLETION_STATE`. Optional bricks can participate in initialization, prepare, spawn, return and dispose without referencing the Object Pooling assembly. Completion distinguishes waiting, running, paused, completed and failed; only completed is natural completion. Unknown or retired leases fail. Object Pooling 0.4.0 supports these contracts alongside its existing pool-local interfaces. Audio 0.5.0 owns the optional FMOD participant and explicit setup, requiring an active provider and an exact captured lease before playback.
 
 Resolve the capability from the current `BrickContext` or registry. Treat providers as lifetime-scoped. `BrickRegistry.Subscribe<T>` returns an unsubscribe action; dispose it when the listener owner disables, and react to `CapabilityChanged` rather than retaining a stopped provider. Existing context-owned subscriptions remain compatible.
 
