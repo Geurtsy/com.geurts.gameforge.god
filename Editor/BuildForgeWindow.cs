@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Geurts.GameForge.God.Editor
 {
     /// <summary>Explicit project setup with independently verified, repeatable steps.</summary>
-    public sealed class BuildForgeWindow : EditorWindow
+    public sealed partial class BuildForgeWindow : EditorWindow
     {
         private readonly VisualElement[] _cards = new VisualElement[BuildForgeStatus.StepCount];
         private readonly Toggle[] _ticks = new Toggle[BuildForgeStatus.StepCount];
@@ -77,7 +77,7 @@ namespace Geurts.GameForge.God.Editor
             _progress.style.unityFontStyleAndWeight = FontStyle.Bold;
             scroll.Add(_progress);
             string[] titles = { "Install .gitignore", "Install Codex guide", "Create project folders", "Set up bootstrap scenes", "Game Design Context" };
-            string[] buttons = { "Install .gitignore", "Choose folder and install", "Create folders", "Set up bootstrap", "Import primary Game Design Document" };
+            string[] buttons = { "Install .gitignore", "Choose folder and install", "Create folders", "Set up bootstrap", "Add Markdown file…" };
             for (int index = 0; index < titles.Length; index++)
             {
                 int step = index;
@@ -96,7 +96,7 @@ namespace Geurts.GameForge.God.Editor
                 _ticks[index].style.unityFontStyleAndWeight = FontStyle.Bold;
                 card.Add(_ticks[index]);
                 if (index == BuildForgeStatus.GameDesignStep)
-                    card.Add(Wrapped("Import a Markdown (.md) document as the primary source of context about your game. GeurtsGameForgeDocumentation points to it through the project design manifest and remains the source of technical design guidance."));
+                    card.Add(Wrapped("Import Markdown (.md) documents and choose one primary source of context about your game. GeurtsGameForgeDocumentation points to it through the project design manifest and remains the source of technical design guidance."));
                 _details[index] = Wrapped("Waiting for verification…");
                 _details[index].name = "step-detail-" + index;
                 _details[index].style.marginTop = 5; _details[index].style.marginBottom = 7;
@@ -113,7 +113,7 @@ namespace Geurts.GameForge.God.Editor
                     _openGameDesign.style.alignSelf = Align.FlexStart;
                     _openGameDesign.style.minHeight = 25;
                     card.Add(_openGameDesign);
-                    card.Add(Wrapped("Import another document to change the primary selection. Previously imported documents are preserved."));
+                    CreateGameDesignControls(card);
                 }
                 scroll.Add(card);
             }
@@ -167,6 +167,7 @@ namespace Geurts.GameForge.God.Editor
                 _details[index].text = step.Detail;
             }
             _progress.text = BuildForgeStatus.ProgressText;
+            if (BuildForgeStatus.IsCurrent) RefreshGameDesignDocuments();
             UpdateControls();
         }
 
@@ -185,40 +186,21 @@ namespace Geurts.GameForge.God.Editor
             _busyNotice.text = BuildForgeStatus.WaitingReason ?? "Exit Play Mode, resolve script errors or missing required tools, and wait for imports, compilation or package operations to finish before setup.";
             _importGameDesign.tooltip = busy
                 ? "Wait for setup, imports, compilation, builds and package operations to finish, and exit Play Mode."
-                : "Choose a .md file. Build Forge copies it into Docs/GameDesign and records it as the primary game context. Existing documents are preserved.";
+                : "Add a .md file to the import queue. You can add several before importing.";
             bool primaryAvailable = BuildForgeStatus.IsCurrent && BuildForgeStatus.Steps[BuildForgeStatus.GameDesignStep].Complete;
             _openGameDesign.SetEnabled(!busy && primaryAvailable);
             _openGameDesign.tooltip = busy ? _importGameDesign.tooltip : !primaryAvailable
                 ? "Import a Markdown document, or restore the missing primary document, before opening it."
                 : "Open " + BuildForgeStatus.PrimaryGameDesignPath;
+            _designControls?.SetEnabled(!busy);
             _busyNotice.style.display = busy && !_running ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private void ImportGameDesign()
         {
             if (Busy) return;
-            string source = EditorUtility.OpenFilePanel("Import primary Game Design Document (.md)", ProjectRoot, "md");
-            if (string.IsNullOrEmpty(source)) { ShowResult("Game design document import cancelled.", false); return; }
-            _running = true;
-            UpdateControls();
-            try
-            {
-                string path = BuildForgeGameDesign.Import(ProjectRoot, source);
-                string message = "Primary game context: " + path + ". Technical design guidance remains in GeurtsGameForgeDocumentation.";
-                GodLog.Info(message);
-                ShowResult(message, false);
-            }
-            catch (Exception error)
-            {
-                GodLog.Warning("Game design import: " + error.Message);
-                ShowResult(error.Message, true);
-            }
-            finally
-            {
-                _running = false;
-                RequestRefresh();
-                UpdateControls();
-            }
+            string source = EditorUtility.OpenFilePanel("Add Game Design Document (.md)", ProjectRoot, "md");
+            if (!string.IsNullOrEmpty(source)) QueueGameDesignFiles(new[] { source });
         }
 
         private void OpenGameDesign()

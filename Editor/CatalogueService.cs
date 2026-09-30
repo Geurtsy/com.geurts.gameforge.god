@@ -8,7 +8,7 @@ using UnityEngine.Networking;
 
 namespace Geurts.GameForge.God.Editor
 {
-    /// <summary>Loads local data immediately; online refresh occurs only on window opening or explicit user action.</summary>
+    /// <summary>Loads local data immediately; online refresh requires explicit action or an opted-in menu opening.</summary>
     public sealed class CatalogueService
     {
         public const string RemoteUrl = "https://raw.githubusercontent.com/Geurtsy/GeurtsGameForge_Documentation/main/GeurtsTechniques/GeurtsBrickCatalogue.json";

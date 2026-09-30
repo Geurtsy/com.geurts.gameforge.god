@@ -1,0 +1,12 @@
+# Offline startup — God 0.17.1
+
+Validated on Windows with Unity 6000.3.24f1, Odin Inspector 4.0.2.4, Quantum Console 2.6.7, Input System 1.20.0 and Test Framework 1.6.0 in the existing isolated licensed fixture.
+
+- A restored God window performs zero catalogue reads, package checks or documentation calls with automatic consent both off and on. Stale opening stages are discarded; package-registration notifications only rebuild local state.
+- Default opening through the real God menu performs no remote requests. Explicit catalogue refresh still performs one catalogue read and one package check in the controlled fixture.
+- Same-session reload retains the owned opening stage and operation identity. Native validation exercised opted-in updates, no duplicate completed run, continuation from a saved package-wait stage, package failure, consent cancellation and disabling during a pending metadata request. No real package/content update ran in these fixtures.
+- The combined God update/catalogue and Documentation Editor checks initially passed 208 of 209 tests. The remaining failure was cleanup of an unshown test window; the fixture now shows it before closing. The final focused startup suite passed 2/2 with zero failures, including the actual God menu opener. The 209 distinct covered tests have passing results.
+- Native captures passed at 1000 × 760, 560 × 440 with scrolling and an actual docked window at 948 × 441. Dark skin and 100% scaling were available. Light skin and high-DPI remain unverified. The shared theme, pinned activity/forge and manual controls remained readable. Existing UI Foundations emitted an unrelated obsolete-API warning in the first compile; the changed code introduced no compiler errors.
+- The live project's 33 recorded scene/package/settings hashes matched after validation. No user Editor was restarted, no live package source was switched, and no live documentation was replaced.
+
+Evidence in the integration workspace is under `.local/bf/Evidence/`: `StartupOfflineTests.xml`, `StartupOfflineFinalTests.xml`, `StartupOfflineVisualEvidence.txt`, `StartupOfflineStartupRestored.png`, `StartupOfflineNarrowScrolled.png`, `StartupOfflineDockedOff.png` and `StartupOfflineLiveBaseline.json`. Repeat StartupMetadataTests, UpdateStatusTests, CatalogueFailureTests and the Documentation Editor tests in a licensed Unity 6000.3 project with those packages enabled in testables. The synthetic UI harness is not shipped.
