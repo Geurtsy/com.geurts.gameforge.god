@@ -84,7 +84,8 @@ namespace Geurts.GameForge.God
     {
         public string DefinitionId, Name, LastFailure;
         public long Pool;
-        public int SceneHandle, Active, Inactive, Pending, Total, Initial, Minimum, Maximum, PeakActive, Creations, Reuses, ShrinkDestructions, UnexpectedDestructions, CapacityFailures, ExternallyDisabled;
+        public SceneHandle SceneHandle;
+        public int Active, Inactive, Pending, Total, Initial, Minimum, Maximum, PeakActive, Creations, Reuses, ShrinkDestructions, UnexpectedDestructions, CapacityFailures, ExternallyDisabled;
         public bool Preparing;
         public FORGE_POOL_RETURN_REASON LastReturnReason;
     }
