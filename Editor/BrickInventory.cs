@@ -32,7 +32,8 @@ namespace Geurts.GameForge.God.Editor
         public bool IsLocal => Installed != null && (Installed.source == PackageSource.Local || Installed.source == PackageSource.Embedded);
         public bool IsInstallable => Installed == null && Catalogue != null && Catalogue.released && BrickCatalogue.ValidSource(Catalogue) &&
             UpdateState == UPDATE_STATE.AVAILABLE && !string.IsNullOrEmpty(TargetSource);
-        public bool CanUpdate => Installed != null && !IsLocal && !string.IsNullOrEmpty(TargetSource) &&
+        public bool CanUpdate => Installed?.source == PackageSource.Git && !string.IsNullOrEmpty(TargetSource) &&
+            SemanticVersion.TryParse(Installed.version, out var current) && SemanticVersion.TryParse(AvailableVersion, out var next) && next.CompareTo(current) >= 0 &&
             (UpdateState == UPDATE_STATE.AVAILABLE || UpdateState == UPDATE_STATE.VERSION_WARNING);
     }
 
@@ -47,7 +48,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 if (!entries.TryGetValue(package.name, out var entry)) entries.Add(package.name, entry = new BrickEntry());
                 entry.Installed = package;
-                if (entry.IsLocal) { entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT; entry.CheckMessage = "Local development package. Edit its source checkout; Unity cannot update it from a release feed."; }
+                if (entry.IsLocal) { entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT; entry.CheckMessage = "Unsupported local installation. Preserve and publish its changes to Git, then install the verified Git release with Unity Package Manager."; }
             }
             return entries.Values.OrderBy(item => item.Id == BrickHost.GodId ? 0 : 1).ThenBy(item => item.Name).ToList();
         }

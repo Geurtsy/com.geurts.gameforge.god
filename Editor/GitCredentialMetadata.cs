@@ -49,7 +49,7 @@ namespace Geurts.GameForge.God.Editor
                 if (catalogueSource && manifest.version != entry.Catalogue.version)
                     throw new InvalidDataException("Catalogue version does not match the actual Git package.");
                 entry.AvailableVersion = manifest.version; entry.TargetCommit = commit;
-                entry.TargetSource = catalogueSource ? target.Pinned(commit) : source;
+                entry.TargetSource = target.Pinned(commit);
                 if (entry.Installed != null && SemanticVersion.TryParse(entry.Installed.version, out var current) &&
                     SemanticVersion.TryParse(manifest.version, out var available) && current.CompareTo(available) == 0 &&
                     UpdateChecker.IsCommit(entry.Installed.git?.hash) && entry.Installed.git.hash != commit)

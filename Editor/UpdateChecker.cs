@@ -43,30 +43,17 @@ namespace Geurts.GameForge.God.Editor
                 changed?.Invoke();
                 return;
             }
-            if (entry.IsLocal && entry.Catalogue?.released != true)
+            if (entry.Installed != null && entry.Installed.source != PackageSource.Git)
             {
                 entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT;
-                entry.CheckMessage = "Local source folder. No published catalogue release is available to compare.";
-                changed?.Invoke();
-                return;
+                entry.CheckMessage = "Only Git installations are supported. Preserve and publish source changes before switching to a verified Git release with Unity Package Manager.";
+                changed?.Invoke(); return;
             }
             entry.UpdateState = UPDATE_STATE.CHECKING;
             Stage(entry, "Checking the configured package source…", changed);
             try
             {
                 string source = SelectSource(entry, out bool catalogueSource);
-                if (entry.Installed?.source == PackageSource.Registry || (entry.Installed == null && entry.Catalogue?.sourceKind == "registry"))
-                {
-                    Stage(entry, "Contacting the configured Unity registry…", changed);
-                    var search = Client.Search(entry.Id, false);
-                    while (!search.IsCompleted) { cancellation.ThrowIfCancellationRequested(); await Task.Delay(25, cancellation); }
-                    if (search.Status == StatusCode.Failure) throw new IOException(search.Error?.message ?? "Unity registry search failed.");
-                    var package = search.Result.FirstOrDefault(item => item.name == entry.Id);
-                    if (package == null) throw new IOException("The configured Unity registries did not return this package.");
-                    entry.AvailableVersion = package.versions.latestCompatible;
-                    if (string.IsNullOrEmpty(entry.AvailableVersion)) throw new IOException("No verified compatible registry release is known.");
-                    source = entry.Id + "@" + entry.AvailableVersion;
-                }
                 if (source == null)
                 {
                     entry.UpdateState = UPDATE_STATE.UNKNOWN;
@@ -74,13 +61,7 @@ namespace Geurts.GameForge.God.Editor
                     return;
                 }
                 entry.CheckedSource = source;
-                if (source.StartsWith("file:", StringComparison.Ordinal))
-                {
-                    if (entry.Catalogue?.developmentOnly != true || !File.Exists(source.Substring(5)))
-                        throw new IOException("The controlled local package archive is missing.");
-                    entry.AvailableVersion = entry.Catalogue.version;
-                }
-                else if (source.StartsWith("https://github.com/", StringComparison.Ordinal))
+                if (source.StartsWith("https://github.com/", StringComparison.Ordinal))
                 {
                     var target = GitSource.Parse(source);
                     Stage(entry, "Resolving Git reference " + target.Revision + "…", changed);
@@ -100,7 +81,7 @@ namespace Geurts.GameForge.God.Editor
                     entry.TargetCommit = commit;
                     // Keep a user's moving branch in their manifest so the next check still follows it.
                     // PackageOperations verifies the actual resolved version AND this checked commit.
-                    if (catalogueSource) source = target.Pinned(commit);
+                    source = target.Pinned(commit);
                     entry.TargetSource = source;
                     if (entry.Installed != null && SemanticVersion.TryParse(entry.Installed.version, out var installed) &&
                         SemanticVersion.TryParse(manifest.version, out var available) && installed.CompareTo(available) == 0 &&
@@ -133,8 +114,8 @@ namespace Geurts.GameForge.God.Editor
                         if (comparison?.status != "ahead") throw new InvalidDataException("Git returned no usable revision comparison.");
                     }
                 }
-                else if (!source.StartsWith(entry.Id + "@", StringComparison.Ordinal))
-                    throw new InvalidOperationException("Automatic checks support GitHub HTTPS packages, Unity registries and explicit local test archives. This source needs a manual Unity Package Manager check.");
+                else
+                    throw new InvalidOperationException("Only GitHub HTTPS package sources are supported. Publish the package to Git before installing it.");
                 cancellation.ThrowIfCancellationRequested();
                 entry.TargetSource = source;
                 Classify(entry);
@@ -155,7 +136,7 @@ namespace Geurts.GameForge.God.Editor
         internal static string SelectSource(BrickEntry entry, out bool catalogueSource)
         {
             catalogueSource = entry.Catalogue?.released == true;
-            string release = catalogueSource ? entry.Catalogue.source : null;
+            string release = catalogueSource && BrickCatalogue.ValidSource(entry.Catalogue) ? entry.Catalogue.source : null;
             if (entry.Installed?.source != PackageSource.Git) return release;
             string configured = entry.Installed.packageId.Substring(entry.Id.Length + 1);
             var target = GitSource.Parse(configured);
@@ -171,13 +152,8 @@ namespace Geurts.GameForge.God.Editor
 
         internal static void Classify(BrickEntry entry)
         {
-            if (entry.IsLocal)
-            {
-                entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT;
-                entry.CheckMessage = "Unity uses the local source folder. Published version " + entry.AvailableVersion +
-                    " is verified; local file contents are not compared with Git. Replacing local source files requires an explicit overwrite confirmation.";
-                return;
-            }
+            if (entry.Installed != null && entry.Installed.source != PackageSource.Git)
+            { entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT; entry.CheckMessage = "Only Git installations are supported. Preserve and publish existing source changes before installing a verified Git release."; ClearTarget(entry); return; }
             if (entry.Installed == null) { entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.CheckMessage = "Installable source verified."; return; }
             if (!SemanticVersion.TryParse(entry.Installed.version, out var current) || !SemanticVersion.TryParse(entry.AvailableVersion, out var next))
             { entry.UpdateState = UPDATE_STATE.VERSION_WARNING; entry.CheckMessage = "Versions cannot be compared automatically. Review the target and Continue or Cancel."; return; }

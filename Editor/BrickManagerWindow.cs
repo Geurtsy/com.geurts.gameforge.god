@@ -290,7 +290,7 @@ namespace Geurts.GameForge.God.Editor
             if (!string.IsNullOrEmpty(_controller.Message) && _controller.Message != _controller.Catalogue.Message) Notice(_controller.Message,
                 _controller.ActionNoticeUtcTicks > 0 || _controller.MetadataWaitReason != null ? _amber : _controller.CheckFailed ? _red : _accent);
             if (_controller.Entries.Any(item => item.IsLocal))
-                Notice("Local package sources are still active. Update overwrites their local changes with the published version after a warning.", _amber);
+                Notice("Unsupported local installations detected. Preserve and publish their changes to Git, then install verified Git releases with Unity Package Manager.", _amber);
             GUILayout.Space(10);
             DrawDependencies();
             GUILayout.Space(16);
@@ -677,7 +677,7 @@ namespace Geurts.GameForge.God.Editor
                 GUILayout.Label("Requires " + dependency.id + (string.IsNullOrEmpty(dependency.minimumVersion) ? " (version selected on release)" : " ≥ " + dependency.minimumVersion), _body);
             if (entry.Id != BrickHost.DocumentationId)
                 GUILayout.Label("Required tools: Odin Inspector and Quantum Console (installed separately).", _body);
-            if (entry.IsLocal) GUILayout.Label("Development source is managed outside release updates. God will not delete an embedded source directory.", _body);
+            if (entry.IsLocal) GUILayout.Label("Only Git installations are supported. Publish existing changes before switching to a verified Git release; source folders are preserved.", _body);
             if (registration?.Brick is IBrickSettingsEditor editor && editor.Settings != null)
             {
                 if (!_settingsTrees.TryGetValue(entry.Id, out var tree) || !ReferenceEquals(tree.WeakTargets[0], editor.Settings))

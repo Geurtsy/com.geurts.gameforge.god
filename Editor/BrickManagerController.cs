@@ -78,18 +78,13 @@ namespace Geurts.GameForge.God.Editor
 
         internal static string PackageUpdateDisabledReason(BrickEntry entry)
         {
-            if (entry.CanUpdate || CanUsePublished(entry)) return null;
             if (entry.Installed == null) return "This brick is not installed. Install it before updating it.";
+            if (entry.Installed.source != PackageSource.Git)
+                return "Only Git installations are supported. Preserve and publish existing source changes to Git, then install the verified Git release with Unity Package Manager.";
+            if (SemanticVersion.TryParse(entry.Installed.version, out var current) && SemanticVersion.TryParse(entry.AvailableVersion, out var next) && next.CompareTo(current) < 0)
+                return "The installed version is newer than the Git release. Downgrades are blocked; publish a newer version before updating.";
+            if (entry.CanUpdate) return null;
             if (entry.UpdateState == UPDATE_STATE.CHECKING) return "This brick is being checked for updates. Wait for the check to finish.";
-            if (entry.IsLocal)
-            {
-                if (entry.Installed.source == PackageSource.Embedded)
-                    return "This brick is embedded in the project's Packages folder. Move its source out of Packages using your development workflow before switching to a published release.";
-                if (entry.Catalogue?.released != true)
-                    return "This local brick has no published catalogue release. Maintain its source folder until a release is available.";
-                if (entry.Catalogue.developmentOnly)
-                    return "This brick only has a local test release. Refresh Catalogue to check for a published release.";
-            }
             switch (entry.UpdateState)
             {
                 case UPDATE_STATE.FAILED:
@@ -104,10 +99,6 @@ namespace Geurts.GameForge.God.Editor
                     return "No verified update source is available for this brick. Select Check for Updates to verify a release.";
             }
         }
-
-        internal static bool CanUsePublished(BrickEntry entry) => entry.IsLocal && entry.Installed.source != PackageSource.Embedded &&
-            entry.Catalogue?.released == true && entry.Catalogue.developmentOnly == false && entry.UpdateState == UPDATE_STATE.LOCAL_DEVELOPMENT &&
-            !string.IsNullOrEmpty(entry.TargetSource) && !string.IsNullOrEmpty(entry.AvailableVersion);
 
         public event Action Changed;
         /// <summary>User confirmation provider; defaults to the real editor dialog.</summary>
@@ -353,17 +344,13 @@ namespace Geurts.GameForge.God.Editor
                 var targets = ordered.Select(item => new ConfirmedTarget(item)).ToArray();
                 string warnings = string.Join("\n", dependencyWarnings.Concat(ordered.Select(item => Compatibility(item, true, ordered))).Where(text => text.Length > 0));
                 string details = string.Join("\n", ordered.Select(item => item.Name + ": " + (item.Installed?.version ?? "not installed") + " → " + (item.AvailableVersion ?? item.Catalogue.version)));
-                var overwrites = ordered.Where(item => item.IsLocal).ToArray();
-                foreach (var entry in overwrites) LocalPackageOverwrite.ValidateTarget(entry.Installed.resolvedPath, entry.Id);
-                if (overwrites.Length > 0) warnings += "\n\nWARNING: This will overwrite local changes. All local edits and extra files in these package source folders will be lost, with no backup:\n" +
-                    string.Join("\n", overwrites.Select(item => item.Installed.resolvedPath)) + "\n\nUnity will use the published packages. Git repository metadata and files outside these package folders are retained. A published version may be older than your local version.";
-                if (automaticAuthorization != null && (warnings.Length > 0 || overwrites.Length > 0 || ordered.Any(item => item.UpdateState == UPDATE_STATE.VERSION_WARNING)))
+                if (automaticAuthorization != null && (warnings.Length > 0 || ordered.Any(item => item.UpdateState == UPDATE_STATE.VERSION_WARNING)))
                 {
-                    ReportActionNotice("Automatic packages need review", "Use Update All to review compatibility or local-source changes before updating.\n" + warnings);
+                    ReportActionNotice("Automatic packages need review", "Use Update All to review compatibility differences before updating.\n" + warnings);
                     return false;
                 }
                 bool confirmed = automaticAuthorization != null ? automaticAuthorization() : Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",
-                    details + "\n\n" + warnings + "\nUnity may download dependencies and reload scripts. Existing settings are retained.", overwrites.Length > 0 ? "Overwrite local changes" : warnings.Length > 0 ? "Continue" : updating ? "Update" : "Install", "Cancel");
+                    details + "\n\n" + warnings + "\nUnity may download dependencies and reload scripts. Existing settings are retained.", warnings.Length > 0 ? "Continue" : updating ? "Update" : "Install", "Cancel");
                 if (_disposed) return false;
                 if (automaticAuthorization != null && !confirmed) return false;
                 // Confirmation may yield control to other Editor work. Never defer a mutation past this gate.
@@ -396,14 +383,13 @@ namespace Geurts.GameForge.God.Editor
                 _entry = entry; Id = entry.Id; _state = entry.UpdateState;
                 _installedId = entry.Installed?.packageId; _installedVersion = entry.Installed?.version; _installedCommit = entry.Installed?.git?.hash;
                 Job = new PackageJob { id = Id, name = entry.Name, source = entry.TargetSource, version = entry.AvailableVersion,
-                    commit = entry.TargetCommit, overwritePath = entry.IsLocal ? entry.Installed.resolvedPath : null, updating = entry.Installed != null };
+                    commit = entry.TargetCommit, updating = entry.Installed != null };
             }
 
             internal bool Matches(BrickEntry current) => ReferenceEquals(current, _entry) && current.UpdateState == _state &&
                 (current.Installed != null ? PackageUpdateDisabledReason(current) == null : current.IsInstallable) &&
                 current.TargetSource == Job.source && current.AvailableVersion == Job.version && current.TargetCommit == Job.commit &&
-                current.Installed?.packageId == _installedId && current.Installed?.version == _installedVersion && current.Installed?.git?.hash == _installedCommit &&
-                (current.IsLocal ? current.Installed.resolvedPath : null) == Job.overwritePath;
+                current.Installed?.packageId == _installedId && current.Installed?.version == _installedVersion && current.Installed?.git?.hash == _installedCommit;
         }
 
         private string[] AddDependencies(Dictionary<string, BrickEntry> selected) =>

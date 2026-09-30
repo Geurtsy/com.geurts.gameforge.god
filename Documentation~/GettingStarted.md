@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God **0.19.0** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#main` for the current release or an immutable commit source from the authoritative catalogue for a fixed release; no `?path=` argument is needed. To work on the source, use **Install package from disk** and select the checkout's root `package.json`. Open **Tools → Geurts Game Forge → Game Forge God**.
+God **0.20.0** installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.20.0` or the immutable commit source from the authoritative catalogue. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.
 
@@ -32,7 +32,7 @@ To provide a primary menu in a new brick, reference `Geurts.GameForge.God.Editor
 
 ## Package development
 
-Game Forge God has one package-management interface. Developer Mode, its banner and outline, and its source/test-catalogue controls were removed in 0.11.0. Existing saved mode preferences are ignored. Use Unity Package Manager **Install package from disk** to work with a local checkout. Updating a local package to a verified published release still requires confirmation that names the exact source folder and explains that local changes will be lost.
+Game Forge God has one package-management interface. Develop in a separate owning source checkout, push the candidate to Git, and use an isolated Git-backed project for validation. Keep the consuming project on its previous published Git release until the newer release and catalogue are verified remotely. Local folders, embedded copies, registry packages and local archives are unsupported brick installation sources. God never overwrites a source folder or updates to an older version.
 
 ## Shared Editor theme
 
@@ -55,7 +55,7 @@ God 0.6.4 moved from the `Packages/com.geurts.gameforge.god` subfolder of `Geurt
 
 The identity remains `com.geurts.gameforge.god`, and the package retains its assembly names and asset GUIDs. Existing scene references, dependent bricks and saved settings continue to use that identity. Historical commit-pinned installation URLs still resolve in the original repository, but old Brick Manager versions restrict catalogue updates to the same repository and package folder, so this first source switch is explicit. For discovery of later releases after the switch, use `#main`; explicit version tags follow their selected release.
 
-God detects installed packages immediately. The catalogue belongs to the authoritative Geurts documentation snapshot and refreshes only after explicit Refresh or an opted-in menu opening. Only real released catalogue entries have Install actions. Unknown update state and local development sources are labelled explicitly.
+All brick installations use immutable Git releases. Develop in a separate source checkout and isolated Git-backed validation project; keep the consumer on its previous release until publication and verification succeed. Local source replacement is unsupported and downgrades are blocked.
 
 After switching to the standalone repository, select **Refresh Catalogue** and then **Update All** for catalogue-managed updates. Commit-pinned installations discover new releases within that repository through the published catalogue; explicit version tags keep following their selected tag. God also includes verified required dependency upgrades in the same confirmation when an installed dependency is too old.
 
@@ -160,6 +160,12 @@ Enable **Automatically update packages and documentation** to save this project 
 
 The separate **Automatically refresh the catalogue** checkbox is also off by default and saved for this project. It refreshes catalogue data only; it does not check package sources or install anything. Both settings apply on the next deliberate God menu opening, never at Unity startup or when toggled. Existing update consent is retained; the new catalogue option starts off.
 
-With automatic updates enabled, God checks installed bricks using cached catalogue data (or the newly refreshed catalogue when that checkbox is enabled), queues verified package updates (including God), then uses the installed Documentation **0.10.0 or later** companion to check and update content. Uninstalled optional bricks are not added. Mandatory package dependencies still follow Unity's dependency plan. Local development sources and compatibility warnings require manual review. Failed checks do not trigger automatic package mutations. Missing/older companion APIs show an actionable message.
+All brick installations use immutable Git releases. Develop in a separate source checkout and isolated Git-backed validation project; keep the consumer on its previous release until publication and verification succeed. Local source replacement is unsupported and downgrades are blocked.
 
 The package queue survives script reloads; the same opening does not start another automatic run. Closing and reopening God through its menu begins a fresh run. Restoring it after restarting Unity stays offline, even with the option enabled. Turning automatic updates off prevents future update work and any documentation replacement that has not started; an active Unity package request must finish. Disabling catalogue refresh stops a queued refresh without disabling automatic updates; an already started read may finish. A selected catalogue refresh failure stops the combined opening run and remains visible for manual retry. Manual Refresh and Check for Updates remain checks only, and manual Update retains its confirmation.
+
+## Publish before updating the consumer
+
+Keep the consuming project on its previous Git release while developing features in the owning source repository. Push the candidate to Git for isolated validation, merge validated work to remote main, publish a higher immutable version and update the authoritative catalogue. Verify the remote identity/version/commit before updating the consumer through Unity Package Manager. Confirm its actual Git source, version and commit after resolution. A local-only commit, catalogue edit or package.json bump is not delivery. Never overwrite source folders or downgrade to an older catalogue entry.
+
+God 0.20.0 retains the Audio contracts and JSON settings save introduced by the Audio 0.18.0 candidate, adds the separately developed neutral Settings contracts and Object Pooling contracts, and preserves subsequent God features. Settings and pooling implementation candidates are preserved on remote branches; their publication and installation require their own validation.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.0
+
+- Require Git-backed brick installations; remove local-folder overwrite, registry and tarball installation support.
+- Reject downgrades before confirmation and again before Unity dispatch, including resumed operations.
+- Preserve the Audio 0.18.0 contracts and integrate the previously isolated Settings and Object Pooling contracts.
+- Keep the consumer on its previous Git release during development; publish and verify the newer Git release before updating it.
+
 ## 0.19.0
 
 - Add separate saved checkboxes for automatic updates and automatic catalogue refresh on deliberate God menu openings; both default off. Unity startup stays offline.

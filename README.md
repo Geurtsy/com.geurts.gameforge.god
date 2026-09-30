@@ -1,10 +1,10 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.19.0 unreleased preview · **Unity:** 6000.3 LTS
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.20.0 preview · **Unity:** 6000.3 LTS
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
-This preview adds optional backend-neutral [Audio contracts](Documentation~/AudioContracts.md) and a caller-validated JSON payload save API. God does not reference FMOD or require Audio. Version 0.19.0 is merged as a preview, without a release tag or catalogue update. The floating main installation below includes it; use an immutable catalogue source for a previously released version.
+This release preserves the optional backend-neutral [Audio contracts](Documentation~/AudioContracts.md) and JSON payload save API, adds the previously isolated neutral Settings and [Object Pooling contracts](Documentation~/ObjectPoolingContracts.md), and requires Git-backed installations with downgrade protection. God does not require Audio, Settings, Object Pooling or FMOD. See the [validation record](Documentation~/GitOnlyValidation.md) for tested scope and remaining visual environments.
 
 ## Installation
 
@@ -13,7 +13,7 @@ Import your licensed **Odin Inspector** and **Quantum Console** assets first. Go
 The standalone Git installation uses:
 
 ```text
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#main
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.20.0
 ```
 
 Git must be available to Unity and authenticated for repositories that require it. No `?path=` argument is required. Use the authoritative catalogue's immutable source for a specific published release.

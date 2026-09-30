@@ -71,7 +71,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UP_TO_DATE));
             Assert.That(entry.AvailableVersion, Is.EqualTo("0.5.2"));
             Assert.That(entry.CanUpdate, Is.False);
-            Assert.That(entry.TargetSource, Is.EqualTo(Url + suffix));
+            Assert.That(entry.TargetSource, Is.EqualTo(Url + "#" + New));
             Assert.That(requests.Any(url => url.Contains(Old)), Is.False);
             Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("No update is needed"));
         }
@@ -86,12 +86,12 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("newer"));
         }
 
-        [Test] public async Task NewerReleaseIsOrangeAndPreservesMovingReferenceForFutureUpdates()
+        [Test] public async Task NewerReleaseIsOrangeAndPinsVerifiedCommit()
         {
             var entry = Entry("0.5.1", Old, Url + "#main");
             await UpdateChecker.Check(entry, Remote());
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.AVAILABLE));
-            Assert.That(entry.TargetSource, Is.EqualTo(Url + "#main"));
+            Assert.That(entry.TargetSource, Is.EqualTo(Url + "#" + New));
             Assert.That(entry.TargetCommit, Is.EqualTo(New));
             Assert.That(entry.CanUpdate, Is.True);
             Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.ORANGE));
@@ -178,7 +178,7 @@ namespace Geurts.GameForge.God.Tests
             });
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UP_TO_DATE));
             Assert.That(requests.Any(url => url.EndsWith("/Packages/" + Id + "/package.json")), Is.True);
-            Assert.That(entry.TargetSource, Is.EqualTo(source));
+            Assert.That(entry.TargetSource, Is.EqualTo(source.Replace("#main", "#" + New)));
         }
 
         [Test] public async Task MissingInstalledRevisionIsExplicitlyUnverified()
@@ -463,7 +463,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(jobs.Length, Is.EqualTo(1));
                 Assert.That(jobs[0].commit, Is.EqualTo(New));
                 Assert.That(jobs[0].updating, Is.True);
-                Assert.That(jobs[0].overwritePath, Is.Null);
+                Assert.That(jobs[0].source, Is.EqualTo(Url + "#" + New));
             }
         }
 
@@ -590,17 +590,15 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.CheckMessage, Does.Contain("same Git commit"));
         }
 
-        [Test] public async Task LocalPackagesCheckPublishedVersionWithoutClaimingTheirContentsMatch()
+        [TestCase(PackageSource.Local)] [TestCase(PackageSource.Embedded)] [TestCase(PackageSource.Registry)]
+        public async Task UnsupportedPackagesNeverCheckOrEnableReleaseReplacement(PackageSource source)
         {
-            var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
-            await UpdateChecker.Check(entry, Remote("0.5.1"));
-            Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.LOCAL_DEVELOPMENT));
-            Assert.That(entry.AvailableVersion, Is.EqualTo("0.5.1"));
-            Assert.That(entry.CheckMessage, Does.Contain("local file contents are not compared"));
-            Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.NEUTRAL));
+            var entry = Entry(); entry.Installed = Package("0.18.0", null, "file:test", source);
+            int reads = 0;
+            await UpdateChecker.Check(entry, (url, token, accept) => { reads++; return Task.FromResult(""); });
+            Assert.That(reads, Is.Zero); Assert.That(entry.TargetSource, Is.Null);
             Assert.That(entry.CanUpdate, Is.False);
-            Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Is.Null);
-            Assert.That(entry.CanUpdate, Is.False, "Explaining release switching must not change ordinary local-package eligibility.");
+            Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("Only Git"));
         }
 
         /// <summary>Unknown and active checks explain the next step before an update can be selected.</summary>
@@ -611,52 +609,6 @@ namespace Geurts.GameForge.God.Tests
             var entry = Entry(); entry.UpdateState = state;
             Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain(guidance));
             Assert.That(entry.CanUpdate, Is.False);
-        }
-
-        /// <summary>An embedded package requires a development workflow even after its published release is verified.</summary>
-        [Test]
-        public async Task EmbeddedPackageExplainsWhyItCannotSwitchToPublishedRelease()
-        {
-            var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Embedded);
-            await UpdateChecker.Check(entry, Remote("0.5.1"));
-            Assert.That(entry.AvailableVersion, Is.EqualTo("0.5.1"));
-            Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry),
-                Does.Contain("embedded").And.Contain("Move its source out of Packages"));
-            Assert.That(BrickManagerController.CanUsePublished(entry), Is.False);
-        }
-
-        /// <summary>A local package needs a verified source before a published update can be selected.</summary>
-        [Test] public void LocalPackageWithoutVerifiedTargetExplainsThatAReleaseCheckIsRequired()
-        {
-            var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
-            entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT;
-            Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry),
-                Does.Contain("No verified update source").And.Contain("Check for Updates"));
-            Assert.That(BrickManagerController.CanUsePublished(entry), Is.False);
-        }
-
-        /// <summary>Missing and unpublished catalogue entries report the release limitation for local sources.</summary>
-        [TestCase(false)]
-        [TestCase(true)]
-        public async Task LocalPackageWithoutPublishedCatalogueExplainsTheMissingRelease(bool hasCatalogue)
-        {
-            var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
-            if (hasCatalogue) entry.Catalogue.released = false; else entry.Catalogue = null;
-            await UpdateChecker.Check(entry, Remote("0.5.1"));
-            Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("no published catalogue release"));
-            Assert.That(BrickManagerController.CanUsePublished(entry), Is.False);
-        }
-
-        /// <summary>Verified metadata for a test-only release does not make it a published replacement.</summary>
-        [Test] public async Task LocalTestReleaseExplainsWhyItCannotReplaceTheLocalPackage()
-        {
-            var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
-            entry.Catalogue.developmentOnly = true;
-            await UpdateChecker.Check(entry, Remote("0.5.1"));
-            Assert.That(entry.AvailableVersion, Is.EqualTo("0.5.1"));
-            Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry),
-                Does.Contain("local test release").And.Contain("Refresh Catalogue"));
-            Assert.That(BrickManagerController.CanUsePublished(entry), Is.False);
         }
 
         [Test] public async Task ProgressPublishesCheckingAndVersionStagesBeforeCompletion()
@@ -909,7 +861,7 @@ namespace Geurts.GameForge.God.Tests
                 entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT; entry.AvailableVersion = "0.5.1";
                 entry.TargetSource = Url + "#" + Old; entry.TargetCommit = Old;
                 controller.Entries.Add(entry);
-                Assert.That(BrickManagerController.CanUsePublished(entry), Is.True);
+                Assert.That(entry.CanUpdate, Is.False);
                 Set(window, "_expandedCatalogueEntries", new List<string> { entry.Id });
 
                 bool? buttonEnabled = null; bool noticeDrawn = false; string notice = null;
@@ -922,7 +874,7 @@ namespace Geurts.GameForge.God.Tests
                 { window.Repaint(); yield return null; }
                 Assert.That(noticeDrawn, Is.True, "The local brick's update notice must be drawn.");
                 Assert.That(buttonEnabled, Is.EqualTo(false));
-                Assert.That(notice, Does.Contain("No verified update source"));
+                Assert.That(notice, Does.Contain("Only Git"));
                 entry.TargetSource = Url + "#" + Old;
 
                 buttonEnabled = null; noticeDrawn = false;
@@ -930,8 +882,8 @@ namespace Geurts.GameForge.God.Tests
                 while ((!buttonEnabled.HasValue || !noticeDrawn) && EditorApplication.timeSinceStartup < deadline)
                 { window.Repaint(); yield return null; }
                 Assert.That(noticeDrawn, Is.True, "The card must repaint after a release target is verified.");
-                Assert.That(buttonEnabled, Is.EqualTo(true), "The verified published release must become selectable.");
-                Assert.That(notice, Is.Null, "An eligible update must not retain its previous unavailable notice.");
+                Assert.That(buttonEnabled, Is.EqualTo(false), "Unsupported sources remain blocked after metadata changes.");
+                Assert.That(notice, Does.Contain("Only Git"));
                 Assert.That(PackageOperations.instance.Busy, Is.False);
                 LogAssert.NoUnexpectedReceived();
             }
