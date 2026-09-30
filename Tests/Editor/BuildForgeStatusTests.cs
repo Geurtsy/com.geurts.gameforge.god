@@ -516,10 +516,11 @@ namespace Geurts.GameForge.God.Tests
                 manager.OpenForgeSetup();
                 for (int frame = 0; frame < 120 && !setup; frame++)
                 {
-                    setup = Resources.FindObjectsOfTypeAll<BuildForgeWindow>().FirstOrDefault();
+                    setup = manager.EmbeddedWindowForTests as BuildForgeWindow;
                     yield return null;
                 }
-                Assert.That(setup, Is.Not.Null, "The guidance action should open Build Forge rather than run an installer.");
+                Assert.That(setup, Is.Not.Null, "The guidance action should embed Build Forge rather than run an installer.");
+                Assert.That(manager.ViewingBrickPanel, Is.True);
                 for (int frame = 0; frame < 120 && setup.rootVisualElement.Q<Toggle>("step-tick-3") == null; frame++) yield return null;
                 BuildForgeStatus.Tick();
                 yield return null;
@@ -528,18 +529,18 @@ namespace Geurts.GameForge.God.Tests
                 complete = true;
                 BuildForgeStatus.RequestRefresh();
                 BuildForgeStatus.Tick();
-                for (int frame = 0; frame < 120 && drawnReady != true; frame++) { manager.Repaint(); yield return null; }
-                Assert.That(drawnReady, Is.True, "Game Forge God should reflect a successfully rechecked setup without reopening.");
                 Assert.That(BuildForgeStatus.IsComplete, Is.True);
                 for (int index = 0; index < BuildForgeStatus.StepCount; index++)
                     Assert.That(setup.rootVisualElement.Q<Toggle>("step-tick-" + index).value, Is.True);
+                manager.BackToGod();
+                for (int frame = 0; frame < 120 && drawnReady != true; frame++) { manager.Repaint(); yield return null; }
+                Assert.That(drawnReady, Is.True, "Returning to God should show the newly verified setup state.");
                 for (int index = 0; index < paths.Length; index++)
                     Assert.That(File.Exists(paths[index]) ? File.ReadAllBytes(paths[index]) : null, Is.EqualTo(before[index]), paths[index]);
                 Assert.That(EditorBuildSettings.globalScenes.Select(scene => (scene.path, scene.enabled)), Is.EqualTo(buildScenes));
             }
             finally
             {
-                if (setup) setup.Close();
                 if (manager) { manager.ForgeStatusDrawnForTests = null; manager.Close(); }
             }
         }

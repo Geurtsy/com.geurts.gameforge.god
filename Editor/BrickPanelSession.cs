@@ -19,6 +19,7 @@ namespace Geurts.GameForge.God.Editor
         private MethodInfo _draw;
         private bool _disposed;
         private string _drawFailure;
+        internal int OdinRepaintsForTests;
         private const BindingFlags InstanceMethods = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         internal BrickPanelSession(BrickEntry entry, Type type, string reason, Action<string> navigate)
@@ -91,6 +92,7 @@ namespace Geurts.GameForge.God.Editor
 
         private void DrawOdin()
         {
+            if (Event.current.type == EventType.Repaint) ++OdinRepaintsForTests;
             if (_disposed || !Window) return;
             if (_drawFailure != null) { EditorGUILayout.HelpBox(_drawFailure, MessageType.Error); return; }
             Rect bounds = _imgui.contentRect;
