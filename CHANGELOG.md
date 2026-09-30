@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.0 - 2026-10-01
+
+- Add reusable BeginTogether grouped immutable Git installs to the existing package queue, retaining source validation, status, cancellation boundaries and restart verification. No audio backend logic lives in God.
+- Preserve upstream 0.26.2 Documentation Companion routes, 0.26.1 declared engine dependencies and 0.26.0 embedded brick tools.
+
 ## 0.26.2 - 2026-10-01
 
 - Identify the optional Documentation Companion package, module and tools separately from installed documentation content.

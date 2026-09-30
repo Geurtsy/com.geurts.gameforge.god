@@ -29,6 +29,7 @@ namespace Geurts.GameForge.God.Editor
         public string message = "Ready. Select a package action to begin.";
         public List<string> history = new List<string>();
         public bool dispatched;
+        public bool groupedInstalls;
         public long updatedUtcTicks;
     }
 
@@ -40,6 +41,8 @@ namespace Geurts.GameForge.God.Editor
         private AddRequest _add;
         [SerializeField, Tooltip("Unity removal-operation handle retained across assembly reloads.")]
         private RemoveRequest _remove;
+        [SerializeField, Tooltip("Related Git installations resolved in one Unity dependency transaction.")]
+        private AddAndRemoveRequest _group;
         [SerializeField, Tooltip("Current package operation and its per-package outcome history.")]
         private OperationRecord _record;
         private bool _reloadLocked;
@@ -75,11 +78,31 @@ namespace Geurts.GameForge.God.Editor
             Persist(); Resume(); return true;
         }
 
+        /// <summary>Resolves explicitly confirmed related Git installs together before script import. Reuses this queue's validation, status and restart verification.</summary>
+        public bool BeginTogether(IEnumerable<PackageJob> jobs, bool confirmed)
+        {
+            if (Busy) return false;
+            if (!confirmed) return Begin(Array.Empty<PackageJob>(), false);
+            var list = jobs?.ToList() ?? throw new ArgumentNullException(nameof(jobs));
+            if (list.Count == 0) return false;
+            if (list.Any(job => job == null || job.remove) || list.Select(job => job.id).Distinct(StringComparer.Ordinal).Count() != list.Count)
+                throw new ArgumentException("Grouped installations require distinct install jobs; removals use the ordinary queue.");
+            if (DocumentationBridge.BlocksPackageOperations || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
+                throw new InvalidOperationException("Finish documentation operations and wait for an idle Editor outside Play Mode.");
+            foreach (var job in list)
+            {
+                if (!BrickSettingsStore.ValidId(job.id)) throw new ArgumentException("Invalid job identity.");
+                ValidateInstall(job, PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id));
+            }
+            _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), jobs = list, groupedInstalls = true, state = OPERATION_STATE.RUNNING, message = "Preparing related Git installations in one dependency transaction." };
+            Persist(); Resume(); return true;
+        }
+
         /// <summary>Retries the failed item and remaining group after the user reconfirms it.</summary>
         public bool Retry(bool confirmed)
         {
             if (Record.state != OPERATION_STATE.FAILED) return false;
-            return Begin(Record.jobs.Skip(Record.index).ToArray(), confirmed);
+            return Record.groupedInstalls ? BeginTogether(Record.jobs, confirmed) : Begin(Record.jobs.Skip(Record.index).ToArray(), confirmed);
         }
 
         /// <summary>Cancels queued items after the current Unity request; Unity cannot cancel an active Add or Remove.</summary>
@@ -88,6 +111,7 @@ namespace Geurts.GameForge.God.Editor
             if (!Busy) return;
             if (Record.dispatched)
             {
+                if (Record.groupedInstalls) { Record.history.Add("The active grouped Unity request cannot be cancelled. Every requested installation will finish together."); Persist(); return; }
                 if (Record.jobs.Count > Record.index + 1) Record.jobs.RemoveRange(Record.index + 1, Record.jobs.Count - Record.index - 1);
                 Record.history.Add("Remaining queued operations cancelled. The active Unity request will finish.");
             }
@@ -112,13 +136,14 @@ namespace Geurts.GameForge.God.Editor
             EditorApplication.update -= Poll;
             EditorApplication.update += Poll;
             if (!Busy) return;
-            if (Record.dispatched && _add == null && _remove == null)
+            if (Record.dispatched && _add == null && _remove == null && _group == null)
             {
                 // Handles are session-scoped. After an Editor restart verify reality without repeating a mutation.
                 var job = Record.jobs[Record.index];
                 try
                 {
-                    if (Matches(job)) CompleteItem("Verified the package result after Unity restarted.");
+                    if (Record.groupedInstalls) { if (Record.jobs.All(Matches)) CompleteGroup(); else Fail("Unity restarted before the grouped result was available. Review installed packages and Retry; no duplicate request was started."); }
+                    else if (Matches(job)) CompleteItem("Verified the package result after Unity restarted.");
                     else Fail("Unity restarted before the operation result was available. The installed state does not match the requested result. Review the package and Retry; no duplicate request was started.");
                 }
                 catch (Exception error) { Fail("Could not finish the package operation after restart: " + error.Message); }
@@ -131,6 +156,7 @@ namespace Geurts.GameForge.God.Editor
             if (!Busy) return;
             try
             {
+                if (Record.groupedInstalls) { PollGroup(); return; }
                 var job = Record.jobs[Record.index];
                 if (!Record.dispatched)
                 {
@@ -164,6 +190,28 @@ namespace Geurts.GameForge.God.Editor
                 CompleteItem(job.remove ? "Package removed." : InstalledItemMessage(_add.Result.version, Record.index + 1 < Record.jobs.Count));
             }
             catch (Exception error) { Fail(error.Message); }
+        }
+
+        private void PollGroup()
+        {
+            if (!Record.dispatched)
+            {
+                if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
+                foreach (var job in Record.jobs) ValidateInstall(job, PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id));
+                Record.dispatched = true; Record.message = "Resolving " + Record.jobs.Count + " related Git installations together. Compilation and import are reported separately."; Persist();
+                _group = Client.AddAndRemove(Record.jobs.Select(job => job.source).ToArray(), Array.Empty<string>());
+            }
+            if (_group == null || !_group.IsCompleted) return;
+            if (_group.Status != StatusCode.Success) { Fail(_group.Error?.message ?? "Unity grouped package request failed."); return; }
+            if (!Record.jobs.All(Matches)) { Fail("Unity returned a grouped result that does not match every requested identity, version and exact Git commit."); return; }
+            CompleteGroup();
+        }
+
+        private void CompleteGroup()
+        {
+            foreach (var job in Record.jobs) Record.history.Add(job.name + ": verified " + job.version + " at " + job.commit + ".");
+            Record.index = Record.jobs.Count; Record.dispatched = false; _group = null;
+            Record.state = OPERATION_STATE.SUCCEEDED; Record.message = "All related Git installations verified. Script compilation and asset import are reported separately."; Persist();
         }
 
         private static bool Matches(PackageJob job)
@@ -214,7 +262,7 @@ namespace Geurts.GameForge.God.Editor
         private void Fail(string message)
         {
             Record.state = OPERATION_STATE.FAILED; Record.message = message;
-            Record.history.Add(message); Record.dispatched = false; _add = null; _remove = null;
+            Record.history.Add(message); Record.dispatched = false; _add = null; _remove = null; _group = null;
             Persist(); UnlockReload(); GodLog.Warning(message);
         }
         private void UnlockReload() { if (_reloadLocked) { _reloadLocked = false; EditorApplication.UnlockReloadAssemblies(); } }
