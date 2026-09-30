@@ -623,7 +623,7 @@ namespace Geurts.GameForge.God.Editor
         {
             GUILayout.Space(12);
             GUILayout.Label("DOCUMENTATION CONTENT", _section);
-            GUILayout.Label("The project guidance is updated separately from the Documentation editor package above.", _body);
+            GUILayout.Label("The project guidance is updated separately from the Documentation Companion editor package above.", _body);
             if (entry.Installed != null && DocumentationBridge.SupportsContentActions)
             {
                 using (new EditorGUILayout.HorizontalScope())
@@ -638,7 +638,7 @@ namespace Geurts.GameForge.God.Editor
             using (new EditorGUI.DisabledScope(unavailable != null))
             {
                 if (GUILayout.Button(new GUIContent("Update Geurts Game Forge Documentation", unavailable ??
-                    "Install or replace the project guidance. The Documentation companion will show the exact replacement targets for confirmation."), GUILayout.Height(30)))
+                    "Install or replace the project guidance. The Documentation Companion will show the exact replacement targets for confirmation."), GUILayout.Height(30)))
                     Defer(() => RunDocumentationAction(DocumentationBridge.UpdateContent));
                 if (Event.current.type == EventType.Repaint)
                     DocumentationContentDrawnForTests?.Invoke(DocumentationBridge.StatusMessage, unavailable == null, GUILayoutUtility.GetLastRect());
@@ -647,7 +647,7 @@ namespace Geurts.GameForge.God.Editor
             }
             if (unavailable != null) Notice("Documentation action unavailable: " + unavailable, _amber);
             using (new EditorGUI.DisabledScope(!DocumentationBridge.IsInstalled))
-                if (GUILayout.Button("Open Documentation", GUILayout.Height(25))) NavigateBrick(BrickHost.DocumentationId);
+                if (GUILayout.Button("Open Documentation Companion", GUILayout.Height(25))) NavigateBrick(BrickHost.DocumentationId);
         }
 
         private async void CheckDocumentationContent()

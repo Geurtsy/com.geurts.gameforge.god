@@ -1,8 +1,8 @@
 {
   "name": "com.geurts.gameforge.god",
-  "version": "0.26.1",
+  "version": "0.26.2",
   "displayName": "Geurts Game Forge God",
-  "description": "Game Forge God package management, optional Documentation installation and updates, Build Forge project setup, lifecycle, settings, capabilities and events. Requires separately installed Odin Inspector and Quantum Console.",
+  "description": "Game Forge God package management, optional Documentation Companion installation and updates, Build Forge project setup, lifecycle, settings, capabilities and events. Requires separately installed Odin Inspector and Quantum Console.",
   "unity": "6000.6",
   "unityRelease": "3f1",
   "dependencies": {

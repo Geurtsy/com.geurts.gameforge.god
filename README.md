@@ -1,28 +1,28 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.26.1 · **Unity:** 6000.6.3f1
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.26.2 · **Unity:** 6000.6.3f1
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
 God preserves the optional backend-neutral [Audio contracts](Documentation~/AudioContracts.md) and JSON payload save API, adds the previously isolated neutral Settings and [Object Pooling contracts](Documentation~/ObjectPoolingContracts.md), and requires Git-backed installations with downgrade protection. God does not require Audio, Settings, Object Pooling or FMOD. See the [validation record](Documentation~/GitOnlyValidation.md) for tested scope and remaining visual environments.
 
-God 0.24.0 adds neutral optional pool participant contracts for Audio-owned FMOD completion. The existing sixth Build Forge step installs FMOD .gitattributes from Documentation 0.28.1 or newer. This release changes the shared contracts without changing that step's interface.
+God 0.26.2 names the optional tool package **Geurts Game Forge Documentation Companion**, while installed project guidance remains **Geurts Game Forge Documentation**. Its renamed menu and embedded tools work alongside older companions through the unchanged public API and a fixed legacy menu fallback. God retains the neutral optional pool participant contracts added in 0.24.0 and the sixth Build Forge step using documentation content 0.28.1 or newer.
 
 ## Installation
 
-Import your licensed **Odin Inspector** and **Quantum Console** assets first. God installs without the Documentation companion or a documentation snapshot. In **Window → Package Manager → + → Install package from git URL**, use the standalone source below. For a fixed release, use the immutable commit source from the authoritative catalogue.
+Import your licensed **Odin Inspector** and **Quantum Console** assets first. God installs without the Documentation Companion or a documentation snapshot. In **Window → Package Manager → + → Install package from git URL**, use the standalone source below. For a fixed release, use the immutable commit source from the authoritative catalogue.
 
 God 0.26.1 declares **Input System 1.20.0**, **uGUI 2.6.0** (which includes TextMesh Pro), and the built-in **JSON serialization** and **Unity web-request** modules. Unity Package Manager resolves them automatically; project templates do not need to provide them first. Odin Inspector and Quantum Console remain separately licensed imports. Installing these packages does not change Active Input Handling or create a developer console; use the explicit Build Forge setup actions for configuration.
 
 The standalone Git installation uses:
 
 ```text
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.26.1
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.26.2
 ```
 
 Git must be available to Unity and authenticated for repositories that require it. No `?path=` argument is required. Use the authoritative catalogue's immutable source for a specific published release.
 
-Open **Tools → Geurts Game Forge → Game Forge God**. Install the Documentation companion from its catalogue card, then use its documentation-content action to acquire the real guidance and AI routes. Package updates and documentation-content updates have separate controls and status; content replacement uses the companion's existing confirmation. Companion 0.9.0 enables direct content actions in God; older companions can be opened through the same card. See [Getting Started](Documentation~/GettingStarted.md) for setup and updates.
+Open **Tools → Geurts Game Forge → Game Forge God**. Install **Geurts Game Forge Documentation Companion** from its catalogue card, then use **Update Geurts Game Forge Documentation** to acquire the real guidance and AI routes. Package updates and documentation-content updates have separate controls and status; content replacement uses the companion's existing confirmation. Companion 0.9.0 enables direct content actions in God; older companions can be opened through the same card. Its standalone menu is **Tools → Geurts Game Forge → Documentation Companion**. See [Getting Started](Documentation~/GettingStarted.md) for setup and updates.
 
 ## Existing projects
 
@@ -32,7 +32,7 @@ Older Brick Manager versions restrict catalogue updates to the same repository a
 
 ## Development
 
-God **0.26.0** opens installed brick panels inside its own window. **Back to God** stays at the top while the brick scrolls; returning restores the catalogue view. Catalogue, activity and update controls are hidden while a brick is displayed. Standalone brick menu windows remain available and independent. Documentation **0.13.0** or later provides its embedded tools without update controls or an opening update check.
+God **0.26.0** opens installed brick panels inside its own window. **Back to God** stays at the top while the brick scrolls; returning restores the catalogue view. Catalogue, activity and update controls are hidden while a brick is displayed. Standalone brick menu windows remain available and independent. Documentation Companion **0.13.0** or later provides its embedded tools without update controls or an opening update check.
 
 God 0.10.0 adds optional scene-startup and network-scene cooperation contracts plus shared gameplay-input suspension leases. The Quantum Console and a scene transition can hold separate leases without releasing each other's focus. [Cooperation APIs](Documentation~/GettingStarted.md#scene-startup-input-and-network-cooperation) describes startup fallback, cleanup and the future networking adapter boundary.
 

@@ -12,9 +12,20 @@ namespace Geurts.GameForge.God.Tests
     public sealed class OptionalDocumentationTests
     {
         private Func<string, Type> _previousResolver;
+        private Func<string, bool> _previousMenuExecutor;
 
-        [SetUp] public void SetUp() { _previousResolver = DocumentationBridge.ResolveTypeForTests; }
-        [TearDown] public void TearDown() { DocumentationBridge.ResolveTypeForTests = _previousResolver; }
+        /// <summary>Retains the production API and menu resolvers before installing isolated test doubles.</summary>
+        [SetUp] public void SetUp()
+        {
+            _previousResolver = DocumentationBridge.ResolveTypeForTests;
+            _previousMenuExecutor = DocumentationBridge.ExecuteMenuItemForTests;
+        }
+        /// <summary>Restores both bridge resolvers so fixtures cannot affect later integrations.</summary>
+        [TearDown] public void TearDown()
+        {
+            DocumentationBridge.ResolveTypeForTests = _previousResolver;
+            DocumentationBridge.ExecuteMenuItemForTests = _previousMenuExecutor;
+        }
 
         /// <summary>God remains idle and reports an actionable setup prerequisite when the companion assembly is absent.</summary>
         [Test] public void MissingCompanionDoesNotBlockPackageManagerOrPretendToBeWorking()
@@ -23,7 +34,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(DocumentationBridge.IsInstalled, Is.False);
             Assert.That(DocumentationBridge.IsBusy, Is.False);
             Assert.That(DocumentationBridge.IsSetupBlocked, Is.True);
-            Assert.That(DocumentationBridge.StatusMessage, Does.Contain("Install the Documentation package in Game Forge God"));
+            Assert.That(DocumentationBridge.StatusMessage, Does.Contain("Install the Documentation Companion package in Game Forge God"));
             Assert.That(BuildForgeStatus.ReadWaitingReason(), Is.EqualTo(DocumentationBridge.MissingMessage));
             Assert.That(DocumentationBridge.ContentAvailability, Is.EqualTo("Unknown"));
             var error = Assert.Throws<InvalidOperationException>(() => DocumentationBridge.UpdateContent());
@@ -43,7 +54,7 @@ namespace Geurts.GameForge.God.Tests
             var catalogue = BrickCatalogue.Parse(JsonUtility.ToJson(new BrickCatalogue
             {
                 schemaVersion = 1, bricks = new[] { Entry(BrickHost.GodId, "Geurts Game Forge God"),
-                    Entry(BrickHost.DocumentationId, "Geurts Game Forge Documentation") }
+                    Entry(BrickHost.DocumentationId, "Geurts Game Forge Documentation Companion") }
             }));
             var entries = BrickInventory.Merge(catalogue, Array.Empty<UnityEditor.PackageManager.PackageInfo>());
             foreach (var entry in entries) { entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.TargetSource = entry.Catalogue.source; }
@@ -65,11 +76,41 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(DocumentationBridge.ContentActionUnavailableReason, Is.EqualTo(DocumentationBridge.UpgradeMessage));
         }
 
+        /// <summary>Legacy API companions try only the current fixed menu followed by the fixed legacy fallback when needed.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void OldCompanionWindowUsesOnlyTheFixedCurrentAndLegacyMenuRoutes(bool currentAvailable)
+        {
+            DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : null;
+            var attempted = new List<string>();
+            DocumentationBridge.ExecuteMenuItemForTests = path =>
+            {
+                attempted.Add(path);
+                return currentAvailable || path == "Tools/Geurts Game Forge/Documentation";
+            };
+            DocumentationBridge.OpenDocumentation();
+            Assert.That(attempted, Is.EqualTo(currentAvailable
+                ? new[] { "Tools/Geurts Game Forge/Documentation Companion" }
+                : new[] { "Tools/Geurts Game Forge/Documentation Companion", "Tools/Geurts Game Forge/Documentation" }));
+        }
+
+        /// <summary>Missing companion menus report an actionable package upgrade after exhausting only the two known routes.</summary>
+        [Test] public void UnavailableOldCompanionWindowReportsItsUpgradeWithoutInvokingOtherMenus()
+        {
+            DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : null;
+            var attempted = new List<string>();
+            DocumentationBridge.ExecuteMenuItemForTests = path => { attempted.Add(path); return false; };
+            var error = Assert.Throws<InvalidOperationException>(() => DocumentationBridge.OpenDocumentation());
+            Assert.That(attempted, Is.EqualTo(new[] { "Tools/Geurts Game Forge/Documentation Companion", "Tools/Geurts Game Forge/Documentation" }));
+            Assert.That(error.Message, Does.Contain("Update the Documentation Companion package"));
+        }
+
         /// <summary>The bridge forwards content checks, updates and events to one public API and retains useful underlying errors.</summary>
         [Test] public async Task PublicApiCallsAndEventsAreForwardedWithoutAnotherUpdater()
         {
-            FakeContent.Checks = FakeContent.Updates = 0;
+            FakeContent.Checks = FakeContent.Updates = FakeContent.Opens = 0;
             DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : typeof(FakeContent);
+            DocumentationBridge.ExecuteMenuItemForTests = _ => throw new InvalidOperationException("The public API must take precedence over menu paths.");
             int changes = 0;
             Action handler = () => changes++;
             DocumentationBridge.Changed += handler;
@@ -77,8 +118,10 @@ namespace Geurts.GameForge.God.Tests
             {
                 await DocumentationBridge.CheckContentForUpdatesAsync();
                 DocumentationBridge.UpdateContent();
+                DocumentationBridge.OpenDocumentation();
                 Assert.That(FakeContent.Checks, Is.EqualTo(1));
                 Assert.That(FakeContent.Updates, Is.EqualTo(1));
+                Assert.That(FakeContent.Opens, Is.EqualTo(1));
                 Assert.That(changes, Is.EqualTo(2));
                 Assert.That(DocumentationBridge.ContentProgress, Is.EqualTo(.5f));
                 var error = Assert.Throws<InvalidOperationException>(() => DocumentationBridge.InstallGitIgnore("project"));
@@ -98,13 +141,15 @@ namespace Geurts.GameForge.God.Tests
 
         private static class FakeContent
         {
-            public static int Checks, Updates;
+            public static int Checks, Updates, Opens;
             public static bool IsBusy => false;
             public static string ActionUnavailableReason => null;
             public static float? Progress => .5f;
             public static event Action Changed;
             public static Task CheckForUpdatesAsync() { Checks++; Changed?.Invoke(); return Task.CompletedTask; }
             public static void UpdateDocumentation() { Updates++; Changed?.Invoke(); }
+            /// <summary>Records public API openings without displaying a native Editor window.</summary>
+            public static void OpenWindow() { Opens++; }
             public static void RaiseChanged() => Changed?.Invoke();
         }
     }

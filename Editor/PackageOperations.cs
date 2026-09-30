@@ -60,7 +60,7 @@ namespace Geurts.GameForge.God.Editor
             if (Busy) return false;
             if (!confirmed) { _record = new OperationRecord { state = OPERATION_STATE.CANCELLED, message = "Cancelled. Packages and settings are unchanged." }; Persist(); return false; }
             if (DocumentationBridge.BlocksPackageOperations)
-                throw new InvalidOperationException("Wait for Documentation operations to finish and resolve missing required tools before changing packages.");
+                throw new InvalidOperationException("Wait for Documentation Companion operations to finish and resolve missing required tools before changing packages.");
             var list = jobs.ToList();
             if (list.Count == 0) return false;
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)

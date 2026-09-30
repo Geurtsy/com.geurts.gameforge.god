@@ -90,7 +90,7 @@ namespace Geurts.GameForge.God.Tests
                 { window.Repaint(); yield return null; }
                 Assert.That(contentEnabled, Is.False, "An absent companion cannot perform content replacement.");
                 Assert.That(contentStatus, Is.EqualTo(DocumentationBridge.MissingMessage));
-                Assert.That(contentStatus, Does.Contain("Install the Documentation package in Game Forge God"));
+                Assert.That(contentStatus, Does.Contain("Install the Documentation Companion package in Game Forge God"));
                 Assert.That(FakeContent.Updates, Is.EqualTo(1));
                 Assert.That(PackageOperations.instance.Busy, Is.False);
                 LogAssert.NoUnexpectedReceived();
@@ -109,7 +109,7 @@ namespace Geurts.GameForge.God.Tests
             return new BrickEntry
             {
                 Installed = UpdateStatusTests.Package("0.9.0", new string('a', 40)),
-                Catalogue = new CatalogueEntry { id = BrickHost.DocumentationId, name = "Geurts Game Forge Documentation",
+                Catalogue = new CatalogueEntry { id = BrickHost.DocumentationId, name = "Geurts Game Forge Documentation Companion",
                     description = "Editor companion package", website = source, released = true, version = "0.9.0",
                     sourceKind = "git", source = source + "#" + new string('a', 40) },
                 UpdateState = UPDATE_STATE.UP_TO_DATE, AvailableVersion = "0.9.0",

@@ -163,7 +163,7 @@ namespace Geurts.GameForge.God.Editor
             if (BuildPipeline.isBuildingPlayer) return "Waiting for the player build to finish.";
             if (BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy) return "Build Forge is working. Setup will be checked when it finishes.";
             if (PackageOperations.instance.Busy) return "Waiting for the current package operation to finish.";
-            if (DocumentationBridge.IsSetupBlocked) return "Wait for Documentation operations to finish and resolve any missing required tools, then setup will be checked automatically.";
+            if (DocumentationBridge.IsSetupBlocked) return "Wait for Documentation Companion operations to finish and resolve any missing required tools, then setup will be checked automatically.";
             return null;
         }
 

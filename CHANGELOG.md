@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.2 - 2026-10-01
+
+- Identify the optional Documentation Companion package, module and tools separately from installed documentation content.
+- Open the renamed Documentation Companion menu and embedded panel while retaining the fixed legacy menu route. Keep the public integration API and package identity unchanged.
+
 ## 0.26.1 - 2026-10-01
 
 - Declare Input System 1.20.0, uGUI 2.6.0 (including TextMesh Pro), JSON serialization and Unity web-request dependencies so installation does not rely on project templates supplying them.

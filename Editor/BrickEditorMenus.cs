@@ -33,12 +33,12 @@ namespace Geurts.GameForge.God.Editor
             internal string Unavailable;
         }
 
-        private static readonly Dictionary<string, string> _legacyPaths = new Dictionary<string, string>(StringComparer.Ordinal)
+        private static readonly Dictionary<string, string[]> _knownMenuPaths = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
-            { BrickHost.GodId, "Tools/Geurts Game Forge/Build Forge" },
-            { BrickHost.DocumentationId, "Tools/Geurts Game Forge/Documentation" },
-            { "com.geurts.gameforge.diagnostics", "Tools/Geurts Game Forge/Diagnostics" },
-            { "com.geurts.gameforge.sceneloading", "Tools/Geurts Game Forge/Scene Loading and Bootstrap" }
+            { BrickHost.GodId, new[] { "Tools/Geurts Game Forge/Build Forge" } },
+            { BrickHost.DocumentationId, new[] { DocumentationBridge.CompanionMenuPath, DocumentationBridge.LegacyMenuPath } },
+            { "com.geurts.gameforge.diagnostics", new[] { "Tools/Geurts Game Forge/Diagnostics" } },
+            { "com.geurts.gameforge.sceneloading", new[] { "Tools/Geurts Game Forge/Scene Loading and Bootstrap" } }
         };
         internal static BrickEditorMenus Shared { get; } = new BrickEditorMenus();
         private readonly Func<PackageInfo[]> _packages;
@@ -153,10 +153,13 @@ namespace Geurts.GameForge.God.Editor
 
                 var menuItems = methods.SelectMany(method => _menuAttributes(method)
                     .Select(attribute => new { Method = method, Attribute = attribute })).ToArray();
-                foreach (var known in _legacyPaths)
+                foreach (var known in _knownMenuPaths)
                 {
                     if (_routes.ContainsKey(known.Key)) continue;
-                    var matches = menuItems.Where(item => item.Attribute.menuItem == known.Value).ToArray();
+                    // Prefer the current fixed route, retaining the older companion route when it is absent.
+                    // A malformed current registration remains unavailable rather than bypassing its validation.
+                    string path = known.Value.FirstOrDefault(candidate => menuItems.Any(item => item.Attribute.menuItem == candidate));
+                    var matches = menuItems.Where(item => path != null && item.Attribute.menuItem == path).ToArray();
                     _routes.Add(known.Key, BuildRoute(matches.Where(item => !item.Attribute.validate).Select(item => item.Method).ToArray(),
                         matches.Where(item => item.Attribute.validate).Select(item => item.Method).ToArray()));
                 }
