@@ -71,7 +71,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UP_TO_DATE));
             Assert.That(entry.AvailableVersion, Is.EqualTo("0.5.2"));
             Assert.That(entry.CanUpdate, Is.False);
-            Assert.That(entry.TargetSource, Is.EqualTo(Url + suffix));
+            Assert.That(entry.TargetSource, Is.EqualTo(Url + "#" + New));
             Assert.That(requests.Any(url => url.Contains(Old)), Is.False);
             Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("No update is needed"));
         }
@@ -178,7 +178,7 @@ namespace Geurts.GameForge.God.Tests
             });
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UP_TO_DATE));
             Assert.That(requests.Any(url => url.EndsWith("/Packages/" + Id + "/package.json")), Is.True);
-            Assert.That(entry.TargetSource, Is.EqualTo(source));
+            Assert.That(entry.TargetSource, Is.EqualTo(source.Replace("#main", "#" + New)));
         }
 
         [Test] public async Task MissingInstalledRevisionIsExplicitlyUnverified()
@@ -874,7 +874,7 @@ namespace Geurts.GameForge.God.Tests
                 { window.Repaint(); yield return null; }
                 Assert.That(noticeDrawn, Is.True, "The local brick's update notice must be drawn.");
                 Assert.That(buttonEnabled, Is.EqualTo(false));
-                Assert.That(notice, Does.Contain("No verified update source"));
+                Assert.That(notice, Does.Contain("Only Git"));
                 entry.TargetSource = Url + "#" + Old;
 
                 buttonEnabled = null; noticeDrawn = false;
