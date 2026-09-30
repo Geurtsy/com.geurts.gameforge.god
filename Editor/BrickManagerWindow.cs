@@ -53,13 +53,14 @@ namespace Geurts.GameForge.God.Editor
         private static readonly Color _amber = ForgeEditorTheme.Warning;
         private static readonly Color _red = ForgeEditorTheme.Error;
 
-        /// <summary>Opens the real Odin interface and schedules a catalogue refresh.</summary>
+        /// <summary>Opens cached package state; only an explicitly opted-in opening starts automatic updates.</summary>
         [MenuItem("Tools/Geurts Game Forge/Game Forge God")]
         public static void Open()
         {
             var window = ForgeEditorTheme.OpenWindow<BrickManagerWindow>(new Vector2(560, 440));
             window.titleContent = new GUIContent("Game Forge God", EditorGUIUtility.IconContent("Package Manager").image);
             window.Show();
+            window.Defer(window.RunOpeningActions);
         }
 
         protected override void OnEnable()
@@ -80,7 +81,7 @@ namespace Geurts.GameForge.God.Editor
             _forgeStatusSubscription = BuildForgeStatus.Subscribe(Repaint);
             DocumentationBridge.Changed += DocumentationChanged;
             LoadAutomaticUpdateSetting();
-            if (!Application.isBatchMode) EditorApplication.delayCall += RunOpeningActions;
+            PrepareOpeningResume();
         }
         protected override void OnDisable()
         {
@@ -97,6 +98,7 @@ namespace Geurts.GameForge.God.Editor
             EditorApplication.update -= Tick;
             EditorApplication.delayCall -= RefreshOnOpen;
             EditorApplication.delayCall -= RunOpeningActions;
+            EditorApplication.delayCall -= ResumeOpeningActions;
             ClearSettingsTrees();
             _theme?.Dispose(); _theme = null;
             _body = _small = _card = _section = _dependency = _frame = _catalogueFoldout = null;
@@ -212,8 +214,14 @@ namespace Geurts.GameForge.God.Editor
             catch (Exception) { /* The controller retains the failure and retry guidance in Activity. */ }
         }
         private void OnFocus() => BuildForgeStatus.RequestRefresh();
-        private void PackagesChanged(PackageRegistrationEventArgs args) { ClearSettingsTrees(); _controller.Rebuild(); _needsCheck = true; }
-        private void OperationChanged() { _controller.Rebuild(); if (PackageOperations.instance.Record.state == OPERATION_STATE.SUCCEEDED) _needsCheck = true; Repaint(); }
+        private void PackagesChanged(PackageRegistrationEventArgs args) { ClearSettingsTrees(); _controller.Rebuild(); }
+        private void OperationChanged()
+        {
+            _controller.Rebuild();
+            if (PackageOperations.instance.Record.state == OPERATION_STATE.SUCCEEDED && IsCurrentOpening)
+                _needsCheck = true;
+            Repaint();
+        }
         private void DocumentationChanged() { BuildForgeStatus.RequestRefresh(); Repaint(); }
         private void Tick()
         {

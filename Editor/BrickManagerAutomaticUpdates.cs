@@ -21,7 +21,7 @@ namespace Geurts.GameForge.God.Editor
         internal Func<bool> ConfirmAutoUpdateForTests;
         internal Func<Task> AutomaticDocumentationForTests;
 
-        internal const string AutoUpdateConsent = "Whenever Game Forge God opens, refresh the catalogue and update installed Geurts packages, including God, then check and update documentation content. Unity may reload scripts. Local development packages and compatibility warnings still require manual review.\n\n" +
+        internal const string AutoUpdateConsent = "Whenever you open Game Forge God from its menu, refresh the catalogue and update installed Geurts packages, including God, then check and update documentation content. Restoring the window at Unity startup does not start this work. Unity may reload scripts. Local development packages and compatibility warnings still require manual review.\n\n" +
             "Documentation updates replace these four managed targets:\n" +
             "GeurtsGameForgeDocumentation/ (entire folder)\n.github/copilot-instructions.md\n.github/instructions/geurts-unity.instructions.md\n.github/instructions/geurts-game-design.instructions.md\n\n" +
             "Local changes in those targets will be overwritten and lost, with no backup or rollback. Docs/GameDesign/ and every unlisted path remain untouched. The Documentation package must be installed.\n\n" +
@@ -39,7 +39,7 @@ namespace Geurts.GameForge.God.Editor
             AutoUpdateToggleDrawnForTests?.Invoke(_autoUpdateEnabled, GUILayoutUtility.GetLastRect());
             if (enabled != _autoUpdateEnabled) Defer(() => SetAutomaticUpdates(enabled));
             if (_autoUpdateEnabled)
-                GUILayout.Label("Installed bricks + documentation • starts next time God opens", _small);
+                GUILayout.Label("Installed bricks + documentation • next menu opening; startup stays offline", _small);
         }
 
         internal void SetAutomaticUpdates(bool enabled)
@@ -61,17 +61,38 @@ namespace Geurts.GameForge.God.Editor
             catch (Exception error) { _controller.ReportActionNotice("Auto-update setting not saved", error.Message); }
         }
 
+        private const string OpeningSessionKey = "GeurtsGameForge.God.OpenSession";
+        private bool IsCurrentOpening => !string.IsNullOrEmpty(_openingSession) &&
+            _openingSession == SessionState.GetString(OpeningSessionKey, "");
+
+        // A restored layout is not a new user opening. Resume only this session's already authorized work.
+        private void PrepareOpeningResume()
+        {
+            if (!IsCurrentOpening)
+            {
+                _automaticUpdateStage = AUTO_UPDATE_STAGE.NONE;
+                _automaticOperationId = null;
+                _needsCheck = false;
+                return;
+            }
+            if (!Application.isBatchMode) EditorApplication.delayCall += ResumeOpeningActions;
+        }
+
+        private void ResumeOpeningActions()
+        {
+            if (this != null && IsCurrentOpening) TickAutomaticUpdates();
+        }
+
         private void RunOpeningActions()
         {
-            string session = SessionState.GetString("GeurtsGameForge.God.OpenSession", "");
-            if (session.Length == 0) { session = Guid.NewGuid().ToString("N"); SessionState.SetString("GeurtsGameForge.God.OpenSession", session); }
+            string session = SessionState.GetString(OpeningSessionKey, "");
+            if (session.Length == 0) { session = Guid.NewGuid().ToString("N"); SessionState.SetString(OpeningSessionKey, session); }
             if (_openingSession != session)
             {
                 _openingSession = session;
                 _automaticUpdateStage = _autoUpdateEnabled ? AUTO_UPDATE_STAGE.CHECK_PACKAGES : AUTO_UPDATE_STAGE.NONE;
             }
-            if (_automaticUpdateStage == AUTO_UPDATE_STAGE.NONE) RefreshOnOpen();
-            else TickAutomaticUpdates();
+            TickAutomaticUpdates();
         }
 
         private bool AutomaticUpdatesAuthorized() => this != null && _controller != null && !_controller.IsDisposed &&

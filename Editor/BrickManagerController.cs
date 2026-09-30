@@ -143,7 +143,7 @@ namespace Geurts.GameForge.God.Editor
             Changed?.Invoke();
         }
 
-        /// <summary>Refreshes catalogue data and checks every card on opening or explicit refresh.</summary>
+        /// <summary>Refreshes catalogue data and checks every card after an explicit request or opted-in opening.</summary>
         public Task RefreshAndCheck() => RequestMetadata(true, true, Array.Empty<string>());
 
         // Package registration notifications refresh verification without dismissing an earlier rejected user action.

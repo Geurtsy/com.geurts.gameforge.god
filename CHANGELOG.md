@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.1
+
+- Keep Unity startup and restored God windows offline: load cached catalogue and installed packages without remote checks.
+- Default menu openings also use cached state. Manual refresh/check controls remain available.
+- Start opted-in automatic updates only from a deliberate God menu opening; resume the current run through script reload without creating a startup run.
+- Rebuild package registration locally without launching remote checks.
+
 ## 0.17.0
 
 - Reimport changed Markdown documents after a one-time warning listing the exact files to overwrite; Cancel is the default.
