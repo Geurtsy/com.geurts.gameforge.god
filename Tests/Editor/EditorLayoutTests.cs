@@ -1,16 +1,42 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections;
 using System.IO;
 using System.Reflection;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Tests
 {
     public sealed class EditorLayoutTests
     {
+        [UnityTest]
+        public IEnumerator LayoutControlsStayAbovePinnedActivityAtSupportedWidths()
+        {
+            var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+            try
+            {
+                window.Show();
+                foreach (float width in new[] { 560f, 800f, 1100f })
+                {
+                    bool drawn = false;
+                    Rect button = default, toggle = default, activity = default;
+                    window.position = new Rect(20, 20, width, 760);
+                    window.EditorLayoutControlsDrawnForTests = (b, t, enabled) => { button = b; toggle = t; drawn = true; };
+                    window.PinnedActivityDrawnForTests = (row, text, icon, message, frame, working) => activity = row;
+                    for (int frame = 0; frame < 30 && (!drawn || activity.height == 0); frame++) { window.Repaint(); yield return null; }
+                    Assert.That(drawn, Is.True);
+                    Assert.That(button.height, Is.GreaterThanOrEqualTo(28));
+                    Assert.That(button.yMax, Is.LessThanOrEqualTo(toggle.y));
+                    Assert.That(toggle.yMax, Is.LessThan(activity.y));
+                    Assert.That(button.xMax, Is.LessThanOrEqualTo(window.position.width));
+                }
+            }
+            finally { window.Close(); }
+        }
         [Test]
         public void FreshAndPreviouslySavedSettingsDefaultToApplyingLayout()
         {

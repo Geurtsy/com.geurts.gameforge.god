@@ -10,20 +10,25 @@ namespace Geurts.GameForge.God.Editor
     {
         private static bool _applyingEditorLayout;
         internal Action ApplyEditorLayoutForTests;
+        internal Action<Rect, Rect, bool> EditorLayoutControlsDrawnForTests;
 
         private void DrawEditorLayoutControls()
         {
             using (new EditorGUILayout.VerticalScope(_frame))
             {
+                Rect buttonRect;
                 string blocked = EditorLayoutBlockedReason();
                 using (new EditorGUI.DisabledScope(blocked != null))
                     if (GUILayout.Button(new GUIContent("Apply Forge layout", blocked ?? "Arrange the Editor using the supplied Forge layout."), GUILayout.Height(28)))
                         Defer(() => ApplyEditorLayout(false));
+                buttonRect = GUILayoutUtility.GetLastRect();
                 try
                 {
                     var settings = DependencyList.ForProject();
                     bool current = settings.ApplyEditorLayoutOnOpen;
                     bool enabled = EditorGUILayout.ToggleLeft(new GUIContent("Apply layout when God opens", "On by default. Applies when you open God from its menu, when the Editor is idle. Restoring a window or reloading scripts does not apply it."), current);
+                    if (Event.current.type == EventType.Repaint)
+                        EditorLayoutControlsDrawnForTests?.Invoke(buttonRect, GUILayoutUtility.GetLastRect(), current);
                     if (enabled != current) Defer(() => settings.ApplyEditorLayoutOnOpen = enabled);
                 }
                 catch (Exception error) { EditorGUILayout.HelpBox("Layout setting unavailable: " + error.Message, MessageType.Warning); }
