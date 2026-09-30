@@ -30,7 +30,7 @@ God **0.26.0** shows each selected installed brick's primary tools inside God. *
 
 To provide a primary menu in a new brick, reference `Geurts.GameForge.God.Editor` from its Editor-only assembly and apply `[BrickEditorMenu("com.geurts.gameforge.example")]` to one synchronous static, parameterless `void` method that opens its tools. The attribute is in `Geurts.GameForge.God.Editor` and requires God 0.12.0 or newer. Opening a menu must not install packages or change project content. Existing released bricks are supported without acquiring new dependencies; the independent Documentation companion stays optional.
 
-For an opener on a separate class, God 0.26.0 supports [BrickEditorMenu("com.geurts.gameforge.example", PanelType = typeof(ExampleWindow))]. The host constructs an unshown view without invoking the opener, draws existing UI Toolkit or Odin tools and disposes only that view on Back. Mark provider-owned update controls with the orge-package-management class to hide them inside God. This view does not change a module''s enabled state or stop its running engine.
+For an opener on a separate class, God 0.26.0 supports `[BrickEditorMenu("com.geurts.gameforge.example", PanelType = typeof(ExampleWindow))]`. The host constructs an unshown view without invoking the opener, draws existing UI Toolkit or Odin tools and disposes only that view on Back. Mark provider-owned update controls with the `forge-package-management` class to hide them inside God. This view does not change a module's enabled state or stop its running engine.
 
 ## Package development
 
