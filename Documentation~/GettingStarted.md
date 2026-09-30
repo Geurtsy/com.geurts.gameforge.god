@@ -1,8 +1,12 @@
 # Geurts Game Forge God
 
-God installs without Documentation Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.20.0` or the immutable commit source from the authoritative catalogue for a released version. The FMOD attributes step requires the **0.21.0 untagged preview on main** and documentation content **0.28.1**; it is pending native visual acceptance. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**.
+God installs without Documentation Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.26.2` or the immutable commit source from the authoritative catalogue for a released version. The FMOD attributes step requires the **0.21.0 untagged preview on main** and documentation content **0.28.1**; it is pending native visual acceptance. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.
+
+## Unity package dependencies
+
+God 0.26.1 automatically resolves Input System 1.20.0, uGUI 2.6.0 (including TextMesh Pro), JSON serialization and Unity web-request modules through its package manifest. No preinstallation by a project template is required. Odin Inspector and Quantum Console must still be imported separately through their licensed distributions. Active Input Handling and console setup remain explicit Build Forge configuration actions.
 
 ## Install and maintain documentation
 
@@ -10,7 +14,7 @@ Unity startup and restored windows load cached catalogue data and installed pack
 2. Use the documentation-content controls to install or update the real `GeurtsGameForgeDocumentation/` snapshot. The companion presents its existing confirmation before any acquisition or replacement, listing the documentation folder and three AI-route files that will be replaced.
 3. Use the card's package **Check for Updates / Update Package** controls to maintain the Unity companion package. Use the separate **Update Geurts Game Forge Documentation** content action to maintain the actual guidance. Updating one does not claim to update the other.
 
-Companion **0.9.0** adds the direct content controls and status used by God. With an older companion, the dashboard explains the missing support and offers **Open Documentation Companion**; update the package when its release is available. The companion remains usable independently of God. Its standalone menu is **Tools → Geurts Game Forge → Documentation Companion**; God 0.26.1 also supports the previous **Documentation** menu route for older packages. Cancelling a content-update confirmation leaves the content unchanged. Project game-design files remain outside that update.
+Companion **0.9.0** adds the direct content controls and status used by God. With an older companion, the dashboard explains the missing support and offers **Open Documentation Companion**; update the package when its release is available. The companion remains usable independently of God. Its standalone menu is **Tools → Geurts Game Forge → Documentation Companion**; God 0.26.2 also supports the previous **Documentation** menu route for older packages. Cancelling a content-update confirmation leaves the content unchanged. Project game-design files remain outside that update.
 
 The Activity panel stays pinned at the top as you scroll, with a concise changing stage on the left and a larger 112px forge on the right. Stages include Updating Catalogue, Checking for Updates, Installing Updates, Compiling Scripts and Importing Assets. Expand **Details** for the full operation message, including the current brick, versions and package count when reported. Unity work takes precedence over an older completed package result. Numeric download percentages are not invented.
 
