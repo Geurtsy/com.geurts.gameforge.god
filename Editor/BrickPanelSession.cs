@@ -17,6 +17,11 @@ namespace Geurts.GameForge.God.Editor
         internal VisualElement Content { get; private set; }
         private IMGUIContainer _imgui;
         private MethodInfo _draw;
+        private MethodInfo _drawEditors;
+        private bool _odinReady;
+        private IVisualElementScheduledItem _repaint;
+        private IVisualElementScheduledItem _initializeDrawing;
+        private VisualElement _viewport;
         private bool _disposed;
         private string _drawFailure;
         internal int OdinRepaintsForTests;
@@ -42,10 +47,19 @@ namespace Geurts.GameForge.God.Editor
                 if (Window is OdinEditorWindow)
                 {
                     _draw = Window.GetType().GetMethod("OnGUI", InstanceMethods);
+                    _drawEditors = Window.GetType().GetMethod("DrawEditors", InstanceMethods);
                     if (_draw == null) throw new InvalidOperationException("The Odin panel has no draw method.");
                     _imgui = new IMGUIContainer(DrawOdin) { name = "brick_panel_imgui", cullingEnabled = false };
-                    _imgui.style.flexGrow = 1;
-                    Content = _imgui;
+                    bool scroll = (bool)typeof(OdinEditorWindow).GetProperty("UseScrollView", InstanceMethods).GetValue(Window);
+                    if (scroll)
+                    {
+                        var viewport = new ScrollView(ScrollViewMode.Vertical) { name = "brick_panel_scroll" };
+                        viewport.style.flexGrow = 1; viewport.style.minHeight = 0;
+                        _imgui.style.flexShrink = 0;
+                        viewport.Add(_imgui); Content = _viewport = viewport;
+                    }
+                    else { _imgui.style.flexGrow = 1; Content = _viewport = _imgui; }
+                    _repaint = _imgui.schedule.Execute(() => _imgui.MarkDirtyRepaint()).Every(100);
                 }
                 else
                 {
@@ -95,9 +109,20 @@ namespace Geurts.GameForge.God.Editor
             if (Event.current.type == EventType.Repaint) ++OdinRepaintsForTests;
             if (_disposed || !Window) return;
             if (_drawFailure != null) { EditorGUILayout.HelpBox(_drawFailure, MessageType.Error); return; }
-            Rect bounds = _imgui.contentRect;
+            Rect bounds = _viewport.contentRect;
             if (bounds.width > 0 && bounds.height > 0) Window.position = new Rect(0, 0, bounds.width, bounds.height);
-            try { _draw.Invoke(Window, null); }
+            try
+            {
+                // Odin's native window wrapper initializes its target editors. Draw those same editors
+                // directly on subsequent events so its native clipping cannot hide the embedded content.
+                _draw.Invoke(Window, null);
+                if (!_odinReady && Event.current.type == EventType.Repaint && _initializeDrawing == null)
+                    _initializeDrawing = _imgui.schedule.Execute(() =>
+                    {
+                        if (_disposed) return;
+                        _draw = _drawEditors; _odinReady = true; _imgui.MarkDirtyRepaint();
+                    });
+            }
             catch (TargetInvocationException error)
             {
                 if (error.InnerException is ExitGUIException) ExceptionDispatchInfo.Capture(error.InnerException).Throw();
@@ -112,6 +137,7 @@ namespace Geurts.GameForge.God.Editor
         {
             if (_disposed) return;
             _disposed = true;
+            _repaint?.Pause(); _initializeDrawing?.Pause();
             Content?.RemoveFromHierarchy();
             if (_imgui != null) _imgui.onGUIHandler = null;
             if (Window) UnityEngine.Object.DestroyImmediate(Window);
