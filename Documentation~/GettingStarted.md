@@ -177,3 +177,7 @@ God 0.20.0 retains the Audio contracts and JSON settings save introduced by the 
 ## Editor layout
 
 At the top of God, **Apply Forge layout** restores the packaged Geurts Game Forge Editor arrangement. **Apply layout when God opens** is on by default and is saved per project, independently of update and catalogue options. Turn it off to retain your arrangement on future menu openings; the button remains available. Unity startup and script reload do not apply the layout. Active Forge work, Play Mode, imports, compilation and builds block layout changes; use the button again when idle. The main Editor window stays on its current monitor. Applying a layout changes panel arrangement, not scene contents or project settings.
+
+## Module switches
+
+The Module enabled checkbox is visible for each installed package in Installed Brick Menus and in its catalogue card, even when the card is folded. Uncheck it to stop the module while retaining its package and settings. Recheck it to restart using the retained settings. Required consumers wait while their provider is off. God stays on as the core manager. Active operations and Play Mode block changes with an explanation. Missing lifecycle registrations require repairing compilation/registration. Documentation needs companion 0.12.0 or later; its independent preference pauses checks, content updates and setup tools. Its window remains available, and its package can still be updated through God.

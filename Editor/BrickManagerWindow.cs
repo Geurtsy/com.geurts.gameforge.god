@@ -331,6 +331,7 @@ namespace Geurts.GameForge.God.Editor
                             nameRect = GUILayoutUtility.GetRect(new GUIContent(entry.Name), _body, GUILayout.Width(nameWidth));
                             GUI.Label(nameRect, entry.Name, _body);
                             GUILayout.Label("Installed " + entry.Installed.version, _small);
+                            DrawModuleToggle(entry);
                         }
                         string label = BrickEditorMenus.Shared.ActionLabel(entry);
                         Rect buttonRect = GUILayoutUtility.GetRect(new GUIContent(label), GUI.skin.button, GUILayout.Width(actionWidth), GUILayout.Height(30));
@@ -508,6 +509,7 @@ namespace Geurts.GameForge.God.Editor
                 if (entry.Catalogue?.developmentOnly == true) state += "  ·  LOCAL TEST SOURCE";
                 Color previous = GUI.contentColor;
                 GUI.contentColor = summaryColor; GUILayout.Label(state, _small); GUI.contentColor = previous;
+                if (entry.Installed != null) DrawModuleToggle(entry);
                 if (!entry.IsPlanned)
                 {
                     if (entry.Catalogue?.released == true)
@@ -599,11 +601,6 @@ namespace Geurts.GameForge.God.Editor
                 if (entry.Installed != null)
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    if (entry.Id != BrickHost.GodId && registration != null)
-                    {
-                        bool enabled = BrickHost.Current.Settings.Read(entry.Id).enabled;
-                        if (GUILayout.Button(enabled ? "Disable" : "Enable", GUILayout.Height(25))) { _controller.Toggle(entry, !enabled); ClearSettingsTrees(); }
-                    }
                     if (registration?.Status == BRICK_STATUS.FAILED && GUILayout.Button("Retry startup", GUILayout.Height(25))) BrickHost.Current.Retry(entry.Id);
                     using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
                         if (GUILayout.Button("Remove", _theme.DangerButton, GUILayout.Height(25))) Defer(() => _controller.Remove(entry));

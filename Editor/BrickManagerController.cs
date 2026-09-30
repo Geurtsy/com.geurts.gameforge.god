@@ -470,10 +470,39 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Stops or starts a registered brick without uninstalling it.</summary>
         public void Toggle(BrickEntry entry, bool enabled)
         {
-            if (_disposed) return;
-            try { BrickHost.Current.SetEnabled(entry.Id, enabled); Message = entry.Name + (enabled ? " enabled." : " disabled; settings retained."); }
-            catch (Exception error) { Message = error.Message; }
-            Changed?.Invoke();
+            try
+            {
+                string reason = ModuleToggleUnavailableReason(entry);
+                if (reason != null) { ReportActionNotice("Module not changed", reason); return; }
+                if (entry.Id == BrickHost.DocumentationId) DocumentationBridge.SetModuleEnabled(enabled);
+                else ModuleRegistry.SetEnabled(entry.Id, enabled);
+                var registration = ModuleRegistry?.Find(entry.Id);
+                if (enabled && registration?.Status == BRICK_STATUS.FAILED)
+                    ReportActionNotice("Module startup failed", registration.Message, CARD_TONE.RED);
+                else ReportActionNotice(enabled ? "Module enabled" : "Module disabled",
+                    entry.Name + (enabled ? " enabled with its retained settings." : " stopped; its package and settings are retained."), CARD_TONE.GREEN);
+            }
+            catch (Exception error) { ReportActionNotice("Module not changed", error.Message, CARD_TONE.RED); }
+        }
+
+        internal Func<BrickRegistry> ModuleRegistryForTests;
+        private BrickRegistry ModuleRegistry => ModuleRegistryForTests?.Invoke() ?? BrickHost.Current;
+        internal bool ModuleEnabled(BrickEntry entry) => entry.Id == BrickHost.GodId ||
+            (entry.Id == BrickHost.DocumentationId ? DocumentationBridge.ModuleEnabled :
+                ModuleRegistry?.Settings.Read(entry.Id).enabled ?? true);
+
+        // The checkbox and deferred action use the same policy; never stop an in-flight operation.
+        internal string ModuleToggleUnavailableReason(BrickEntry entry)
+        {
+            if (entry?.Installed == null) return "Install this package before enabling its module.";
+            if (entry.Id == BrickHost.GodId) return "God stays on to manage the other modules.";
+            if (_disposed) return "Open Game Forge God again before changing modules.";
+            if (Busy || BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy || BuildPipeline.isBuildingPlayer)
+                return "Wait for the current operation to finish and exit Play Mode before changing modules.";
+            if (entry.Id == BrickHost.DocumentationId)
+                return !DocumentationBridge.SupportsModuleToggle ? "Update Documentation to 0.12.0 or later to switch its module on or off." :
+                    DocumentationBridge.ModuleToggleUnavailableReason;
+            return ModuleRegistry?.Find(entry.Id) == null ? "No module lifecycle is registered. Resolve compilation or registration errors first." : null;
         }
 
         /// <summary>Returns a plain-language explanation for required tools that Unity cannot resolve from package.json.</summary>

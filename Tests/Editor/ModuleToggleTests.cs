@@ -1,0 +1,104 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.IO;
+using System.Reflection;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Geurts.GameForge.God.Tests
+{
+    public sealed class ModuleToggleTests
+    {
+        private string _root;
+        private BrickRegistry _registry;
+        private BrickManagerController _controller;
+        private Module _module;
+        private BrickEntry _entry;
+        [SetUp] public void SetUp()
+        {
+            _root = Path.Combine(Path.GetTempPath(), "GeurtsModuleToggle-" + Guid.NewGuid().ToString("N"));
+            _module = new Module();
+            _registry = new BrickRegistry(new BrickSettingsStore(_root));
+            _registry.Register(_module);
+            _controller = new BrickManagerController(new CatalogueService(Path.Combine(_root, "cache"), Path.Combine(_root, "missing")), () => Array.Empty<UnityEditor.PackageManager.PackageInfo>());
+            _controller.ModuleRegistryForTests = () => _registry;
+            _controller.ExternalBusyReasonForTests = () => null;
+            _entry = Entry(_module.Id);
+        }
+        [TearDown] public void TearDown()
+        {
+            _controller.Dispose(); _registry.Dispose();
+            if (Directory.Exists(_root)) Directory.Delete(_root, true);
+        }
+        private sealed class Module : IBrick
+        {
+            public string Id => "com.geurts.gameforge.toggle-test";
+            public string DisplayName => "Test module";
+            public string Version => "1.0.0";
+            public string[] Dependencies => Array.Empty<string>();
+            public int Starts, Stops;
+            public void Start(BrickContext context) { Starts++; context.Provide<string>("owned capability"); }
+            public void Stop() { Stops++; }
+        }
+        private static BrickEntry Entry(string id) => new BrickEntry
+        {
+            Installed = UpdateStatusTests.Package("1.0.0", new string('a', 40)),
+            Catalogue = new CatalogueEntry { id = id, name = "Test module", released = true, version = "1.0.0" }
+        };
+        [Test] public void CheckboxActionStopsAndResumesWithSettingsRetained()
+        {
+            _registry.Settings.SaveJson(_module.Id, "{\"value\":42}");
+            _controller.Toggle(_entry, false);
+            Assert.That(_controller.ModuleEnabled(_entry), Is.False);
+            Assert.That(_module.Stops, Is.EqualTo(1));
+            Assert.That(_registry.TryGet<string>(out _), Is.False);
+            Assert.That(_registry.Settings.Read(_module.Id).json, Is.EqualTo("{\"value\":42}"));
+            _controller.Toggle(_entry, true);
+            Assert.That(_registry.TryGet<string>(out _), Is.True);
+            Assert.That(_registry.Settings.Read(_module.Id).json, Is.EqualTo("{\"value\":42}"));
+            Assert.That(_controller.ActionNoticeHeading, Is.EqualTo("Module enabled"));
+        }
+        [Test] public void BusyOperationAndCoreCannotBeDisabled()
+        {
+            _controller.ExternalBusyReasonForTests = () => "in progress";
+            _controller.Toggle(_entry, false);
+            Assert.That(_module.Stops, Is.Zero);
+            Assert.That(_controller.ModuleEnabled(_entry), Is.True);
+            _controller.ExternalBusyReasonForTests = () => null;
+            _controller.Toggle(Entry(BrickHost.GodId), false);
+            Assert.That(_registry.Settings.Read(BrickHost.GodId).enabled, Is.True);
+            Assert.That(_controller.ActionNoticeMessage, Does.Contain("God stays on"));
+        }
+        [Test] public void AbsentOrUnregisteredModuleHasAnExplanation()
+        {
+            var absent = Entry(_module.Id); absent.Installed = null;
+            Assert.That(_controller.ModuleToggleUnavailableReason(absent), Does.Contain("Install"));
+            Assert.That(_controller.ModuleToggleUnavailableReason(Entry("com.geurts.gameforge.unknown")), Does.Contain("No module lifecycle"));
+        }
+        [UnityTest] public IEnumerator FoldedCatalogueAndInstalledMenuBothExposeTheCheckbox()
+        {
+            var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+            var field = typeof(BrickManagerWindow).GetField("_controller", BindingFlags.Instance | BindingFlags.NonPublic);
+            ((BrickManagerController)field.GetValue(window)).Dispose(); field.SetValue(window, _controller);
+            _controller.Entries.Clear(); _controller.Entries.Add(_entry);
+            try
+            {
+                window.Show(); window.position = new Rect(40, 40, 560, 1000);
+                int drawn = 0;
+                window.ModuleToggleDrawnForTests = (entry, enabled, available, reason, rect) =>
+                {
+                    Assert.That(entry, Is.SameAs(_entry)); Assert.That(enabled && available, Is.True);
+                    Assert.That(rect.width, Is.GreaterThan(100)); drawn++;
+                };
+                for (int frame = 0; frame < 30 && drawn < 2; frame++) { window.Repaint(); yield return null; }
+                Assert.That(drawn, Is.GreaterThanOrEqualTo(2), "The menu row and collapsed card must both expose the control.");
+                Assert.That((System.Collections.Generic.List<string>)typeof(BrickManagerWindow).GetField("_expandedCatalogueEntries", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(window), Is.Empty);
+            }
+            finally { window.Close(); }
+        }
+    }
+}

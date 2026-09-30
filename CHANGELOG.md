@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.24.0 - 2026-10-01
+
+- Add visible module enable/disable checkboxes, retaining installed packages and saved settings.
+- Block module changes during active work and preserve independent Documentation integration.
+
 ## 0.23.0 - 2026-10-01
 
 - Add pinned Apply Forge layout controls and a project setting enabled by default for deliberate God menu openings. Ship the supplied Unity layout with the package.

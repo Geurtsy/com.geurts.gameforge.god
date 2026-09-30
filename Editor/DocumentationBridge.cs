@@ -25,10 +25,15 @@ namespace Geurts.GameForge.God.Editor
 
         internal static bool IsInstalled => SetupType != null;
         internal static bool SupportsContentActions => ContentType != null;
+        internal static bool SupportsModuleToggle => ContentType?.GetMethod("SetModuleEnabled", BindingFlags.Public | BindingFlags.Static) != null &&
+            ContentType.GetProperty("ModuleEnabled", BindingFlags.Public | BindingFlags.Static) != null;
+        internal static bool ModuleEnabled => Read(ContentType, "ModuleEnabled", true);
+        internal static string ModuleToggleUnavailableReason => Read<string>(ContentType, "ModuleToggleUnavailableReason", null);
+        internal static void SetModuleEnabled(bool enabled) => Invoke(ContentType, "SetModuleEnabled", enabled);
         internal static bool SupportsAutomaticUpdates => ContentType?.GetMethod("UpdateDocumentationAutomaticallyAsync", BindingFlags.Public | BindingFlags.Static) != null;
         internal static bool IsBusy => SupportsContentActions && Read(ContentType, "IsBusy", false);
         internal static bool BlocksPackageOperations => SupportsContentActions ? IsBusy : IsInstalled && Read(SetupType, "IsBusy", false);
-        internal static bool IsSetupBlocked => !IsInstalled || Read(SetupType, "IsBusy", false);
+        internal static bool IsSetupBlocked => !IsInstalled || !ModuleEnabled || Read(SetupType, "IsBusy", false);
         internal static string StatusMessage => !IsInstalled ? MissingMessage : !SupportsContentActions ? UpgradeMessage :
             Read(ContentType, "StatusMessage", "Check for documentation updates to retrieve its current source status.");
         internal static string InstalledContentVersion => Read(ContentType, "InstalledVersion", "Unknown");
@@ -70,6 +75,7 @@ namespace Geurts.GameForge.God.Editor
 
         internal static Task UpdateContentAutomaticallyAsync(Func<bool> stillAuthorized)
         {
+            if (!ModuleEnabled) return Task.CompletedTask;
             EnsureContent();
             if (!SupportsAutomaticUpdates) throw new InvalidOperationException("Update the Documentation package to 0.10.0 or later to enable automatic content updates.");
             return (Task)Invoke(ContentType, "UpdateDocumentationAutomaticallyAsync", stillAuthorized);
@@ -92,6 +98,7 @@ namespace Geurts.GameForge.God.Editor
         private static object InvokeSetup(string method, params object[] arguments)
         {
             if (!IsInstalled) throw new InvalidOperationException(MissingMessage);
+            if (!ModuleEnabled) throw new InvalidOperationException("Enable the Documentation module before using its setup tools.");
             return Invoke(SetupType, method, arguments);
         }
 
