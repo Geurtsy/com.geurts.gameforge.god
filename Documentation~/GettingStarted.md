@@ -1,8 +1,12 @@
 # Geurts Game Forge God
 
-God installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.20.0` or the immutable commit source from the authoritative catalogue for a released version. The FMOD attributes step requires the **0.21.0 untagged preview on main** and Documentation **0.28.1**; it is pending native visual acceptance. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**.
+God installs without Documentation. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.26.1` or the immutable commit source from the authoritative catalogue for a released version. The FMOD attributes step requires the **0.21.0 untagged preview on main** and Documentation **0.28.1**; it is pending native visual acceptance. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.
+
+## Unity package dependencies
+
+God 0.26.1 automatically resolves Input System 1.20.0, uGUI 2.6.0 (including TextMesh Pro), JSON serialization and Unity web-request modules through its package manifest. No preinstallation by a project template is required. Odin Inspector and Quantum Console must still be imported separately through their licensed distributions. Active Input Handling and console setup remain explicit Build Forge configuration actions.
 
 ## Install and maintain documentation
 

@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.24.0 · **Unity:** 6000.6.3f1
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.26.1 · **Unity:** 6000.6.3f1
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
@@ -12,10 +12,12 @@ God 0.24.0 adds neutral optional pool participant contracts for Audio-owned FMOD
 
 Import your licensed **Odin Inspector** and **Quantum Console** assets first. God installs without the Documentation companion or a documentation snapshot. In **Window → Package Manager → + → Install package from git URL**, use the standalone source below. For a fixed release, use the immutable commit source from the authoritative catalogue.
 
+God 0.26.1 declares **Input System 1.20.0**, **uGUI 2.6.0** (which includes TextMesh Pro), and the built-in **JSON serialization** and **Unity web-request** modules. Unity Package Manager resolves them automatically; project templates do not need to provide them first. Odin Inspector and Quantum Console remain separately licensed imports. Installing these packages does not change Active Input Handling or create a developer console; use the explicit Build Forge setup actions for configuration.
+
 The standalone Git installation uses:
 
 ```text
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.20.0
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.26.1
 ```
 
 Git must be available to Unity and authenticated for repositories that require it. No `?path=` argument is required. Use the authoritative catalogue's immutable source for a specific published release.

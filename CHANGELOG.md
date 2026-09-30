@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.1 - 2026-10-01
+
+- Declare Input System 1.20.0, uGUI 2.6.0 (including TextMesh Pro), JSON serialization and Unity web-request dependencies so installation does not rely on project templates supplying them.
+
 ## 0.26.0 - 2026-10-01
 
 - Open installed brick tools inside God with pinned Back navigation and hidden update controls. Retain independent standalone windows and view cleanup.
