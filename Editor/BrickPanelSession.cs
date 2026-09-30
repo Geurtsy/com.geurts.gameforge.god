@@ -24,7 +24,6 @@ namespace Geurts.GameForge.God.Editor
         private VisualElement _viewport;
         private bool _disposed;
         private string _drawFailure;
-        internal int OdinRepaintsForTests;
         private const BindingFlags InstanceMethods = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         internal BrickPanelSession(BrickEntry entry, Type type, string reason, Action<string> navigate)
@@ -33,7 +32,7 @@ namespace Geurts.GameForge.God.Editor
             try
             {
                 if (type == null) Window = Information(entry, reason);
-                else if (entry.Id == BrickHost.DocumentationId)
+                else if ((entry.Installed?.name ?? entry.Id) == BrickHost.DocumentationId)
                 {
                     var api = Type.GetType("Geurts.GameForge.Documentation.DocumentationIntegration, Geurts.GameForge.Documentation.Editor");
                     var factory = api?.GetMethod("CreateEmbeddedWindow", BindingFlags.Public | BindingFlags.Static,
@@ -106,7 +105,6 @@ namespace Geurts.GameForge.God.Editor
 
         private void DrawOdin()
         {
-            if (Event.current.type == EventType.Repaint) ++OdinRepaintsForTests;
             if (_disposed || !Window) return;
             if (_drawFailure != null) { EditorGUILayout.HelpBox(_drawFailure, MessageType.Error); return; }
             Rect bounds = _viewport.contentRect;

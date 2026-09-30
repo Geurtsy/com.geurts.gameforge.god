@@ -152,8 +152,9 @@ namespace Geurts.GameForge.God.Tests
             try
             {
                 var package = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().First(item => item.name == BrickHost.DocumentationId);
-                god.OpenBrickPanel(new BrickEntry { Installed = package });
+                god.OpenBrickPanel(new BrickEntry { Installed = package, Catalogue = new CatalogueEntry { id = BrickHost.GodId, name = "Untrusted catalogue identity" } });
                 var child = god.EmbeddedWindowForTests;
+                Assert.That((bool)child.GetType().GetField("EmbeddedInGod", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(child), Is.True, "Actual installed identity must select the update-free documentation view.");
                 var navigate = (Action<string>)child.GetType().GetField("EmbeddedNavigation", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(child);
                 Assert.That(navigate, Is.Not.Null);
                 god.BackToGod();
