@@ -1,10 +1,10 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.19.0 unreleased preview · **Unity:** 6000.3 LTS
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.20.0 unreleased preview · **Unity:** 6000.3 LTS
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
-This preview adds optional backend-neutral [Audio contracts](Documentation~/AudioContracts.md) and a caller-validated JSON payload save API. God does not reference FMOD or require Audio. Version 0.19.0 is merged as a preview, without a release tag or catalogue update. The floating main installation below includes it; use an immutable catalogue source for a previously released version.
+This preview adds optional backend-neutral [Audio contracts](Documentation~/AudioContracts.md) and a caller-validated JSON payload save API. God does not reference FMOD or require Audio. Version 0.20.0 is merged as a preview, without a release tag or catalogue update. The floating main installation below includes it; use an immutable catalogue source for a previously released version.
 
 ## Installation
 

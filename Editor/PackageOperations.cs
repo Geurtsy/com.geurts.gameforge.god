@@ -15,7 +15,7 @@ namespace Geurts.GameForge.God.Editor
     [Serializable]
     public sealed class PackageJob
     {
-        public string id, name, source, version, commit, localPath, overwritePath;
+        public string id, name, source, version, commit;
         public bool remove;
         public bool updating;
     }
@@ -69,7 +69,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 if (!BrickSettingsStore.ValidId(job.id)) throw new ArgumentException("Invalid job identity.");
                 if (job.remove) ValidateRemoval(job.id);
-                else if (string.IsNullOrWhiteSpace(job.source)) throw new ArgumentException("An installable source is required.");
+                else ValidateInstall(job, PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id));
             }
             _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), jobs = list, state = OPERATION_STATE.RUNNING, message = "Preparing " + list.Count + " package operation(s)." };
             Persist(); Resume(); return true;
@@ -138,7 +138,7 @@ namespace Geurts.GameForge.God.Editor
                     if (EditorApplication.timeSinceStartup < _nextDispatch) return;
                     if (EditorApplication.isPlayingOrWillChangePlaymode) return;
                     if (job.remove) ValidateRemoval(job.id);
-                    if (!string.IsNullOrEmpty(job.overwritePath)) LocalPackageOverwrite.ValidateTarget(job.overwritePath, job.id);
+                    else ValidateInstall(job, PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id));
                     Record.dispatched = true;
                     Record.message = "Package " + (Record.index + 1) + " of " + Record.jobs.Count + ": " +
                         (job.remove ? "Removing " : job.updating ? "Installing update for " : "Installing ") + job.name +
@@ -159,7 +159,7 @@ namespace Geurts.GameForge.God.Editor
                 if (request == null) { Fail("Unity's package operation handle was lost. Review installed state, then Retry."); return; }
                 if (!request.IsCompleted) return;
                 if (request.Status == StatusCode.Failure) { Fail("Unity could not " + (job.remove ? "remove " : "install ") + job.name + ": " + (request.Error?.message ?? "No error details were returned.")); return; }
-                if (!job.remove && (_add.Result == null || _add.Result.name != job.id || (!string.IsNullOrEmpty(job.version) && _add.Result.version != job.version) || (!string.IsNullOrEmpty(job.commit) && _add.Result.git?.hash != job.commit) || !LocalSourceMatches(job, _add.Result)))
+                if (!job.remove && (_add.Result == null || _add.Result.name != job.id || (!string.IsNullOrEmpty(job.version) && _add.Result.version != job.version) || (!string.IsNullOrEmpty(job.commit) && _add.Result.git?.hash != job.commit) || _add.Result.source != PackageSource.Git))
                 { Fail("Unity resolved a different package, version or commit than requested. Review dependency constraints before Retry. Saved settings have been retained."); return; }
                 CompleteItem(job.remove ? "Package removed." : InstalledItemMessage(_add.Result.version, Record.index + 1 < Record.jobs.Count));
             }
@@ -171,13 +171,23 @@ namespace Geurts.GameForge.God.Editor
             var installed = PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id);
             if (job.remove) return installed == null;
             return installed != null && !string.IsNullOrEmpty(job.version) && installed.version == job.version &&
-                   (string.IsNullOrEmpty(job.localPath) ? (string.IsNullOrEmpty(job.commit) ? installed.packageId == job.id + "@" + job.source : installed.git?.hash == job.commit) : LocalSourceMatches(job, installed));
+                   installed.source == PackageSource.Git && installed.git?.hash == job.commit;
         }
 
-        internal static bool LocalSourceMatches(PackageJob job, PackageInfo installed) => string.IsNullOrEmpty(job.localPath) ||
-            ((installed.source == PackageSource.Local || installed.source == PackageSource.Embedded) &&
-             string.Equals(Path.GetFullPath(job.localPath).TrimEnd('/', '\\'), Path.GetFullPath(installed.resolvedPath).TrimEnd('/', '\\'),
-                 Application.platform == RuntimePlatform.WindowsEditor ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal));
+        // Recheck at queue creation and dispatch so stale or reload-persisted jobs cannot downgrade a package.
+        internal static void ValidateInstall(PackageJob job, PackageInfo installed)
+        {
+            if (job == null || !SemanticVersion.TryParse(job.version, out var next) || !UpdateChecker.IsCommit(job.commit))
+                throw new InvalidOperationException("A verified Git package version and exact commit are required.");
+            var source = UpdateChecker.GitSource.Parse(job.source);
+            if (!UpdateChecker.IsCommit(source.Revision) || source.Revision != job.commit)
+                throw new InvalidOperationException("Install the exact verified Git commit; moving references are not installation targets.");
+            if (installed == null) return;
+            if (installed.source != PackageSource.Git)
+                throw new InvalidOperationException("Only Git installations are supported. Preserve and publish local changes before switching with Unity Package Manager.");
+            if (!SemanticVersion.TryParse(installed.version, out var current) || next.CompareTo(current) < 0)
+                throw new InvalidOperationException("Downgrades are blocked. Publish a version newer than the installed package before updating.");
+        }
 
         internal static string InstalledItemMessage(string version, bool hasNext) => "Unity installed " + version +
             (hasNext ? ". Waiting for script import/reload before the next operation." :
@@ -186,15 +196,6 @@ namespace Geurts.GameForge.God.Editor
         private void CompleteItem(string message)
         {
             var job = Record.jobs[Record.index];
-            if (!string.IsNullOrEmpty(job.overwritePath))
-            {
-                var installed = PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id);
-                string source = _add?.Result?.resolvedPath ?? installed?.resolvedPath;
-                Record.message = "Overwriting local changes in " + job.overwritePath + " with verified published version " + job.version + ".";
-                Persist();
-                LocalPackageOverwrite.Apply(source, job.overwritePath, job.id, job.version);
-                message += " Local changes were overwritten in " + job.overwritePath + ".";
-            }
             if (job.remove)
             {
                 var settings = new BrickSettingsStore(Path.Combine(CatalogueService.ProjectRoot, "ProjectSettings/GeurtsGameForge"));
@@ -212,8 +213,6 @@ namespace Geurts.GameForge.God.Editor
 
         private void Fail(string message)
         {
-            if (Record.index < Record.jobs.Count && !string.IsNullOrEmpty(Record.jobs[Record.index].overwritePath))
-                message += " The local source overwrite may be incomplete. Review " + Record.jobs[Record.index].overwritePath + ". No backup was made.";
             Record.state = OPERATION_STATE.FAILED; Record.message = message;
             Record.history.Add(message); Record.dispatched = false; _add = null; _remove = null;
             Persist(); UnlockReload(); GodLog.Warning(message);

@@ -42,11 +42,13 @@ namespace Geurts.GameForge.God.Editor
         internal static bool Https(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https" && string.IsNullOrEmpty(uri.UserInfo);
         internal static bool ValidSource(CatalogueEntry entry)
         {
-            if (entry.sourceKind == "git") return Https(entry.source) && entry.source.Contains(".git") && entry.source.Contains("#");
-            if (entry.sourceKind == "registry") return entry.source == entry.id + "@" + entry.version && SemanticVersion.TryParse(entry.version, out _);
-            if (entry.sourceKind == "tarball" && entry.developmentOnly)
-                return entry.source != null && entry.source.StartsWith("file:", StringComparison.Ordinal) && entry.source.EndsWith(".tgz", StringComparison.OrdinalIgnoreCase) && Path.IsPathRooted(entry.source.Substring(5));
-            return false;
+            if (entry.sourceKind != "git" || entry.developmentOnly || !Https(entry.source)) return false;
+            try
+            {
+                var source = UpdateChecker.GitSource.Parse(entry.source);
+                return entry.source.Contains(".git") && entry.source.Contains("#") && source.Revision != "HEAD" && source.Revision != "main";
+            }
+            catch (Exception) { return false; }
         }
     }
 
