@@ -63,7 +63,8 @@ namespace Geurts.GameForge.God.Tests
                 while (button.yMax >= window.position.height - 15 && EditorApplication.timeSinceStartup < deadline)
                 {
                     window.SendEvent(new Event { type = EventType.ScrollWheel,
-                        mousePosition = new Vector2(window.position.width / 2, window.position.height / 2), delta = new Vector2(0, 3) });
+                        // Keep the pointer in the dashboard scroll area beneath any expanded pinned status.
+                        mousePosition = new Vector2(window.position.width / 2, window.position.height - 35), delta = new Vector2(0, 3) });
                     window.Repaint(); yield return null;
                 }
                 Assert.That(button.yMin, Is.GreaterThan(0));
