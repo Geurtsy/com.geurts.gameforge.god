@@ -1,6 +1,8 @@
-# Optional object pooling contracts — God 0.16.0
+# Optional object pooling contracts — God 0.23.0
 
 God declares `IForgeObjectPooling`, `IForgePoolScenePreparation`, immutable `ForgePoolLease`, structured `ForgePoolResult`, requests/snapshots and `IForgePoolLifetimeController`. These are optional cooperation boundaries; God does not implement prefab pooling and does not reference its package.
+
+God 0.23.0 also declares `IForgePoolLifecycle`, `IForgePoolCompletionSource` and `FORGE_POOL_COMPLETION_STATE`. Optional bricks can participate in initialization, prepare, spawn, return and dispose without referencing the Object Pooling assembly. Completion distinguishes waiting, running, paused, completed and failed; only completed is natural completion. Unknown or retired leases fail. Object Pooling 0.4.0 supports these contracts alongside its existing pool-local interfaces. Audio 0.5.0 owns the optional FMOD participant and explicit setup, requiring an active provider and an exact captured lease before playback.
 
 Resolve the capability from the current `BrickContext` or registry. Treat providers as lifetime-scoped. `BrickRegistry.Subscribe<T>` returns an unsubscribe action; dispose it when the listener owner disables, and react to `CapabilityChanged` rather than retaining a stopped provider. Existing context-owned subscriptions remain compatible.
 
@@ -8,4 +10,4 @@ Call GameObject/scene operations on the main thread. Capture an exact lease for 
 
 Scene Loading may discover `IForgePoolScenePreparation` on active behaviours. Required preparation must fail when unavailable and await real completion. Unload cooperation closes admission first; reopening after a confirmed settled failure creates a fresh scene-local lifetime, never resurrecting old leases.
 
-Validated with local Object Pooling 0.2.0 and Scene Loading 0.2.0 in Unity 6000.3.24f1. See their validation report for Editor/Play/player evidence and incomplete release gates. This source update is unpublished; package consumers must install the matching development source explicitly until releases are published in dependency order.
+See the owning packages' validation records for exact Git revisions, automated Editor/Play/player evidence and remaining visual or listening checks. Source checkouts are authoring workspaces; consumers install published immutable Git releases in dependency order.
