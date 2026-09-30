@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.0
+
+- Add backend-neutral pool lifecycle and completion contracts for optional brick participants; God retains no FMOD or Audio dependency.
+
 ## 0.22.0 - Unreleased
 
 - Target Unity 6000.6.3f1 and replace deprecated object search and identity APIs. Pool snapshot scene identity now uses Unity's `SceneHandle` type instead of `int`.
