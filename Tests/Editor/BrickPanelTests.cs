@@ -101,6 +101,7 @@ namespace Geurts.GameForge.God.Tests
                     for (int frame = 0; frame < 10; frame++) { god.Repaint(); yield return null; }
                     Assert.That(god.EmbeddedWindowForTests, Is.Not.Null, package.name);
                     Assert.That(god.EmbeddedWindowForTests.GetType().Name, Is.Not.EqualTo("BrickInformationWindow"), package.name + " should display its real primary panel.");
+                    Assert.That(god.EmbeddedDrawFailureForTests, Is.Null, package.name + " must draw its tools successfully.");
                     Assert.That(god.rootVisualElement.Q<Button>("brick_panel_back"), Is.Not.Null);
                     god.BackToGod(); yield return null;
                 }

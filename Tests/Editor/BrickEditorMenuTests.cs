@@ -147,7 +147,7 @@ namespace Geurts.GameForge.God.Tests
         {
             var stale = Entry();
             var menus = Service(() => new[] { Method(nameof(OpenFixture)) });
-            Assert.That(menus.ActionLabel(stale), Is.EqualTo("Open menu"));
+            Assert.That(menus.ActionLabel(stale), Is.EqualTo("Open panel"));
             _installed = Array.Empty<PackageInfo>();
             Assert.That(menus.Open(stale), Is.False);
             Assert.That(_fallback, Does.Contain("no longer installed"));

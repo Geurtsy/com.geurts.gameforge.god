@@ -13,9 +13,11 @@ namespace Geurts.GameForge.God.Editor
         private string _activeBrickId;
         private BrickPanelSession _brickPanel;
         private VisualElement _brickPanelHost;
+        private int _panelNavigationRevision;
         internal bool ViewingBrickPanel => !string.IsNullOrEmpty(_activeBrickId);
         internal Func<BrickEntry, Type> PanelTypeForTests;
         internal EditorWindow EmbeddedWindowForTests => _brickPanel?.Window;
+        internal string EmbeddedDrawFailureForTests => _brickPanel?.DrawFailureForTests;
 
         internal void OpenBrickPanel(BrickEntry entry)
         {
@@ -49,13 +51,15 @@ namespace Geurts.GameForge.God.Editor
 
         private void NavigateBrick(string id)
         {
+            int revision = ++_panelNavigationRevision;
             var installed = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().FirstOrDefault(package => package.name == id);
             var entry = _controller.Entries.FirstOrDefault(item => item.Installed?.name == id) ?? new BrickEntry { Installed = installed, Catalogue = new CatalogueEntry { id = id, name = id } };
-            Defer(() => OpenBrickPanel(entry));
+            Defer(() => { if (revision == _panelNavigationRevision) OpenBrickPanel(entry); });
         }
 
         internal void BackToGod()
         {
+            ++_panelNavigationRevision;
             _activeBrickId = null;
             DisposeBrickPanel();
             Repaint();

@@ -26,9 +26,11 @@ Newly opened Game Forge God, Build Forge and brick Information windows aim for 1
 
 ## Installed brick menus
 
-The **Installed Brick Menus** section opens tools for packages installed in the current Unity project. Uninstalled and planned-only bricks are hidden from this section. Installed disabled bricks and packages missing from the catalogue remain accessible. God's entry opens **Build Forge**; Documentation, Diagnostics and Scene Loading open their existing windows. Every other installed brick has an **Information** page showing its version, description and status. Missing or failed menu openers also show that page with an explanation.
+God **0.26.0** shows each selected installed brick's primary tools inside God. **Back to God** stays above the scrolling content and restores the dashboard. Catalogue, activity, layout and update controls are hidden while a brick is selected. God's entry shows Build Forge; Documentation **0.13.0** supplies tools without package/content update controls or an opening check. Missing or incompatible providers show Information inside God. Uninstalled packages are hidden from this section; installed disabled and uncatalogued packages remain accessible. Standalone menu windows remain independent.
 
 To provide a primary menu in a new brick, reference `Geurts.GameForge.God.Editor` from its Editor-only assembly and apply `[BrickEditorMenu("com.geurts.gameforge.example")]` to one synchronous static, parameterless `void` method that opens its tools. The attribute is in `Geurts.GameForge.God.Editor` and requires God 0.12.0 or newer. Opening a menu must not install packages or change project content. Existing released bricks are supported without acquiring new dependencies; the independent Documentation companion stays optional.
+
+For an opener on a separate class, God 0.26.0 supports [BrickEditorMenu("com.geurts.gameforge.example", PanelType = typeof(ExampleWindow))]. The host constructs an unshown view without invoking the opener, draws existing UI Toolkit or Odin tools and disposes only that view on Back. Mark provider-owned update controls with the orge-package-management class to hide them inside God. This view does not change a module''s enabled state or stop its running engine.
 
 ## Package development
 

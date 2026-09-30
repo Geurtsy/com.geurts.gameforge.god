@@ -30,6 +30,8 @@ Older Brick Manager versions restrict catalogue updates to the same repository a
 
 ## Development
 
+God **0.26.0** opens installed brick panels inside its own window. **Back to God** stays at the top while the brick scrolls; returning restores the catalogue view. Catalogue, activity and update controls are hidden while a brick is displayed. Standalone brick menu windows remain available and independent. Documentation **0.13.0** or later provides its embedded tools without update controls or an opening update check.
+
 God 0.10.0 adds optional scene-startup and network-scene cooperation contracts plus shared gameplay-input suspension leases. The Quantum Console and a scene transition can hold separate leases without releasing each other's focus. [Cooperation APIs](Documentation~/GettingStarted.md#scene-startup-input-and-network-cooperation) describes startup fallback, cleanup and the future networking adapter boundary.
 
 Clone this repository, then use **Install package from disk** and select its root `package.json`. Keep the consuming Unity project separate. The package includes its Editor tests; the existing integration project, validation runners and historical evidence remain in [GeurtsGameForge](https://github.com/Geurtsy/GeurtsGameForge).

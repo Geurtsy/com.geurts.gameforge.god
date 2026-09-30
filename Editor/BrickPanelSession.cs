@@ -62,6 +62,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 if (Window) UnityEngine.Object.DestroyImmediate(Window);
                 Window = Information(entry, "The brick's panel could not be opened: " + (error.InnerException ?? error).Message);
+                Window.hideFlags = HideFlags.HideAndDontSave;
                 ((BrickInformationWindow)Window).CreateGUI();
                 Content = Window.rootVisualElement; Content.style.flexGrow = 1;
             }
@@ -101,6 +102,8 @@ namespace Geurts.GameForge.God.Editor
                 ForgeLog.Warning(_drawFailure, topics: new[] { "God.Editor" });
             }
         }
+
+        internal string DrawFailureForTests => _drawFailure;
 
         public void Dispose()
         {
