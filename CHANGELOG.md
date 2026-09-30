@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.23.0 - Unreleased
+## 0.23.0 - 2026-10-01
 
 - Add pinned Apply Forge layout controls and a project setting enabled by default for deliberate God menu openings. Ship the supplied Unity layout with the package.
 - Skip layout changes during active Forge operations, Play Mode, imports, compilation and builds; retain opening progress across layout restoration.

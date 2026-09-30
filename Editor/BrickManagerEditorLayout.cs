@@ -10,6 +10,7 @@ namespace Geurts.GameForge.God.Editor
     {
         private static bool _applyingEditorLayout;
         internal Action ApplyEditorLayoutForTests;
+        internal Func<bool> ApplyEditorLayoutOnOpenForTests;
         internal Action<Rect, Rect, bool> EditorLayoutControlsDrawnForTests;
 
         private void DrawEditorLayoutControls()
@@ -41,7 +42,7 @@ namespace Geurts.GameForge.God.Editor
             if (this == null || _applyingEditorLayout) return;
             try
             {
-                if (DependencyList.ForProject().ApplyEditorLayoutOnOpen)
+                if (ApplyEditorLayoutOnOpenForTests?.Invoke() ?? DependencyList.ForProject().ApplyEditorLayoutOnOpen)
                 {
                     ApplyEditorLayout(true);
                     return;

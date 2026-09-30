@@ -14,6 +14,34 @@ namespace Geurts.GameForge.God.Tests
     public sealed class EditorLayoutTests
     {
         [UnityTest]
+        public IEnumerator MenuOpeningAppliesOnceAndHonoursOptOut()
+        {
+            string session = SessionState.GetString("GeurtsGameForge.God.OpenSession", "");
+            var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+            try
+            {
+                var controller = (BrickManagerController)Field("_controller").GetValue(window);
+                controller.ExternalBusyReasonForTests = () => null;
+                Field("_autoUpdateEnabled").SetValue(window, false);
+                Field("_autoRefreshCatalogueEnabled").SetValue(window, false);
+                int loads = 0;
+                window.ApplyEditorLayoutForTests = () => loads++;
+                window.ApplyEditorLayoutOnOpenForTests = () => true;
+                typeof(BrickManagerWindow).GetMethod("RunLayoutOpening", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(window, null);
+                for (int frame = 0; frame < 5; frame++) yield return null;
+                Assert.That(loads, Is.EqualTo(1), "Restored opening continuation must not load another layout.");
+                window.ApplyEditorLayoutOnOpenForTests = () => false;
+                typeof(BrickManagerWindow).GetMethod("RunLayoutOpening", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(window, null);
+                for (int frame = 0; frame < 5; frame++) yield return null;
+                Assert.That(loads, Is.EqualTo(1), "An opted-out menu opening retains the current arrangement.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(window);
+                SessionState.SetString("GeurtsGameForge.God.OpenSession", session);
+            }
+        }
+        [UnityTest]
         public IEnumerator LayoutControlsStayAbovePinnedActivityAtSupportedWidths()
         {
             var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
