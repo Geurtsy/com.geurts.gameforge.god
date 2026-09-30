@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.0 - 2026-10-01
+
+- Open installed brick tools inside God with pinned Back navigation and hidden update controls. Retain independent standalone windows and view cleanup.
+
 ## 0.25.0 - 2026-10-01
 
 - Add visible module enable/disable checkboxes, retaining installed packages and saved settings.

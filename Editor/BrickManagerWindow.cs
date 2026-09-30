@@ -82,9 +82,12 @@ namespace Geurts.GameForge.God.Editor
             DocumentationBridge.Changed += DocumentationChanged;
             LoadAutomaticUpdateSetting();
             PrepareOpeningResume();
+            EditorApplication.delayCall += RestoreBrickPanel;
         }
         protected override void OnDisable()
         {
+            EditorApplication.delayCall -= RestoreBrickPanel;
+            DisposeBrickPanel();
             _forgeStatusSubscription?.Dispose();
             _forgeStatusSubscription = null;
             DocumentationBridge.Changed -= DocumentationChanged;
@@ -109,6 +112,7 @@ namespace Geurts.GameForge.God.Editor
         // Own only the outer scrolling frame; Odin still draws the dashboard and settings trees.
         protected override void DrawEditors()
         {
+            if (ViewingBrickPanel) return;
             Styles();
             EditorGUI.DrawRect(new Rect(0, 0, position.width, position.height), ForgeEditorTheme.Background);
             using (_theme.Scope())
@@ -338,7 +342,7 @@ namespace Geurts.GameForge.God.Editor
                         if (GUI.Button(buttonRect, label)) Defer(() =>
                         {
                             if (OpenBrickMenuForTests != null) OpenBrickMenuForTests(entry);
-                            else BrickEditorMenus.Shared.Open(entry);
+                            else OpenBrickPanel(entry);
                         });
                         if (Event.current.type == EventType.Repaint) BrickMenuDrawnForTests?.Invoke(entry, nameRect, buttonRect);
                     }
@@ -429,7 +433,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
-        internal void OpenForgeSetup() => Defer(BuildForgeSetup.ShowBuildForge);
+        internal void OpenForgeSetup() => NavigateBrick(BrickHost.GodId);
         private async void CheckAll()
         {
             try { await _controller.Check(_controller.Entries); }
@@ -643,7 +647,7 @@ namespace Geurts.GameForge.God.Editor
             }
             if (unavailable != null) Notice("Documentation action unavailable: " + unavailable, _amber);
             using (new EditorGUI.DisabledScope(!DocumentationBridge.IsInstalled))
-                if (GUILayout.Button("Open Documentation", GUILayout.Height(25))) Defer(() => RunDocumentationAction(DocumentationBridge.OpenDocumentation));
+                if (GUILayout.Button("Open Documentation", GUILayout.Height(25))) NavigateBrick(BrickHost.DocumentationId);
         }
 
         private async void CheckDocumentationContent()

@@ -51,7 +51,7 @@ namespace Geurts.GameForge.God.Tests
         {
             int scans = 0;
             var menus = Service(() => { scans++; return new[] { Method(nameof(OpenFixture)) }; });
-            Assert.That(menus.ActionLabel(Entry()), Is.EqualTo("Open menu"));
+            Assert.That(menus.ActionLabel(Entry()), Is.EqualTo("Open panel"));
             Assert.That(_opened, Is.Zero);
             Assert.That(menus.Open(Entry()), Is.True);
             Assert.That(menus.Open(Entry()), Is.True);

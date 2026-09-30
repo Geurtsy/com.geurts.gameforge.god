@@ -16,6 +16,9 @@ namespace Geurts.GameForge.God.Editor
     {
         public string PackageId { get; }
 
+        /// <summary>Optional concrete EditorWindow used for the brick's panel inside God. Defaults to the opener's declaring window type.</summary>
+        public Type PanelType { get; set; }
+
         /// <summary>Declares the installed package whose tools this method opens.</summary>
         /// <param name="packageId">The exact Unity package identity, for example com.geurts.gameforge.example.</param>
         public BrickEditorMenuAttribute(string packageId) { PackageId = packageId; }
@@ -65,7 +68,7 @@ namespace Geurts.GameForge.God.Editor
         {
             string id = Identity(entry);
             var route = Resolve(id);
-            return route.Unavailable != null ? "Information" : id == BrickHost.GodId ? "Build Forge" : "Open menu";
+            return route.Unavailable != null ? "Information" : id == BrickHost.GodId ? "Build Forge" : "Open panel";
         }
 
         internal bool Open(BrickEntry entry)
@@ -96,6 +99,29 @@ namespace Geurts.GameForge.God.Editor
                 _information(entry, "The brick's menu could not be opened: " + error.Message + " Check the package's setup and try again.");
                 return false;
             }
+        }
+
+        // Resolve only locally registered code. Never invoke a window opener while embedding a panel.
+        internal Type PanelType(BrickEntry entry, out string reason)
+        {
+            reason = null;
+            try
+            {
+                string id = Identity(entry);
+                if (!_packages().Any(package => package.name == id))
+                { reason = "This brick is no longer installed."; return null; }
+                var route = Resolve(id);
+                if (route.Unavailable != null) { reason = route.Unavailable; return null; }
+                if (route.Validate != null && !(bool)route.Validate.Invoke(null, null))
+                { reason = "This brick's panel is currently unavailable. Resolve its setup requirements and try again."; return null; }
+                Type type = route.Open.GetCustomAttribute<BrickEditorMenuAttribute>()?.PanelType ??
+                    (id == BrickHost.GodId ? typeof(BuildForgeWindow) : route.Open.DeclaringType);
+                if (type == null || !typeof(EditorWindow).IsAssignableFrom(type) || type.IsAbstract || type.ContainsGenericParameters)
+                { reason = "This menu does not declare an embeddable Editor window. Its package information is available here."; return null; }
+                return type;
+            }
+            catch (Exception error)
+            { reason = "The brick's panel could not be resolved: " + (error.InnerException ?? error).Message; return null; }
         }
 
         private static string Identity(BrickEntry entry) => entry.Installed?.name ?? entry.Id;
