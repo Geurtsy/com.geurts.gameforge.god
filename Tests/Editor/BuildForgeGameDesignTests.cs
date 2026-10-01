@@ -41,6 +41,21 @@ namespace Geurts.GameForge.God.Tests
             if (Directory.Exists(_fixture)) Directory.Delete(_fixture, true);
         }
 
+        /// <summary>Existing primary sections remain supported without rewriting user-owned design content.</summary>
+        [Test]
+        public void LegacyDocumentationPrimarySectionRemainsReadableWithoutMutation()
+        {
+            string relative = BuildForgeGameDesign.ImportDocuments(_root, new[] { _source }, _source)[0];
+            string manifest = ProjectPath(BuildForgeGameDesign.ManifestPath);
+            File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("GeurtsGameForgeCommandments/", "GeurtsGameForgeDocumentation/"), new UTF8Encoding(false));
+            byte[] original = File.ReadAllBytes(manifest);
+            DateTime stamp = File.GetLastWriteTimeUtc(manifest);
+            Assert.That(BuildForgeGameDesign.TryGetPrimary(_root, out string primary, out _), Is.True);
+            Assert.That(primary, Is.EqualTo(relative));
+            Assert.That(File.ReadAllBytes(manifest), Is.EqualTo(original));
+            Assert.That(File.GetLastWriteTimeUtc(manifest), Is.EqualTo(stamp));
+        }
+
         /// <summary>Cancellation preserves the entire batch, including new files and manifest routing.</summary>
         [Test]
         public void CancellingOverwriteLeavesEntireBatchUnchanged()
