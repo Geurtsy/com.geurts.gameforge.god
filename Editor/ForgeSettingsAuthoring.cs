@@ -91,7 +91,15 @@ namespace Geurts.GameForge.God.Editor
                 if (package == null) return new ForgeAuthoringIssue("module_unavailable", label + " isn't installed.", "Install it through Game Forge God.");
                 if (!Version.TryParse(package.version, out var version) || version < minimum) return new ForgeAuthoringIssue("module_incompatible", label + " needs version " + minimum + " or later.", "Update it manually through Game Forge God.");
                 var store = new BrickSettingsStore(Path.Combine(Path.GetDirectoryName(Application.dataPath), "ProjectSettings/GeurtsGameForge"));
-                if (!store.Read(id).enabled) return new ForgeAuthoringIssue("module_disabled", label + " is disabled.", "Enable it in Game Forge God.");
+                var record = store.Read(id);
+                string path = Path.Combine(store.Root, id + ".json");
+                if (File.Exists(path))
+                {
+                    var enabled = new BrickSettingsRecord { enabled = true }; var disabled = new BrickSettingsRecord { enabled = false };
+                    string json = File.ReadAllText(path); JsonUtility.FromJsonOverwrite(json, enabled); JsonUtility.FromJsonOverwrite(json, disabled);
+                    if (enabled.enabled != disabled.enabled) throw new InvalidDataException("The saved module preference has no explicit enabled state.");
+                }
+                if (!record.enabled) return new ForgeAuthoringIssue("module_disabled", label + " is disabled.", "Enable it in Game Forge God.");
                 return null;
             }
             catch (Exception error) { return new ForgeAuthoringIssue("module_unknown", label + " availability could not be verified: " + error.Message, "Check its saved module preferences in Game Forge God."); }
