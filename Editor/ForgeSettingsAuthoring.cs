@@ -64,6 +64,8 @@ namespace Geurts.GameForge.God.Editor
         Type HostType { get; }
         Type MenuType { get; }
         Type AppearanceType { get; }
+        ScriptableObject MenuFor(Component host);
+        ScriptableObject AppearanceFor(ScriptableObject menu);
         IReadOnlyList<ForgeSettingsMenuControl> Controls(ScriptableObject menu);
         ForgeSettingsMenuReview Inspect(ForgeSettingsMenuRequest request);
         ForgeAuthoringResult Commit(ForgeSettingsMenuRequest request, ForgeSettingsMenuReview review);
