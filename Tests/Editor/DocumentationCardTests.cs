@@ -25,7 +25,7 @@ namespace Geurts.GameForge.God.Tests
             FakeContent.InvokedDuringGui = false;
             try
             {
-                DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : typeof(FakeContent);
+                DocumentationBridge.ResolveTypeForTests = name => name.Contains("CommandmentsSetupIntegration") ? typeof(FakeSetup) : typeof(FakeContent);
                 var entry = DocumentationEntry();
                 window = OpenDashboard(entry);
                 bool? packageEnabled = null, contentEnabled = null;
@@ -90,7 +90,7 @@ namespace Geurts.GameForge.God.Tests
                 { window.Repaint(); yield return null; }
                 Assert.That(contentEnabled, Is.False, "An absent companion cannot perform content replacement.");
                 Assert.That(contentStatus, Is.EqualTo(DocumentationBridge.MissingMessage));
-                Assert.That(contentStatus, Does.Contain("Install the Commandments Companion package in Game Forge God"));
+                Assert.That(contentStatus, Does.Contain("The God Commandments Editor service is unavailable"));
                 Assert.That(FakeContent.Updates, Is.EqualTo(1));
                 Assert.That(PackageOperations.instance.Busy, Is.False);
                 LogAssert.NoUnexpectedReceived();

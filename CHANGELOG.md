@@ -1,10 +1,18 @@
 # Changelog
 
-## 0.29.0 - 2026-10-01
+## 0.30.0 - 2026-10-01
 
 - Add the neutral IForgeSettingsCatalogue runtime selection contract and optional Editor authoring/preview bridge without a Settings or UI package dependency.
 - Expose structured issues and results, reviewed menu requests, and shared eligibility based on installed versions, explicit module preferences and compatible UI-owned API discovery.
 - Keep missing, disabled, incompatible and malformed/unknown evidence distinct. Authoring remains paused during Play, import and compilation; opening a panel does not start runtime services.
+
+## 0.29.0
+
+- Own the Commandments Editor viewer, acquisition, version checks, confirmed updates, setup helpers and status in God, with the existing schema-3 mutation and consent boundaries.
+- Preserve saved preferences and consent; support both upgrade orders through Companion 0.15.0, prevent competing owners, and retain compatibility aliases without duplicate registrations.
+- Expose supported Editor APIs for future Angels/BigBang integrations without runtime documentation dependencies. Exclude compatibility-only catalogue entries from fresh installation; retain updates for installed adapters.
+- Accept the independent BigBang identity in the existing catalogue parser.
+
 
 ## 0.28.1 - 2026-10-01
 

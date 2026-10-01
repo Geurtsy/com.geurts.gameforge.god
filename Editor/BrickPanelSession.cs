@@ -32,14 +32,8 @@ namespace Geurts.GameForge.God.Editor
             try
             {
                 if (type == null) Window = Information(entry, reason);
-                else if ((entry.Installed?.name ?? entry.Id) == BrickHost.DocumentationId)
-                {
-                    var api = Type.GetType("Geurts.GameForge.Documentation.DocumentationIntegration, Geurts.GameForge.Documentation.Editor");
-                    var factory = api?.GetMethod("CreateEmbeddedWindow", BindingFlags.Public | BindingFlags.Static,
-                        null, new[] { typeof(Action<string>) }, null);
-                    Window = factory == null ? Information(entry, "This Commandments Companion release cannot display its tools inside God. Use Back, then update the Commandments Companion package to 0.13.0 or later.") :
-                        (EditorWindow)factory.Invoke(null, new object[] { navigateWhileOwned });
-                }
+                else if (entry.Id == BrickManagerWindow.CommandmentsPanelId || (entry.Installed?.name ?? entry.Id) == BrickHost.DocumentationId)
+                    Window = CommandmentsIntegration.CreateEmbeddedWindow(navigateWhileOwned);
                 else Window = ScriptableObject.CreateInstance(type) as EditorWindow;
                 if (!Window) throw new InvalidOperationException("The brick did not create a panel view.");
                 Window.hideFlags = HideFlags.HideAndDontSave;

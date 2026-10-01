@@ -92,9 +92,9 @@ namespace Geurts.GameForge.God.Tests
             god.position = new Rect(40, 40, 1000, 760);
             var packages = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages()
                 .Where(package => package.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal) && !package.name.EndsWith(".fmod", StringComparison.Ordinal)).ToArray();
-            Assert.That(packages.Length, Is.GreaterThanOrEqualTo(2));
             try
             {
+                Assert.That(packages.Length, Is.GreaterThanOrEqualTo(1));
                 foreach (var package in packages)
                 {
                     god.OpenBrickPanel(new BrickEntry { Installed = package });
@@ -102,7 +102,10 @@ namespace Geurts.GameForge.God.Tests
                     while (!god.EmbeddedDrawingReadyForTests && EditorApplication.timeSinceStartup < deadline) { god.Repaint(); yield return null; }
                     for (int frame = 0; frame < 10; frame++) { god.Repaint(); yield return null; }
                     Assert.That(god.EmbeddedWindowForTests, Is.Not.Null, package.name);
-                    Assert.That(god.EmbeddedWindowForTests.GetType().Name, Is.Not.EqualTo("BrickInformationWindow"), package.name + " should display its real primary panel.");
+                    if (package.name == "com.geurts.gameforge.bigbang")
+                        Assert.That(god.EmbeddedWindowForTests.GetType().Name, Is.EqualTo("BrickInformationWindow"), "The independent initial installer has no God panel provider; retain the supported information fallback.");
+                    else
+                        Assert.That(god.EmbeddedWindowForTests.GetType().Name, Is.Not.EqualTo("BrickInformationWindow"), package.name + " should display its real primary panel.");
                     Assert.That(god.EmbeddedDrawFailureForTests, Is.Null, package.name + " must draw its tools successfully.");
                     Assert.That(god.EmbeddedDrawingReadyForTests, Is.True);
                     Assert.That(god.rootVisualElement.Q<Button>("brick_panel_back"), Is.Not.Null);
@@ -151,8 +154,7 @@ namespace Geurts.GameForge.God.Tests
             var god = ScriptableObject.CreateInstance<BrickManagerWindow>(); god.Show();
             try
             {
-                var package = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().First(item => item.name == BrickHost.DocumentationId);
-                god.OpenBrickPanel(new BrickEntry { Installed = package, Catalogue = new CatalogueEntry { id = BrickHost.GodId, name = "Untrusted catalogue identity" } });
+                god.OpenCommandmentsPanel();
                 var child = god.EmbeddedWindowForTests;
                 Assert.That((bool)child.GetType().GetField("EmbeddedInGod", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(child), Is.True, "Actual installed identity must select the update-free documentation view.");
                 var navigate = (Action<string>)child.GetType().GetField("EmbeddedNavigation", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(child);

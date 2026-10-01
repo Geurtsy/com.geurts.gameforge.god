@@ -1,4 +1,4 @@
-# Optional Settings authoring contracts — God 0.29.0
+# Optional Settings authoring contracts — God 0.30.0
 
 God supplies the neutral contract used by Settings 0.5.0 and UI Foundations 0.11.0. Neither optional package is a dependency of God. The runtime `IForgeSettingsCatalogue.DescribeSettings()` selects metadata for a menu; it does not create a service, activate effects or replace the global Settings draft.
 

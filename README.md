@@ -1,16 +1,20 @@
+# Commandments in God
+
+God 0.29.0 includes the complete Commandments Editor service and offline reader. Open **Tools > Geurts Game Forge > Commandments** or **View Commandments** in God. Content acquisition keeps its separate four-target confirmation. Existing Companion users update to the passive 0.15.0 adapter in either order. See [migration and ownership](Documentation~/CommandmentsMigration.md) and the [public Editor API](Documentation~/CommandmentsEditorAPI.md).
+
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.29.0 · **Unity:** 6000.6.3f1
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.30.0 · **Unity:** 6000.6.3f1
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
 God preserves the optional backend-neutral [Audio contracts](Documentation~/AudioContracts.md) and JSON payload save API, adds the previously isolated neutral Settings and [Object Pooling contracts](Documentation~/ObjectPoolingContracts.md), and requires Git-backed installations with downgrade protection. God does not require Audio, Settings, Object Pooling or FMOD. See the [validation record](Documentation~/GitOnlyValidation.md) for tested scope and remaining visual environments.
 
-God 0.26.2 names the optional tool package **Geurts Game Forge Commandments Companion**, while installed project guidance remains **Geurts Game Forge Commandments**. Its renamed menu and embedded tools work alongside older companions through the unchanged public API and a fixed legacy menu fallback. God retains the neutral optional pool participant contracts added in 0.24.0 and the sixth Build Forge step using documentation content 0.28.1 or newer.
+God 0.26.2 names the optional tool package **Geurts Game Forge Commandments Companion**, while installed project guidance remains **Geurts Game Forge Commandments**. Its renamed menu and embedded tools work alongside older companions through the unchanged public API and a fixed legacy menu fallback. God retains the neutral optional pool participant contracts added in 0.24.0 and the sixth Build Forge step using documentation content 0.29.0 or newer.
 
 God 0.27.0 adds `PackageOperations.BeginTogether(jobs, confirmed)` for explicitly authorized related Git installations. It uses the same queue, exact commit/version checks and restart verification as ordinary package operations, resolving the group in one Unity `AddAndRemove` transaction. Grouped removals are deliberately unsupported. UPM completion and subsequent import/compilation remain separately reported. God contains no audio backend installer or native playback logic.
 
-God 0.29.0 adds optional Settings catalogue and Editor authoring contracts. `ForgeSettingsAuthoring` reports installed-version, enabled-preference and Editor-API eligibility without starting a brick. `IForgeSettingsMenuAuthoring` is implemented by the optional UI package; God has no dependency on either peer.
+God 0.30.0 adds optional Settings catalogue and Editor authoring contracts. `ForgeSettingsAuthoring` reports installed-version, enabled-preference and Editor-API eligibility without starting a brick. `IForgeSettingsMenuAuthoring` is implemented by the optional UI package; God has no dependency on either peer.
 
 ## Installation
 
@@ -21,12 +25,12 @@ God 0.26.1 declares **Input System 1.20.0**, **uGUI 2.6.0** (which includes Text
 The standalone Git installation uses:
 
 ```text
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.29.0
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.30.0
 ```
 
 Git must be available to Unity and authenticated for repositories that require it. No `?path=` argument is required. Use the authoritative catalogue's immutable source for a specific published release.
 
-Open **Tools → Geurts Game Forge → Game Forge God**. Install **Geurts Game Forge Commandments Companion** from its catalogue card, then use **Update Geurts Game Forge Commandments** to acquire the real guidance and AI routes. Package updates and documentation-content updates have separate controls and status; content replacement uses the companion's existing confirmation. Companion 0.9.0 enables direct content actions in God; older companions can be opened through the same card. Its standalone menu is **Tools → Geurts Game Forge → Commandments Companion**. See [Getting Started](Documentation~/GettingStarted.md) for setup and updates.
+Open **Tools → Geurts Game Forge → Game Forge God** and select **View Commandments**, or open **Tools → Geurts Game Forge → Commandments** directly. Its manual content update retains the four-target confirmation. God package updates do not acquire content. See [Getting Started](Documentation~/GettingStarted.md) and [migration](Documentation~/CommandmentsMigration.md).
 
 ## Existing projects
 
@@ -36,7 +40,7 @@ Older Brick Manager versions restrict catalogue updates to the same repository a
 
 ## Development
 
-God **0.26.0** opens installed brick panels inside its own window. **Back to God** stays at the top while the brick scrolls; returning restores the catalogue view. Catalogue, activity and update controls are hidden while a brick is displayed. Standalone brick menu windows remain available and independent. Commandments Companion **0.13.0** or later provides its embedded tools without update controls or an opening update check.
+God **0.26.0** opens installed brick panels inside its own window. **Back to God** stays at the top while the brick scrolls; returning restores the catalogue view. Catalogue, activity and update controls are hidden while a brick is displayed. Standalone brick menu windows remain available and independent. God's own Commandments panel retains the full content version/check/update controls and opens offline.
 
 God 0.10.0 adds optional scene-startup and network-scene cooperation contracts plus shared gameplay-input suspension leases. The Quantum Console and a scene transition can hold separate leases without releasing each other's focus. [Cooperation APIs](Documentation~/GettingStarted.md#scene-startup-input-and-network-cooperation) describes startup fallback, cleanup and the future networking adapter boundary.
 

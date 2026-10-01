@@ -150,11 +150,11 @@ namespace Geurts.GameForge.God.Tests
             typeof(BrickManagerWindow).GetField("_expandedCatalogueEntries", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(window, new List<string> { BrickHost.DocumentationId });
             int draws = 0;
-            window.UpdateButtonDrawnForTests = (entry, rect) => { if (entry.Id == BrickHost.DocumentationId) draws++; };
+            window.DocumentationContentDrawnForTests = (status, enabled, rect) => draws++;
             try
             {
                 for (int frame = 0; frame < 60 && draws == 0; frame++) { window.Repaint(); yield return null; }
-                Assert.That(draws, Is.GreaterThan(0), "The installed documentation card must finish drawing before simulating a reload.");
+                Assert.That(draws, Is.GreaterThan(0), "The God-owned Commandments card must finish drawing before simulating a reload.");
                 // A restored window can retain some styles while a newly introduced style is absent.
                 foreach (string name in new[] { "_dependency", "_body", "_small", "_card", "_section" })
                 {

@@ -7,22 +7,21 @@ using UnityEditor;
 
 namespace Geurts.GameForge.God.Editor
 {
-    /// <summary>Uses only the optional companion's public Editor API; God has no compile-time or package dependency on it.</summary>
+    /// <summary>Connects existing God callers to God's single public Commandments Editor service.</summary>
     [InitializeOnLoad]
     internal static class DocumentationBridge
     {
-        private const string Assembly = ", Geurts.GameForge.Documentation.Editor";
-        private const string SetupName = "Geurts.GameForge.Documentation.BuildForgeIntegration" + Assembly;
-        private const string ContentName = "Geurts.GameForge.Documentation.DocumentationIntegration" + Assembly;
-        private const string CanonicalContentName = "Geurts.GameForge.Commandments.CommandmentsIntegration" + Assembly;
+        private const string Assembly = ", Geurts.GameForge.God.Editor";
+        private const string SetupName = "Geurts.GameForge.God.Editor.CommandmentsSetupIntegration" + Assembly;
+        private const string ContentName = "Geurts.GameForge.God.Editor.CommandmentsIntegration" + Assembly;
+        private const string CanonicalContentName = "Geurts.GameForge.God.Editor.CommandmentsIntegration" + Assembly;
         internal const string CompanionMenuPath = "Tools/Geurts Game Forge/Commandments Companion";
         internal const string PreviousCompanionMenuPath = "Tools/Geurts Game Forge/Documentation Companion";
         internal const string LegacyMenuPath = "Tools/Geurts Game Forge/Documentation";
-        internal const string MissingMessage = "Install the Commandments Companion package in Game Forge God, then use Update Geurts Game Forge Commandments to install the project guidance before Build Forge setup.";
-        internal const string UpgradeMessage = "Update the Commandments Companion package to 0.9.0 or later to check and update documentation here. You can also open its Commandments Companion window.";
-        private static readonly Type _setupType = Type.GetType(SetupName, false);
-        private static readonly Type _contentType = Type.GetType(CanonicalContentName, false) ?? Type.GetType(ContentName, false);
-        private static readonly IDisposable _operationGuard;
+        internal const string MissingMessage = "The God Commandments Editor service is unavailable. Reinstall the verified God release, then explicitly update Commandments before Build Forge setup.";
+        internal const string UpgradeMessage = "Update God to a compatible release to use its Commandments Editor service.";
+        private static readonly Type _setupType = typeof(CommandmentsSetupIntegration);
+        private static readonly Type _contentType = typeof(CommandmentsIntegration);
         internal static Func<string, Type> ResolveTypeForTests;
         internal static Func<string, bool> ExecuteMenuItemForTests;
         private static Type SetupType => ResolveTypeForTests != null ? ResolveTypeForTests(SetupName) : _setupType;
@@ -57,15 +56,6 @@ namespace Geurts.GameForge.God.Editor
             remove { ContentType?.GetEvent("Changed", BindingFlags.Public | BindingFlags.Static)?.RemoveEventHandler(null, value); }
         }
 
-        static DocumentationBridge()
-        {
-            if (_contentType?.GetMethod("RegisterOperationGuard", BindingFlags.Public | BindingFlags.Static) == null) return;
-            _operationGuard = (IDisposable)Invoke(_contentType, "RegisterOperationGuard", (Func<string>)(() =>
-                PackageOperations.instance.Busy ? "Wait for the Game Forge God package operation to finish." :
-                BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ? "Wait for Build Forge setup to finish." : null));
-            AssemblyReloadEvents.beforeAssemblyReload += () => _operationGuard.Dispose();
-        }
-
         internal static Task CheckContentForUpdatesAsync()
         {
             EnsureContent();
@@ -82,7 +72,7 @@ namespace Geurts.GameForge.God.Editor
         {
             if (!ModuleEnabled) return Task.CompletedTask;
             EnsureContent();
-            if (!SupportsAutomaticUpdates) throw new InvalidOperationException("Update the Commandments Companion package to 0.14.0 or later and renew target-specific consent to enable automatic content updates.");
+            if (!SupportsAutomaticUpdates) throw new InvalidOperationException("Update God and renew schema-3 target consent to enable automatic content updates.");
             return (Task)Invoke(ContentType, "UpdateCommandmentsAutomaticallyAsync", stillAuthorized);
         }
 
@@ -94,7 +84,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 Func<string, bool> executeMenu = ExecuteMenuItemForTests ?? EditorApplication.ExecuteMenuItem;
                 if (!executeMenu(CompanionMenuPath) && !executeMenu(PreviousCompanionMenuPath) && !executeMenu(LegacyMenuPath))
-                    throw new InvalidOperationException("The Commandments Companion window is unavailable. Update the Commandments Companion package in Game Forge God.");
+                    throw new InvalidOperationException("The Commandments Companion window is unavailable. Update Game Forge God.");
             }
         }
 
@@ -107,7 +97,7 @@ namespace Geurts.GameForge.God.Editor
         private static object InvokeSetup(string method, params object[] arguments)
         {
             if (!IsInstalled) throw new InvalidOperationException(MissingMessage);
-            if (!ModuleEnabled) throw new InvalidOperationException("Enable the Commandments Companion module before using its setup tools.");
+            if (!ModuleEnabled) throw new InvalidOperationException("Enable the Commandments module before using its setup tools.");
             return Invoke(SetupType, method, arguments);
         }
 

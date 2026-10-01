@@ -1,0 +1,74 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+
+using System;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Geurts.GameForge.God.Editor.Commandments
+{
+    internal sealed class DocumentationUpdateConfirmation : EditorWindow
+    {
+        private bool _confirmed;
+        internal static Action<DocumentationUpdateConfirmation> OpenedForTests;
+
+        internal static bool Confirm()
+        {
+            DocumentationUpdateConfirmation window = CreateInstance<DocumentationUpdateConfirmation>();
+            window.titleContent = new GUIContent("Confirm Commandments Update");
+            window.minSize = new Vector2(620f, 350f);
+            // Only capture the choice here. The caller starts work after the modal event loop returns.
+            window.ShowModalUtility();
+            return window._confirmed;
+        }
+
+        private void CreateGUI()
+        {
+            VisualElement root = rootVisualElement;
+            ForgeEditorTheme.ApplyToolkit(root);
+            root.style.paddingTop = root.style.paddingBottom = 12f;
+            root.style.paddingLeft = root.style.paddingRight = 12f;
+            var heading = new Label(DocumentationPackageConstants.UpdateActionLabel)
+            {
+                style = { unityFontStyleAndWeight = FontStyle.Bold, marginBottom = 8f }
+            };
+            heading.AddToClassList("forge-header");
+            heading.style.whiteSpace = WhiteSpace.Normal;
+            root.Add(heading);
+            // Keep exact replacement targets readable at a narrow window size.
+            var message = new ScrollView();
+            message.style.flexGrow = 1f;
+            var warning = new HelpBox(DocumentationPackageConstants.BuildConfirmationMessage(), HelpBoxMessageType.Warning);
+            warning.AddToClassList("forge-warning");
+            message.Add(warning);
+            root.Add(message);
+            VisualElement buttons = new VisualElement();
+            buttons.style.flexDirection = FlexDirection.Row;
+            buttons.style.justifyContent = Justify.FlexEnd;
+            buttons.style.marginTop = 12f;
+            buttons.style.flexShrink = 0f;
+            Button cancel = new Button(() => root.schedule.Execute(Close)) { text = "Cancel", name = "cancel-update" };
+            Button accept = new Button(() => { _confirmed = true; root.schedule.Execute(Close); })
+            {
+                text = DocumentationPackageConstants.UpdateActionLabel, name = "confirm-update"
+            };
+            accept.AddToClassList("forge-danger");
+            cancel.style.minWidth = 100f;
+            accept.style.minWidth = 290f;
+            cancel.style.height = accept.style.height = 28f;
+            buttons.Add(cancel);
+            buttons.Add(accept);
+            root.Add(buttons);
+            root.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter || evt.keyCode == KeyCode.Escape)
+                {
+                    evt.StopImmediatePropagation();
+                    root.schedule.Execute(Close);
+                }
+            }, TrickleDown.TrickleDown);
+            cancel.schedule.Execute(cancel.Focus);
+            if (OpenedForTests != null) root.schedule.Execute(() => OpenedForTests?.Invoke(this)).StartingIn(100);
+        }
+    }
+}
