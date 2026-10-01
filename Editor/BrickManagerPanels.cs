@@ -25,7 +25,7 @@ namespace Geurts.GameForge.God.Editor
             DisposeBrickPanel();
             _activeBrickId = entry.Installed?.name ?? entry.Id;
             string reason = null;
-            Type type = PanelTypeForTests != null ? PanelTypeForTests(entry) : BrickEditorMenus.Shared.PanelType(entry, out reason);
+            Type type = entry.Id == CommandmentsPanelId ? typeof(Commandments.CommandmentsWindow) : PanelTypeForTests != null ? PanelTypeForTests(entry) : BrickEditorMenus.Shared.PanelType(entry, out reason);
             _brickPanel = new BrickPanelSession(entry, type, reason, NavigateBrick);
             _brickPanelHost = new VisualElement { name = "brick_panel_host" };
             _brickPanelHost.style.position = Position.Absolute;
@@ -50,8 +50,15 @@ namespace Geurts.GameForge.God.Editor
             Repaint();
         }
 
+        internal const string CommandmentsPanelId = "geurts_commandments";
+        internal void OpenCommandmentsPanel() => OpenBrickPanel(new BrickEntry
+        {
+            Catalogue = new CatalogueEntry { id = CommandmentsPanelId, name = "Geurts Game Forge Commandments", description = "God-owned Commandments tools" }
+        });
+
         private void NavigateBrick(string id)
         {
+            if (id == CommandmentsPanelId || id == BrickHost.DocumentationId) { OpenCommandmentsPanel(); return; }
             int revision = ++_panelNavigationRevision;
             var installed = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().FirstOrDefault(package => package.name == id);
             var entry = _controller.Entries.FirstOrDefault(item => item.Installed?.name == id) ?? new BrickEntry { Installed = installed, Catalogue = new CatalogueEntry { id = id, name = id } };

@@ -1,0 +1,91 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace Geurts.GameForge.God.Editor.Commandments.Tests
+{
+    public sealed class OwnershipTests
+    {
+        [Test] public void GodOwnsEditorApiWithoutCompanionOrRuntimeDocumentationDependency()
+        {
+            Assert.That(CommandmentsIntegration.OwnerPackageId, Is.EqualTo(BrickHost.GodId));
+            Assert.That(typeof(CommandmentsIntegration).Assembly.GetName().Name, Is.EqualTo("Geurts.GameForge.God.Editor"));
+            Assert.That(typeof(BrickHost).Assembly.GetReferencedAssemblies().Select(x => x.Name),
+                Has.None.EqualTo("Geurts.GameForge.Documentation.Editor"));
+            Assert.That(CommandmentsIntegration.ApiVersion, Is.EqualTo("1.0.0"));
+        }
+
+        [Test] public void OldImplementationBlocksBothOwnersWithoutBlockingPackageTransition()
+        {
+            var old = CommandmentsHost.LegacyForTests;
+            try
+            {
+                CommandmentsHost.LegacyForTests = () => typeof(OldOwner);
+                Assert.That(CommandmentsIntegration.ActionUnavailableReason, Is.EqualTo(CommandmentsHost.TransitionMessage));
+                Assert.That(CommandmentsIntegration.StatusMessage, Is.EqualTo(CommandmentsHost.TransitionMessage));
+                Assert.That(CommandmentsIntegration.IsBusy, Is.False, "An idle legacy implementation must not prevent updating its package.");
+                Assert.Throws<InvalidOperationException>(() => CommandmentsIntegration.CheckForUpdatesAsync());
+                Assert.That(CommandmentsHost.IsLegacyOwner(typeof(Adapter)), Is.False);
+                Assert.That(CommandmentsHost.IsLegacyOwner(null), Is.False);
+            }
+            finally { CommandmentsHost.LegacyForTests = old; }
+        }
+
+        [Test] public void ActiveLegacyWorkBlocksPackageChangesUntilItFinishes()
+        {
+            var old = CommandmentsHost.LegacyForTests;
+            try
+            {
+                CommandmentsHost.LegacyForTests = () => typeof(BusyOwner);
+                Assert.That(CommandmentsIntegration.IsBusy, Is.True);
+                Assert.That(DocumentationBridge.BlocksPackageOperations, Is.True);
+            }
+            finally { CommandmentsHost.LegacyForTests = old; }
+        }
+
+        [Test] public void AdapterIsReleasedForExistingInstallationsButExcludedFromFreshInstallSelection()
+        {
+            var adapter = new BrickEntry
+            {
+                Catalogue = new CatalogueEntry { id = BrickHost.DocumentationId, compatibilityOnly = true, released = true,
+                    sourceKind = "git", source = "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#" + new string('a',40) },
+                UpdateState = UPDATE_STATE.AVAILABLE, TargetSource = "verified"
+            };
+            Assert.That(adapter.IsInstallable, Is.False);
+        }
+
+        [Test] public void LocalReaderIsOfflineBoundedAndDoesNotAccessGameDesignOrLegacyContent()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "GeurtsReader-" + Guid.NewGuid().ToString("N"));
+            string folder = Path.Combine(root, "GeurtsGameForgeCommandments");
+            Directory.CreateDirectory(folder);
+            try
+            {
+                File.WriteAllText(Path.Combine(folder, "AI_READ_FIRST.md"), "read the manifest");
+                Assert.That(CommandmentsIntegration.ReadLocalDocumentAt(root, "AI_READ_FIRST.md"), Is.EqualTo("read the manifest"));
+                Assert.Throws<InvalidDataException>(() => CommandmentsIntegration.ReadLocalDocumentAt(root, "../Docs/GameDesign/private.md"));
+                Assert.Throws<FileNotFoundException>(() => CommandmentsIntegration.ReadLocalDocumentAt(root, "missing.md"));
+                Assert.That(Directory.GetFiles(root, "*", SearchOption.AllDirectories).Length, Is.EqualTo(1));
+                Assert.That(Directory.Exists(Path.Combine(root, "Docs")), Is.False);
+            }
+            finally { DocumentationFileOperations.DeleteDirectoryBestEffort(root); }
+        }
+
+        [Test] public void PreferenceIdentitiesAndContentMutationBoundaryAreUnchanged()
+        {
+            Assert.That(DocumentationModule.KeyForProject("C:/Forge/Test"), Is.EqualTo("GeurtsGameForge.Documentation.ModuleEnabled.C:\\FORGE\\TEST"));
+            Assert.That(DocumentationPackageConstants.LegacyPreferenceIdentity, Is.EqualTo("com.geurts.gameforge.documentation"));
+            Assert.That(DocumentationPackageConstants.ExpectedSchemaVersion, Is.EqualTo("3.0.0"));
+            Assert.That(DocumentationPackageConstants.ManagedDocumentationDirectory, Is.EqualTo("GeurtsGameForgeCommandments"));
+            Assert.That(DocumentationPackageConstants.ExpectedManagedAiRoutes.Select(x => x.Destination), Is.EqualTo(new[] {
+                ".github/copilot-instructions.md", ".github/instructions/geurts-unity.instructions.md", ".github/instructions/geurts-game-design.instructions.md" }));
+        }
+
+        private static class OldOwner { public static bool IsBusy => false; }
+        private static class BusyOwner { public static bool IsBusy => true; }
+        private static class Adapter { public static int AdapterProtocolVersion => 1; }
+    }
+}

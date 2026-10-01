@@ -282,6 +282,8 @@ namespace Geurts.GameForge.God.Editor
             GUILayout.Label(installed + " INSTALLED     ·     " + available + " AVAILABLE     ·     " + planned + " PLANNED", _small);
             GUILayout.Label(running + " RUNNING     ·     UNITY " + Application.unityVersion, _small);
             GUILayout.Space(14);
+            DrawDocumentationContent(null);
+            GUILayout.Space(10);
             DrawInstalledBrickMenus();
             GUILayout.Space(10);
             DrawForgeStatus();
@@ -307,7 +309,7 @@ namespace Geurts.GameForge.God.Editor
                 _search = EditorGUILayout.TextField(_search, EditorStyles.toolbarSearchField, GUILayout.Width(Mathf.Clamp(position.width * 0.35f, 150, 280)));
             }
             GUILayout.Space(8);
-            foreach (var entry in _controller.Entries.Where(item => string.IsNullOrEmpty(_search) || (item.Name + " " + item.Description).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0).ToArray()) DrawCard(entry);
+            foreach (var entry in _controller.Entries.Where(item => item.Installed != null || item.Catalogue?.compatibilityOnly != true).Where(item => string.IsNullOrEmpty(_search) || (item.Name + " " + item.Description).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0).ToArray()) DrawCard(entry);
             if (_controller.Entries.Count == 0) GUILayout.Label("No Geurts packages detected. Refresh the catalogue or install God through Unity Package Manager.", _body);
             GUILayout.Space(12);
             GUILayout.Label("Odin Inspector + Quantum Console · Required tools installed separately", _small);
@@ -324,7 +326,7 @@ namespace Geurts.GameForge.God.Editor
                 const float actionWidth = 112;
                 // Reserve the action and scrollbar before Unity measures a wrapped name.
                 float nameWidth = Mathf.Max(100, position.width - _frame.padding.horizontal - _card.padding.horizontal - actionWidth - 24);
-                foreach (var entry in BrickEditorMenus.Installed(_controller.Entries))
+                foreach (var entry in BrickEditorMenus.Installed(_controller.Entries).Where(item => item.Id != BrickHost.DocumentationId))
                 {
                     any = true;
                     using (new EditorGUILayout.HorizontalScope())
@@ -612,7 +614,7 @@ namespace Geurts.GameForge.God.Editor
             }
             if (updateDisabledReason != null) Notice("Update unavailable: " + updateDisabledReason, _amber);
             if (Event.current.type == EventType.Repaint) UpdateNoticeDrawnForTests?.Invoke(entry, updateDisabledReason);
-            if (entry.Id == BrickHost.DocumentationId) DrawDocumentationContent(entry);
+
             bool expanded = _expanded.Contains(entry.Id);
             bool next = EditorGUILayout.Foldout(expanded, "Dependencies, source and settings", true);
             if (next) _expanded.Add(entry.Id); else _expanded.Remove(entry.Id);
@@ -622,9 +624,9 @@ namespace Geurts.GameForge.God.Editor
         private void DrawDocumentationContent(BrickEntry entry)
         {
             GUILayout.Space(12);
-            GUILayout.Label("DOCUMENTATION CONTENT", _section);
-            GUILayout.Label("The project guidance is updated separately from the Commandments Companion editor package above.", _body);
-            if (entry.Installed != null && DocumentationBridge.SupportsContentActions)
+            GUILayout.Label("COMMANDMENTS", _section);
+            GUILayout.Label("Commandments tools are included in God. Content updates remain a separate, explicitly confirmed action.", _body);
+            if (DocumentationBridge.SupportsContentActions)
             {
                 using (new EditorGUILayout.HorizontalScope())
                 {
@@ -638,16 +640,16 @@ namespace Geurts.GameForge.God.Editor
             using (new EditorGUI.DisabledScope(unavailable != null))
             {
                 if (GUILayout.Button(new GUIContent("Update Geurts Game Forge Commandments", unavailable ??
-                    "Install or replace the project guidance. The Commandments Companion will show the exact replacement targets for confirmation."), GUILayout.Height(30)))
+                    "Install or replace the project guidance. God will show the exact replacement targets for confirmation."), GUILayout.Height(30)))
                     Defer(() => RunDocumentationAction(DocumentationBridge.UpdateContent));
                 if (Event.current.type == EventType.Repaint)
                     DocumentationContentDrawnForTests?.Invoke(DocumentationBridge.StatusMessage, unavailable == null, GUILayoutUtility.GetLastRect());
-                if (GUILayout.Button(new GUIContent("Check Documentation Content", unavailable ?? "Check the official documentation source for updates."), GUILayout.Height(25)))
+                if (GUILayout.Button(new GUIContent("Check Commandments Content", unavailable ?? "Check the official documentation source for updates."), GUILayout.Height(25)))
                     Defer(CheckDocumentationContent);
             }
             if (unavailable != null) Notice("Documentation action unavailable: " + unavailable, _amber);
             using (new EditorGUI.DisabledScope(!DocumentationBridge.IsInstalled))
-                if (GUILayout.Button("Open Commandments Companion", GUILayout.Height(25))) NavigateBrick(BrickHost.DocumentationId);
+                if (GUILayout.Button("View Commandments", GUILayout.Height(25))) OpenCommandmentsPanel();
         }
 
         private async void CheckDocumentationContent()
