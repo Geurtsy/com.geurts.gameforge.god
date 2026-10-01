@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
 using System.IO;
@@ -172,9 +172,9 @@ namespace Geurts.GameForge.God.Tests
                 Directory.CreateDirectory(_root);
                 SessionState.EraseString(SessionKey);
                 string json = JsonUtility.ToJson(new BrickCatalogue { schemaVersion = 1, bricks = new[] {
-                    new CatalogueEntry { id = "com.geurts.gameforge.documentation", name = "Geurts Game Forge Documentation fixture", description = "Uninstalled test entry",
-                        website = "https://github.com/Geurtsy/com.geurts.gameforge.documentation", version = "0.10.1", released = true,
-                        sourceKind = "git", source = "https://github.com/Geurtsy/com.geurts.gameforge.documentation.git#" + new string('a', 40) } } });
+                    new CatalogueEntry { id = "com.geurts.gameforge.documentation", name = "Geurts Game Forge Commandments fixture", description = "Uninstalled test entry",
+                        website = "https://github.com/Geurtsy/com.geurts.gameforge.commandments", version = "0.10.1", released = true,
+                        sourceKind = "git", source = "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#" + new string('a', 40) } } });
                 string cache = Path.Combine(_root, "cache.json"); File.WriteAllText(cache, json);
                 Catalogue = new CatalogueService(cache, Path.Combine(_root, "absent.json"), (url, token) =>
                 { Reads++; return FailRefresh ? Task.FromException<string>(new IOException("Controlled catalogue outage")) : Task.FromResult(json); });

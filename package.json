@@ -1,8 +1,8 @@
 {
   "name": "com.geurts.gameforge.god",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "displayName": "Geurts Game Forge God",
-  "description": "Game Forge God package management, optional Documentation Companion installation and updates, Build Forge project setup, lifecycle, settings, capabilities and events. Requires separately installed Odin Inspector and Quantum Console.",
+  "description": "Game Forge God package management, optional Commandments Companion installation and updates, Build Forge project setup, lifecycle, settings, capabilities and events. Requires separately installed Odin Inspector and Quantum Console.",
   "unity": "6000.6",
   "unityRelease": "3f1",
   "dependencies": {
@@ -11,8 +11,14 @@
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "author": { "name": "Geurts Game Forge", "url": "https://github.com/Geurtsy" },
-  "repository": { "type": "git", "url": "https://github.com/Geurtsy/com.geurts.gameforge.god.git" },
+  "author": {
+    "name": "Geurts Game Forge",
+    "url": "https://github.com/Geurtsy"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Geurtsy/com.geurts.gameforge.god.git"
+  },
   "documentationUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/main/Documentation~/GettingStarted.md",
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/main/CHANGELOG.md"
 }

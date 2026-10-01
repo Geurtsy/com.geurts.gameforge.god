@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.28.0] - 2026-10-01
+
+- Adopt Commandments guidance names and canonical links; preserve package/API identities, Unity metadata GUIDs and existing consumer content.
+
 ## 0.27.0 - 2026-10-01
 
 - Add reusable BeginTogether grouped immutable Git installs to the existing package queue, retaining source validation, status, cancellation boundaries and restart verification. No audio backend logic lives in God.

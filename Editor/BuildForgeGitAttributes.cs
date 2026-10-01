@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
 using System.Linq;
@@ -12,7 +12,7 @@ namespace Geurts.GameForge.God.Editor
     internal static class BuildForgeGitAttributes
     {
         internal const string TechniquePath = "GeurtsTechniques/GeurtsGitAttributesTechnique.md";
-        internal const string DocumentationPath = "GeurtsGameForgeDocumentation/" + TechniquePath;
+        internal const string DocumentationPath = "GeurtsGameForgeCommandments/" + TechniquePath;
         private const string TemplateVersion = "1.0.1";
         private const string PayloadHash = "d051cf466ba5bffc055905a79ae76f93a60e27a3dbb8fcd16b968bb80c3e3d2d";
         private static readonly UTF8Encoding _utf8 = new UTF8Encoding(false, true);
@@ -107,10 +107,10 @@ namespace Geurts.GameForge.God.Editor
         private static string ReadPayload(string root)
         {
             string path = ForgeProjectLayout.SafePath(root, DocumentationPath);
-            if (!File.Exists(path)) throw new InvalidOperationException("Update Geurts Game Forge Documentation to 0.28.1 or later to install the FMOD .gitattributes template.");
+            if (!File.Exists(path)) throw new InvalidOperationException("Update Geurts Game Forge Commandments to 0.28.1 or later to install the FMOD .gitattributes template.");
             string text = Decode(File.ReadAllBytes(path)).Replace("\r\n", "\n").Replace('\r', '\n');
             var match = Regex.Match(text, "(?ms)^<!-- GEURTS-GITATTRIBUTES-BEGIN version=\"(?<Version>[0-9]+\\.[0-9]+\\.[0-9]+)\" target=\"\\.gitattributes\" sha256=\"(?<Hash>[0-9a-f]{64})\" -->\\n```gitattributes\\n(?<Payload>.*?)^```\\n<!-- GEURTS-GITATTRIBUTES-END -->\\n?\\z");
-            string manifestPath = ForgeProjectLayout.SafePath(root, "GeurtsGameForgeDocumentation/GeurtsTechniqueManifest.md");
+            string manifestPath = ForgeProjectLayout.SafePath(root, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md");
             string manifest = File.Exists(manifestPath) ? Decode(File.ReadAllBytes(manifestPath)).Replace("\r\n", "\n") : "";
             bool versionsMatch = Regex.IsMatch(text, "(?m)^\\*\\*Version:\\*\\* " + Regex.Escape(TemplateVersion) + "$") &&
                 Regex.IsMatch(manifest, "(?m)^\\| `" + Regex.Escape(TechniquePath) + "` \\| " + Regex.Escape(TemplateVersion) + " \\|");

@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -557,7 +557,7 @@ namespace Geurts.GameForge.God.Tests
             string fixture = Path.Combine(Path.GetTempPath(), "ForgeGameDesignStatus-" + Guid.NewGuid().ToString("N"));
             root = Path.Combine(fixture, "Project");
             foreach (string folder in new[] { "Assets", "Packages", "ProjectSettings" }) Directory.CreateDirectory(Path.Combine(root, folder));
-            string template = Path.Combine(root, "GeurtsGameForgeDocumentation/Tools/AIAgentInstructionTemplates/GameDesign/GameDesignManifest.md");
+            string template = Path.Combine(root, "GeurtsGameForgeCommandments/Tools/AIAgentInstructionTemplates/GameDesign/GameDesignManifest.md");
             Directory.CreateDirectory(Path.GetDirectoryName(template));
             File.WriteAllText(template, "# Project Game Design Manifest\n\n" +
                 "<!-- GEURTS-GDD-MANIFEST-BEGIN version=\"0.7.0\" -->\n" +

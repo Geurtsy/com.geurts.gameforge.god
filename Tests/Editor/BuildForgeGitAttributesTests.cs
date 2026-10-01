@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
 using System.IO;
@@ -26,8 +26,8 @@ namespace Geurts.GameForge.God.Tests
             Directory.CreateDirectory(Path.GetDirectoryName(Template));
             string project = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
             File.Copy(Path.Combine(project, BuildForgeGitAttributes.DocumentationPath), Template);
-            File.Copy(Path.Combine(project, "GeurtsGameForgeDocumentation/GeurtsTechniqueManifest.md"),
-                Path.Combine(_root, "GeurtsGameForgeDocumentation/GeurtsTechniqueManifest.md"));
+            File.Copy(Path.Combine(project, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"),
+                Path.Combine(_root, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"));
         }
 
         /// <summary>Removes only this fixture and clears its temporary read-only flag.</summary>
@@ -104,7 +104,7 @@ namespace Geurts.GameForge.God.Tests
         public void InvalidDocumentationCannotModifyOrCreateTheTarget(string failure)
         {
             if (failure == "missing") File.Delete(Template);
-            else if (failure == "manifest") File.WriteAllText(Path.Combine(_root, "GeurtsGameForgeDocumentation/GeurtsTechniqueManifest.md"), "Invalid manifest");
+            else if (failure == "manifest") File.WriteAllText(Path.Combine(_root, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"), "Invalid manifest");
             else
             {
                 string text = File.ReadAllText(Template);

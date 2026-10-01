@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
 using System.Threading;
@@ -11,9 +11,9 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Loads local data immediately; online refresh requires explicit action or an opted-in menu opening.</summary>
     public sealed class CatalogueService
     {
-        public const string RemoteUrl = "https://raw.githubusercontent.com/Geurtsy/GeurtsGameForge_Documentation/main/GeurtsTechniques/GeurtsBrickCatalogue.json";
+        public const string RemoteUrl = "https://raw.githubusercontent.com/Geurtsy/GeurtsGameForge_Commandments/main/GeurtsTechniques/GeurtsBrickCatalogue.json";
         public static string ProjectRoot => Path.GetDirectoryName(Application.dataPath);
-        public static string LocalPath => Path.Combine(ProjectRoot, "GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsBrickCatalogue.json");
+        public static string LocalPath => Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsBrickCatalogue.json");
         private static string CachePath => Path.Combine(ProjectRoot, "Library/GeurtsGameForge/catalogue.json");
         private readonly string _cachePath, _localPath;
         private readonly Func<string, CancellationToken, Task<string>> _readText;
@@ -45,7 +45,7 @@ namespace Geurts.GameForge.God.Editor
         public async Task Refresh(CancellationToken cancellation = default)
         {
             if (Busy) return;
-            Busy = true; Failed = Cancelled = false; Message = "Contacting the authoritative Geurts Game Forge Documentation catalogue…"; Changed?.Invoke();
+            Busy = true; Failed = Cancelled = false; Message = "Contacting the authoritative Geurts Game Forge Commandments catalogue…"; Changed?.Invoke();
             try
             {
                 string json = await _readText(RemoteUrl, cancellation);

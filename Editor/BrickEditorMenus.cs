@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,7 +36,7 @@ namespace Geurts.GameForge.God.Editor
         private static readonly Dictionary<string, string[]> _knownMenuPaths = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
             { BrickHost.GodId, new[] { "Tools/Geurts Game Forge/Build Forge" } },
-            { BrickHost.DocumentationId, new[] { DocumentationBridge.CompanionMenuPath, DocumentationBridge.LegacyMenuPath } },
+            { BrickHost.DocumentationId, new[] { DocumentationBridge.CompanionMenuPath, DocumentationBridge.PreviousCompanionMenuPath, DocumentationBridge.LegacyMenuPath } },
             { "com.geurts.gameforge.diagnostics", new[] { "Tools/Geurts Game Forge/Diagnostics" } },
             { "com.geurts.gameforge.sceneloading", new[] { "Tools/Geurts Game Forge/Scene Loading and Bootstrap" } }
         };

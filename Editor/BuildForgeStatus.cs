@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -163,7 +163,7 @@ namespace Geurts.GameForge.God.Editor
             if (BuildPipeline.isBuildingPlayer) return "Waiting for the player build to finish.";
             if (BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy) return "Build Forge is working. Setup will be checked when it finishes.";
             if (PackageOperations.instance.Busy) return "Waiting for the current package operation to finish.";
-            if (DocumentationBridge.IsSetupBlocked) return "Wait for Documentation Companion operations to finish and resolve any missing required tools, then setup will be checked automatically.";
+            if (DocumentationBridge.IsSetupBlocked) return "Wait for Commandments Companion operations to finish and resolve any missing required tools, then setup will be checked automatically.";
             return null;
         }
 
@@ -193,7 +193,7 @@ namespace Geurts.GameForge.God.Editor
 
         private static string[] WatchedPaths()
         {
-            string documentation = Path.Combine(ProjectRoot, "GeurtsGameForgeDocumentation");
+            string documentation = Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments");
             var paths = new List<string> { Path.Combine(ProjectRoot, ".gitignore"), Path.Combine(ProjectRoot, ".gitattributes"), GuideTarget,
                 Path.Combine(documentation, "AI_READ_FIRST.md"), Path.Combine(documentation, "GeurtsTechniqueManifest.md"),
                 Path.Combine(documentation, "GeurtsTechniques/GeurtsAgentTechnique.md"),

@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
 using System.Linq;
@@ -12,7 +12,7 @@ namespace Geurts.GameForge.God.Tests
 {
     public sealed class BuildForgeGameDesignTests
     {
-        private const string TemplatePath = "GeurtsGameForgeDocumentation/Tools/AIAgentInstructionTemplates/GameDesign/GameDesignManifest.md";
+        private const string TemplatePath = "GeurtsGameForgeCommandments/Tools/AIAgentInstructionTemplates/GameDesign/GameDesignManifest.md";
         private const string PrimaryBegin = "<!-- GEURTS-GDD-PRIMARY-BEGIN version=\"1.0.0\" -->";
         private const string PrimaryEnd = "<!-- GEURTS-GDD-PRIMARY-END -->";
         private const string IndexBegin = "<!-- GEURTS-GDD-MANIFEST-BEGIN version=\"0.7.0\" -->";
@@ -39,6 +39,21 @@ namespace Geurts.GameForge.God.Tests
         public void TearDown()
         {
             if (Directory.Exists(_fixture)) Directory.Delete(_fixture, true);
+        }
+
+        /// <summary>Existing primary sections remain supported without rewriting user-owned design content.</summary>
+        [Test]
+        public void LegacyDocumentationPrimarySectionRemainsReadableWithoutMutation()
+        {
+            string relative = BuildForgeGameDesign.ImportDocuments(_root, new[] { _source }, _source)[0];
+            string manifest = ProjectPath(BuildForgeGameDesign.ManifestPath);
+            File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("GeurtsGameForgeCommandments/", "GeurtsGameForgeDocumentation/"), new UTF8Encoding(false));
+            byte[] original = File.ReadAllBytes(manifest);
+            DateTime stamp = File.GetLastWriteTimeUtc(manifest);
+            Assert.That(BuildForgeGameDesign.TryGetPrimary(_root, out string primary, out _), Is.True);
+            Assert.That(primary, Is.EqualTo(relative));
+            Assert.That(File.ReadAllBytes(manifest), Is.EqualTo(original));
+            Assert.That(File.GetLastWriteTimeUtc(manifest), Is.EqualTo(stamp));
         }
 
         /// <summary>Cancellation preserves the entire batch, including new files and manifest routing.</summary>
@@ -305,7 +320,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(manifest, Does.StartWith(Template));
             Assert.That(manifest, Does.Contain("**Primary document:** `" + result + "`"));
             Assert.That(manifest, Does.Contain("primary source of context about the game"));
-            Assert.That(manifest, Does.Contain("Technical design and implementation guidance remains authoritative in `GeurtsGameForgeDocumentation/`"));
+            Assert.That(manifest, Does.Contain("Technical design and implementation guidance remains authoritative in `GeurtsGameForgeCommandments/`"));
             Assert.That(manifest.IndexOf(PrimaryBegin, StringComparison.Ordinal), Is.GreaterThan(manifest.IndexOf(IndexEnd, StringComparison.Ordinal)));
             Assert.That(File.Exists(ProjectPath("Docs/GameDesign/README.md")), Is.False);
             Assert.That(Directory.GetFiles(_root, ".geurts-gdd-import-*"), Is.Empty);
@@ -493,7 +508,7 @@ namespace Geurts.GameForge.God.Tests
                 case "insideIndex": malformed = Template.Replace(IndexEnd, block + "\n" + IndexEnd); break;
                 case "fenced": malformed = Template + "\n```markdown\n" + block + "\n```\n"; break;
                 case "traversal": malformed = original.Replace(first, "Docs/GameDesign/../../Outside.md"); break;
-                case "technicalPath": malformed = original.Replace(first, "GeurtsGameForgeDocumentation/README.md"); break;
+                case "technicalPath": malformed = original.Replace(first, "GeurtsGameForgeCommandments/README.md"); break;
                 case "inlineIndexEnd": malformed = original.Replace(IndexEnd, "Invalid inline close " + IndexEnd); break;
                 case "futureIndex": malformed = original.Replace(IndexBegin, IndexBegin.Replace("0.7.0", "9.0.0")); break;
                 case "unclosedFence": malformed = Template + "\n```markdown\nUnclosed code\n"; break;

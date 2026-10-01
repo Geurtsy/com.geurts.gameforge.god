@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,7 +34,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(DocumentationBridge.IsInstalled, Is.False);
             Assert.That(DocumentationBridge.IsBusy, Is.False);
             Assert.That(DocumentationBridge.IsSetupBlocked, Is.True);
-            Assert.That(DocumentationBridge.StatusMessage, Does.Contain("Install the Documentation Companion package in Game Forge God"));
+            Assert.That(DocumentationBridge.StatusMessage, Does.Contain("Install the Commandments Companion package in Game Forge God"));
             Assert.That(BuildForgeStatus.ReadWaitingReason(), Is.EqualTo(DocumentationBridge.MissingMessage));
             Assert.That(DocumentationBridge.ContentAvailability, Is.EqualTo("Unknown"));
             var error = Assert.Throws<InvalidOperationException>(() => DocumentationBridge.UpdateContent());
@@ -54,7 +54,7 @@ namespace Geurts.GameForge.God.Tests
             var catalogue = BrickCatalogue.Parse(JsonUtility.ToJson(new BrickCatalogue
             {
                 schemaVersion = 1, bricks = new[] { Entry(BrickHost.GodId, "Geurts Game Forge God"),
-                    Entry(BrickHost.DocumentationId, "Geurts Game Forge Documentation Companion") }
+                    Entry(BrickHost.DocumentationId, "Geurts Game Forge Commandments Companion") }
             }));
             var entries = BrickInventory.Merge(catalogue, Array.Empty<UnityEditor.PackageManager.PackageInfo>());
             foreach (var entry in entries) { entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.TargetSource = entry.Catalogue.source; }
@@ -90,19 +90,19 @@ namespace Geurts.GameForge.God.Tests
             };
             DocumentationBridge.OpenDocumentation();
             Assert.That(attempted, Is.EqualTo(currentAvailable
-                ? new[] { "Tools/Geurts Game Forge/Documentation Companion" }
-                : new[] { "Tools/Geurts Game Forge/Documentation Companion", "Tools/Geurts Game Forge/Documentation" }));
+                ? new[] { "Tools/Geurts Game Forge/Commandments Companion" }
+                : new[] { "Tools/Geurts Game Forge/Commandments Companion", "Tools/Geurts Game Forge/Documentation Companion", "Tools/Geurts Game Forge/Documentation" }));
         }
 
-        /// <summary>Missing companion menus report an actionable package upgrade after exhausting only the two known routes.</summary>
+        /// <summary>Missing companion menus report an actionable package upgrade after exhausting only the three known routes.</summary>
         [Test] public void UnavailableOldCompanionWindowReportsItsUpgradeWithoutInvokingOtherMenus()
         {
             DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : null;
             var attempted = new List<string>();
             DocumentationBridge.ExecuteMenuItemForTests = path => { attempted.Add(path); return false; };
             var error = Assert.Throws<InvalidOperationException>(() => DocumentationBridge.OpenDocumentation());
-            Assert.That(attempted, Is.EqualTo(new[] { "Tools/Geurts Game Forge/Documentation Companion", "Tools/Geurts Game Forge/Documentation" }));
-            Assert.That(error.Message, Does.Contain("Update the Documentation Companion package"));
+            Assert.That(attempted, Is.EqualTo(new[] { "Tools/Geurts Game Forge/Commandments Companion", "Tools/Geurts Game Forge/Documentation Companion", "Tools/Geurts Game Forge/Documentation" }));
+            Assert.That(error.Message, Does.Contain("Update the Commandments Companion package"));
         }
 
         /// <summary>The bridge forwards content checks, updates and events to one public API and retains useful underlying errors.</summary>

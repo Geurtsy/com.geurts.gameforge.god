@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
 using System.IO;
@@ -81,7 +81,8 @@ namespace Geurts.GameForge.God.Tests
                 settings.Add(AssetDependency.Create("Example", "12345", "Example.Editor"));
                 var reloaded = new DependencyList(new BrickSettingsStore(root));
                 Assert.That(reloaded.ApplyEditorLayoutOnOpen, Is.False);
-                Assert.That(reloaded.AutoUpdateOnOpen && reloaded.AutoRefreshCatalogueOnOpen, Is.True);
+                Assert.That(reloaded.AutoUpdateOnOpen, Is.False, "Legacy consent cannot authorize the renamed targets.");
+                Assert.That(reloaded.AutoRefreshCatalogueOnOpen, Is.True);
                 Assert.That(reloaded.Read().Length, Is.EqualTo(3));
                 reloaded.ApplyEditorLayoutOnOpen = true;
                 Assert.That(new DependencyList(store).ApplyEditorLayoutOnOpen, Is.True);

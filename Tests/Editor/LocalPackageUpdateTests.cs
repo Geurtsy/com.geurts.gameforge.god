@@ -11,7 +11,7 @@ namespace Geurts.GameForge.God.Tests
         private const string Commit = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
         private static PackageJob Job(string version, string source = null) => new PackageJob {
             id = "com.geurts.gameforge.documentation", version = version, commit = Commit,
-            source = source ?? "https://github.com/Geurtsy/com.geurts.gameforge.documentation.git#" + Commit };
+            source = source ?? "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#" + Commit };
 
         [TestCase(PackageSource.Local)] [TestCase(PackageSource.Embedded)] [TestCase(PackageSource.Registry)]
         public void NonGitInstallationCannotBeReplaced(PackageSource source)
@@ -26,7 +26,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.DoesNotThrow(() => PackageOperations.ValidateInstall(Job("0.20.0"), installed));
         }
         [TestCase("file:C:/source")] [TestCase("file:C:/fixture.tgz")]
-        [TestCase("https://github.com/Geurtsy/com.geurts.gameforge.documentation.git#main")]
+        [TestCase("https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#main")]
         public void UnpinnedAndLocalJobsAreRejected(string source)
         { Assert.Throws<InvalidOperationException>(() => PackageOperations.ValidateInstall(Job("0.20.0", source), null)); }
         [Test] public void StaleAvailableStateCannotEnableDowngrade()

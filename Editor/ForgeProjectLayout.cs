@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,7 +10,7 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Reads the documentation's folder registry without maintaining a second directory template.</summary>
     internal static class ForgeProjectLayout
     {
-        internal const string DefinitionPath = "GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureDefinition.json";
+        internal const string DefinitionPath = "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureDefinition.json";
         private const string Profile = "full-project-structure";
 
         [Serializable] private sealed class Definition
@@ -40,7 +40,7 @@ namespace Geurts.GameForge.God.Editor
         {
             string source = SafePath(root, DefinitionPath);
             if (!File.Exists(source))
-                throw new InvalidOperationException("Build Forge needs the installed documentation folder template. Use Update Geurts Game Forge Documentation to install the project guidance first.");
+                throw new InvalidOperationException("Build Forge needs the installed documentation folder template. Use Update Geurts Game Forge Commandments to install the project guidance first.");
             return Parse(root, File.ReadAllText(source), checkFolderConflicts);
         }
 

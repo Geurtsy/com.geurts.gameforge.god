@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Linq;
 using System.Reflection;
@@ -37,7 +37,7 @@ namespace Geurts.GameForge.God.Editor
                     var api = Type.GetType("Geurts.GameForge.Documentation.DocumentationIntegration, Geurts.GameForge.Documentation.Editor");
                     var factory = api?.GetMethod("CreateEmbeddedWindow", BindingFlags.Public | BindingFlags.Static,
                         null, new[] { typeof(Action<string>) }, null);
-                    Window = factory == null ? Information(entry, "This Documentation Companion release cannot display its tools inside God. Use Back, then update the Documentation Companion package to 0.13.0 or later.") :
+                    Window = factory == null ? Information(entry, "This Commandments Companion release cannot display its tools inside God. Use Back, then update the Commandments Companion package to 0.13.0 or later.") :
                         (EditorWindow)factory.Invoke(null, new object[] { navigateWhileOwned });
                 }
                 else Window = ScriptableObject.CreateInstance(type) as EditorWindow;

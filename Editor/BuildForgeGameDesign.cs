@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ namespace Geurts.GameForge.God.Editor
     {
         internal const string ManifestPath = "Docs/GameDesign/GameDesignManifest.md";
         private const string DesignFolder = "Docs/GameDesign";
-        private const string TemplatePath = "GeurtsGameForgeDocumentation/Tools/AIAgentInstructionTemplates/GameDesign/GameDesignManifest.md";
+        private const string TemplatePath = "GeurtsGameForgeCommandments/Tools/AIAgentInstructionTemplates/GameDesign/GameDesignManifest.md";
         private const string PrimaryBegin = "<!-- GEURTS-GDD-PRIMARY-BEGIN version=\"1.0.0\" -->";
         private const string PrimaryEnd = "<!-- GEURTS-GDD-PRIMARY-END -->";
         private const string IndexBegin = "<!-- GEURTS-GDD-MANIFEST-BEGIN version=\"0.7.0\" -->";
@@ -276,8 +276,8 @@ namespace Geurts.GameForge.God.Editor
             string full = Path.GetFullPath(path);
             CheckAbsolutePath(full);
             ValidateFileName(Path.GetFileName(full));
-            if (full.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(segment => string.Equals(segment, "GeurtsGameForgeDocumentation", StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidOperationException("Select a project-authored document outside GeurtsGameForgeDocumentation; that folder contains replaceable technical guidance.");
+            if (full.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(segment => (string.Equals(segment, "GeurtsGameForgeCommandments", StringComparison.OrdinalIgnoreCase) || string.Equals(segment, "GeurtsGameForgeDocumentation", StringComparison.OrdinalIgnoreCase))))
+                throw new InvalidOperationException("Select a project-authored document outside GeurtsGameForgeCommandments; that folder contains replaceable technical guidance.");
             if (!File.Exists(full)) throw new InvalidOperationException("The selected Game Design Document does not exist: " + full);
             CheckVisible(full);
             return full;
@@ -419,7 +419,8 @@ namespace Geurts.GameForge.God.Editor
             if (!match.Success) throw new InvalidOperationException("The primary Game Design section has no valid primary-document path.");
             primary.Path = match.Groups[1].Value;
             ValidateDocumentReference(primary.Path);
-            if (NormalizeNewlines(block) != RenderPrimary(primary.Path, "\n") ||
+            if ((NormalizeNewlines(block) != RenderPrimary(primary.Path, "\n") &&
+                 NormalizeNewlines(block) != RenderPrimary(primary.Path, "\n").Replace("GeurtsGameForgeCommandments/", "GeurtsGameForgeDocumentation/")) ||
                 text.Remove(primary.Start, primary.Length).Contains(PrimaryLabel))
                 throw new InvalidOperationException("The primary Game Design section is modified or ambiguous. Preserve manual notes outside its markers and resolve the section before importing.");
             if (checkDocument) ValidateDocumentPath(root, primary.Path);
@@ -457,7 +458,7 @@ namespace Geurts.GameForge.God.Editor
         {
             PrimaryBegin, "## Primary Game Design Document", "", PrimaryLabel + path + "`", "",
             "This document is the primary source of context about the game.",
-            "Technical design and implementation guidance remains authoritative in `GeurtsGameForgeDocumentation/`, entered through `AI_READ_FIRST.md` and its manifest.",
+            "Technical design and implementation guidance remains authoritative in `GeurtsGameForgeCommandments/`, entered through `AI_READ_FIRST.md` and its manifest.",
             PrimaryEnd
         });
 

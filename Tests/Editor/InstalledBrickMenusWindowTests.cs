@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -31,7 +31,7 @@ namespace Geurts.GameForge.God.Tests
                 {
                     Installed = UpdateStatusTests.Package("0.9.1", new string('a', 40)),
                     Catalogue = new CatalogueEntry { id = BrickHost.DocumentationId,
-                        name = "Geurts Game Forge Documentation with a deliberately long readable menu name", description = "Installed test brick", released = true }
+                        name = "Geurts Game Forge Commandments with a deliberately long readable menu name", description = "Installed test brick", released = true }
                 };
                 var absent = new BrickEntry { Catalogue = new CatalogueEntry { id = "com.geurts.gameforge.absent", name = "Uninstalled brick", description = "Available test brick", released = true } };
                 var planned = new BrickEntry { Catalogue = new CatalogueEntry { id = "com.geurts.gameforge.planned", name = "Planned brick", description = "Planned test brick", released = false } };
