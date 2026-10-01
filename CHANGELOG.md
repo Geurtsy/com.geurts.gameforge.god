@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.29.0 - 2026-10-01
+
+- Add the neutral IForgeSettingsCatalogue runtime selection contract and optional Editor authoring/preview bridge without a Settings or UI package dependency.
+- Expose structured issues and results, reviewed menu requests, and shared eligibility based on installed versions, explicit module preferences and compatible UI-owned API discovery.
+- Keep missing, disabled, incompatible and malformed/unknown evidence distinct. Authoring remains paused during Play, import and compilation; opening a panel does not start runtime services.
+
 ## 0.28.1 - 2026-10-01
 
 - Align current package guide version and supported immutable installation example with the coordinated Commandments release. No behavior, API or Unity GUID changes.
