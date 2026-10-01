@@ -53,8 +53,8 @@ namespace Geurts.GameForge.God.Editor
         internal static DependencyList ForProject() => new DependencyList(new BrickSettingsStore(Path.Combine(CatalogueService.ProjectRoot, "ProjectSettings/GeurtsGameForge")));
         internal bool AutoUpdateOnOpen
         {
-            get { var settings = Load(); return settings.autoUpdateOnOpen && settings.automaticUpdateTargetConsent == "commandments-schema-3"; }
-            set { var settings = Load(); settings.autoUpdateOnOpen = value; settings.automaticUpdateTargetConsent = value ? "commandments-schema-3" : null; _store.Save(BrickHost.GodId, settings); }
+            get { var settings = Load(); return settings.autoUpdateOnOpen && settings.automaticUpdateTargetConsent == "commandments_schema_3"; }
+            set { var settings = Load(); settings.autoUpdateOnOpen = value; settings.automaticUpdateTargetConsent = value ? "commandments_schema_3" : null; _store.Save(BrickHost.GodId, settings); }
         }
         internal bool AutoRefreshCatalogueOnOpen
         {

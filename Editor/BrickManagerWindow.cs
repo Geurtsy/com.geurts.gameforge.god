@@ -524,7 +524,7 @@ namespace Geurts.GameForge.God.Editor
                 else
                 {
                     // Package currency must not conceal content or lifecycle problems when details are folded.
-                    if (contentFailed) Notice("Documentation content failed. Expand this entry for details.", _red);
+                    if (contentFailed) Notice("Commandments content failed. Expand this entry for details.", _red);
                     if (lifecycleFailed) Notice("Brick startup failed. Expand this entry for details and retry.", _red);
                     else if (lifecycleWaiting) Notice("Waiting for a dependency. Expand this entry for details.", _amber);
                     else if (lifecycleMissing) Notice("Lifecycle unavailable. Expand this entry for details.", _amber);

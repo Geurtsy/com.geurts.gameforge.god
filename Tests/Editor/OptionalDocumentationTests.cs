@@ -91,17 +91,17 @@ namespace Geurts.GameForge.God.Tests
             DocumentationBridge.OpenDocumentation();
             Assert.That(attempted, Is.EqualTo(currentAvailable
                 ? new[] { "Tools/Geurts Game Forge/Commandments Companion" }
-                : new[] { "Tools/Geurts Game Forge/Commandments Companion", "Tools/Geurts Game Forge/Documentation" }));
+                : new[] { "Tools/Geurts Game Forge/Commandments Companion", "Tools/Geurts Game Forge/Documentation Companion", "Tools/Geurts Game Forge/Documentation" }));
         }
 
-        /// <summary>Missing companion menus report an actionable package upgrade after exhausting only the two known routes.</summary>
+        /// <summary>Missing companion menus report an actionable package upgrade after exhausting only the three known routes.</summary>
         [Test] public void UnavailableOldCompanionWindowReportsItsUpgradeWithoutInvokingOtherMenus()
         {
             DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : null;
             var attempted = new List<string>();
             DocumentationBridge.ExecuteMenuItemForTests = path => { attempted.Add(path); return false; };
             var error = Assert.Throws<InvalidOperationException>(() => DocumentationBridge.OpenDocumentation());
-            Assert.That(attempted, Is.EqualTo(new[] { "Tools/Geurts Game Forge/Commandments Companion", "Tools/Geurts Game Forge/Documentation" }));
+            Assert.That(attempted, Is.EqualTo(new[] { "Tools/Geurts Game Forge/Commandments Companion", "Tools/Geurts Game Forge/Documentation Companion", "Tools/Geurts Game Forge/Documentation" }));
             Assert.That(error.Message, Does.Contain("Update the Commandments Companion package"));
         }
 

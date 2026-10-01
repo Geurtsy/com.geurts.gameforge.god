@@ -25,7 +25,7 @@ namespace Geurts.GameForge.God.Editor
         internal Func<Task> AutomaticDocumentationForTests;
 
         internal const string AutoUpdateConsent = "Whenever you open Game Forge God from its menu, check and update installed Geurts packages, including God, then check and update documentation content. The separate catalogue-refresh checkbox controls whether the catalogue is refreshed first; otherwise cached catalogue data is used. Restoring the window at Unity startup does not start this work. Unity may reload scripts. Local development packages and compatibility warnings still require manual review.\n\n" +
-            "Documentation updates replace these four managed targets:\n" +
+            "Commandments updates replace these four managed targets:\n" +
             "GeurtsGameForgeCommandments/ (entire folder)\n.github/copilot-instructions.md\n.github/instructions/geurts-unity.instructions.md\n.github/instructions/geurts-game-design.instructions.md\n\n" +
             "Local changes in those targets will be overwritten and lost, with no backup or rollback. Docs/GameDesign/ and every unlisted path remain untouched. The Commandments Companion package must be installed.\n\n" +
             "This project setting starts on the next opening. Uncheck it to stop future automatic work; an active Unity package request must finish.";
