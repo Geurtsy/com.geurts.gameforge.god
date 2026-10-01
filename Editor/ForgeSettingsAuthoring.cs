@@ -39,6 +39,7 @@ namespace Geurts.GameForge.God.Editor
         public string ControlName;
         public ScriptableObject Action;
         public ScriptableObject Catalogue;
+        public ScriptableObject Appearance;
         public string ScreenId = "auto_settings_menu";
         public bool ReplaceSelectedRoute;
     }
