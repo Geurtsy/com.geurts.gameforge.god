@@ -24,7 +24,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal string AvailableVersion { get; set; } = "Not checked";
         internal string InstalledCommit { get; set; }
         internal string RemoteCommit { get; set; }
-        internal string Message { get; set; } = "Open the window or choose Check for updates to refresh Git versions.";
+        internal string Message { get; set; } = "Choose Check for updates to refresh Git versions.";
         internal string LastChecked { get; private set; } = "Not checked yet";
         internal bool IsChecking { get; private set; }
         internal bool Failed { get; set; }

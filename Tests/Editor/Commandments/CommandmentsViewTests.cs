@@ -69,6 +69,13 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 RenderTexture.active = render;
                 pixels = new Texture2D(render.width, render.height, TextureFormat.RGB24, false);
                 pixels.ReadPixels(new Rect(0, 0, render.width, render.height), 0, 0); pixels.Apply();
+                if (SystemInfo.graphicsUVStartsAtTop)
+                {
+                    var source = pixels.GetPixels(); var flipped = new Color[source.Length];
+                    for (int y = 0; y < render.height; y++)
+                        Array.Copy(source, y * render.width, flipped, (render.height - 1 - y) * render.width, render.width);
+                    pixels.SetPixels(flipped); pixels.Apply();
+                }
                 File.WriteAllBytes(Path.Combine(output, "commandments_" + width + ".png"), pixels.EncodeToPNG());
             }
             finally
