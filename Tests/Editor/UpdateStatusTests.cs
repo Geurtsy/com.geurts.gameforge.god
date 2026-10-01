@@ -524,6 +524,7 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Retains saved legacy settings but requires explicit consent for the schema-3 target set.</summary>
         [Test] public void LegacyAutomaticConsentIsRetainedButCannotAuthorizeNewTarget()
         {
             string path = Path.Combine(Path.GetTempPath(), "GeurtsLegacyConsent-" + Guid.NewGuid().ToString("N"));
