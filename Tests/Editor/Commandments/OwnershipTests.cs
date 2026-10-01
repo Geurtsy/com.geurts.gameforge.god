@@ -55,6 +55,16 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 UpdateState = UPDATE_STATE.AVAILABLE, TargetSource = "verified"
             };
             Assert.That(adapter.IsInstallable, Is.False);
+            adapter.Installed = Geurts.GameForge.God.Tests.UpdateStatusTests.Package("0.14.1", new string('b', 40));
+            adapter.AvailableVersion = "0.15.0";
+            Assert.That(adapter.CanUpdate, Is.True, "Compatibility-only must not strand an existing installation.");
+        }
+
+        [Test] public void CatalogueAcceptsIndependentBigBangAndPassiveAdapterButStillRequiresGodForOrdinaryBricks()
+        {
+            const string json = "{\"schemaVersion\":1,\"bricks\":[{\"id\":\"com.geurts.gameforge.bigbang\",\"name\":\"Geurts Game Forge BigBang\",\"description\":\"Initial installer\",\"website\":\"https://github.com/Geurtsy/GeurtsGameForgeBigBang\",\"dependencies\":[]},{\"id\":\"com.geurts.gameforge.documentation\",\"name\":\"Geurts Game Forge Commandments Compatibility\",\"description\":\"Passive adapter\",\"website\":\"https://github.com/Geurtsy/com.geurts.gameforge.commandments\",\"compatibilityOnly\":true,\"dependencies\":[]}]}";
+            Assert.That(BrickCatalogue.Parse(json).bricks[1].compatibilityOnly, Is.True);
+            Assert.Throws<InvalidDataException>(() => BrickCatalogue.Parse(json.Replace("com.geurts.gameforge.bigbang", "com.geurts.gameforge.ordinary")));
         }
 
         [Test] public void LocalReaderIsOfflineBoundedAndDoesNotAccessGameDesignOrLegacyContent()
