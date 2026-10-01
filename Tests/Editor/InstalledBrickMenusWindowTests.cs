@@ -30,9 +30,10 @@ namespace Geurts.GameForge.God.Tests
                 var installed = new BrickEntry
                 {
                     Installed = UpdateStatusTests.Package("0.9.1", new string('a', 40)),
-                    Catalogue = new CatalogueEntry { id = BrickHost.DocumentationId,
+                    Catalogue = new CatalogueEntry { id = "com.geurts.gameforge.menu_fixture",
                         name = "Geurts Game Forge Commandments with a deliberately long readable menu name", description = "Installed test brick", released = true }
                 };
+                typeof(UnityEditor.PackageManager.PackageInfo).GetField("m_Name", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(installed.Installed, "com.geurts.gameforge.menu_fixture");
                 var absent = new BrickEntry { Catalogue = new CatalogueEntry { id = "com.geurts.gameforge.absent", name = "Uninstalled brick", description = "Available test brick", released = true } };
                 var planned = new BrickEntry { Catalogue = new CatalogueEntry { id = "com.geurts.gameforge.planned", name = "Planned brick", description = "Planned test brick", released = false } };
                 controller.Entries.Clear(); controller.Entries.AddRange(new[] { installed, absent, planned });
@@ -55,7 +56,7 @@ namespace Geurts.GameForge.God.Tests
                 double deadline = EditorApplication.timeSinceStartup + 5;
                 while (paints < 3 && EditorApplication.timeSinceStartup < deadline) { window.Repaint(); yield return null; }
                 Assert.That(paints, Is.GreaterThanOrEqualTo(3), "Wait for layout after restoring the window's saved position.");
-                Assert.That(shown, Is.EquivalentTo(new[] { BrickHost.DocumentationId }));
+                Assert.That(shown, Is.EquivalentTo(new[] { "com.geurts.gameforge.menu_fixture" }));
                 Assert.That(name.height, Is.GreaterThan(25), "The long name must wrap beside the button at " + window.position + "; name " + name + "; button " + button);
                 Assert.That(button.xMin, Is.GreaterThan(0));
                 Assert.That(button.xMax, Is.LessThan(window.position.width));
