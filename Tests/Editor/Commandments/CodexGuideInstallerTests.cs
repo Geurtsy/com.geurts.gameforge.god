@@ -47,7 +47,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             text = System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^\*\*Version:\*\* 1\.1\.[01]", "**Version:** " + version);
             File.WriteAllText(technique, text);
             string index = File.ReadAllText(manifest);
-            index = System.Text.RegularExpressions.Regex.Replace(index, @"(GeurtsAgentTechnique\.md` \| )1\.1\.[01]", "$1" + version);
+            index = System.Text.RegularExpressions.Regex.Replace(index, @"(GeurtsAgentTechnique\.md` \| )1\.1\.[01]", "${1}" + version);
             File.WriteAllText(manifest, index);
             Assert.That(CodexGuideInstaller.Load(_project), Is.EqualTo(expected));
             File.WriteAllText(manifest, index.Replace("GeurtsAgentTechnique.md` | " + version, "GeurtsAgentTechnique.md` | 1.1.99"));
