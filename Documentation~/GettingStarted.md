@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God installs without Documentation Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.26.2` or the immutable commit source from the authoritative catalogue for a released version. The FMOD attributes step requires the **0.21.0 untagged preview on main** and documentation content **0.28.1**; it is pending native visual acceptance. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**.
+God installs without Documentation Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.27.0` or the immutable commit source from the authoritative catalogue for a released version. The FMOD attributes step requires the **0.21.0 untagged preview on main** and documentation content **0.28.1**; it is pending native visual acceptance. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**.
 
 Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.
 
@@ -187,3 +187,7 @@ At the top of God, **Apply Forge layout** restores the packaged Geurts Game Forg
 ## Module switches
 
 The Module enabled checkbox is visible for each installed package in Installed Brick Menus and in its catalogue card, even when the card is folded. Uncheck it to stop the module while retaining its package and settings. Recheck it to restart using the retained settings. Required consumers wait while their provider is off. God stays on as the core manager. Active operations and Play Mode block changes with an explanation. Missing lifecycle registrations require repairing compilation/registration. Documentation Companion 0.12.0 or later supports its independent preference to pause checks, content updates and setup tools. Its window remains available, and its package can still be updated through God.
+
+## Related package installations
+
+For related optional integrations, explicit Editor automation may call `PackageOperations.BeginTogether(IEnumerable<PackageJob>, bool confirmed)` with distinct install jobs at exact immutable Git commits and verified versions. Do not submit removals or moving tags. The shared queue blocks busy/importing/compiling/Play states, validates downgrade boundaries and verifies every requested package. Read its operation record, then validate compilation and assets separately. Audio documents its coordinated core/FMOD migration; backend setup belongs to Audio.

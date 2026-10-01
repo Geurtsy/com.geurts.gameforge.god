@@ -1,12 +1,14 @@
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.26.2 · **Unity:** 6000.6.3f1
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.27.0 · **Unity:** 6000.6.3f1
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
 God preserves the optional backend-neutral [Audio contracts](Documentation~/AudioContracts.md) and JSON payload save API, adds the previously isolated neutral Settings and [Object Pooling contracts](Documentation~/ObjectPoolingContracts.md), and requires Git-backed installations with downgrade protection. God does not require Audio, Settings, Object Pooling or FMOD. See the [validation record](Documentation~/GitOnlyValidation.md) for tested scope and remaining visual environments.
 
 God 0.26.2 names the optional tool package **Geurts Game Forge Documentation Companion**, while installed project guidance remains **Geurts Game Forge Documentation**. Its renamed menu and embedded tools work alongside older companions through the unchanged public API and a fixed legacy menu fallback. God retains the neutral optional pool participant contracts added in 0.24.0 and the sixth Build Forge step using documentation content 0.28.1 or newer.
+
+God 0.27.0 adds `PackageOperations.BeginTogether(jobs, confirmed)` for explicitly authorized related Git installations. It uses the same queue, exact commit/version checks and restart verification as ordinary package operations, resolving the group in one Unity `AddAndRemove` transaction. Grouped removals are deliberately unsupported. UPM completion and subsequent import/compilation remain separately reported. God contains no audio backend installer or native playback logic.
 
 ## Installation
 
@@ -17,7 +19,7 @@ God 0.26.1 declares **Input System 1.20.0**, **uGUI 2.6.0** (which includes Text
 The standalone Git installation uses:
 
 ```text
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.26.2
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.27.0
 ```
 
 Git must be available to Unity and authenticated for repositories that require it. No `?path=` argument is required. Use the authoritative catalogue's immutable source for a specific published release.
