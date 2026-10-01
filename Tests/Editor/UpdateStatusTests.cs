@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -20,13 +20,13 @@ namespace Geurts.GameForge.God.Tests
     public sealed class UpdateStatusTests
     {
         private const string Id = "com.geurts.gameforge.documentation";
-        private const string Url = "https://github.com/Geurtsy/com.geurts.gameforge.documentation.git";
+        private const string Url = "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git";
         private static readonly string Old = new string('a', 40), New = new string('b', 40), Tree = new string('c', 40), OtherTree = new string('d', 40);
 
         internal static PackageInfo Package(string version, string hash, string source = Url, PackageSource kind = PackageSource.Git)
         {
             var package = (PackageInfo)Activator.CreateInstance(typeof(PackageInfo), true);
-            Set(package, "m_Name", Id); Set(package, "m_DisplayName", "Geurts Game Forge Documentation");
+            Set(package, "m_Name", Id); Set(package, "m_DisplayName", "Geurts Game Forge Commandments");
             Set(package, "m_Version", version); Set(package, "m_Source", kind); Set(package, "m_PackageId", Id + "@" + source);
             var git = Activator.CreateInstance(typeof(GitInfo), true);
             Set(git, "m_Hash", hash); Set(package, "m_Git", git);
@@ -38,7 +38,7 @@ namespace Geurts.GameForge.God.Tests
             => new BrickEntry
             {
                 Installed = Package(version, hash ?? New, source),
-                Catalogue = new CatalogueEntry { id = Id, name = "Geurts Game Forge Documentation", description = "Test documentation", website = Url,
+                Catalogue = new CatalogueEntry { id = Id, name = "Geurts Game Forge Commandments", description = "Test documentation", website = Url,
                     released = true, sourceKind = "git", version = "0.5.1", source = Url + "#" + Old }
             };
         private static Func<string, CancellationToken, string, Task<string>> Remote(string version = "0.5.2", string commit = null,
@@ -522,6 +522,23 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(fixture.Controller.CheckCompletedUtcTicks, Is.Zero);
                 Assert.That(fixture.Controller.Message, Does.StartWith("Catalogue refreshed"));
             }
+        }
+
+        [Test] public void LegacyAutomaticConsentIsRetainedButCannotAuthorizeNewTarget()
+        {
+            string path = Path.Combine(Path.GetTempPath(), "GeurtsLegacyConsent-" + Guid.NewGuid().ToString("N"));
+            var store = new BrickSettingsStore(path);
+            try
+            {
+                store.Save(BrickHost.GodId, new GodDependencySettings { autoUpdateOnOpen = true, autoRefreshCatalogueOnOpen = true });
+                var list = new DependencyList(store);
+                Assert.That(list.AutoUpdateOnOpen, Is.False);
+                Assert.That(list.AutoRefreshCatalogueOnOpen, Is.True);
+                Assert.That(store.Load<GodDependencySettings>(BrickHost.GodId).autoUpdateOnOpen, Is.True);
+                list.AutoUpdateOnOpen = true;
+                Assert.That(new DependencyList(store).AutoUpdateOnOpen, Is.True);
+            }
+            finally { if (Directory.Exists(path)) Directory.Delete(path, true); }
         }
 
         [Test] public void AutomaticPreferenceDefaultsOffAndPreservesDependencySettings()

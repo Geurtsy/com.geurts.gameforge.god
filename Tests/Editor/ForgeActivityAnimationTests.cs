@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System.Collections;
 using System.Linq;
 using System.Reflection;
@@ -22,7 +22,7 @@ namespace Geurts.GameForge.God.Tests
             int frame = -1, paints = 0;
             string message = null;
             Rect header = default, text = default, icon = default;
-            const string stage = "Resolving and installing Geurts Game Forge Documentation. Unity is downloading packages, resolving dependencies and preparing scripts. This stage has no measurable percentage.";
+            const string stage = "Resolving and installing Geurts Game Forge Commandments. Unity is downloading packages, resolving dependencies and preparing scripts. This stage has no measurable percentage.";
             var scrollField = typeof(BrickManagerWindow).GetField("_scroll", BindingFlags.Instance | BindingFlags.NonPublic);
             try
             {

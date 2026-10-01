@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -623,7 +623,7 @@ namespace Geurts.GameForge.God.Editor
         {
             GUILayout.Space(12);
             GUILayout.Label("DOCUMENTATION CONTENT", _section);
-            GUILayout.Label("The project guidance is updated separately from the Documentation Companion editor package above.", _body);
+            GUILayout.Label("The project guidance is updated separately from the Commandments Companion editor package above.", _body);
             if (entry.Installed != null && DocumentationBridge.SupportsContentActions)
             {
                 using (new EditorGUILayout.HorizontalScope())
@@ -637,8 +637,8 @@ namespace Geurts.GameForge.God.Editor
                 DocumentationBridge.ContentActionUnavailableReason;
             using (new EditorGUI.DisabledScope(unavailable != null))
             {
-                if (GUILayout.Button(new GUIContent("Update Geurts Game Forge Documentation", unavailable ??
-                    "Install or replace the project guidance. The Documentation Companion will show the exact replacement targets for confirmation."), GUILayout.Height(30)))
+                if (GUILayout.Button(new GUIContent("Update Geurts Game Forge Commandments", unavailable ??
+                    "Install or replace the project guidance. The Commandments Companion will show the exact replacement targets for confirmation."), GUILayout.Height(30)))
                     Defer(() => RunDocumentationAction(DocumentationBridge.UpdateContent));
                 if (Event.current.type == EventType.Repaint)
                     DocumentationContentDrawnForTests?.Invoke(DocumentationBridge.StatusMessage, unavailable == null, GUILayoutUtility.GetLastRect());
@@ -647,7 +647,7 @@ namespace Geurts.GameForge.God.Editor
             }
             if (unavailable != null) Notice("Documentation action unavailable: " + unavailable, _amber);
             using (new EditorGUI.DisabledScope(!DocumentationBridge.IsInstalled))
-                if (GUILayout.Button("Open Documentation Companion", GUILayout.Height(25))) NavigateBrick(BrickHost.DocumentationId);
+                if (GUILayout.Button("Open Commandments Companion", GUILayout.Height(25))) NavigateBrick(BrickHost.DocumentationId);
         }
 
         private async void CheckDocumentationContent()

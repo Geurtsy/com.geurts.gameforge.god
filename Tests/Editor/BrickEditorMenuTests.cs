@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -91,7 +91,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Both companion menu routes recheck their validator before each deliberate opening.</summary>
-        [TestCase("Tools/Geurts Game Forge/Documentation Companion")]
+        [TestCase("Tools/Geurts Game Forge/Commandments Companion")]
         [TestCase("Tools/Geurts Game Forge/Documentation")]
         public void KnownMenuValidationIsRecheckedOnEverySelection(string path)
         {
@@ -108,7 +108,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>A failing validator on either companion route reports the underlying error without opening tools.</summary>
-        [TestCase("Tools/Geurts Game Forge/Documentation Companion")]
+        [TestCase("Tools/Geurts Game Forge/Commandments Companion")]
         [TestCase("Tools/Geurts Game Forge/Documentation")]
         public void ThrowingKnownMenuValidatorProvidesInformation(string path)
         {
@@ -132,7 +132,7 @@ namespace Geurts.GameForge.God.Tests
             var menus = new BrickEditorMenus(() => _installed,
                 () => includeLegacy ? new[] { current, legacy } : new[] { current }, Capture,
                 method => new[] { new MenuItem(method == current
-                    ? "Tools/Geurts Game Forge/Documentation Companion" : "Tools/Geurts Game Forge/Documentation") });
+                    ? "Tools/Geurts Game Forge/Commandments Companion" : "Tools/Geurts Game Forge/Documentation") });
             Assert.That(menus.PanelType(Entry(), out string reason), Is.EqualTo(typeof(CompanionWindowFixture)));
             Assert.That(reason, Is.Null);
             Assert.That(_opened, Is.Zero, "Embedding resolves a window without opening a standalone tool.");
@@ -150,7 +150,7 @@ namespace Geurts.GameForge.God.Tests
             var legacy = Method(nameof(UniqueFixture));
             var menus = new BrickEditorMenus(() => _installed, () => new[] { invalid, legacy }, Capture,
                 method => new[] { new MenuItem(method == invalid
-                    ? "Tools/Geurts Game Forge/Documentation Companion" : "Tools/Geurts Game Forge/Documentation") });
+                    ? "Tools/Geurts Game Forge/Commandments Companion" : "Tools/Geurts Game Forge/Documentation") });
             Assert.That(menus.Open(Entry()), Is.False);
             Assert.That(menus.PanelType(Entry(), out string reason), Is.Null);
             Assert.That(reason, Does.Contain("invalid Editor menu registration"));
@@ -167,7 +167,7 @@ namespace Geurts.GameForge.God.Tests
             var menus = new BrickEditorMenus(() => _installed,
                 () => new[] { Method(nameof(OpenFixture)), Method(nameof(DuplicateFixture)), legacy }, Capture,
                 method => new[] { new MenuItem(method == legacy
-                    ? "Tools/Geurts Game Forge/Documentation" : "Tools/Geurts Game Forge/Documentation Companion") });
+                    ? "Tools/Geurts Game Forge/Documentation" : "Tools/Geurts Game Forge/Commandments Companion") });
             Assert.That(menus.ActionLabel(Entry()), Is.EqualTo("Information"));
             Assert.That(menus.Open(Entry()), Is.False);
             Assert.That(_fallback, Does.Contain("Multiple Editor menus"));

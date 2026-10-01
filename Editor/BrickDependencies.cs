@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -40,6 +40,7 @@ namespace Geurts.GameForge.God.Editor
     {
         public List<AssetDependency> dependencies = new List<AssetDependency>();
         public bool autoUpdateOnOpen;
+        public string automaticUpdateTargetConsent;
         public bool autoRefreshCatalogueOnOpen;
         public bool applyEditorLayoutOnOpen = true;
     }
@@ -52,8 +53,8 @@ namespace Geurts.GameForge.God.Editor
         internal static DependencyList ForProject() => new DependencyList(new BrickSettingsStore(Path.Combine(CatalogueService.ProjectRoot, "ProjectSettings/GeurtsGameForge")));
         internal bool AutoUpdateOnOpen
         {
-            get => Load().autoUpdateOnOpen;
-            set { var settings = Load(); settings.autoUpdateOnOpen = value; _store.Save(BrickHost.GodId, settings); }
+            get { var settings = Load(); return settings.autoUpdateOnOpen && settings.automaticUpdateTargetConsent == "commandments-schema-3"; }
+            set { var settings = Load(); settings.autoUpdateOnOpen = value; settings.automaticUpdateTargetConsent = value ? "commandments-schema-3" : null; _store.Save(BrickHost.GodId, settings); }
         }
         internal bool AutoRefreshCatalogueOnOpen
         {

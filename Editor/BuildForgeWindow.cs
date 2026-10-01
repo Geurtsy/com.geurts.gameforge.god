@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
 using UnityEditor;
@@ -96,7 +96,7 @@ namespace Geurts.GameForge.God.Editor
                 _ticks[index].style.unityFontStyleAndWeight = FontStyle.Bold;
                 card.Add(_ticks[index]);
                 if (index == BuildForgeStatus.GameDesignStep)
-                    card.Add(Wrapped("Import Markdown (.md) documents and choose one primary source of context about your game. GeurtsGameForgeDocumentation points to it through the project design manifest and remains the source of technical design guidance."));
+                    card.Add(Wrapped("Import Markdown (.md) documents and choose one primary source of context about your game. GeurtsGameForgeCommandments points to it through the project design manifest and remains the source of technical design guidance."));
                 if (index == BuildForgeStatus.GitAttributesStep)
                     card.Add(Wrapped("Keep LF line endings for FMOD bundles and Info.plist files. Creates .gitattributes or appends the approved rules while preserving existing content. Requires Documentation 0.28.1 or later."));
                 _details[index] = Wrapped("Waiting for verification…");
@@ -134,7 +134,7 @@ namespace Geurts.GameForge.God.Editor
             extras.style.marginTop = 12;
             extras.Add(Wrapped("Bootstrap setup includes Quantum Console. For another scene, use the separate console action below."));
             _console = new Button(DeveloperConsoleSetup.AddToScene) { text = "Add developer console to active scene" };
-            _documentation = new Button(DocumentationBridge.OpenDocumentation) { text = "Open Documentation Companion", name = "open-documentation" };
+            _documentation = new Button(DocumentationBridge.OpenDocumentation) { text = "Open Commandments Companion", name = "open-documentation" };
             extras.Add(_console); extras.Add(_documentation); scroll.Add(extras);
             RequestRefresh();
             ApplyStatus();
@@ -180,10 +180,10 @@ namespace Geurts.GameForge.God.Editor
                 _actions[index]?.SetEnabled(!busy && (index == 1 || index == BuildForgeStatus.GameDesignStep || !BuildForgeStatus.IsCurrent || !BuildForgeStatus.Steps[index].Complete));
             int next = BuildForgeStatus.NextStep;
             _next.SetEnabled(!busy && next >= 0 && BuildForgeStatus.IsCurrent);
-            _next.text = !DocumentationBridge.IsInstalled ? "Install Documentation Companion first" : _running ? "Setting up…" : !BuildForgeStatus.IsCurrent ? "Checking setup…" : next < 0 ? "Setup complete" : "Run step " + (next + 1);
+            _next.text = !DocumentationBridge.IsInstalled ? "Install Commandments Companion first" : _running ? "Setting up…" : !BuildForgeStatus.IsCurrent ? "Checking setup…" : next < 0 ? "Setup complete" : "Run step " + (next + 1);
             _refresh.SetEnabled(!busy);
             _console.SetEnabled(!busy);
-            _documentation.text = DocumentationBridge.IsInstalled ? "Open Documentation Companion" : "Install Documentation Companion in Game Forge God";
+            _documentation.text = DocumentationBridge.IsInstalled ? "Open Commandments Companion" : "Install Commandments Companion in Game Forge God";
             _documentation.SetEnabled(!EditorApplication.isCompiling && !EditorApplication.isUpdating);
             _busyNotice.text = BuildForgeStatus.WaitingReason ?? "Exit Play Mode, resolve script errors or missing required tools, and wait for imports, compilation or package operations to finish before setup.";
             _importGameDesign.tooltip = busy

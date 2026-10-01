@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -63,7 +63,7 @@ namespace Geurts.GameForge.God.Editor
             if (Busy) return false;
             if (!confirmed) { _record = new OperationRecord { state = OPERATION_STATE.CANCELLED, message = "Cancelled. Packages and settings are unchanged." }; Persist(); return false; }
             if (DocumentationBridge.BlocksPackageOperations)
-                throw new InvalidOperationException("Wait for Documentation Companion operations to finish and resolve missing required tools before changing packages.");
+                throw new InvalidOperationException("Wait for Commandments Companion operations to finish and resolve missing required tools before changing packages.");
             var list = jobs.ToList();
             if (list.Count == 0) return false;
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
