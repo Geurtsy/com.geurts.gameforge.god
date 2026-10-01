@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.29.0
+
+- Own the Commandments Editor viewer, acquisition, version checks, confirmed updates, setup helpers and status in God, with the existing schema-3 mutation and consent boundaries.
+- Preserve saved preferences and consent; support both upgrade orders through Companion 0.15.0, prevent competing owners, and retain compatibility aliases without duplicate registrations.
+- Expose supported Editor APIs for future Angels/BigBang integrations without runtime documentation dependencies. Exclude compatibility-only catalogue entries from fresh installation; retain updates for installed adapters.
+- Accept the independent BigBang identity in the existing catalogue parser.
+
+
 ## 0.28.1 - 2026-10-01
 
 - Align current package guide version and supported immutable installation example with the coordinated Commandments release. No behavior, API or Unity GUID changes.

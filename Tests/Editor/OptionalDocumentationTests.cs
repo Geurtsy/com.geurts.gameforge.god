@@ -34,7 +34,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(DocumentationBridge.IsInstalled, Is.False);
             Assert.That(DocumentationBridge.IsBusy, Is.False);
             Assert.That(DocumentationBridge.IsSetupBlocked, Is.True);
-            Assert.That(DocumentationBridge.StatusMessage, Does.Contain("Install the Commandments Companion package in Game Forge God"));
+            Assert.That(DocumentationBridge.StatusMessage, Does.Contain("The God Commandments Editor service is unavailable"));
             Assert.That(BuildForgeStatus.ReadWaitingReason(), Is.EqualTo(DocumentationBridge.MissingMessage));
             Assert.That(DocumentationBridge.ContentAvailability, Is.EqualTo("Unknown"));
             var error = Assert.Throws<InvalidOperationException>(() => DocumentationBridge.UpdateContent());
@@ -68,7 +68,7 @@ namespace Geurts.GameForge.God.Tests
         /// <summary>Existing setup APIs continue working with an older companion, while new content actions explain the needed update.</summary>
         [Test] public void OldCompanionKeepsSetupAndExplainsContentUpgrade()
         {
-            DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : null;
+            DocumentationBridge.ResolveTypeForTests = name => name.Contains("CommandmentsSetupIntegration") ? typeof(FakeSetup) : null;
             Assert.That(DocumentationBridge.IsInstalled, Is.True);
             Assert.That(DocumentationBridge.SupportsContentActions, Is.False);
             Assert.That(DocumentationBridge.IsBusy, Is.False);
@@ -81,7 +81,7 @@ namespace Geurts.GameForge.God.Tests
         [TestCase(false)]
         public void OldCompanionWindowUsesOnlyTheFixedCurrentAndLegacyMenuRoutes(bool currentAvailable)
         {
-            DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : null;
+            DocumentationBridge.ResolveTypeForTests = name => name.Contains("CommandmentsSetupIntegration") ? typeof(FakeSetup) : null;
             var attempted = new List<string>();
             DocumentationBridge.ExecuteMenuItemForTests = path =>
             {
@@ -97,19 +97,19 @@ namespace Geurts.GameForge.God.Tests
         /// <summary>Missing companion menus report an actionable package upgrade after exhausting only the three known routes.</summary>
         [Test] public void UnavailableOldCompanionWindowReportsItsUpgradeWithoutInvokingOtherMenus()
         {
-            DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : null;
+            DocumentationBridge.ResolveTypeForTests = name => name.Contains("CommandmentsSetupIntegration") ? typeof(FakeSetup) : null;
             var attempted = new List<string>();
             DocumentationBridge.ExecuteMenuItemForTests = path => { attempted.Add(path); return false; };
             var error = Assert.Throws<InvalidOperationException>(() => DocumentationBridge.OpenDocumentation());
             Assert.That(attempted, Is.EqualTo(new[] { "Tools/Geurts Game Forge/Commandments Companion", "Tools/Geurts Game Forge/Documentation Companion", "Tools/Geurts Game Forge/Documentation" }));
-            Assert.That(error.Message, Does.Contain("Update the Commandments Companion package"));
+            Assert.That(error.Message, Does.Contain("Update Game Forge God"));
         }
 
         /// <summary>The bridge forwards content checks, updates and events to one public API and retains useful underlying errors.</summary>
         [Test] public async Task PublicApiCallsAndEventsAreForwardedWithoutAnotherUpdater()
         {
             FakeContent.Checks = FakeContent.Updates = FakeContent.Opens = 0;
-            DocumentationBridge.ResolveTypeForTests = name => name.Contains("BuildForgeIntegration") ? typeof(FakeSetup) : typeof(FakeContent);
+            DocumentationBridge.ResolveTypeForTests = name => name.Contains("CommandmentsSetupIntegration") ? typeof(FakeSetup) : typeof(FakeContent);
             DocumentationBridge.ExecuteMenuItemForTests = _ => throw new InvalidOperationException("The public API must take precedence over menu paths.");
             int changes = 0;
             Action handler = () => changes++;

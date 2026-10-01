@@ -30,7 +30,7 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Whether the brick has neither an installation nor a published catalogue release.</summary>
         public bool IsPlanned => PackageState == PACKAGE_STATE.PLANNED;
         public bool IsLocal => Installed != null && (Installed.source == PackageSource.Local || Installed.source == PackageSource.Embedded);
-        public bool IsInstallable => Installed == null && Catalogue != null && Catalogue.released && BrickCatalogue.ValidSource(Catalogue) &&
+        public bool IsInstallable => Installed == null && Catalogue != null && Catalogue.released && !Catalogue.compatibilityOnly && BrickCatalogue.ValidSource(Catalogue) &&
             UpdateState == UPDATE_STATE.AVAILABLE && !string.IsNullOrEmpty(TargetSource);
         public bool CanUpdate => Installed?.source == PackageSource.Git && !string.IsNullOrEmpty(TargetSource) &&
             SemanticVersion.TryParse(Installed.version, out var current) && SemanticVersion.TryParse(AvailableVersion, out var next) && next.CompareTo(current) >= 0 &&

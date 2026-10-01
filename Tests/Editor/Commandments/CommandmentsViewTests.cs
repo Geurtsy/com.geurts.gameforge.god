@@ -1,0 +1,98 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.IO;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace Geurts.GameForge.God.Editor.Commandments.Tests
+{
+    public sealed class CommandmentsViewTests
+    {
+        [UnityTest] public IEnumerator EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline()
+        {
+            var original = DocumentationUpdaterController.Service;
+            var transport = new NoNetwork();
+            var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+            DocumentationUpdaterController.Service = new DocumentationUpdateService(Path.GetDirectoryName(Application.dataPath), transport);
+            try
+            {
+                window.Show();
+                foreach (int width in new[] { 1000, 560 })
+                {
+                    window.position = new Rect(40, 40, width, 760);
+                    window.OpenCommandmentsPanel();
+                    for (int frame = 0; frame < 20; frame++) { window.Repaint(); yield return null; }
+                    var root = window.rootVisualElement;
+                    var versions = root.Q<Label>("commandments_versions");
+                    Assert.That(versions.text, Does.Contain("Installed content:"));
+                    Assert.That(versions.text, Does.Contain("Available content:"));
+                    Assert.That(versions.text, Does.Contain("God 0.29.0"));
+                    foreach (string name in new[] { "commandments_check", "commandments_update" })
+                    {
+                        var button = root.Q<Button>(name);
+                        Assert.That(button.worldBound.height, Is.GreaterThanOrEqualTo(30));
+                        Assert.That(button.worldBound.xMin, Is.GreaterThanOrEqualTo(0));
+                        Assert.That(button.worldBound.xMax, Is.LessThanOrEqualTo(window.position.width));
+                    }
+                    Assert.That(window.EmbeddedWindowForTests.GetType().Assembly, Is.EqualTo(typeof(CommandmentsIntegration).Assembly));
+                    Assert.That(window.EmbeddedDrawFailureForTests, Is.Null);
+                    Capture(window, width);
+                    window.BackToGod();
+                }
+                Assert.That(transport.Calls, Is.Zero, "Viewing, resizing and restoring must remain offline.");
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally { window.Close(); DocumentationUpdaterController.Service = original; }
+        }
+
+        private static void Capture(EditorWindow window, int width)
+        {
+            string output = Environment.GetEnvironmentVariable("GGF_COMMANDMENTS_RENDER");
+            if (string.IsNullOrEmpty(output)) return;
+            Directory.CreateDirectory(output);
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            var parent = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
+            var render = new RenderTexture((int)window.position.width, (int)window.position.height, 0);
+            var previous = RenderTexture.active;
+            Texture2D pixels = null;
+            try
+            {
+                render.Create();
+                parent.GetType().GetMethod("GrabPixels", flags).Invoke(parent, new object[] { render, new Rect(0, 0, render.width, render.height) });
+                RenderTexture.active = render;
+                pixels = new Texture2D(render.width, render.height, TextureFormat.RGB24, false);
+                pixels.ReadPixels(new Rect(0, 0, render.width, render.height), 0, 0); pixels.Apply();
+                if (SystemInfo.graphicsUVStartsAtTop)
+                {
+                    var source = pixels.GetPixels(); var flipped = new Color[source.Length];
+                    for (int y = 0; y < render.height; y++)
+                        Array.Copy(source, y * render.width, flipped, (render.height - 1 - y) * render.width, render.width);
+                    pixels.SetPixels(flipped); pixels.Apply();
+                }
+                File.WriteAllBytes(Path.Combine(output, "commandments_" + width + ".png"), pixels.EncodeToPNG());
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                if (pixels) UnityEngine.Object.DestroyImmediate(pixels);
+                UnityEngine.Object.DestroyImmediate(render);
+            }
+        }
+
+        private sealed class NoNetwork : IDocumentationTransport
+        {
+            internal int Calls;
+            public Task<string> ResolveHeadCommitAsync(CancellationToken token) { Calls++; throw new InvalidOperationException("Unexpected network request."); }
+            public Task<string> ReadVersionAsync(string commit, CancellationToken token) { Calls++; throw new InvalidOperationException("Unexpected network request."); }
+            public Task<DocumentationDownload> DownloadCommitAsync(string commit, string directory, CancellationToken token, Action<UpdateProgress> progress)
+            { Calls++; throw new InvalidOperationException("Unexpected download."); }
+        }
+    }
+}

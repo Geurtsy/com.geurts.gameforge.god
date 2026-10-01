@@ -1,9 +1,30 @@
 {
   "name": "Geurts.GameForge.God.Editor",
   "rootNamespace": "Geurts.GameForge.God.Editor",
-  "references": ["Geurts.GameForge.God", "QFSW.QC", "Unity.InputSystem", "Unity.ugui", "Unity.TextMeshPro"],
-  "includePlatforms": ["Editor"],
+  "references": [
+    "Geurts.GameForge.God",
+    "QFSW.QC",
+    "Unity.InputSystem",
+    "Unity.ugui",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
   "autoReferenced": true,
   "overrideReferences": true,
-  "precompiledReferences": ["Sirenix.OdinInspector.Attributes.dll", "Sirenix.OdinInspector.Editor.dll", "Sirenix.Utilities.dll", "Sirenix.Utilities.Editor.dll", "Sirenix.Serialization.dll"]
+  "precompiledReferences": [
+    "Sirenix.OdinInspector.Attributes.dll",
+    "Sirenix.OdinInspector.Editor.dll",
+    "Sirenix.Utilities.dll",
+    "Sirenix.Utilities.Editor.dll",
+    "Sirenix.Serialization.dll"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.geurts.gameforge.documentation",
+      "expression": "[0.0.0,0.15.0)",
+      "define": "GEURTS_LEGACY_COMPANION"
+    }
+  ]
 }
