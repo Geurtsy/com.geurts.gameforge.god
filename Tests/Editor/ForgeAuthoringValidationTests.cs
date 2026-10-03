@@ -175,5 +175,34 @@ namespace Geurts.GameForge.God.Tests
             try { for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; } Assert.That(window.Drawn, Is.True); }
             finally { window.Close(); Object.DestroyImmediate(draft); }
         }
+        private sealed class ToolkitSectionWindow : EditorWindow
+        {
+            public Draft Value; public ForgeAuthoringValidation Cache; public ForgeAuthoringSection Section;
+            public void CreateGUI()
+            {
+                ForgeEditorTheme.ApplyToolkit(rootVisualElement);
+                Cache = new ForgeAuthoringValidation(() => new[] { Validate(Value) });
+                Section = new ForgeAuthoringSection("First", "First", Cache, false, "NativeFixtureFirst");
+                Section.Controls.Add(new TextField("Authored label") { value = "Retain native control" });
+                rootVisualElement.Add(Section.Root);
+            }
+            private void OnDisable() { Section?.Dispose(); Cache?.Dispose(); }
+        }
+        [UnityTest]
+        public IEnumerator ActualToolkitPanelRefreshesClosedHeaderAndDisposesSubscriptions()
+        {
+            var draft = ScriptableObject.CreateInstance<Draft>(); var window = ScriptableObject.CreateInstance<ToolkitSectionWindow>();
+            window.Value = draft; window.position = new Rect(20, 20, 420, 600); window.Show();
+            try
+            {
+                for (int frame = 0; frame < 8; frame++) yield return null;
+                Assert.That(window.Section.Root.panel, Is.Not.Null); StringAssert.Contains("Error", window.Section.Root.text);
+                draft.Capacity = 4; window.Cache.Invalidate();
+                for (int frame = 0; frame < 8; frame++) yield return null;
+                StringAssert.Contains("Checked", window.Section.Root.text); Assert.That(window.Section.Root.value, Is.False);
+                Assert.That(window.Section.Controls.Q<TextField>().value, Is.EqualTo("Retain native control"));
+            }
+            finally { window.Close(); Object.DestroyImmediate(draft); }
+        }
     }
 }
