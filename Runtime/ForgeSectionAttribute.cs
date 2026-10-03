@@ -6,6 +6,7 @@ namespace Geurts.GameForge.God
 {
     /// <summary>Editor presentation group with a labelled, boxed foldout and shared finding summary. Expansion is Editor state, never game data.</summary>
     [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
+    [System.Diagnostics.Conditional("UNITY_EDITOR")]
     public sealed class ForgeSectionAttribute : PropertyGroupAttribute
     {
         /// <summary>Whether a newly inspected group initially opens; persistent Editor context takes precedence.</summary>

@@ -19,7 +19,7 @@ namespace Geurts.GameForge.God
         [ForgeSection("Startup"), BoxGroup("Startup/Values", false), SerializeField, Tooltip("Automatically load the initial scene when this bootstrap starts.")]
         private bool _loadOnStart = true;
 
-        [ForgeSection("Startup"), BoxGroup("Startup/Values", false), Required, SerializeField, Tooltip("Project-relative path of an enabled build scene. Loaded additively so bootstrap services remain available.")]
+        [ForgeSection("Startup"), BoxGroup("Startup/Values", false), SerializeField, Tooltip("Project-relative path of an enabled build scene. Loaded additively so bootstrap services remain available.")]
         private string _initialScenePath = DefaultScenePath;
 
         public string InitialScenePath => _initialScenePath;

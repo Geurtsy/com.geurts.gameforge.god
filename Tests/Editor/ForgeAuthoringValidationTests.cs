@@ -18,6 +18,20 @@ namespace Geurts.GameForge.God.Tests
     public sealed class ForgeAuthoringValidationTests
     {
         [Test]
+        public void BootstrapRuleChecksInitialPathOnlyWhenFallbackLoadingApplies()
+        {
+            var owner = new GameObject("Authoring applicability fixture");
+            try
+            {
+                var bootstrap = owner.AddComponent<ForgeBootstrap>(); var data = new SerializedObject(bootstrap);
+                data.FindProperty("_initialScenePath").stringValue = ""; data.FindProperty("_loadOnStart").boolValue = false; data.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(GodAuthoringRules.Bootstrap(bootstrap).Findings, Is.Empty);
+                data.FindProperty("_loadOnStart").boolValue = true; data.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(GodAuthoringRules.Bootstrap(bootstrap).Findings.Count, Is.EqualTo(1));
+            }
+            finally { Object.DestroyImmediate(owner); }
+        }
+        [Test]
         public void SavedProjectHealthAcceptsSceneOwnedConsoleAndSharedRuleDetectsOldSingleton()
         {
             if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(BuildForgeSetup.BootScenePath)) Assert.Ignore("Requires the explicitly prepared isolated Build Forge fixture.");
