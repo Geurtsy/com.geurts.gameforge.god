@@ -170,9 +170,15 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(provider.Calls, Is.EqualTo(1));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void AbsentOrDisabledProviderRetainsLegacyValidation(bool disabled)
+        /// <summary>Checks fallback validation and its actual Unity log after a native frame without an optional provider.</summary>
+        [UnityTest]
+        public IEnumerator AbsentProviderRetainsLegacyValidation() => CheckLegacyValidation(false);
+
+        /// <summary>A disabled provider leaves fallback validation available and never receives startup work.</summary>
+        [UnityTest]
+        public IEnumerator DisabledProviderRetainsLegacyValidation() => CheckLegacyValidation(true);
+
+        private IEnumerator CheckLegacyValidation(bool disabled)
         {
             StartupBrick provider = null;
             if (disabled)
@@ -185,10 +191,13 @@ namespace Geurts.GameForge.God.Tests
             LogAssert.Expect(LogType.Warning, "Bootstrap requires an initial scene other than its own scene. Check Forge Bootstrap in the Inspector.");
             Assert.That(Start().MoveNext(), Is.False);
             if (provider != null) Assert.That(provider.Calls, Is.Zero);
+            // Native log delivery and Test Framework scope restoration can cross the Play boundary.
+            yield return null;
         }
 
-        [Test]
-        public void DecliningProviderRetainsLegacyValidation()
+        /// <summary>A declining optional provider still emits actionable legacy validation.</summary>
+        [UnityTest]
+        public IEnumerator DecliningProviderRetainsLegacyValidation()
         {
             var provider = new StartupBrick { Handles = false };
             _registry.Register(provider);
@@ -196,16 +205,19 @@ namespace Geurts.GameForge.God.Tests
             LogAssert.Expect(LogType.Warning, "Bootstrap requires an initial scene other than its own scene. Check Forge Bootstrap in the Inspector.");
             Assert.That(Start().MoveNext(), Is.False);
             Assert.That(provider.Calls, Is.EqualTo(1));
+            yield return null;
         }
 
-        [Test]
-        public void ThrowingProviderDoesNotStartCompetingLegacyLoad()
+        /// <summary>A failing optional provider reports both failure and exception without starting another native load.</summary>
+        [UnityTest]
+        public IEnumerator ThrowingProviderDoesNotStartCompetingLegacyLoad()
         {
             _registry.Register(new StartupBrick { Throw = true });
             Configure(true);
             LogAssert.Expect(LogType.Error, new Regex("Scene startup provider failed; bootstrap retained"));
             LogAssert.Expect(LogType.Exception, new Regex("InvalidOperationException: Provider failed"));
             Assert.That(Start().MoveNext(), Is.False);
+            yield return null;
         }
 
         private void Configure(bool loadOnStart)
