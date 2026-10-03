@@ -16,6 +16,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
         private Toggle _module;
         private TextField _document;
         private bool _drawing;
+        private Foldout _updateSection;
+        private Image _updateIcon;
 
         [MenuItem("Tools/Geurts Game Forge/Commandments")]
 #if !GEURTS_LEGACY_COMPANION
@@ -46,17 +48,19 @@ namespace Geurts.GameForge.God.Editor.Commandments
             _module = new Toggle("Commandments enabled") { name = "commandments_enabled" };
             _module.RegisterValueChangedCallback(evt => Run(() => CommandmentsIntegration.SetModuleEnabled(evt.newValue)));
             scroll.Add(_module);
-            var card = new VisualElement { name = "commandments_update_card" }; card.AddToClassList("forge-card"); scroll.Add(card);
+            _status = Text(""); _status.name = "commandments_status"; scroll.Add(_status);
+            _unavailable = Text(""); _unavailable.name = "commandments_unavailable"; scroll.Add(_unavailable);
+            var card = new Foldout { name = "commandments_update_card", value = true, viewDataKey = "ForgeCommandmentsUpdate" }; card.AddToClassList("forge-card"); scroll.Add(card);
+            _updateSection = card; _updateIcon = AddHeaderIcon(card);
             _versions = Text(""); _versions.name = "commandments_versions"; card.Add(_versions);
-            _status = Text(""); _status.name = "commandments_status"; card.Add(_status);
-            _unavailable = Text(""); _unavailable.name = "commandments_unavailable"; card.Add(_unavailable);
             _check = new Button(() => EditorApplication.delayCall += Check) { text = "Check for Commandments updates", name = "commandments_check" };
             _update = new Button(() => EditorApplication.delayCall += () => Run(CommandmentsIntegration.UpdateCommandments))
                 { text = DocumentationPackageConstants.UpdateActionLabel, name = "commandments_update" };
             _check.style.minHeight = _update.style.minHeight = 32;
             card.Add(_check); card.Add(_update);
             card.Add(Text("Opening or restoring this view starts no network work. A package update does not update this content. Local file integrity is not certified by a commit match."));
-            var reader = new Foldout { text = "Read local Commandments", value = false, name = "commandments_reader" };
+            var reader = new Foldout { text = "Read local Commandments · Information · document integrity not checked", value = false, name = "commandments_reader", viewDataKey = "ForgeCommandmentsReader" };
+            reader.AddToClassList("forge-card"); AddHeaderIcon(reader).image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION);
             var path = new TextField("Document") { value = "AI_READ_FIRST.md", name = "commandments_document_path" };
             reader.Add(path);
             reader.Add(new Button(() => Run(() => _document.value = CommandmentsIntegration.ReadLocalDocument(path.value)))
@@ -64,7 +68,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             _document = new TextField { multiline = true, isReadOnly = true, name = "commandments_document" };
             _document.style.minHeight = 220; _document.style.whiteSpace = WhiteSpace.Normal;
             reader.Add(_document); scroll.Add(reader);
-            var source = new Foldout { text = "Source and exact update targets", value = false };
+            var source = new Foldout { text = "Source and exact update targets · Information", value = false, viewDataKey = "ForgeCommandmentsSource" };
+            source.AddToClassList("forge-card"); AddHeaderIcon(source).image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION);
             source.Add(Text(DocumentationPackageConstants.RepositoryUrl));
             source.Add(Text(DocumentationPackageConstants.BuildConfirmationMessage()));
             source.Add(Text("AI tools must support the native route files or explicitly read AI_READ_FIRST.md and its manifest. Local Markdown remains readable without God."));
@@ -82,6 +87,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
         }
 
         private static Label Text(string text) => new Label(text) { style = { whiteSpace = WhiteSpace.Normal, marginBottom = 8 } };
+        private static Image AddHeaderIcon(Foldout section)
+        {
+            var header = section.Q<Toggle>(); var label = header.Q<Label>(); if (label != null) { label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; }
+            var icon = new Image(); icon.style.width = 20; icon.style.height = 20; icon.style.marginRight = 6; header.Add(icon); return icon;
+        }
         private async void Check()
         {
             if (this == null) return;
@@ -98,8 +108,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
         private void ShowError(Exception error)
         {
             if (this == null) return;
-            _status.text = "Failed: " + error.Message;
+            _status.text = "Error · " + error.Message;
             _status.style.color = ForgeEditorTheme.Error;
+            _updateSection.text = "Content updates · Error"; _updateIcon.image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.ERROR);
         }
         private void Refresh()
         {
@@ -111,10 +122,13 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 _module.SetEnabled(CommandmentsIntegration.ModuleToggleUnavailableReason == null);
                 _versions.text = "Installed content: " + CommandmentsIntegration.InstalledVersion + "\nAvailable content: " + CommandmentsIntegration.AvailableVersion +
                     "\nEditor tools: God " + UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(CommandmentsWindow).Assembly)?.version;
-                _status.text = (CommandmentsIntegration.Failed ? "Failed: " : "") + CommandmentsIntegration.StatusMessage;
+                _status.text = (CommandmentsIntegration.Failed ? "Error · " : "Information · ") + CommandmentsIntegration.StatusMessage;
                 _status.style.color = CommandmentsIntegration.Failed ? ForgeEditorTheme.Error : ForgeEditorTheme.Text;
                 string reason = CommandmentsIntegration.ActionUnavailableReason;
-                _unavailable.text = reason ?? "Updates require confirmation for the four managed targets.";
+                _unavailable.text = reason == null ? "Information · Updates require confirmation for the four managed targets." : "Warning · " + reason;
+                var severity = CommandmentsIntegration.Failed ? FORGE_AUTHORING_SEVERITY.ERROR : reason != null ? FORGE_AUTHORING_SEVERITY.WARNING : FORGE_AUTHORING_SEVERITY.INFORMATION;
+                _updateSection.text = "Content updates · " + ForgeAuthoringPresentation.SeverityLabel(severity) + " · local integrity not checked";
+                _updateIcon.image = ForgeAuthoringPresentation.Icon(severity);
                 _unavailable.style.color = reason == null ? ForgeEditorTheme.Muted : ForgeEditorTheme.Warning;
                 _check.SetEnabled(reason == null); _update.SetEnabled(reason == null);
             }

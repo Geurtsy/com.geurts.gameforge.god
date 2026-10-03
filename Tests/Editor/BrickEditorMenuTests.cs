@@ -244,12 +244,15 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(window.rootVisualElement.Q<TextField>("brick-identity").value, Is.EqualTo(Id));
                 Assert.That(window.rootVisualElement.Q<TextField>("brick-version").value, Is.EqualTo("1.0.0"));
                 Assert.That(window.rootVisualElement.Q<TextField>("brick-description").isReadOnly, Is.True);
-                Assert.That(window.rootVisualElement.Q<HelpBox>("brick-menu-reason").text, Is.EqualTo("Fixture menu unavailable."));
+                Assert.That(window.rootVisualElement.Q<HelpBox>("brick-menu-reason").text, Is.EqualTo("Information · Fixture menu unavailable."));
+                var metadata = window.rootVisualElement.Q<Foldout>("brick-metadata"); Assert.That(metadata, Is.Not.Null);
+                metadata.SetValueWithoutNotify(false); Assert.That(metadata.text, Does.Contain("authoring not checked"));
                 _installed = Array.Empty<PackageInfo>();
                 window.RefreshInformation();
                 Assert.That(window.rootVisualElement.Q<Label>("brick-status").text, Is.EqualTo("Not installed"));
                 Assert.That(window.rootVisualElement.Q<TextField>("brick-version").value, Is.EqualTo("Not installed"));
                 Assert.That(window.rootVisualElement.Q<HelpBox>("brick-menu-reason").text, Does.Contain("no longer installed"));
+                Assert.That(metadata.value, Is.False); Assert.That(metadata.text, Does.Contain("Warning")); Assert.That(metadata.Q<Image>().image, Is.Not.Null);
             }
             finally { UnityEngine.Object.DestroyImmediate(window); }
         }

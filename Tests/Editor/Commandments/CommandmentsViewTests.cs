@@ -44,6 +44,12 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     }
                     Assert.That(window.EmbeddedWindowForTests.GetType().Assembly, Is.EqualTo(typeof(CommandmentsIntegration).Assembly));
                     Assert.That(window.EmbeddedDrawFailureForTests, Is.Null);
+                    var updates = root.Q<Foldout>("commandments_update_card"); Assert.That(updates, Is.Not.Null);
+                    updates.SetValueWithoutNotify(false);
+                    Assert.That(updates.text, Does.Contain("integrity not checked")); Assert.That(updates.Q<Image>().image, Is.Not.Null);
+                    Assert.That(updates.Contains(root.Q<Label>("commandments_status")), Is.False, "Operation outcomes remain reachable when content controls are closed.");
+                    Assert.That(updates.Contains(root.Q<Label>("commandments_unavailable")), Is.False);
+                    updates.SetValueWithoutNotify(true);
                     Capture(window, width);
                     window.BackToGod();
                 }

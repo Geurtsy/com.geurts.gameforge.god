@@ -13,6 +13,7 @@ namespace Geurts.GameForge.God.Editor
         private DependencyList _dependencyList;
         private AssetDependency[] _dependencies = Array.Empty<AssetDependency>();
         private readonly Dictionary<long, DependencyStatus> _dependencyStatuses = new Dictionary<long, DependencyStatus>();
+        private readonly HashSet<long> _collapsedDependencyRows = new HashSet<long>();
         [SerializeField, HideInInspector, Tooltip("Whether the Dependencies section is open in this window; folded until selected.")]
         private bool _expandedDependencies;
         private bool _addDependency, _dependencyRefreshQueued;
@@ -69,9 +70,14 @@ namespace Geurts.GameForge.God.Editor
 
         private void DrawDependencies()
         {
-            var heading = new GUIContent("DEPENDENCIES  ·  " + _dependencyStatuses.Values.Count(item => item.Installed) + "/" + _dependencies.Length + " INSTALLED");
+            using (new EditorGUILayout.VerticalScope(_card))
+            {
+            bool missing = _dependencies.Any(item => item.Required && (!_dependencyStatuses.TryGetValue(item.productId, out var state) || !state.Installed));
+            var severity = missing ? FORGE_AUTHORING_SEVERITY.ERROR : FORGE_AUTHORING_SEVERITY.INFORMATION;
+            var heading = new GUIContent("Dependencies · " + ForgeAuthoringPresentation.SeverityLabel(severity) + " · " + _dependencyStatuses.Values.Count(item => item.Installed) + "/" + _dependencies.Length + " installed · ownership checked separately", ForgeAuthoringPresentation.Icon(severity));
             Rect headingRect = GUILayoutUtility.GetRect(heading, _theme.Foldout, GUILayout.ExpandWidth(true));
             _expandedDependencies = EditorGUI.Foldout(headingRect, _expandedDependencies, heading, true, _theme.Foldout);
+            if (!string.IsNullOrEmpty(_dependencyMessage)) Notice(_dependencyMessage, _amber);
             if (!_expandedDependencies) return;
             GUILayout.Label("Your separately licensed tools. Check My Assets with the Unity account that owns them; download and import through Unity.", _body);
             using (new EditorGUILayout.HorizontalScope())
@@ -83,14 +89,16 @@ namespace Geurts.GameForge.God.Editor
                 if (GUILayout.Button("Add dependency", GUILayout.Height(27))) _addDependency = !_addDependency;
             }
             if (!string.IsNullOrEmpty(_assetStore.Message)) GUILayout.Label(_assetStore.Message, _body);
-            if (!string.IsNullOrEmpty(_dependencyMessage)) Notice(_dependencyMessage, _amber);
             if (_addDependency) DrawAddDependency();
             foreach (var dependency in _dependencies)
             {
                 if (!_dependencyStatuses.TryGetValue(dependency.productId, out var status)) continue;
                 using (new EditorGUILayout.VerticalScope(_card))
                 {
-                    GUILayout.Label(dependency.name + (dependency.Required ? "  ·  REQUIRED" : ""), _section);
+                    var rowSeverity = status.Installed ? FORGE_AUTHORING_SEVERITY.INFORMATION : dependency.Required ? FORGE_AUTHORING_SEVERITY.ERROR : FORGE_AUTHORING_SEVERITY.WARNING;
+                    var rowHeading = new GUIContent(dependency.name + (dependency.Required ? " · required by God" : " · tracked optional tool") + " · " + ForgeAuthoringPresentation.SeverityLabel(rowSeverity) + " · " + status.Installation, ForgeAuthoringPresentation.Icon(rowSeverity));
+                    bool expanded = EditorGUILayout.Foldout(!_collapsedDependencyRows.Contains(dependency.productId), rowHeading, true, _theme.Foldout);
+                    if (expanded) _collapsedDependencyRows.Remove(dependency.productId); else { _collapsedDependencyRows.Add(dependency.productId); continue; }
                     var color = GUI.contentColor; GUI.contentColor = status.Installed ? _green : _amber;
                     GUILayout.Label(status.Installation + (status.Installed ? "  ·  " + (string.IsNullOrEmpty(status.InstalledVersion) ? "Version not recorded" : status.InstalledVersion) : ""), _body);
                     GUI.contentColor = color;
@@ -116,6 +124,7 @@ namespace Geurts.GameForge.God.Editor
                 }
             }
             GUILayout.Label("Already own a publisher download? Import your licensed .unitypackage through Assets → Import Package → Custom Package, then refresh. My Assets only verifies purchases linked to your Unity account.", _small);
+            }
         }
 
         private void DrawAddDependency()

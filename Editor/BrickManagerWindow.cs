@@ -29,6 +29,8 @@ namespace Geurts.GameForge.God.Editor
         private string _search = "";
         [NonSerialized] private bool _showActivity, _showActivityDetails;
         private bool _needsCheck;
+        [SerializeField, HideInInspector, Tooltip("Expansion of the installed-menu content section.")] private bool _showInstalledMenus = true;
+        [SerializeField, HideInInspector, Tooltip("Expansion of the setup explanation; verification and setup actions remain visible.")] private bool _showForgeStatus = true;
         private double _nextDependencyRefresh;
         private double _nextFurnaceRetry;
         private Vector2 _scroll, _activityScroll;
@@ -338,14 +340,15 @@ namespace Geurts.GameForge.God.Editor
             foreach (var entry in _controller.Entries.Where(item => item.Installed != null || item.Catalogue?.compatibilityOnly != true).Where(item => string.IsNullOrEmpty(_search) || (item.Name + " " + item.Description).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0).ToArray()) DrawCard(entry);
             if (_controller.Entries.Count == 0) GUILayout.Label("No Geurts packages detected. Refresh the catalogue or install God through Unity Package Manager.", _body);
             GUILayout.Space(12);
-            GUILayout.Label("Odin Inspector + Quantum Console · Required tools installed separately", _small);
+            GUILayout.Label("God tools: Odin Inspector + Quantum Console · installed separately", _small);
         }
 
         private void DrawInstalledBrickMenus()
         {
             using (new EditorGUILayout.VerticalScope(_card))
             {
-                GUILayout.Label("INSTALLED BRICK MENUS", _section);
+                _showInstalledMenus = EditorGUILayout.Foldout(_showInstalledMenus, new GUIContent("Installed brick menus · Information", ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION)), true, _theme.Foldout);
+                if (!_showInstalledMenus) return;
                 GUILayout.Label("Open your installed bricks' tools and information.", _small);
                 GUILayout.Space(6);
                 bool any = false;
@@ -448,8 +451,10 @@ namespace Geurts.GameForge.God.Editor
             }
             using (var card = new EditorGUILayout.VerticalScope(_card))
             {
-                GUILayout.Label(heading, _section);
-                Notice(detail, ready ? _green : current ? _amber : _blue);
+                var severity = current && !ready ? FORGE_AUTHORING_SEVERITY.WARNING : FORGE_AUTHORING_SEVERITY.INFORMATION;
+                var header = new GUIContent(heading + " · " + (!current ? "Not checked" : ready ? "Checked · complete" : "Warning"), ForgeAuthoringPresentation.Icon(severity));
+                _showForgeStatus = EditorGUILayout.Foldout(_showForgeStatus, header, true, _theme.Foldout);
+                if (_showForgeStatus) Notice(detail, ready ? _green : current ? _amber : _blue);
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     if (GUILayout.Button(new GUIContent(ready ? "Open Build Forge" : "Build Forge — complete setup",
@@ -710,7 +715,7 @@ namespace Geurts.GameForge.God.Editor
             else foreach (var dependency in entry.Catalogue?.dependencies ?? Array.Empty<CatalogueDependency>())
                 GUILayout.Label("Requires " + dependency.id + (string.IsNullOrEmpty(dependency.minimumVersion) ? " (version selected on release)" : " ≥ " + dependency.minimumVersion), _body);
             if (entry.Id != BrickHost.DocumentationId)
-                GUILayout.Label("Required tools: Odin Inspector and Quantum Console (installed separately).", _body);
+                GUILayout.Label("God's Editor tools require Odin Inspector and Quantum Console (installed separately).", _body);
             if (entry.IsLocal) GUILayout.Label("Only Git installations are supported. Publish existing changes before switching to a verified Git release; source folders are preserved.", _body);
             if (registration?.Brick is IBrickSettingsEditor editor && editor.Settings != null)
             {
