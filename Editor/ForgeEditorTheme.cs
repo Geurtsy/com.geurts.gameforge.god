@@ -261,9 +261,10 @@ namespace Geurts.GameForge.God.Editor
         {
             using (new EditorGUILayout.VerticalScope(Card))
             {
-                var rect = GUILayoutUtility.GetRect(new GUIContent(title), Section);
                 var severity = accent == Error ? FORGE_AUTHORING_SEVERITY.ERROR : accent == Warning ? FORGE_AUTHORING_SEVERITY.WARNING : FORGE_AUTHORING_SEVERITY.INFORMATION;
-                GUI.Label(rect, new GUIContent(title, ForgeAuthoringPresentation.Icon(severity)), Section);
+                var content = new GUIContent(title, ForgeAuthoringPresentation.Icon(severity));
+                var rect = GUILayoutUtility.GetRect(content, Section);
+                GUI.Label(rect, content, Section);
                 EditorGUI.DrawRect(new Rect(rect.x - 13, rect.y - 11, 3, 20), accent);
                 GUILayout.Space(4);
                 GUILayout.Label(message, Body);

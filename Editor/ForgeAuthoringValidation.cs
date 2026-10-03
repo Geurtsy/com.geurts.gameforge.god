@@ -33,7 +33,7 @@ namespace Geurts.GameForge.God.Editor
         public ForgeAuthoringObjectResult(string owner, FORGE_AUTHORING_STATE state, IEnumerable<ForgeAuthoringFinding> findings = null, string detail = null)
         { Owner = owner ?? "Selection"; State = state; Detail = detail ?? ""; Findings = Array.AsReadOnly((findings ?? Array.Empty<ForgeAuthoringFinding>()).ToArray()); }
         public static ForgeAuthoringObjectResult Checked(Object owner, params ForgeAuthoringFinding[] findings) => owner
-            ? new ForgeAuthoringObjectResult(owner.name + " [" + owner.GetInstanceID() + "]", FORGE_AUTHORING_STATE.CHECKED, findings)
+            ? new ForgeAuthoringObjectResult(owner.name + " [" + owner.GetEntityId() + "]", FORGE_AUTHORING_STATE.CHECKED, findings)
             : new ForgeAuthoringObjectResult("Missing object", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The object no longer exists.");
     }
 
@@ -111,7 +111,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 _results = Array.AsReadOnly(new[] { new ForgeAuthoringObjectResult("Selection", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: error.Message) });
                 // This is an unexpected rule failure, not ordinary invalid data. Report once for this evaluation through the established route.
-                ForgeLog.Write("Authoring validation unavailable: " + error.Message, FORGE_SEVERITY.ERROR, FORGE_AUDIENCE.DEVELOPER, null, error, "Editor");
+                ForgeLog.Exception(error, null, "Editor");
             }
         }
         public ForgeAuthoringSummary Summary(string section = null) { Refresh(); return new ForgeAuthoringSummary(_results, section); }
