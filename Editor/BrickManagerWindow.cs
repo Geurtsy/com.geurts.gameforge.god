@@ -21,6 +21,8 @@ namespace Geurts.GameForge.God.Editor
         [NonSerialized] private Texture2D _furnace, _workingFurnace;
         private readonly ForgeActivityAnimation _furnaceAnimation = new ForgeActivityAnimation();
         private readonly Dictionary<string, PropertyTree> _settingsTrees = new Dictionary<string, PropertyTree>();
+        private readonly Dictionary<string, ForgeAuthoringValidation> _settingsValidations = new Dictionary<string, ForgeAuthoringValidation>();
+        private readonly Dictionary<string, object> _settingsValidationTargets = new Dictionary<string, object>();
         private readonly HashSet<string> _expanded = new HashSet<string>();
         [SerializeField, HideInInspector, Tooltip("Catalogue entries opened in this window; all others start folded. Retained across script reloads.")]
         private List<string> _expandedCatalogueEntries = new List<string>();
@@ -80,6 +82,7 @@ namespace Geurts.GameForge.God.Editor
             EditorApplication.update += Tick;
             _forgeStatusSubscription = BuildForgeStatus.Subscribe(Repaint);
             DocumentationBridge.Changed += DocumentationChanged;
+            ForgeSettingsValidationRegistry.Changed += SettingsRulesChanged;
             LoadAutomaticUpdateSetting();
             PrepareOpeningResume();
             EditorApplication.delayCall += RestoreBrickPanel;
@@ -91,6 +94,7 @@ namespace Geurts.GameForge.God.Editor
             _forgeStatusSubscription?.Dispose();
             _forgeStatusSubscription = null;
             DocumentationBridge.Changed -= DocumentationChanged;
+            ForgeSettingsValidationRegistry.Changed -= SettingsRulesChanged;
             _furnaceAnimation.Reset();
             // These are imported shared assets; release our references, never destroy the assets.
             _furnace = _workingFurnace = null;
@@ -265,7 +269,29 @@ namespace Geurts.GameForge.God.Editor
             return loaded;
         }
 
-        private void ClearSettingsTrees() { foreach (var tree in _settingsTrees.Values) tree.Dispose(); _settingsTrees.Clear(); }
+        private void ClearSettingsTrees()
+        {
+            foreach (var tree in _settingsTrees.Values) tree.Dispose(); _settingsTrees.Clear();
+            foreach (var validation in _settingsValidations.Values) validation.Dispose(); _settingsValidations.Clear();
+            _settingsValidationTargets.Clear();
+        }
+        private void SettingsRulesChanged() { foreach (var validation in _settingsValidations.Values) validation.Invalidate(); Repaint(); }
+        private ForgeAuthoringValidation SettingsFindings(BrickEntry entry, BrickRegistration registration)
+        {
+            object settings = (registration?.Brick as IBrickSettingsEditor)?.Settings;
+            if (settings == null)
+            {
+                if (_settingsValidations.TryGetValue(entry.Id, out var old)) { old.Dispose(); _settingsValidations.Remove(entry.Id); _settingsValidationTargets.Remove(entry.Id); }
+                return null;
+            }
+            if (!_settingsValidationTargets.TryGetValue(entry.Id, out var previous) || !ReferenceEquals(previous, settings))
+            {
+                if (_settingsValidations.TryGetValue(entry.Id, out var old)) old.Dispose();
+                var validation = new ForgeAuthoringValidation(() => new[] { ForgeSettingsValidationRegistry.Evaluate(settings, entry.Name + " settings") });
+                validation.Invalidated += Repaint; _settingsValidations[entry.Id] = validation; _settingsValidationTargets[entry.Id] = settings;
+            }
+            return _settingsValidations[entry.Id];
+        }
 
         [OnInspectorGUI]
         private void DrawDashboard()
@@ -476,6 +502,7 @@ namespace Geurts.GameForge.God.Editor
         private void DrawCard(BrickEntry entry)
         {
             var registration = BrickHost.Current?.Find(entry.Id);
+            var authoring = SettingsFindings(entry, registration);
             var status = BrickCardStatus.Read(entry, PackageOperations.instance.Record);
             string updateDisabledReason = entry.Installed != null ? _controller.UpdateDisabledReason(entry) : null;
             Color color = StatusColor(status.Tone);
@@ -493,7 +520,7 @@ namespace Geurts.GameForge.God.Editor
                     EditorGUI.DrawRect(new Rect(card.rect.x, card.rect.y, 4, card.rect.height), summaryColor);
                 }
                 bool expanded = _expandedCatalogueEntries.Contains(entry.Id);
-                var heading = new GUIContent(entry.Name, "Expand or collapse this catalogue entry.");
+                var heading = authoring != null ? ForgeAuthoringPresentation.Header(entry.Name, authoring) : new GUIContent(entry.Name, "Expand or collapse this catalogue entry.");
                 Rect headingRect = GUILayoutUtility.GetRect(heading, _catalogueFoldout, GUILayout.ExpandWidth(true));
                 // Native foldouts draw within the Inspector label width; match the width used to wrap this heading.
                 float previousLabelWidth = EditorGUIUtility.labelWidth;
@@ -616,7 +643,9 @@ namespace Geurts.GameForge.God.Editor
             if (Event.current.type == EventType.Repaint) UpdateNoticeDrawnForTests?.Invoke(entry, updateDisabledReason);
 
             bool expanded = _expanded.Contains(entry.Id);
-            bool next = EditorGUILayout.Foldout(expanded, "Dependencies, source and settings", true);
+            var findings = SettingsFindings(entry, registration);
+            var detailsHeading = findings != null ? ForgeAuthoringPresentation.Header("Dependencies, source and settings", findings) : new GUIContent("Dependencies, source and settings");
+            bool next = EditorGUILayout.Foldout(expanded, detailsHeading, true);
             if (next) _expanded.Add(entry.Id); else _expanded.Remove(entry.Id);
             if (next) DrawDetails(entry, registration);
         }
@@ -689,10 +718,13 @@ namespace Geurts.GameForge.God.Editor
                 {
                     tree?.Dispose(); tree = PropertyTree.Create(editor.Settings); _settingsTrees[entry.Id] = tree;
                 }
+                var findings = SettingsFindings(entry, registration);
+                GUILayout.Label(ForgeAuthoringPresentation.Header("Settings", findings), _small);
                 using (new EditorGUI.DisabledScope(_controller.Busy))
+                using (ForgeAuthoringPresentation.Scope(findings, _theme))
                 {
                     EditorGUI.BeginChangeCheck(); tree.Draw(false);
-                    if (EditorGUI.EndChangeCheck()) editor.Save();
+                    if (EditorGUI.EndChangeCheck()) { findings.Invalidate(); editor.Save(); }
                 }
                 string actionKey = entry.Id + "/actions";
                 if (!_settingsTrees.TryGetValue(actionKey, out var actions) || !ReferenceEquals(actions.WeakTargets[0], registration.Brick))

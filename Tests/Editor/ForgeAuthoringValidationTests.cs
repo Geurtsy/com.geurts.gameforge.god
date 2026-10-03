@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
+using System.Reflection;
 using Geurts.GameForge.God.Editor;
 using QFSW.QC;
 using NUnit.Framework;
@@ -53,6 +54,101 @@ namespace Geurts.GameForge.God.Tests
         {
             [ForgeSection("First", false), BoxGroup("First/Values", false)] public int Capacity = -1;
             [ForgeSection("Second", false), BoxGroup("Second/Values", false)] public string Description;
+        }
+        [Serializable]
+        private sealed class NestedSettings
+        {
+            [ForgeSection("Transition", false), BoxGroup("Transition/Values", false)] public int Duration = -1;
+        }
+        private sealed class NestedDraft : ScriptableObject
+        {
+            [ForgeSection("Presentation", false), BoxGroup("Presentation/Values", false), InlineProperty] public NestedSettings Settings = new NestedSettings();
+            [ForgeSection("Other", false), BoxGroup("Other/Values", false), InlineProperty] public NestedSettings Other = new NestedSettings();
+            [ForgeSection("Explicit", false), ForgeSection("Explicit/Advanced", false), BoxGroup("Explicit/Advanced/Values", false)] public int Explicit;
+        }
+        [Test]
+        public void NativeNestedOdinGroupsResolveParentContextAndKeepSiblingFindingsSeparate()
+        {
+            var draft = ScriptableObject.CreateInstance<NestedDraft>();
+            try
+            {
+                using (var tree = PropertyTree.Create(draft))
+                using (var cache = new ForgeAuthoringValidation(() => new[] { ForgeAuthoringObjectResult.Checked(draft, new ForgeAuthoringFinding("Presentation/Transition", "Duration", "Use a positive duration.")) }))
+                {
+                    tree.UpdateTree(); int nested = 0; bool explicitFound = false;
+                    foreach (var property in tree.EnumerateTree(true, true))
+                    {
+                        if (property.Info.PropertyType != PropertyType.Group) continue;
+                        var group = property.Info.GetAttribute<ForgeSectionAttribute>(); if (group == null) continue;
+                        string path = ForgeSectionDrawer.SectionPath(property);
+                        if (group.GroupID == "Transition")
+                        {
+                            nested++;
+                            Assert.That(path, Is.EqualTo(property.Path.Contains(".Settings.") ? "Presentation/Transition" : "Other/Transition"));
+                            Assert.That(cache.Summary(path).FindingCount, Is.EqualTo(path.StartsWith("Presentation") ? 1 : 0));
+                        }
+                        if (group.GroupID == "Explicit/Advanced") { explicitFound = true; Assert.That(path, Is.EqualTo("Explicit/Advanced")); }
+                    }
+                    Assert.That(nested, Is.EqualTo(2)); Assert.That(explicitFound, Is.True);
+                }
+            }
+            finally { Object.DestroyImmediate(draft); }
+        }
+        private sealed class SettingsDraft { public int Value = -1; }
+        private sealed class SettingsBrick : IBrick, IBrickSettingsEditor
+        {
+            public SettingsDraft Draft = new SettingsDraft(); public object Settings => Draft;
+            public string Id => "com.geurts.gameforge.settings_fixture";
+            public string DisplayName => "Settings fixture"; public string Version => "1.0.0"; public string[] Dependencies => Array.Empty<string>();
+            public void Start(BrickContext context) { } public void Stop() { } public void Save() { throw new InvalidOperationException("Read-only checks must not save."); }
+        }
+        [Test]
+        public void DashboardCachesHiddenSettingsAndDisposesReplacedOwnersAndRules()
+        {
+            var window = ScriptableObject.CreateInstance<BrickManagerWindow>(); var brick = new SettingsBrick();
+            var entry = new BrickEntry { Catalogue = new CatalogueEntry { id = brick.Id, name = brick.DisplayName } };
+            var registration = new BrickRegistration(); typeof(BrickRegistration).GetProperty("Brick").SetValue(registration, brick);
+            var method = typeof(BrickManagerWindow).GetMethod("SettingsFindings", BindingFlags.Instance | BindingFlags.NonPublic);
+            ForgeAuthoringValidation active = null; IDisposable rule = null;
+            try
+            {
+                active = (ForgeAuthoringValidation)method.Invoke(window, new object[] { entry, registration });
+                Assert.That(active.Summary().Clean, Is.False); StringAssert.Contains("Not checked", active.Summary().Text);
+                rule = ForgeSettingsValidationRegistry.Register<SettingsDraft>(draft => new ForgeAuthoringObjectResult("Fixture settings", FORGE_AUTHORING_STATE.CHECKED,
+                    draft.Value < 0 ? new[] { new ForgeAuthoringFinding("Values", "Value", "Use a positive value.") } : Array.Empty<ForgeAuthoringFinding>()));
+                Assert.That(active.Summary().FindingCount, Is.EqualTo(1), "Registering rules invalidates a folded card without requiring its controls to draw.");
+                var old = active; brick.Draft = new SettingsDraft { Value = 4 };
+                active = (ForgeAuthoringValidation)method.Invoke(window, new object[] { entry, registration });
+                Assert.Throws<ObjectDisposedException>(() => old.Refresh()); Assert.That(active.Summary().Clean, Is.True);
+                rule.Dispose(); Assert.That(active.Summary().Clean, Is.False);
+            }
+            finally { rule?.Dispose(); Object.DestroyImmediate(window); }
+            Assert.Throws<ObjectDisposedException>(() => active.Refresh());
+        }
+        [Test]
+        public void SettingsRegistryNeverInvokesMutatingRuntimeValidationOrInventsClean()
+        {
+            var draft = new SettingsDraft();
+            Assert.That(ForgeSettingsValidationRegistry.Evaluate(draft, "Draft").State, Is.EqualTo(FORGE_AUTHORING_STATE.NOT_CHECKED));
+            int evaluations = 0, changes = 0; Action changed = () => changes++; ForgeSettingsValidationRegistry.Changed += changed;
+            IDisposable first = null, second = null;
+            try
+            {
+                first = ForgeSettingsValidationRegistry.Register<SettingsDraft>(value => { evaluations++; return new ForgeAuthoringObjectResult("Draft", FORGE_AUTHORING_STATE.CHECKED,
+                    new[] { new ForgeAuthoringFinding("Values", "Value", "Use a positive value.") }); });
+                using (var cache = new ForgeAuthoringValidation(() => new[] { ForgeSettingsValidationRegistry.Evaluate(draft, "Draft") }))
+                {
+                    for (int index = 0; index < 10; index++) Assert.That(cache.Summary().FindingCount, Is.EqualTo(1));
+                    Assert.That(evaluations, Is.EqualTo(1)); Assert.That(draft.Value, Is.EqualTo(-1), "Read-only evaluation preserves authored data.");
+                    second = ForgeSettingsValidationRegistry.Register<SettingsDraft>(_ => new ForgeAuthoringObjectResult("Newer rule", FORGE_AUTHORING_STATE.CHECKED));
+                    first.Dispose(); Assert.That(ForgeSettingsValidationRegistry.Evaluate(draft, "Draft").Owner, Is.EqualTo("Newer rule"));
+                    second.Dispose(); cache.Invalidate(); Assert.That(cache.Summary().Clean, Is.False);
+                    Assert.That(changes, Is.EqualTo(3), "An obsolete lease cannot unregister a newer rule.");
+                }
+                Assert.That(ForgeSettingsValidationRegistry.Evaluate(null, "Missing").State, Is.EqualTo(FORGE_AUTHORING_STATE.UNAVAILABLE));
+                using (ForgeSettingsValidationRegistry.Register<SettingsDraft>(_ => null)) Assert.That(ForgeSettingsValidationRegistry.Evaluate(draft, "Draft").State, Is.EqualTo(FORGE_AUTHORING_STATE.UNAVAILABLE));
+            }
+            finally { first?.Dispose(); second?.Dispose(); ForgeSettingsValidationRegistry.Changed -= changed; }
         }
         private static ForgeAuthoringObjectResult Validate(Draft draft) => ForgeAuthoringObjectResult.Checked(draft,
             draft.Capacity < 0 ? new[] { new ForgeAuthoringFinding("First", "Capacity", "Use a nonnegative capacity.") } : Array.Empty<ForgeAuthoringFinding>());

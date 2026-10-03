@@ -19,6 +19,8 @@ namespace Geurts.GameForge.God.Editor
         private Label _progress;
         private HelpBox _result;
         private HelpBox _busyNotice;
+        private readonly Foldout[] _sections = new Foldout[BuildForgeStatus.StepCount];
+        private readonly Image[] _sectionIcons = new Image[BuildForgeStatus.StepCount];
         private Button _next;
         private Button _refresh;
         private Button _console;
@@ -81,9 +83,14 @@ namespace Geurts.GameForge.God.Editor
             for (int index = 0; index < titles.Length; index++)
             {
                 int step = index;
-                var card = new VisualElement { name = "setup-step-" + index };
+                var card = new Foldout { name = "setup-step-" + index, value = true, viewDataKey = "ForgeSetupStep" + index };
                 card.AddToClassList("forge-card");
                 _cards[index] = card;
+                _sections[index] = card;
+                var header = card.Q<Toggle>();
+                _sectionIcons[index] = new Image(); _sectionIcons[index].style.width = 20; _sectionIcons[index].style.height = 20;
+                _sectionIcons[index].style.marginRight = 6; header.Add(_sectionIcons[index]);
+                var headerLabel = header.Q<Label>(); if (headerLabel != null) { headerLabel.style.whiteSpace = WhiteSpace.Normal; headerLabel.style.flexShrink = 1; }
                 // Reserve the border so verification never changes the card's layout.
                 card.style.borderTopWidth = card.style.borderRightWidth = card.style.borderBottomWidth = card.style.borderLeftWidth = 2;
                 card.style.borderTopColor = card.style.borderRightColor = card.style.borderBottomColor = card.style.borderLeftColor = ForgeEditorTheme.Border;
@@ -131,6 +138,7 @@ namespace Geurts.GameForge.God.Editor
             _refresh = new Button(RequestRefresh) { text = "Recheck", name = "recheck-setup" };
             controls.Add(_next); controls.Add(_refresh); scroll.Add(controls);
             var extras = new Foldout { text = "Other setup tools", value = false };
+            extras.AddToClassList("forge-card"); extras.viewDataKey = "ForgeOtherSetupTools";
             extras.style.marginTop = 12;
             extras.Add(Wrapped("Bootstrap setup includes Quantum Console. For another scene, use the separate console action below."));
             _console = new Button(DeveloperConsoleSetup.AddToScene) { text = "Add developer console to active scene" };
@@ -161,6 +169,8 @@ namespace Geurts.GameForge.God.Editor
             {
                 var step = BuildForgeStatus.Steps[index];
                 bool complete = BuildForgeStatus.IsCurrent && step.Complete;
+                _sections[index].text = (index + 1) + ". " + step.Name + " — " + (!BuildForgeStatus.IsCurrent ? "Not checked" : complete ? "Checked · complete" : "Warning · setup needed");
+                _sectionIcons[index].image = ForgeAuthoringPresentation.Icon(BuildForgeStatus.IsCurrent && !complete ? FORGE_AUTHORING_SEVERITY.WARNING : FORGE_AUTHORING_SEVERITY.INFORMATION);
                 _ticks[index].SetValueWithoutNotify(complete);
                 _cards[index].EnableInClassList("setup-step-complete", complete);
                 Color border = complete ? ForgeEditorTheme.Green : ForgeEditorTheme.Border;
@@ -268,7 +278,7 @@ namespace Geurts.GameForge.God.Editor
         private void ShowResult(string message, bool failed)
         {
             if (this == null || _result == null) return;
-            _result.text = message;
+            _result.text = (failed ? "Error · " : "Information · ") + message;
             _result.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info;
             _result.EnableInClassList("forge-error", failed);
             _result.style.display = DisplayStyle.Flex;

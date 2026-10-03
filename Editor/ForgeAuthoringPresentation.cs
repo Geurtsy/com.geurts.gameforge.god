@@ -69,10 +69,28 @@ namespace Geurts.GameForge.God.Editor
     public sealed class ForgeSectionDrawer : OdinGroupDrawer<ForgeSectionAttribute>
     {
         private GUIStyle _header;
+        /// <summary>Resolves nested object groups against their actual parent sections, without treating value-field attributes as extra groups.</summary>
+        public static string SectionPath(InspectorProperty property)
+        {
+            if (property == null) throw new ArgumentNullException(nameof(property));
+            string path = property.Info.GetAttribute<ForgeSectionAttribute>()?.GroupID ?? "";
+            var parent = property.Parent;
+            while (parent != null)
+            {
+                if (parent.Info.PropertyType == PropertyType.Group && parent.Info.GetAttribute<ForgeSectionAttribute>() != null)
+                {
+                    string prefix = SectionPath(parent);
+                    if (path == prefix || path.StartsWith(prefix + "/", StringComparison.Ordinal)) return path;
+                    return prefix.Length == 0 ? path : prefix + "/" + path;
+                }
+                parent = parent.Parent;
+            }
+            return path;
+        }
         protected override void DrawPropertyLayout(GUIContent label)
         {
             var expanded = Property.Context.GetPersistent(this, "ForgeSectionExpanded", Attribute.Expanded);
-            string path = Attribute.GroupID;
+            string path = SectionPath(Property);
             string title = path.Substring(path.LastIndexOf('/') + 1);
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {

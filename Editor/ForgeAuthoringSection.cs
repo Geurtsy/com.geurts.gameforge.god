@@ -19,7 +19,7 @@ namespace Geurts.GameForge.God.Editor
         public ForgeAuthoringSection(string title, string section, ForgeAuthoringValidation validation, bool expanded = true, string viewDataKey = null)
         {
             _title = title ?? throw new ArgumentNullException(nameof(title)); _section = section; _validation = validation ?? throw new ArgumentNullException(nameof(validation));
-            Root = new Foldout { value = expanded, viewDataKey = viewDataKey, name = section ?? title };
+            Root = new Foldout { value = expanded, viewDataKey = viewDataKey, name = string.IsNullOrEmpty(section) ? title : section };
             Root.AddToClassList("forge-card");
             var toggle = Root.Q<Toggle>();
             if (toggle == null) throw new InvalidOperationException("The supported Unity Foldout has no native header Toggle.");

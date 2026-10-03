@@ -129,6 +129,13 @@ namespace Geurts.GameForge.God.Tests
                 var card = window.rootVisualElement.Q<VisualElement>("setup-step-" + index);
                 var tick = window.rootVisualElement.Q<Toggle>("step-tick-" + index);
                 Assert.That(card, Is.Not.Null, "Setup card " + index);
+                var section = card as Foldout;
+                Assert.That(section, Is.Not.Null, "Every setup section must retain a labelled collapsible header.");
+                Assert.That(section.text, Does.Contain(!BuildForgeStatus.IsCurrent ? "Not checked" : complete[index] ? "Checked" : "Warning"));
+                Assert.That(section.Q<Image>().image, Is.Not.Null);
+                bool expanded = section.value; section.SetValueWithoutNotify(false);
+                Assert.That(section.text, Is.Not.Empty, "Closed headers retain the verification state.");
+                section.SetValueWithoutNotify(expanded);
                 Assert.That(tick, Is.Not.Null, "Setup tick " + index);
                 Assert.That(tick.value, Is.EqualTo(complete[index]), "Tick for step " + index);
                 Assert.That(card.ClassListContains("setup-step-complete"), Is.EqualTo(complete[index]), "Completion styling for step " + index);
