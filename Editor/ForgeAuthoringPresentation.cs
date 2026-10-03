@@ -47,7 +47,13 @@ namespace Geurts.GameForge.God.Editor
                 }
             }
         }
-        private static string SeverityLabel(FORGE_AUTHORING_SEVERITY severity) => severity == FORGE_AUTHORING_SEVERITY.ERROR ? "Error" : severity == FORGE_AUTHORING_SEVERITY.WARNING ? "Warning" : "Information";
+        public static string SeverityLabel(FORGE_AUTHORING_SEVERITY severity) => severity == FORGE_AUTHORING_SEVERITY.ERROR ? "Error" : severity == FORGE_AUTHORING_SEVERITY.WARNING ? "Warning" : "Information";
+        /// <summary>Retains existing severity labels while giving ordinary legacy notices an explicit readable level.</summary>
+        public static string NoticeTitle(string title, FORGE_AUTHORING_SEVERITY severity)
+        {
+            string level = SeverityLabel(severity); title = title ?? "";
+            return title.StartsWith(level, StringComparison.Ordinal) ? title : level + " · " + title;
+        }
         /// <summary>Creates a native Toolkit callout using the canonical theme and severity icon; caller owns refresh and navigation.</summary>
         public static VisualElement Callout(string title, string message, FORGE_AUTHORING_SEVERITY severity)
         {

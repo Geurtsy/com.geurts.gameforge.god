@@ -31,11 +31,11 @@ namespace Geurts.GameForge.God.Editor
         }
         private void Attached(AttachToPanelEvent evt)
         {
-            if (_disposed) return;
+            if (_disposed || evt.target != Root) return;
             if (!_listening) { _validation.Invalidated += ScheduleRefresh; _listening = true; }
             Refresh();
         }
-        private void Detached(DetachFromPanelEvent evt) => StopListening();
+        private void Detached(DetachFromPanelEvent evt) { if (evt.target == Root) StopListening(); }
         private void StopListening()
         {
             if (_listening) { _validation.Invalidated -= ScheduleRefresh; _listening = false; }

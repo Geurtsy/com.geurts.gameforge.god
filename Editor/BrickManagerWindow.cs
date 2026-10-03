@@ -738,9 +738,11 @@ namespace Geurts.GameForge.God.Editor
             {
                 // Reserve the accent inset before measuring wrapped text so its last line stays visible.
                 GUILayout.Space(10);
-                var rect = GUILayoutUtility.GetRect(new GUIContent(message), _body, GUILayout.ExpandWidth(true));
+                var severity = color == _red ? FORGE_AUTHORING_SEVERITY.ERROR : color == _amber ? FORGE_AUTHORING_SEVERITY.WARNING : FORGE_AUTHORING_SEVERITY.INFORMATION;
+                var content = new GUIContent(ForgeAuthoringPresentation.NoticeTitle(message, severity), ForgeAuthoringPresentation.Icon(severity));
+                var rect = GUILayoutUtility.GetRect(content, _body, GUILayout.ExpandWidth(true));
                 EditorGUI.DrawRect(new Rect(rect.x - 10, rect.y + 2, 3, Mathf.Max(12, rect.height - 4)), color);
-                GUI.Label(rect, message, _body);
+                GUI.Label(rect, content, _body);
             }
         }
         private void Styles()

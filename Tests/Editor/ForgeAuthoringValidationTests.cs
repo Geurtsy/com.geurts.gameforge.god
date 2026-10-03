@@ -195,10 +195,12 @@ namespace Geurts.GameForge.God.Tests
             window.Value = draft; window.position = new Rect(20, 20, 420, 600); window.Show();
             try
             {
-                for (int frame = 0; frame < 8; frame++) yield return null;
+                double deadline = EditorApplication.timeSinceStartup + 5;
+                while (window.Section == null && EditorApplication.timeSinceStartup < deadline) yield return null;
                 Assert.That(window.Section.Root.panel, Is.Not.Null); StringAssert.Contains("Error", window.Section.Root.text);
                 draft.Capacity = 4; window.Cache.Invalidate();
-                for (int frame = 0; frame < 8; frame++) yield return null;
+                deadline = EditorApplication.timeSinceStartup + 5;
+                while (!window.Section.Root.text.Contains("Checked") && EditorApplication.timeSinceStartup < deadline) yield return null;
                 StringAssert.Contains("Checked", window.Section.Root.text); Assert.That(window.Section.Root.value, Is.False);
                 Assert.That(window.Section.Controls.Q<TextField>().value, Is.EqualTo("Retain native control"));
             }
