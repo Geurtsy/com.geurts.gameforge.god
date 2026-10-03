@@ -31,6 +31,7 @@ namespace Geurts.GameForge.God.Editor
         private bool _needsCheck;
         [SerializeField, HideInInspector, Tooltip("Expansion of the installed-menu content section.")] private bool _showInstalledMenus = true;
         [SerializeField, HideInInspector, Tooltip("Expansion of the setup explanation; verification and setup actions remain visible.")] private bool _showForgeStatus = true;
+        [SerializeField, HideInInspector, Tooltip("Expansion of guidance version details; content action outcomes remain visible.")] private bool _showDocumentationDetails = true;
         private double _nextDependencyRefresh;
         private double _nextFurnaceRetry;
         private Vector2 _scroll, _activityScroll;
@@ -658,7 +659,12 @@ namespace Geurts.GameForge.God.Editor
         private void DrawDocumentationContent(BrickEntry entry)
         {
             GUILayout.Space(12);
-            GUILayout.Label("COMMANDMENTS", _section);
+            using (new EditorGUILayout.VerticalScope(_card))
+            {
+            var severity = DocumentationBridge.ContentFailed ? FORGE_AUTHORING_SEVERITY.ERROR : FORGE_AUTHORING_SEVERITY.INFORMATION;
+            _showDocumentationDetails = EditorGUILayout.Foldout(_showDocumentationDetails, new GUIContent("Commandments · " + ForgeAuthoringPresentation.SeverityLabel(severity) + " · local integrity not checked", ForgeAuthoringPresentation.Icon(severity)), true, _theme.Foldout);
+            if (_showDocumentationDetails)
+            {
             GUILayout.Label("Commandments tools are included in God. Content updates remain a separate, explicitly confirmed action.", _body);
             if (DocumentationBridge.SupportsContentActions)
             {
@@ -667,6 +673,7 @@ namespace Geurts.GameForge.God.Editor
                     VersionLabel("INSTALLED GUIDANCE", DocumentationBridge.InstalledContentVersion);
                     VersionLabel("AVAILABLE GUIDANCE", DocumentationBridge.AvailableContentVersion);
                 }
+            }
             }
             Notice(DocumentationBridge.StatusMessage, DocumentationBridge.ContentFailed ? _red : _accent);
             string unavailable = _controller.Busy ? "Wait for the current catalogue, package or Unity operation to finish." :
@@ -684,6 +691,7 @@ namespace Geurts.GameForge.God.Editor
             if (unavailable != null) Notice("Documentation action unavailable: " + unavailable, _amber);
             using (new EditorGUI.DisabledScope(!DocumentationBridge.IsInstalled))
                 if (GUILayout.Button("View Commandments", GUILayout.Height(25))) OpenCommandmentsPanel();
+            }
         }
 
         private async void CheckDocumentationContent()

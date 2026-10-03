@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using Geurts.GameForge.God.Editor;
 using QFSW.QC;
@@ -64,6 +65,7 @@ namespace Geurts.GameForge.God.Tests
         {
             [ForgeSection("Presentation", false), BoxGroup("Presentation/Values", false), InlineProperty] public NestedSettings Settings = new NestedSettings();
             [ForgeSection("Other", false), BoxGroup("Other/Values", false), InlineProperty] public NestedSettings Other = new NestedSettings();
+            [ForgeSection("Collection", false), BoxGroup("Collection/Values", false)] public List<NestedSettings> Collection = new List<NestedSettings> { new NestedSettings(), new NestedSettings() };
             [ForgeSection("Explicit", false), ForgeSection("Explicit/Advanced", false), BoxGroup("Explicit/Advanced/Values", false)] public int Explicit;
         }
         [Test]
@@ -84,12 +86,12 @@ namespace Geurts.GameForge.God.Tests
                         if (group.GroupID == "Transition")
                         {
                             nested++;
-                            Assert.That(path, Is.EqualTo(property.Path.Contains(".Settings.") ? "Presentation/Transition" : "Other/Transition"));
+                            Assert.That(path, Is.EqualTo(property.Path.Contains(".Settings.") ? "Presentation/Transition" : property.Path.Contains(".Other.") ? "Other/Transition" : "Collection/Transition"));
                             Assert.That(cache.Summary(path).FindingCount, Is.EqualTo(path.StartsWith("Presentation") ? 1 : 0));
                         }
                         if (group.GroupID == "Explicit/Advanced") { explicitFound = true; Assert.That(path, Is.EqualTo("Explicit/Advanced")); }
                     }
-                    Assert.That(nested, Is.EqualTo(2)); Assert.That(explicitFound, Is.True);
+                    Assert.That(nested, Is.EqualTo(4)); Assert.That(explicitFound, Is.True);
                 }
             }
             finally { Object.DestroyImmediate(draft); }

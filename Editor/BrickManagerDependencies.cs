@@ -82,6 +82,7 @@ namespace Geurts.GameForge.God.Editor
             Rect headingRect = GUILayoutUtility.GetRect(heading, _theme.Foldout, GUILayout.ExpandWidth(true));
             _expandedDependencies = EditorGUI.Foldout(headingRect, _expandedDependencies, heading, true, _theme.Foldout);
             if (!string.IsNullOrEmpty(_dependencyMessage)) Notice(_dependencyMessage, _amber);
+            if (!_expandedDependencies && _addDependency && GUILayout.Button("Cancel tracked tool draft", GUILayout.Height(25))) _addDependency = false;
             if (!_expandedDependencies) return;
             GUILayout.Label("Your separately licensed tools. Check My Assets with the Unity account that owns them; download and import through Unity.", _body);
             using (new EditorGUILayout.HorizontalScope())
