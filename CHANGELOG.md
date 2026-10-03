@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.33.0
+
+- Resolve nested Odin section paths through actual owning groups, including collection members and qualified child paths.
+- Add optional read-only settings-rule registration; cache dashboard findings before catalogue/details expansion, retain unchecked/unavailable evidence and dispose replaced owners/providers.
+- Adopt boxed collapsible content and explicit severity/state text/icons in God setup, metadata, guidance and licensed-tool views; preserve critical actions, native exact-target consent, Cancel focus and default sizing.
+- Validate tracked-tool drafts with the existing admission rules without saving or ordinary logging. Native Editor 508/0/2; both Windows player backends 34/34, exit 0. Full appearance acceptance and other owner adoption remain unverified; see Documentation~/EditorAdoptionValidation.md.
+
 ## 0.32.0
 
 - Add owner-scoped authoring finding caches with pre-opening section/tab aggregation, explicit checked/unavailable states, per-object context and Undo/selection/project/reload invalidation.

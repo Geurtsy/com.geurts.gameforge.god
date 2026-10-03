@@ -1,6 +1,6 @@
 # Shared Editor authoring presentation — 0.32.0
 
-God 0.32.0 provides this shared Editor API. It addresses Commandments Appearance 0.1.0 and reuses the canonical `ForgeEditorTheme`. It does not certify remaining owner surfaces or the full native appearance matrix. See [exact evidence](AuthoringValidationEvidence.json) and the acceptance boundary below. Users install published updates manually.
+God 0.32.0 introduced this shared Editor API. God 0.33.0 adds parent-aware nested section paths, optional owner settings-rule registration and remaining tool adoption; see [the current adoption record](EditorAdoptionValidation.md). Original 0.32 evidence below is retained. The API addresses Commandments Appearance 0.1.0 and reuses the canonical `ForgeEditorTheme`. It does not certify remaining owner surfaces or the full native appearance matrix. Users install published updates manually.
 
 ## Owned rule results
 

@@ -4,7 +4,7 @@ God 0.29.0 includes the complete Commandments Editor service and offline reader.
 
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.32.0 · **Unity:** 6000.6.3f1
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.33.0 · **Unity:** 6000.6.3f1
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
@@ -21,6 +21,8 @@ God 0.31.0 keeps its console and EventSystem in the retained ordinary bootstrap 
 God 0.32.0 adds shared Editor finding caches, boxed collapsible Odin and Toolkit sections, explicit evidence/severity presentation and aligned console health rules. See [the shared API and scoped validation](Documentation~/AuthoringValidation.md). Remaining owner adoption and the full appearance matrix remain separate work.
 
 ## Installation
+
+God 0.33.0 resolves nested section finding paths and binds its settings dashboard to optional read-only owner rules, with Not checked for absent rules. Setup, metadata, guidance and licensed-tool content use collapsible boxed headers with explicit state/severity icons. Native confirmation consent and critical outcomes/actions remain reachable. See [the adoption record](Documentation~/EditorAdoptionValidation.md): 508/0/2 Editor cases and 34/34 in each Windows backend; full rendered appearance remains unverified.
 
 Import your licensed **Odin Inspector** and **Quantum Console** assets first. God installs without the Commandments Companion or a documentation snapshot. In **Window → Package Manager → + → Install package from git URL**, use the standalone source below. For a fixed release, use the immutable commit source from the authoritative catalogue.
 
