@@ -11,9 +11,9 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Read-only God authoring rules shared by inspectors, explicit health checks and repeatable checks.</summary>
     public static class GodAuthoringRules
     {
-        public static ForgeAuthoringResult Bootstrap(ForgeBootstrap bootstrap)
+        public static ForgeAuthoringObjectResult Bootstrap(ForgeBootstrap bootstrap)
         {
-            if (!bootstrap) return new ForgeAuthoringResult("Missing bootstrap", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The selected bootstrap no longer exists.");
+            if (!bootstrap) return new ForgeAuthoringObjectResult("Missing bootstrap", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The selected bootstrap no longer exists.");
             var findings = new List<ForgeAuthoringFinding>();
             if (bootstrap.LoadOnStart)
             {
@@ -27,7 +27,7 @@ namespace Geurts.GameForge.God.Editor
                     if (!scenes.Any(scene => scene.enabled && scene.path == path)) findings.Add(new ForgeAuthoringFinding("Startup", "Initial Scene Path", "Enable this content scene in the effective Build Profile scene list before building."));
                 }
             }
-            return ForgeAuthoringResult.Checked(bootstrap, findings.ToArray());
+            return ForgeAuthoringObjectResult.Checked(bootstrap, findings.ToArray());
         }
         /// <summary>Returns the same supported vendor-configuration error to inline and explicit project health checks.</summary>
         public static string ConsoleConfiguration(QuantumConsole console)
@@ -40,9 +40,9 @@ namespace Geurts.GameForge.God.Editor
             if (!console.KeyConfig || console.KeyConfig.ToggleConsoleVisibilityKey.Key != KeyCode.BackQuote) return "Assign the configured backquote/tilde key binding through God's explicit console setup.";
             return null;
         }
-        public static ForgeAuthoringResult ConsoleBridge(DeveloperConsoleBridge bridge)
+        public static ForgeAuthoringObjectResult ConsoleBridge(DeveloperConsoleBridge bridge)
         {
-            if (!bridge) return new ForgeAuthoringResult("Missing console bridge", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The selected bridge no longer exists.");
+            if (!bridge) return new ForgeAuthoringObjectResult("Missing console bridge", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The selected bridge no longer exists.");
             var data = new SerializedObject(bridge);
             var console = (QuantumConsole)data.FindProperty("_console").objectReferenceValue;
             var findings = new List<ForgeAuthoringFinding>();
@@ -52,7 +52,7 @@ namespace Geurts.GameForge.God.Editor
             var input = data.FindProperty("_gameplayInput");
             for (int index = 0; index < input.arraySize; index++)
                 if (!input.GetArrayElementAtIndex(index).objectReferenceValue) findings.Add(new ForgeAuthoringFinding("Gameplay input", "Gameplay Input [" + index + "]", "Assign an additional gameplay input asset or remove this empty entry. Active PlayerInput maps are handled automatically.", FORGE_AUTHORING_SEVERITY.WARNING));
-            return ForgeAuthoringResult.Checked(bridge, findings.ToArray());
+            return ForgeAuthoringObjectResult.Checked(bridge, findings.ToArray());
         }
     }
 }

@@ -13,9 +13,9 @@ namespace Geurts.GameForge.God.Editor
         private ForgeAuthoringValidation _validation;
 
         /// <summary>Override with all selected objects' shared rule results, independently of group/tab expansion.</summary>
-        protected virtual IEnumerable<ForgeAuthoringResult> EvaluateAuthoring()
+        protected virtual IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
         {
-            foreach (var item in targets) yield return new ForgeAuthoringResult(item ? item.name : "Missing object", FORGE_AUTHORING_STATE.NOT_CHECKED,
+            foreach (var item in targets) yield return new ForgeAuthoringObjectResult(item ? item.name : "Missing object", FORGE_AUTHORING_STATE.NOT_CHECKED,
                 detail: "This inspector has not registered shared authoring rules.");
         }
 
@@ -50,12 +50,12 @@ namespace Geurts.GameForge.God.Editor
     [CustomEditor(typeof(ForgeBootstrap)), CanEditMultipleObjects]
     internal sealed class ForgeBootstrapEditor : ForgeThemedEditor
     {
-        protected override IEnumerable<ForgeAuthoringResult> EvaluateAuthoring() { foreach (var item in targets) yield return GodAuthoringRules.Bootstrap((ForgeBootstrap)item); }
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return GodAuthoringRules.Bootstrap((ForgeBootstrap)item); }
     }
 
     [CustomEditor(typeof(DeveloperConsoleBridge)), CanEditMultipleObjects]
     internal sealed class DeveloperConsoleBridgeEditor : ForgeThemedEditor
     {
-        protected override IEnumerable<ForgeAuthoringResult> EvaluateAuthoring() { foreach (var item in targets) yield return GodAuthoringRules.ConsoleBridge((DeveloperConsoleBridge)item); }
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return GodAuthoringRules.ConsoleBridge((DeveloperConsoleBridge)item); }
     }
 }

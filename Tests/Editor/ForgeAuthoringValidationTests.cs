@@ -19,13 +19,13 @@ namespace Geurts.GameForge.God.Tests
             [ForgeSection("First", false), BoxGroup("First/Values", false)] public int Capacity = -1;
             [ForgeSection("Second", false), BoxGroup("Second/Values", false)] public string Description;
         }
-        private static ForgeAuthoringResult Validate(Draft draft) => ForgeAuthoringResult.Checked(draft,
+        private static ForgeAuthoringObjectResult Validate(Draft draft) => ForgeAuthoringObjectResult.Checked(draft,
             draft.Capacity < 0 ? new[] { new ForgeAuthoringFinding("First", "Capacity", "Use a nonnegative capacity.") } : Array.Empty<ForgeAuthoringFinding>());
 
         [Test]
         public void HiddenDescendantsAndInactiveScopesReportHighestSeverityBeforeOpening()
         {
-            using (var cache = new ForgeAuthoringValidation(() => new[] { new ForgeAuthoringResult("Authored object", FORGE_AUTHORING_STATE.CHECKED, new[] {
+            using (var cache = new ForgeAuthoringValidation(() => new[] { new ForgeAuthoringObjectResult("Authored object", FORGE_AUTHORING_STATE.CHECKED, new[] {
                 new ForgeAuthoringFinding("Configuration/Advanced", "Path", "Assign a valid path.", FORGE_AUTHORING_SEVERITY.WARNING),
                 new ForgeAuthoringFinding("Configuration/Advanced", "Reference", "Assign a reference."),
                 new ForgeAuthoringFinding("Other", "Limit", "Review the limit.", FORGE_AUTHORING_SEVERITY.WARNING) }) }))
@@ -43,15 +43,15 @@ namespace Geurts.GameForge.God.Tests
         public void MixedUncheckedUnavailableAndCheckedObjectsNeverInventClean()
         {
             using (var cache = new ForgeAuthoringValidation(() => new[] {
-                new ForgeAuthoringResult("One", FORGE_AUTHORING_STATE.CHECKED),
-                new ForgeAuthoringResult("Two", FORGE_AUTHORING_STATE.NOT_CHECKED),
-                new ForgeAuthoringResult("Three", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "Dependency unavailable.") }))
+                new ForgeAuthoringObjectResult("One", FORGE_AUTHORING_STATE.CHECKED),
+                new ForgeAuthoringObjectResult("Two", FORGE_AUTHORING_STATE.NOT_CHECKED),
+                new ForgeAuthoringObjectResult("Three", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "Dependency unavailable.") }))
             {
                 Assert.That(cache.Summary().Clean, Is.False);
                 StringAssert.Contains("Not checked", cache.Summary().Text); StringAssert.Contains("Unavailable", cache.Summary().Text);
                 Assert.That(cache.Results[2].Owner, Is.EqualTo("Three"));
             }
-            using (var empty = new ForgeAuthoringValidation(() => Array.Empty<ForgeAuthoringResult>())) Assert.That(empty.Summary().Clean, Is.False);
+            using (var empty = new ForgeAuthoringValidation(() => Array.Empty<ForgeAuthoringObjectResult>())) Assert.That(empty.Summary().Clean, Is.False);
         }
         [Test]
         public void RepaintReadsReuseResultsAndExplicitDraftCorrectionClearsFinding()
@@ -85,8 +85,8 @@ namespace Geurts.GameForge.God.Tests
         [Test]
         public void ScopeRestoresPreviousOwnerAfterExceptionAndDisposedCacheRejectsUse()
         {
-            var outer = new ForgeAuthoringValidation(() => new[] { new ForgeAuthoringResult("Outer", FORGE_AUTHORING_STATE.CHECKED) });
-            var inner = new ForgeAuthoringValidation(() => new[] { new ForgeAuthoringResult("Inner", FORGE_AUTHORING_STATE.NOT_CHECKED) });
+            var outer = new ForgeAuthoringValidation(() => new[] { new ForgeAuthoringObjectResult("Outer", FORGE_AUTHORING_STATE.CHECKED) });
+            var inner = new ForgeAuthoringValidation(() => new[] { new ForgeAuthoringObjectResult("Inner", FORGE_AUTHORING_STATE.NOT_CHECKED) });
             try
             {
                 using (ForgeAuthoringPresentation.Scope(outer))

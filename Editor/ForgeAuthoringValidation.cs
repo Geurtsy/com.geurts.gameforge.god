@@ -11,8 +11,6 @@ namespace Geurts.GameForge.God.Editor
 {
     /// <summary>Checked means the registered shared rule actually ran; missing evidence never becomes clean.</summary>
     public enum FORGE_AUTHORING_STATE { NOT_CHECKED, CHECKED, UNAVAILABLE }
-    /// <summary>Presentation severity, independent of the checked state.</summary>
-    public enum FORGE_AUTHORING_SEVERITY { INFORMATION, WARNING, ERROR }
 
     /// <summary>Immutable actionable finding returned by an owner's shared validation rules, without logging or mutations.</summary>
     public sealed class ForgeAuthoringFinding
@@ -26,15 +24,17 @@ namespace Geurts.GameForge.God.Editor
     }
 
     /// <summary>One checked object's result. Names and result collections are frozen so later selection cannot relabel old findings.</summary>
-    public sealed class ForgeAuthoringResult
+    public sealed class ForgeAuthoringObjectResult
     {
         public string Owner { get; }
         public FORGE_AUTHORING_STATE State { get; }
         public string Detail { get; }
         public ReadOnlyCollection<ForgeAuthoringFinding> Findings { get; }
-        public ForgeAuthoringResult(string owner, FORGE_AUTHORING_STATE state, IEnumerable<ForgeAuthoringFinding> findings = null, string detail = null)
+        public ForgeAuthoringObjectResult(string owner, FORGE_AUTHORING_STATE state, IEnumerable<ForgeAuthoringFinding> findings = null, string detail = null)
         { Owner = owner ?? "Selection"; State = state; Detail = detail ?? ""; Findings = Array.AsReadOnly((findings ?? Array.Empty<ForgeAuthoringFinding>()).ToArray()); }
-        public static ForgeAuthoringResult Checked(Object owner, params ForgeAuthoringFinding[] findings) => new ForgeAuthoringResult(owner ? owner.name + " [" + owner.GetInstanceID() + "]" : "Missing object", FORGE_AUTHORING_STATE.CHECKED, findings);
+        public static ForgeAuthoringObjectResult Checked(Object owner, params ForgeAuthoringFinding[] findings) => owner
+            ? new ForgeAuthoringObjectResult(owner.name + " [" + owner.GetInstanceID() + "]", FORGE_AUTHORING_STATE.CHECKED, findings)
+            : new ForgeAuthoringObjectResult("Missing object", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The object no longer exists.");
     }
 
     /// <summary>Highest descendant severity and actual evidence state, also usable by inactive-tab summaries.</summary>
@@ -57,7 +57,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
         public string SeverityLabel => Severity == FORGE_AUTHORING_SEVERITY.ERROR ? "Error" : Severity == FORGE_AUTHORING_SEVERITY.WARNING ? "Warning" : "Information";
-        internal ForgeAuthoringSummary(IReadOnlyList<ForgeAuthoringResult> results, string section)
+        internal ForgeAuthoringSummary(IReadOnlyList<ForgeAuthoringObjectResult> results, string section)
         {
             foreach (var result in results)
             {
@@ -78,12 +78,12 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Owner-scoped, lazily refreshed cache. Relevant events invalidate once; redraws reuse results. Dispose with the inspector/window.</summary>
     public sealed class ForgeAuthoringValidation : IDisposable
     {
-        private readonly Func<IEnumerable<ForgeAuthoringResult>> _evaluate;
-        private ReadOnlyCollection<ForgeAuthoringResult> _results = Array.AsReadOnly(Array.Empty<ForgeAuthoringResult>());
+        private readonly Func<IEnumerable<ForgeAuthoringObjectResult>> _evaluate;
+        private ReadOnlyCollection<ForgeAuthoringObjectResult> _results = Array.AsReadOnly(Array.Empty<ForgeAuthoringObjectResult>());
         private bool _dirty = true, _disposed;
         public event Action Invalidated;
-        public IReadOnlyList<ForgeAuthoringResult> Results { get { Refresh(); return _results; } }
-        public ForgeAuthoringValidation(Func<IEnumerable<ForgeAuthoringResult>> evaluate)
+        public IReadOnlyList<ForgeAuthoringObjectResult> Results { get { Refresh(); return _results; } }
+        public ForgeAuthoringValidation(Func<IEnumerable<ForgeAuthoringObjectResult>> evaluate)
         {
             _evaluate = evaluate ?? throw new ArgumentNullException(nameof(evaluate));
             Undo.undoRedoPerformed += Invalidate;
@@ -104,12 +104,12 @@ namespace Geurts.GameForge.God.Editor
             try
             {
                 var result = _evaluate();
-                _results = Array.AsReadOnly((result ?? new[] { new ForgeAuthoringResult("Selection", FORGE_AUTHORING_STATE.NOT_CHECKED) }).ToArray());
-                if (_results.Count == 0) _results = Array.AsReadOnly(new[] { new ForgeAuthoringResult("Selection", FORGE_AUTHORING_STATE.NOT_CHECKED) });
+                _results = Array.AsReadOnly((result ?? new[] { new ForgeAuthoringObjectResult("Selection", FORGE_AUTHORING_STATE.NOT_CHECKED) }).ToArray());
+                if (_results.Count == 0) _results = Array.AsReadOnly(new[] { new ForgeAuthoringObjectResult("Selection", FORGE_AUTHORING_STATE.NOT_CHECKED) });
             }
             catch (Exception error)
             {
-                _results = Array.AsReadOnly(new[] { new ForgeAuthoringResult("Selection", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: error.Message) });
+                _results = Array.AsReadOnly(new[] { new ForgeAuthoringObjectResult("Selection", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: error.Message) });
                 // This is an unexpected rule failure, not ordinary invalid data. Report once for this evaluation through the established route.
                 ForgeLog.Write("Authoring validation unavailable: " + error.Message, FORGE_SEVERITY.ERROR, FORGE_AUDIENCE.DEVELOPER, null, error, "Editor");
             }
@@ -123,7 +123,7 @@ namespace Geurts.GameForge.God.Editor
             EditorApplication.projectChanged -= Invalidate;
             ObjectChangeEvents.changesPublished -= ObjectChanges;
             AssemblyReloadEvents.beforeAssemblyReload -= Dispose;
-            Invalidated = null; _results = Array.AsReadOnly(Array.Empty<ForgeAuthoringResult>());
+            Invalidated = null; _results = Array.AsReadOnly(Array.Empty<ForgeAuthoringObjectResult>());
         }
     }
 }
