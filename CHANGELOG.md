@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.32.0 (candidate)
+## 0.32.0
 
 - Add owner-scoped authoring finding caches with pre-opening section/tab aggregation, explicit checked/unavailable states, per-object context and Undo/selection/project/reload invalidation.
 - Add supported boxed Odin ForgeSection grouping and shared severity text/icons; retain native authoring and UI expansion state outside assets.
-- Use shared read-only bootstrap/console authoring rules and align the explicit project-health check with the supported disabled vendor singleton. Native validation and publication remain pending.
+- Use shared read-only bootstrap/console authoring rules and align the explicit project-health check with the supported disabled vendor singleton. Native discovered God suite: 504 passed/0 failed/2 unavailable; Windows Mono Low and IL2CPP High players each passed 34/34 with exit 0. Full appearance acceptance and other owner adoption remain unverified; see Documentation~/AuthoringValidation.md.
 
 ## 0.31.0
 

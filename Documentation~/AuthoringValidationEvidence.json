@@ -1,0 +1,157 @@
+{
+  "candidate": "6e65f2902d72d5f820c66ac8c8986d56ad49f9ad",
+  "unverified": [
+    "Full normal/narrow, floating/docked, light/dark, normal/high-scale rendered appearance matrix",
+    "Physical keyboard focus/input/device acceptance",
+    "Remaining God tools and other owner adoption"
+  ],
+  "nativeEditor": {
+    "inventory": "Native TestRunnerApi discovery; every discovered case selected",
+    "unavailable": [
+      {
+        "name": "Geurts.GameForge.God.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+        "reason": [
+          []
+        ]
+      },
+      {
+        "name": "Geurts.GameForge.God.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+        "reason": [
+          []
+        ]
+      }
+    ],
+    "skipped": 2,
+    "passed": 504,
+    "selected": 506,
+    "failed": 0
+  },
+  "scope": "Shared API, bootstrap/console inspectors and scoped saved-health correction. Not whole-framework appearance certification.",
+  "finalCandidateValidated": true,
+  "dependencies": {
+    "quantumConsole": "2.6.7",
+    "odin": "4.0.2.4",
+    "unity": "6000.6.3f1",
+    "inputSystem": "1.20.0",
+    "testFramework": "1.8.0",
+    "ugui": "2.6.0"
+  },
+  "players": {
+    "IL2CPP": {
+      "codeSha256": "609130945A7634BA7876CEC9F9AD6BA98453D629BA407EE13AC58388096744FF",
+      "exitCode": 0,
+      "passed": true,
+      "packages": [
+        "com.geurts.gameforge.god@0.32.0",
+        "com.geurts.gameforge.diagnostics@0.8.0",
+        "com.geurts.gameforge.sceneloading@0.5.0",
+        "com.geurts.gameforge.objectpooling@0.5.0"
+      ],
+      "build": "Succeeded\nerrors=0\nwarnings=16\nunity=6000.6.3f1",
+      "checks": [
+        "Native optional startup reaches configured content while retaining bootstrap",
+        "Exactly one running registration: com.geurts.gameforge.god",
+        "Exactly one running registration: com.geurts.gameforge.diagnostics",
+        "Exactly one running registration: com.geurts.gameforge.objectpooling",
+        "Exactly one running registration: com.geurts.gameforge.sceneloading",
+        "Diagnostics pump belongs to ordinary bootstrap",
+        "Pool scheduler belongs to ordinary bootstrap",
+        "Scene Loading host belongs to ordinary bootstrap",
+        "Configured console remains in ordinary bootstrap",
+        "Diagnostics attaches to the scene-owned console without vendor singleton",
+        "Supported legacy log sink resolves configured console",
+        "Optional Diagnostics capture is available",
+        "Direct authored scene-local pool API spawns",
+        "Scene-local lease belongs to requested content",
+        "Direct authored persistent pool API spawns",
+        "Persistent clone belongs to bootstrap even while content is active",
+        "Native startup and Editor scene restoration finish before new request admission",
+        "Real public scene destination API completes within probe deadline",
+        "Real public scene destination API completes replacement and readiness: ",
+        "Coordinated native content unload releases scene-local clone",
+        "Persistent stock and lease survive native content replacement",
+        "All three service hosts survive content replacement",
+        "Console and Diagnostics connection survive replacement",
+        "Caller can return retained persistent lease",
+        "Returned generation stops granting gameplay access",
+        "Disabling Diagnostics withdraws capture and service synchronously",
+        "Diagnostics releases its owned pump",
+        "Diagnostics restart reacquires ordinary bootstrap pump and preserves application history",
+        "Disabling Pooling withdraws capability synchronously",
+        "Pool Stop releases scheduler and all retained stock",
+        "Pool restart reacquires a fresh bootstrap-owned service",
+        "Scene Loading Stop drains and releases its ordinary host",
+        "Runtime pooling without an enabled bootstrap rejects before leaking objects",
+        "God and configured console remain available with peers stopped"
+      ]
+    },
+    "Mono": {
+      "codeSha256": "4818F95677BE7D25A67AC52C4452070633EF6A401D13CF188D58B317648A7CA7",
+      "exitCode": 0,
+      "passed": true,
+      "packages": [
+        "com.geurts.gameforge.god@0.32.0",
+        "com.geurts.gameforge.objectpooling@0.5.0",
+        "com.geurts.gameforge.diagnostics@0.8.0",
+        "com.geurts.gameforge.sceneloading@0.5.0"
+      ],
+      "build": "Succeeded\nerrors=0\nwarnings=1\nunity=6000.6.3f1",
+      "checks": [
+        "Native optional startup reaches configured content while retaining bootstrap",
+        "Exactly one running registration: com.geurts.gameforge.god",
+        "Exactly one running registration: com.geurts.gameforge.diagnostics",
+        "Exactly one running registration: com.geurts.gameforge.objectpooling",
+        "Exactly one running registration: com.geurts.gameforge.sceneloading",
+        "Diagnostics pump belongs to ordinary bootstrap",
+        "Pool scheduler belongs to ordinary bootstrap",
+        "Scene Loading host belongs to ordinary bootstrap",
+        "Configured console remains in ordinary bootstrap",
+        "Diagnostics attaches to the scene-owned console without vendor singleton",
+        "Supported legacy log sink resolves configured console",
+        "Optional Diagnostics capture is available",
+        "Direct authored scene-local pool API spawns",
+        "Scene-local lease belongs to requested content",
+        "Direct authored persistent pool API spawns",
+        "Persistent clone belongs to bootstrap even while content is active",
+        "Native startup and Editor scene restoration finish before new request admission",
+        "Real public scene destination API completes within probe deadline",
+        "Real public scene destination API completes replacement and readiness: ",
+        "Coordinated native content unload releases scene-local clone",
+        "Persistent stock and lease survive native content replacement",
+        "All three service hosts survive content replacement",
+        "Console and Diagnostics connection survive replacement",
+        "Caller can return retained persistent lease",
+        "Returned generation stops granting gameplay access",
+        "Disabling Diagnostics withdraws capture and service synchronously",
+        "Diagnostics releases its owned pump",
+        "Diagnostics restart reacquires ordinary bootstrap pump and preserves application history",
+        "Disabling Pooling withdraws capability synchronously",
+        "Pool Stop releases scheduler and all retained stock",
+        "Pool restart reacquires a fresh bootstrap-owned service",
+        "Scene Loading Stop drains and releases its ordinary host",
+        "Runtime pooling without an enabled bootstrap rejects before leaking objects",
+        "God and configured console remain available with peers stopped"
+      ]
+    }
+  },
+  "documentation": {
+    "version": "0.44.2",
+    "commit": "9ed66063617ce996074c5cc127e83419f14a63cb"
+  },
+  "peerEditor": {
+    "candidate": "a3dffa6",
+    "passed": 259,
+    "selected": 260,
+    "failed": 0,
+    "skipped": 1,
+    "scope": "Final delta: Editor-only presentation attribute emission, fallback Required applicability and one covered regression. Dependent suites passed preceding production foundation."
+  },
+  "retainedAttempts": [
+    "Public type collision corrected without breaking existing authoring API",
+    "Unity GetEntityId/public ForgeLog.Exception adjustments",
+    "Existing health result Details field used in test",
+    "Toolkit fixed-frame wait replaced with bounded native time and targeted panel lifecycle",
+    "Late expected-log matcher interaction: affected cases ordered first, all assertions/cases retained",
+    "Earlier inventory omission corrected through native discovery"
+  ]
+}
