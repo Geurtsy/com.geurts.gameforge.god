@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System.Collections;
+using System;
 using System.IO;
 using System.Linq;
 using Geurts.GameForge.God.Editor;
@@ -10,6 +11,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.God.Tests
 {
@@ -40,7 +42,22 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(Object.FindObjectsByType<ForgeBootstrap>().Length, Is.EqualTo(1));
                     var consoles = Object.FindObjectsByType<QuantumConsole>();
                     Assert.That(consoles.Length, Is.EqualTo(1));
-                    Assert.That(consoles[0].gameObject.scene.name, Is.EqualTo("DontDestroyOnLoad"), "Console lifetime is now independent of the bootstrap scene.");
+                    Assert.That(consoles[0].gameObject.scene, Is.EqualTo(boot), "The console belongs to the retained ordinary bootstrap scene.");
+                    Assert.That(DeveloperConsoleBridge.CurrentConsole, Is.SameAs(consoles[0]));
+                    Assert.That(QuantumConsole.Instance, Is.Null, "Vendor persistence singleton must remain disabled.");
+                    var events = Object.FindObjectsByType<ForgeEventSystemLifetime>();
+                    Assert.That(events.Length, Is.EqualTo(1));
+                    Assert.That(events[0].gameObject.scene, Is.EqualTo(boot));
+                    Assert.That(ForgeBootstrap.RequireOwnershipScene(), Is.EqualTo(boot));
+                    var host = ForgeBootstrap.CreateRuntimeHost("CTRL_GameForge_OwnershipProbe");
+                    Assert.That(host.scene, Is.EqualTo(boot), "An active content scene must not receive application-wide hosts.");
+                    Object.Destroy(host);
+                    var bootstrapOwner = Object.FindAnyObjectByType<ForgeBootstrap>();
+                    bootstrapOwner.enabled = false;
+                    int objectsBefore = Object.FindObjectsByType<Transform>().Length;
+                    Assert.Throws<InvalidOperationException>(() => ForgeBootstrap.CreateRuntimeHost("CTRL_GameForge_RejectedProbe"));
+                    Assert.That(Object.FindObjectsByType<Transform>().Length, Is.EqualTo(objectsBefore), "A missing owner must fail before creating a root.");
+                    bootstrapOwner.enabled = true;
                     consoles[0].Activate();
                     Assert.That(consoles[0].IsActive, Is.True);
                     consoles[0].Deactivate();
@@ -59,6 +76,16 @@ namespace Geurts.GameForge.God.Tests
                 EditorSettings.enterPlayModeOptions = previousOptions;
                 EditorSettings.enterPlayModeOptionsEnabled = previousEnabled;
             }
+        }
+
+        /// <summary>Runtime placement cannot create authoring objects outside Play Mode.</summary>
+        [Test]
+        public void RuntimeHostCreationRejectsEditModeWithoutMutation()
+        {
+            Assert.That(Application.isPlaying, Is.False);
+            int before = Object.FindObjectsByType<Transform>().Length;
+            Assert.Throws<InvalidOperationException>(() => ForgeBootstrap.CreateRuntimeHost("CTRL_GameForge_RejectedProbe"));
+            Assert.That(Object.FindObjectsByType<Transform>().Length, Is.EqualTo(before));
         }
     }
 }

@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.God
 {
-    /// <summary>Persistent Quantum Console and explicit gameplay input focus coordination. Simulation time continues.</summary>
+    /// <summary>Bootstrap-owned Quantum Console and explicit gameplay input focus coordination. Simulation time continues.</summary>
     [DefaultExecutionOrder(-10000)]
     public sealed class DeveloperConsoleBridge : MonoBehaviour
     {
@@ -17,6 +17,10 @@ namespace Geurts.GameForge.God
         [BoxGroup("Gameplay input"), SerializeField, Tooltip("Additional gameplay action assets paused while the console is open. Active PlayerInput maps are handled automatically.")]
         private InputActionAsset[] _gameplayInput = System.Array.Empty<InputActionAsset>();
         private ForgeInputSuspensionLease _inputLease;
+        private static DeveloperConsoleBridge _activeBridge;
+
+        /// <summary>The explicitly configured active Forge console; scene ownership does not use Quantum Console's persistence singleton.</summary>
+        public static QuantumConsole CurrentConsole => _activeBridge ? _activeBridge._console : null;
 
         /// <summary>Assigns a Quantum Console instance during explicit editor setup.</summary>
         public void Configure(QuantumConsole console)
@@ -25,10 +29,10 @@ namespace Geurts.GameForge.God
             _console = console;
             if (isActiveAndEnabled) OnEnable();
         }
-        private void Awake() { if (_console) DontDestroyOnLoad(_console.transform.root.gameObject); }
         private void OnEnable()
         {
             if (!_console) return;
+            if (!_activeBridge) _activeBridge = this;
             _console.OnActivate += PauseInput;
             _console.OnDeactivate += ResumeInput;
             Application.logMessageReceivedThreaded += CaptureFallback;
@@ -37,11 +41,21 @@ namespace Geurts.GameForge.God
         }
         private void OnDisable()
         {
+            if (_activeBridge == this) _activeBridge = null;
             SceneManager.sceneLoaded -= SceneLoaded;
             Application.logMessageReceivedThreaded -= CaptureFallback;
             if (_console) { _console.OnActivate -= PauseInput; _console.OnDeactivate -= ResumeInput; }
             ResumeInput();
         }
+        internal static void RestoreLoadedBridges()
+        {
+            // OnEnable is not repeated when both domain and scene reload are disabled.
+            // Rebind existing instances once at the Play boundary without duplicating listeners.
+            foreach (var bridge in Object.FindObjectsByType<DeveloperConsoleBridge>())
+                if (bridge.isActiveAndEnabled) { bridge.OnDisable(); bridge.OnEnable(); }
+        }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetExecutionContext() { _activeBridge = null; }
         private void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
             // PlayerInput enables its action map before sceneLoaded. Keep focus across additive startup.

@@ -220,12 +220,12 @@ namespace Geurts.GameForge.God.Editor
                     throw new InvalidOperationException("The bootstrap console needs its input bridge and persistent Input System EventSystem connections.");
                 var consoleSettings = new SerializedObject(consoles[0]);
                 if (consoleSettings.FindProperty("_supportedState").intValue != (int)SupportedState.Always ||
-                    !consoleSettings.FindProperty("_singletonMode").boolValue ||
+                    consoleSettings.FindProperty("_singletonMode").boolValue ||
                     !consoleSettings.FindProperty("_initialiseOnStartup").boolValue ||
                     consoleSettings.FindProperty("_activateOnStartup").boolValue ||
                     consoleSettings.FindProperty("_interceptDebugLogger").boolValue ||
                     !consoles[0].KeyConfig || consoles[0].KeyConfig.ToggleConsoleVisibilityKey.Key != KeyCode.BackQuote)
-                    throw new InvalidOperationException("Run bootstrap setup to restore the persistent console configuration and backquote shortcut.");
+                    throw new InvalidOperationException("Run bootstrap setup to restore scene-owned console configuration (Singleton Mode off) and the backquote shortcut.");
                 detail = "SCN_BigBang and SCN_DevPlayground are saved, the bootstrap console is connected, and all build scene lists have the required order.";
                 return true;
             }

@@ -25,6 +25,47 @@ namespace Geurts.GameForge.God
         public string InitialScenePath => _initialScenePath;
         public bool LoadOnStart => _loadOnStart;
 
+        /// <summary>Finds the explicitly authored, loaded bootstrap scene that owns application-wide service objects.</summary>
+        /// <returns>The ordinary SCN_BigBang scene, or the single loaded scene containing an enabled Forge Bootstrap.</returns>
+        /// <exception cref="InvalidOperationException">No unambiguous loaded bootstrap is available.</exception>
+        public static Scene RequireOwnershipScene()
+        {
+            Scene primary = default;
+            Scene sole = default;
+            int primaryCount = 0, count = 0;
+            for (int index = 0; index < SceneManager.sceneCount; index++)
+            {
+                Scene scene = SceneManager.GetSceneAt(index);
+                if (!scene.isLoaded) continue;
+                bool owns = false;
+                foreach (GameObject root in scene.GetRootGameObjects())
+                    foreach (ForgeBootstrap bootstrap in root.GetComponentsInChildren<ForgeBootstrap>(true))
+                        if (bootstrap.isActiveAndEnabled) owns = true;
+                if (!owns) continue;
+                sole = scene; count++;
+                if (scene.name == "SCN_BigBang") { primary = scene; primaryCount++; }
+            }
+            if (primaryCount == 1) return primary;
+            if (primaryCount == 0 && count == 1) return sole;
+            throw new InvalidOperationException(count == 0
+                ? "A loaded bootstrap with an enabled Forge Bootstrap is required. Enter Play from SCN_BigBang before starting persistent services."
+                : "Bootstrap ownership is ambiguous. Keep one primary SCN_BigBang scene loaded before starting persistent services.");
+        }
+
+        /// <summary>Creates a service root in the known ordinary bootstrap scene, even when content is currently active.</summary>
+        /// <param name="name">The final role-based name of the new service root.</param>
+        /// <returns>A bootstrap-owned root whose creating brick must destroy it when stopped.</returns>
+        /// <exception cref="InvalidOperationException">Play Mode or an unambiguous loaded bootstrap is unavailable.</exception>
+        public static GameObject CreateRuntimeHost(string name)
+        {
+            if (!Application.isPlaying) throw new InvalidOperationException("Runtime hosts require Play Mode; use an explicit isolated preview scene for Editor previews.");
+            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("A service root name is required.", nameof(name));
+            Scene scene = RequireOwnershipScene();
+            var host = new GameObject(name);
+            try { SceneManager.MoveGameObjectToScene(host, scene); return host; }
+            catch { Destroy(host); throw; }
+        }
+
         private IEnumerator Start()
         {
             if (_startupAttempted) yield break;

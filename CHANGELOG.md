@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.31.0 (candidate)
+
+- Keep the configured console and EventSystem in their authored bootstrap scene and disable Quantum Console's supported persistence singleton during explicit setup.
+- Initialize the runtime brick registry after the initial scene loads, before scene Start callbacks. Add ForgeBootstrap.RequireOwnershipScene and CreateRuntimeHost for ordinary bootstrap-owned service roots independent of the active content scene.
+- Expose DeveloperConsoleBridge.CurrentConsole for scene-owned console consumers and rebind existing bridge listeners when Play starts with scene/domain reload disabled.
+- Existing scenes are not rewritten on package update. Explicit bootstrap setup migrates the console option; see Documentation~/BootstrapOwnership.md. Dependent runtime migrations and full appearance acceptance are separate work.
+
 ## 0.30.0 - 2026-10-01
 
 - Add the neutral IForgeSettingsCatalogue runtime selection contract and optional Editor authoring/preview bridge without a Settings or UI package dependency.

@@ -52,8 +52,12 @@ namespace Geurts.GameForge.God
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset() { Shutdown(); }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void Start() { Initialize(); Application.quitting -= Shutdown; Application.quitting += Shutdown; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Start()
+        {
+            DeveloperConsoleBridge.RestoreLoadedBridges();
+            Initialize(); Application.quitting -= Shutdown; Application.quitting += Shutdown;
+        }
 
         [Command("GeurtsGameForge.ListBricks", "Lists registered brick versions and lifecycle state. Developer only.")]
         [Preserve]
@@ -67,7 +71,7 @@ namespace Geurts.GameForge.God
         {
             public string Id => GodId;
             public string DisplayName => "Geurts Game Forge God";
-            public string Version => "0.30.0";
+            public string Version => "0.31.0";
             public string[] Dependencies => Array.Empty<string>();
             public void Start(BrickContext context) { ForgeLog.RegisterTopics("GameForge"); GodHealthChecks.Register(context); GodLog.Info("Geurts Game Forge God started."); }
             public void Stop() { }

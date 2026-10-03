@@ -135,11 +135,11 @@ namespace Geurts.GameForge.God.Editor
             if (configuration.FindProperty("_interceptDebugLogger").boolValue)
             { configuration.FindProperty("_interceptDebugLogger").boolValue = false; configuration.ApplyModifiedProperties(); changed = true; }
             if (configuration.FindProperty("_supportedState").intValue != (int)SupportedState.Always ||
-                !configuration.FindProperty("_singletonMode").boolValue || configuration.FindProperty("_activateOnStartup").boolValue || !configuration.FindProperty("_initialiseOnStartup").boolValue)
+                configuration.FindProperty("_singletonMode").boolValue || configuration.FindProperty("_activateOnStartup").boolValue || !configuration.FindProperty("_initialiseOnStartup").boolValue)
             {
-                Undo.RecordObject(console, "Configure persistent Forge console");
+                Undo.RecordObject(console, "Configure bootstrap-owned Forge console");
                 configuration.FindProperty("_supportedState").intValue = (int)SupportedState.Always;
-                configuration.FindProperty("_singletonMode").boolValue = true;
+                configuration.FindProperty("_singletonMode").boolValue = false;
                 configuration.FindProperty("_activateOnStartup").boolValue = false;
                 configuration.FindProperty("_initialiseOnStartup").boolValue = true;
                 configuration.ApplyModifiedProperties(); changed = true;
