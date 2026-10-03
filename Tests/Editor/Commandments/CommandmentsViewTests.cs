@@ -33,7 +33,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     var versions = root.Q<Label>("commandments_versions");
                     Assert.That(versions.text, Does.Contain("Installed content:"));
                     Assert.That(versions.text, Does.Contain("Available content:"));
-                    Assert.That(versions.text, Does.Contain("God 0.30.0"));
+                    string toolsVersion = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(BrickHost).Assembly).version;
+                    Assert.That(versions.text, Does.Contain("God " + toolsVersion), "The view must report its actual installed package version.");
                     foreach (string name in new[] { "commandments_check", "commandments_update" })
                     {
                         var button = root.Q<Button>(name);
