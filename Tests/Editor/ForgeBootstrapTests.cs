@@ -20,6 +20,14 @@ namespace Geurts.GameForge.God.Tests
         /// <summary>Exercises the generated bootstrap and real console twice without domain reload, including an already loaded target.</summary>
         [UnityTest, Category("BuildForgeIntegration")]
         public IEnumerator BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay()
+            => VerifyBootstrap(EnterPlayModeOptions.DisableDomainReload);
+
+        /// <summary>Existing scene objects reconnect their service and input listeners when neither domain nor scene reload runs.</summary>
+        [UnityTest, Category("BuildForgeIntegration")]
+        public IEnumerator BootstrapRetainsServicesWhenBothReloadsAreDisabled()
+            => VerifyBootstrap(EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload);
+
+        private IEnumerator VerifyBootstrap(EnterPlayModeOptions options)
         {
             if (!File.Exists(Path.Combine(Application.dataPath, "../BuildForgeValidation.marker")) || !File.Exists(BuildForgeSetup.BootScenePath))
                 Assert.Ignore("Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated scenes and console.");
@@ -30,7 +38,7 @@ namespace Geurts.GameForge.God.Tests
             {
                 EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(BuildForgeSetup.BootScenePath);
                 EditorSettings.enterPlayModeOptionsEnabled = true;
-                EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+                EditorSettings.enterPlayModeOptions = options;
                 for (int pass = 0; pass < 2; pass++)
                 {
                     yield return new EnterPlayMode();
