@@ -2,7 +2,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
@@ -137,10 +139,12 @@ namespace Geurts.GameForge.God.Tests
         private BrickRegistry _registry;
         private GameObject _object;
         private string _settingsRoot;
+        private ConcurrentQueue<(LogType type, string text)> _nativeLogs;
 
         [SetUp]
         public void SetUp()
         {
+            _nativeLogs = new ConcurrentQueue<(LogType, string)>();
             _previous = BrickHost.Current;
             _settingsRoot = Path.Combine(Path.GetTempPath(), "ForgeSceneStartup-" + Guid.NewGuid().ToString("N"));
             _registry = new BrickRegistry(new BrickSettingsStore(_settingsRoot));
@@ -148,16 +152,21 @@ namespace Geurts.GameForge.God.Tests
             _object = new GameObject("Bootstrap cooperation test");
             _object.SetActive(false);
             _object.AddComponent<ForgeBootstrap>();
+            Application.logMessageReceivedThreaded += ObserveNativeLog;
         }
 
         [TearDown]
         public void TearDown()
         {
+            Application.logMessageReceivedThreaded -= ObserveNativeLog;
             Object.DestroyImmediate(_object);
             _registry.Dispose();
             typeof(BrickHost).GetProperty(nameof(BrickHost.Current)).SetValue(null, _previous);
             if (Directory.Exists(_settingsRoot)) Directory.Delete(_settingsRoot, true);
         }
+
+        private void ObserveNativeLog(string text, string stack, LogType type) => _nativeLogs.Enqueue((type, text));
+        private void AssertNativeLog(LogType type, string text) => Assert.That(_nativeLogs.Count(entry => entry.type == type && entry.text.Contains(text)), Is.EqualTo(1), "The actual native logging callback must receive this startup finding exactly once.");
 
         [Test]
         public void ProviderClaimsBeforeLegacyToggleAndRunsOncePerBootstrap()
@@ -193,6 +202,7 @@ namespace Geurts.GameForge.God.Tests
             if (provider != null) Assert.That(provider.Calls, Is.Zero);
             // Native log delivery and Test Framework scope restoration can cross the Play boundary.
             yield return null;
+            AssertNativeLog(LogType.Warning, "Bootstrap requires an initial scene other than its own scene.");
         }
 
         /// <summary>A declining optional provider still emits actionable legacy validation.</summary>
@@ -206,6 +216,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(Start().MoveNext(), Is.False);
             Assert.That(provider.Calls, Is.EqualTo(1));
             yield return null;
+            AssertNativeLog(LogType.Warning, "Bootstrap requires an initial scene other than its own scene.");
         }
 
         /// <summary>A failing optional provider reports both failure and exception without starting another native load.</summary>
@@ -218,6 +229,8 @@ namespace Geurts.GameForge.God.Tests
             LogAssert.Expect(LogType.Exception, new Regex("InvalidOperationException: Provider failed"));
             Assert.That(Start().MoveNext(), Is.False);
             yield return null;
+            AssertNativeLog(LogType.Error, "Scene startup provider failed; bootstrap retained");
+            AssertNativeLog(LogType.Exception, "Provider failed");
         }
 
         private void Configure(bool loadOnStart)
