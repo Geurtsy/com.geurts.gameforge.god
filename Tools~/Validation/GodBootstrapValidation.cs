@@ -37,6 +37,8 @@ public static class GodBootstrapValidation
     private static void Build(ScriptingImplementation backend, string name)
     {
         if (!File.Exists(Path.Combine(Root, "ComplianceValidation.marker"))) throw new InvalidOperationException("Use the marked isolated compliance fixture.");
+        PlayerSettings.companyName = "GeurtsComplianceValidation";
+        PlayerSettings.productName = "GodBootstrapOwnership" + name;
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, backend);
         PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, backend == ScriptingImplementation.IL2CPP ? ManagedStrippingLevel.High : ManagedStrippingLevel.Low);
         string folder = Path.Combine(Root, "Evidence", name); Directory.CreateDirectory(folder);
