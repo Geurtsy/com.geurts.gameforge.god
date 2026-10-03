@@ -22,7 +22,7 @@ namespace Geurts.GameForge.God.Tests
         {
             if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(BuildForgeSetup.BootScenePath)) Assert.Ignore("Requires the explicitly prepared isolated Build Forge fixture.");
             var result = GodEditorHealthChecks.Check();
-            Assert.That(result.Status, Is.EqualTo(FORGE_CHECK_STATUS.PASS), result.Message);
+            Assert.That(result.Status, Is.EqualTo(FORGE_CHECK_STATUS.PASS), result.Details);
             var scene = EditorSceneManager.OpenPreviewScene(BuildForgeSetup.BootScenePath);
             try
             {
