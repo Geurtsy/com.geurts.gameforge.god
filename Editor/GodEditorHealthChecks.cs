@@ -20,7 +20,7 @@ namespace Geurts.GameForge.God.Editor
         {
             context.Own(ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = BrickHost.GodId, Id = "ProjectSetup", Description = "Saved bootstrap, development scene, build order and licensed console setup", Run = Check }));
         }
-        private static ForgeCheckResult Check()
+        internal static ForgeCheckResult Check()
         {
             const string id = "ProjectSetup";
             var profile = BuildProfile.GetActiveBuildProfile();

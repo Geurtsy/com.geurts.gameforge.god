@@ -2,18 +2,39 @@
 using System;
 using System.Collections;
 using Geurts.GameForge.God.Editor;
+using QFSW.QC;
 using NUnit.Framework;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.God.Tests
 {
     public sealed class ForgeAuthoringValidationTests
     {
+        [Test]
+        public void SavedProjectHealthAcceptsSceneOwnedConsoleAndSharedRuleDetectsOldSingleton()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(BuildForgeSetup.BootScenePath)) Assert.Ignore("Requires the explicitly prepared isolated Build Forge fixture.");
+            var result = GodEditorHealthChecks.Check();
+            Assert.That(result.Status, Is.EqualTo(FORGE_CHECK_STATUS.PASS), result.Message);
+            var scene = EditorSceneManager.OpenPreviewScene(BuildForgeSetup.BootScenePath);
+            try
+            {
+                var console = DeveloperConsoleSetup.Components<QuantumConsole>(scene)[0];
+                Assert.That(GodAuthoringRules.ConsoleConfiguration(console), Is.Null);
+                var data = new SerializedObject(console); data.FindProperty("_singletonMode").boolValue = true; data.ApplyModifiedPropertiesWithoutUndo();
+                StringAssert.Contains("Singleton", GodAuthoringRules.ConsoleConfiguration(console));
+                data.FindProperty("_singletonMode").boolValue = false; data.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(GodAuthoringRules.ConsoleConfiguration(console), Is.Null);
+            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
+        }
         private sealed class Draft : ScriptableObject
         {
             [ForgeSection("First", false), BoxGroup("First/Values", false)] public int Capacity = -1;
@@ -52,6 +73,22 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(cache.Results[2].Owner, Is.EqualTo("Three"));
             }
             using (var empty = new ForgeAuthoringValidation(() => Array.Empty<ForgeAuthoringObjectResult>())) Assert.That(empty.Summary().Clean, Is.False);
+            Assert.That(ForgeAuthoringObjectResult.Checked(null).State, Is.EqualTo(FORGE_AUTHORING_STATE.UNAVAILABLE));
+        }
+        [Test]
+        public void ToolkitCollapsedSectionShowsEvidenceAndCorrectionRetainsOwnedControls()
+        {
+            bool valid = false;
+            using (var cache = new ForgeAuthoringValidation(() => new[] { new ForgeAuthoringObjectResult("Asset", FORGE_AUTHORING_STATE.CHECKED,
+                valid ? Array.Empty<ForgeAuthoringFinding>() : new[] { ForgeAuthoringFinding.FromIssue("Content", "Assignment", new ForgeAuthoringIssue("missing", "Assignment is missing.", "Select the intended asset.")) }) }))
+            using (var section = new ForgeAuthoringSection("Content", "Content", cache, false, "FixtureContent"))
+            {
+                StringAssert.Contains("Error", section.Root.text); Assert.That(section.Root.value, Is.False);
+                Assert.That(section.Root.Q<Image>().image, Is.Not.Null); var control = new TextField("Authored label") { value = "Preserve me" }; section.Controls.Add(control);
+                valid = true; cache.Invalidate(); section.Refresh();
+                StringAssert.Contains("Checked", section.Root.text); Assert.That(section.Controls.Contains(control), Is.True); Assert.That(control.value, Is.EqualTo("Preserve me"));
+                Assert.That(section.Root.value, Is.False, "Refreshing findings never opens the user's section.");
+            }
         }
         [Test]
         public void RepaintReadsReuseResultsAndExplicitDraftCorrectionClearsFinding()

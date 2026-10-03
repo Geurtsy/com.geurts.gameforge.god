@@ -21,6 +21,12 @@ namespace Geurts.GameForge.God.Editor
         public FORGE_AUTHORING_SEVERITY Severity { get; }
         public ForgeAuthoringFinding(string section, string field, string message, FORGE_AUTHORING_SEVERITY severity = FORGE_AUTHORING_SEVERITY.ERROR)
         { Section = section ?? ""; Field = field ?? ""; Message = message ?? throw new ArgumentNullException(nameof(message)); Severity = severity; }
+        /// <summary>Adapts existing public authoring issues without recreating their domain rules or changing their severity.</summary>
+        public static ForgeAuthoringFinding FromIssue(string section, string field, ForgeAuthoringIssue issue)
+        {
+            if (issue == null) throw new ArgumentNullException(nameof(issue));
+            return new ForgeAuthoringFinding(section, field, issue.Message + (string.IsNullOrEmpty(issue.Action) ? "" : " " + issue.Action), issue.Severity);
+        }
     }
 
     /// <summary>One checked object's result. Names and result collections are frozen so later selection cannot relabel old findings.</summary>
