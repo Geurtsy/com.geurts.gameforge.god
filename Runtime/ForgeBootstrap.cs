@@ -16,10 +16,10 @@ namespace Geurts.GameForge.God
         private static readonly Dictionary<string, AsyncOperation> _initialLoads = new Dictionary<string, AsyncOperation>(StringComparer.Ordinal);
         private bool _startupAttempted;
 
-        [BoxGroup("Startup"), SerializeField, Tooltip("Automatically load the initial scene when this bootstrap starts.")]
+        [ForgeSection("Startup"), BoxGroup("Startup/Values", false), SerializeField, Tooltip("Automatically load the initial scene when this bootstrap starts.")]
         private bool _loadOnStart = true;
 
-        [BoxGroup("Startup"), Required, SerializeField, Tooltip("Project-relative path of an enabled build scene. Loaded additively so bootstrap services remain available.")]
+        [ForgeSection("Startup"), BoxGroup("Startup/Values", false), Required, SerializeField, Tooltip("Project-relative path of an enabled build scene. Loaded additively so bootstrap services remain available.")]
         private string _initialScenePath = DefaultScenePath;
 
         public string InitialScenePath => _initialScenePath;

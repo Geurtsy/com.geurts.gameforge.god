@@ -41,11 +41,9 @@ namespace Geurts.GameForge.God.Editor
                 bool valid = boot.Length == 1 && boot[0].LoadOnStart && boot[0].InitialScenePath == BuildForgeSetup.DevelopmentScenePath && consoles.Length == 1 && events.Length == 1 && events[0].GetComponent<InputSystemUIInputModule>() && events[0].GetComponent<ForgeEventSystemLifetime>();
                 if (consoles.Length == 1)
                 {
-                    var serialized = new SerializedObject(consoles[0]);
-                    valid &= consoles[0].GetComponent<DeveloperConsoleBridge>() && consoles[0].KeyConfig && consoles[0].KeyConfig.ToggleConsoleVisibilityKey.Key == KeyCode.BackQuote
-                        && !serialized.FindProperty("_interceptDebugLogger").boolValue && serialized.FindProperty("_singletonMode").boolValue && serialized.FindProperty("_supportedState").intValue == (int)SupportedState.Always;
+                    valid &= consoles[0].GetComponent<DeveloperConsoleBridge>() && GodAuthoringRules.ConsoleConfiguration(consoles[0]) == null;
                 }
-                return new ForgeCheckResult(id, valid ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.FAIL, valid ? "Saved bootstrap startup, one persistent tilde console and Input System EventSystem are configured; effective build order is correct." : "Saved bootstrap or console wiring does not match the required setup.", valid ? "" : "Review authored startup settings, then run Build Forge to repair the owned integration. No scenes were modified by this check.");
+                return new ForgeCheckResult(id, valid ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.FAIL, valid ? "Saved bootstrap startup, one ordinary bootstrap-owned tilde console and Input System EventSystem are configured; effective build order is correct." : "Saved bootstrap or console wiring does not match the required setup.", valid ? "" : "Review authored startup settings, then run Build Forge to repair the owned integration. No scenes were modified by this check.");
             }
             finally { EditorSceneManager.ClosePreviewScene(preview); }
         }

@@ -253,7 +253,7 @@ namespace Geurts.GameForge.God.Editor
             GUILayout.Space(8);
         }
 
-        /// <summary>Draws a semantic notice with both text and a colour indicator.</summary>
+        /// <summary>Draws a semantic notice with readable text, a distinct severity icon and a colour indicator.</summary>
         /// <param name="title">Written state or required action.</param>
         /// <param name="message">Explanation and next step.</param>
         /// <param name="accent">Semantic colour, never the only state indication.</param>
@@ -262,7 +262,8 @@ namespace Geurts.GameForge.God.Editor
             using (new EditorGUILayout.VerticalScope(Card))
             {
                 var rect = GUILayoutUtility.GetRect(new GUIContent(title), Section);
-                GUI.Label(rect, title, Section);
+                var severity = accent == Error ? FORGE_AUTHORING_SEVERITY.ERROR : accent == Warning ? FORGE_AUTHORING_SEVERITY.WARNING : FORGE_AUTHORING_SEVERITY.INFORMATION;
+                GUI.Label(rect, new GUIContent(title, ForgeAuthoringPresentation.Icon(severity)), Section);
                 EditorGUI.DrawRect(new Rect(rect.x - 13, rect.y - 11, 3, 20), accent);
                 GUILayout.Space(4);
                 GUILayout.Label(message, Body);

@@ -4,7 +4,7 @@ God 0.29.0 includes the complete Commandments Editor service and offline reader.
 
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.31.0 · **Unity:** 6000.6.3f1
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.32.0 candidate · **Unity:** 6000.6.3f1
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
@@ -17,6 +17,8 @@ God 0.27.0 adds `PackageOperations.BeginTogether(jobs, confirmed)` for explicitl
 God 0.30.0 adds optional Settings catalogue and Editor authoring contracts. `ForgeSettingsAuthoring` reports installed-version, enabled-preference and Editor-API eligibility without starting a brick. `IForgeSettingsMenuAuthoring` is implemented by the optional UI package; God has no dependency on either peer.
 
 God 0.31.0 keeps its console and EventSystem in the retained ordinary bootstrap scene, initializes runtime bricks after the first scene loads, and provides explicit bootstrap host ownership. Existing saved scenes need the explicit console configuration migration after manual installation; see [bootstrap ownership and validation](Documentation~/BootstrapOwnership.md). Optional bricks publish their own host migrations separately.
+
+God 0.32.0 is a source candidate adding shared Editor finding caches, boxed Odin sections and explicit evidence/severity presentation. It is awaiting native validation and publication; see [the candidate API](Documentation~/AuthoringValidation.md).
 
 ## Installation
 

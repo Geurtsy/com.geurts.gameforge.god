@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.32.0 (candidate)
+
+- Add owner-scoped authoring finding caches with pre-opening section/tab aggregation, explicit checked/unavailable states, per-object context and Undo/selection/project/reload invalidation.
+- Add supported boxed Odin ForgeSection grouping and shared severity text/icons; retain native authoring and UI expansion state outside assets.
+- Use shared read-only bootstrap/console authoring rules and align the explicit project-health check with the supported disabled vendor singleton. Native validation and publication remain pending.
+
 ## 0.31.0
 
 - Keep the configured console and EventSystem in their authored bootstrap scene and disable Quantum Console's supported persistence singleton during explicit setup.

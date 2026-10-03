@@ -1,0 +1,90 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using Sirenix.OdinInspector.Editor;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Geurts.GameForge.God.Editor
+{
+    /// <summary>Shared section, finding and adjacent tab-summary presentation. It never changes authored values.</summary>
+    public static class ForgeAuthoringPresentation
+    {
+        [ThreadStatic] private static ForgeAuthoringValidation _current;
+        public static ForgeAuthoringValidation Current => _current;
+        /// <summary>Binds an owning inspector/property tree to its cached findings for this draw only.</summary>
+        public static IDisposable Scope(ForgeAuthoringValidation validation, ForgeEditorTheme theme = null) => new ValidationScope(validation, theme);
+        private sealed class ValidationScope : IDisposable
+        {
+            private readonly ForgeAuthoringValidation _previous;
+            private readonly ForgeEditorTheme _previousTheme;
+            private bool _disposed;
+            public ValidationScope(ForgeAuthoringValidation current, ForgeEditorTheme theme) { _previous = _current; _previousTheme = ForgeSectionTheme.Current; current?.Refresh(); _current = current; ForgeSectionTheme.Current = theme; }
+            public void Dispose() { if (_disposed) return; _disposed = true; _current = _previous; ForgeSectionTheme.Current = _previousTheme; }
+        }
+        public static Texture Icon(FORGE_AUTHORING_SEVERITY severity) => EditorGUIUtility.IconContent(severity == FORGE_AUTHORING_SEVERITY.ERROR ? "console.erroricon" : severity == FORGE_AUTHORING_SEVERITY.WARNING ? "console.warnicon" : "console.infoicon").image;
+        public static Color Accent(FORGE_AUTHORING_SEVERITY severity) => severity == FORGE_AUTHORING_SEVERITY.ERROR ? ForgeEditorTheme.Error : severity == FORGE_AUTHORING_SEVERITY.WARNING ? ForgeEditorTheme.Warning : ForgeEditorTheme.Muted;
+        /// <summary>Header combines explicit evidence/severity text with a distinct icon, including when collapsed or inactive.</summary>
+        public static GUIContent Header(string title, ForgeAuthoringValidation validation, string section = null)
+        {
+            var summary = validation?.Summary(section);
+            string text = title + " — " + (summary?.Text ?? "Not checked");
+            return new GUIContent(text, Icon(summary?.Severity ?? FORGE_AUTHORING_SEVERITY.INFORMATION));
+        }
+        /// <summary>Renders actionable per-object findings. Section filtering includes descendants without consulting control expansion.</summary>
+        public static void DrawFindings(ForgeEditorTheme theme, ForgeAuthoringValidation validation, string section = null)
+        {
+            if (validation == null) { theme.Notice("Not checked", "No shared authoring rules are registered for this scope.", ForgeEditorTheme.Muted); return; }
+            foreach (var result in validation.Results)
+            {
+                if (result.State != FORGE_AUTHORING_STATE.CHECKED)
+                    theme.Notice(result.Owner + " · " + (result.State == FORGE_AUTHORING_STATE.UNAVAILABLE ? "Unavailable" : "Not checked"), result.Detail, ForgeEditorTheme.Muted);
+                foreach (var finding in result.Findings)
+                {
+                    if (!ForgeAuthoringSummary.Includes(section, finding.Section)) continue;
+                    string context = result.Owner + (finding.Field.Length > 0 ? " / " + finding.Field : "");
+                    theme.Notice(SeverityLabel(finding.Severity) + " · " + context, finding.Message, Accent(finding.Severity));
+                }
+            }
+        }
+        private static string SeverityLabel(FORGE_AUTHORING_SEVERITY severity) => severity == FORGE_AUTHORING_SEVERITY.ERROR ? "Error" : severity == FORGE_AUTHORING_SEVERITY.WARNING ? "Warning" : "Information";
+        /// <summary>Creates a native Toolkit callout using the canonical theme and severity icon; caller owns refresh and navigation.</summary>
+        public static VisualElement Callout(string title, string message, FORGE_AUTHORING_SEVERITY severity)
+        {
+            var card = new VisualElement(); card.AddToClassList("forge-card");
+            var heading = new VisualElement(); heading.style.flexDirection = FlexDirection.Row;
+            var icon = new Image { image = Icon(severity) }; icon.style.width = 20; icon.style.height = 20; icon.style.marginRight = 6; heading.Add(icon);
+            var label = new Label(SeverityLabel(severity) + " · " + title); label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; label.style.color = Accent(severity); heading.Add(label);
+            card.Add(heading); var body = new Label(message); body.style.whiteSpace = WhiteSpace.Normal; card.Add(body); return card;
+        }
+    }
+
+    /// <summary>Supported Odin custom grouping keeps headers visible and stores expansion in Odin's Editor context.</summary>
+    public sealed class ForgeSectionDrawer : OdinGroupDrawer<ForgeSectionAttribute>
+    {
+        private GUIStyle _header;
+        protected override void DrawPropertyLayout(GUIContent label)
+        {
+            var expanded = Property.Context.GetPersistent(this, "ForgeSectionExpanded", Attribute.Expanded);
+            string path = Attribute.GroupID;
+            string title = path.Substring(path.LastIndexOf('/') + 1);
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                _header = _header ?? new GUIStyle(EditorStyles.foldout) { wordWrap = true, fixedHeight = 0 };
+                var heading = ForgeAuthoringPresentation.Header(title, ForgeAuthoringPresentation.Current, path);
+                var rect = GUILayoutUtility.GetRect(heading, _header, GUILayout.ExpandWidth(true));
+                expanded.Value = EditorGUI.Foldout(rect, expanded.Value, heading, true, _header);
+                if (!expanded.Value) return;
+                var theme = ForgeSectionTheme.Current;
+                if (theme != null) ForgeAuthoringPresentation.DrawFindings(theme, ForgeAuthoringPresentation.Current, path);
+                for (int index = 0; index < Property.Children.Count; index++) Property.Children[index].Draw();
+            }
+        }
+    }
+
+    /// <summary>Shares the already-owned theme with custom Odin groups; no textures are created per property or repaint.</summary>
+    internal static class ForgeSectionTheme
+    {
+        [ThreadStatic] internal static ForgeEditorTheme Current;
+    }
+}

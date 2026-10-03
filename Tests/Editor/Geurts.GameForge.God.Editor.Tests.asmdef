@@ -5,5 +5,5 @@
   "optionalUnityReferences": ["TestAssemblies"],
   "autoReferenced": false,
   "overrideReferences": true,
-  "precompiledReferences": ["nunit.framework.dll", "Sirenix.OdinInspector.Editor.dll", "Sirenix.Utilities.Editor.dll", "Sirenix.Utilities.dll"]
+  "precompiledReferences": ["nunit.framework.dll", "Sirenix.OdinInspector.Attributes.dll", "Sirenix.OdinInspector.Editor.dll", "Sirenix.Utilities.Editor.dll", "Sirenix.Utilities.dll"]
 }

@@ -1,0 +1,129 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.God.Editor
+{
+    /// <summary>Checked means the registered shared rule actually ran; missing evidence never becomes clean.</summary>
+    public enum FORGE_AUTHORING_STATE { NOT_CHECKED, CHECKED, UNAVAILABLE }
+    /// <summary>Presentation severity, independent of the checked state.</summary>
+    public enum FORGE_AUTHORING_SEVERITY { INFORMATION, WARNING, ERROR }
+
+    /// <summary>Immutable actionable finding returned by an owner's shared validation rules, without logging or mutations.</summary>
+    public sealed class ForgeAuthoringFinding
+    {
+        public string Section { get; }
+        public string Field { get; }
+        public string Message { get; }
+        public FORGE_AUTHORING_SEVERITY Severity { get; }
+        public ForgeAuthoringFinding(string section, string field, string message, FORGE_AUTHORING_SEVERITY severity = FORGE_AUTHORING_SEVERITY.ERROR)
+        { Section = section ?? ""; Field = field ?? ""; Message = message ?? throw new ArgumentNullException(nameof(message)); Severity = severity; }
+    }
+
+    /// <summary>One checked object's result. Names and result collections are frozen so later selection cannot relabel old findings.</summary>
+    public sealed class ForgeAuthoringResult
+    {
+        public string Owner { get; }
+        public FORGE_AUTHORING_STATE State { get; }
+        public string Detail { get; }
+        public ReadOnlyCollection<ForgeAuthoringFinding> Findings { get; }
+        public ForgeAuthoringResult(string owner, FORGE_AUTHORING_STATE state, IEnumerable<ForgeAuthoringFinding> findings = null, string detail = null)
+        { Owner = owner ?? "Selection"; State = state; Detail = detail ?? ""; Findings = Array.AsReadOnly((findings ?? Array.Empty<ForgeAuthoringFinding>()).ToArray()); }
+        public static ForgeAuthoringResult Checked(Object owner, params ForgeAuthoringFinding[] findings) => new ForgeAuthoringResult(owner ? owner.name + " [" + owner.GetInstanceID() + "]" : "Missing object", FORGE_AUTHORING_STATE.CHECKED, findings);
+    }
+
+    /// <summary>Highest descendant severity and actual evidence state, also usable by inactive-tab summaries.</summary>
+    public sealed class ForgeAuthoringSummary
+    {
+        public int CheckedObjects { get; }
+        public int UnavailableObjects { get; }
+        public int UncheckedObjects { get; }
+        public int FindingCount { get; }
+        public FORGE_AUTHORING_SEVERITY Severity { get; }
+        public bool Clean => CheckedObjects > 0 && UnavailableObjects == 0 && UncheckedObjects == 0 && FindingCount == 0;
+        public string Text
+        {
+            get
+            {
+                string result = FindingCount > 0 ? SeverityLabel + " · " + FindingCount + " finding(s)" : Clean ? "Checked · clear · " + CheckedObjects + " object(s)" : "";
+                if (UnavailableObjects > 0) result += (result.Length > 0 ? "; " : "") + "Unavailable · " + UnavailableObjects + " object(s)";
+                if (UncheckedObjects > 0 || CheckedObjects + UnavailableObjects == 0) result += (result.Length > 0 ? "; " : "") + "Not checked";
+                return result;
+            }
+        }
+        public string SeverityLabel => Severity == FORGE_AUTHORING_SEVERITY.ERROR ? "Error" : Severity == FORGE_AUTHORING_SEVERITY.WARNING ? "Warning" : "Information";
+        internal ForgeAuthoringSummary(IReadOnlyList<ForgeAuthoringResult> results, string section)
+        {
+            foreach (var result in results)
+            {
+                if (result.State == FORGE_AUTHORING_STATE.CHECKED) CheckedObjects++;
+                else if (result.State == FORGE_AUTHORING_STATE.UNAVAILABLE) UnavailableObjects++;
+                else UncheckedObjects++;
+                foreach (var finding in result.Findings)
+                {
+                    if (!Includes(section, finding.Section)) continue;
+                    FindingCount++;
+                    if ((int)finding.Severity > (int)Severity) Severity = finding.Severity;
+                }
+            }
+        }
+        internal static bool Includes(string section, string findingSection) => string.IsNullOrEmpty(section) || section == findingSection || findingSection.StartsWith(section + "/", StringComparison.Ordinal);
+    }
+
+    /// <summary>Owner-scoped, lazily refreshed cache. Relevant events invalidate once; redraws reuse results. Dispose with the inspector/window.</summary>
+    public sealed class ForgeAuthoringValidation : IDisposable
+    {
+        private readonly Func<IEnumerable<ForgeAuthoringResult>> _evaluate;
+        private ReadOnlyCollection<ForgeAuthoringResult> _results = Array.AsReadOnly(Array.Empty<ForgeAuthoringResult>());
+        private bool _dirty = true, _disposed;
+        public event Action Invalidated;
+        public IReadOnlyList<ForgeAuthoringResult> Results { get { Refresh(); return _results; } }
+        public ForgeAuthoringValidation(Func<IEnumerable<ForgeAuthoringResult>> evaluate)
+        {
+            _evaluate = evaluate ?? throw new ArgumentNullException(nameof(evaluate));
+            Undo.undoRedoPerformed += Invalidate;
+            Selection.selectionChanged += Invalidate;
+            EditorApplication.projectChanged += Invalidate;
+            ObjectChangeEvents.changesPublished += ObjectChanges;
+            AssemblyReloadEvents.beforeAssemblyReload += Dispose;
+        }
+        private void ObjectChanges(ref ObjectChangeEventStream stream) => Invalidate();
+        /// <summary>Call after an owned in-memory settings/draft edit as well as serialized-object changes.</summary>
+        public void Invalidate() { if (_disposed || _dirty) return; _dirty = true; Invalidated?.Invoke(); }
+        /// <summary>Runs before section/tab drawing even when none of its controls have been opened.</summary>
+        public void Refresh()
+        {
+            if (_disposed) throw new ObjectDisposedException(nameof(ForgeAuthoringValidation));
+            if (!_dirty) return;
+            _dirty = false;
+            try
+            {
+                var result = _evaluate();
+                _results = Array.AsReadOnly((result ?? new[] { new ForgeAuthoringResult("Selection", FORGE_AUTHORING_STATE.NOT_CHECKED) }).ToArray());
+                if (_results.Count == 0) _results = Array.AsReadOnly(new[] { new ForgeAuthoringResult("Selection", FORGE_AUTHORING_STATE.NOT_CHECKED) });
+            }
+            catch (Exception error)
+            {
+                _results = Array.AsReadOnly(new[] { new ForgeAuthoringResult("Selection", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: error.Message) });
+                // This is an unexpected rule failure, not ordinary invalid data. Report once for this evaluation through the established route.
+                ForgeLog.Write("Authoring validation unavailable: " + error.Message, FORGE_SEVERITY.ERROR, FORGE_AUDIENCE.DEVELOPER, null, error, "Editor");
+            }
+        }
+        public ForgeAuthoringSummary Summary(string section = null) { Refresh(); return new ForgeAuthoringSummary(_results, section); }
+        public void Dispose()
+        {
+            if (_disposed) return; _disposed = true;
+            Undo.undoRedoPerformed -= Invalidate;
+            Selection.selectionChanged -= Invalidate;
+            EditorApplication.projectChanged -= Invalidate;
+            ObjectChangeEvents.changesPublished -= ObjectChanges;
+            AssemblyReloadEvents.beforeAssemblyReload -= Dispose;
+            Invalidated = null; _results = Array.AsReadOnly(Array.Empty<ForgeAuthoringResult>());
+        }
+    }
+}

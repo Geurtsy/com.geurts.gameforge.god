@@ -12,9 +12,9 @@ namespace Geurts.GameForge.God
     [DefaultExecutionOrder(-10000)]
     public sealed class DeveloperConsoleBridge : MonoBehaviour
     {
-        [Required, BoxGroup("Developer console"), SerializeField, Tooltip("The project's licensed Quantum Console prefab instance.")]
+        [Required, ForgeSection("Developer console"), BoxGroup("Developer console/Values", false), SerializeField, Tooltip("The project's licensed Quantum Console prefab instance.")]
         private QuantumConsole _console;
-        [BoxGroup("Gameplay input"), SerializeField, Tooltip("Additional gameplay action assets paused while the console is open. Active PlayerInput maps are handled automatically.")]
+        [ForgeSection("Gameplay input"), BoxGroup("Gameplay input/Values", false), SerializeField, Tooltip("Additional gameplay action assets paused while the console is open. Active PlayerInput maps are handled automatically.")]
         private InputActionAsset[] _gameplayInput = System.Array.Empty<InputActionAsset>();
         private ForgeInputSuspensionLease _inputLease;
         private static DeveloperConsoleBridge _activeBridge;
