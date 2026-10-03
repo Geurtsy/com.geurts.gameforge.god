@@ -4,7 +4,7 @@ God 0.29.0 includes the complete Commandments Editor service and offline reader.
 
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.30.0 · **Unity:** 6000.6.3f1
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.31.0 · **Unity:** 6000.6.3f1
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
@@ -16,6 +16,8 @@ God 0.27.0 adds `PackageOperations.BeginTogether(jobs, confirmed)` for explicitl
 
 God 0.30.0 adds optional Settings catalogue and Editor authoring contracts. `ForgeSettingsAuthoring` reports installed-version, enabled-preference and Editor-API eligibility without starting a brick. `IForgeSettingsMenuAuthoring` is implemented by the optional UI package; God has no dependency on either peer.
 
+God 0.31.0 keeps its console and EventSystem in the retained ordinary bootstrap scene, initializes runtime bricks after the first scene loads, and provides explicit bootstrap host ownership. Existing saved scenes need the explicit console configuration migration after manual installation; see [bootstrap ownership and validation](Documentation~/BootstrapOwnership.md). Optional bricks publish their own host migrations separately.
+
 ## Installation
 
 Import your licensed **Odin Inspector** and **Quantum Console** assets first. God installs without the Commandments Companion or a documentation snapshot. In **Window → Package Manager → + → Install package from git URL**, use the standalone source below. For a fixed release, use the immutable commit source from the authoritative catalogue.
@@ -25,7 +27,7 @@ God 0.26.1 declares **Input System 1.20.0**, **uGUI 2.6.0** (which includes Text
 The standalone Git installation uses:
 
 ```text
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.30.0
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.31.0
 ```
 
 Git must be available to Unity and authenticated for repositories that require it. No `?path=` argument is required. Use the authoritative catalogue's immutable source for a specific published release.

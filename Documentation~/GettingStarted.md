@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.30.0` or the immutable commit source from the authoritative catalogue for a released version. The FMOD attributes step retains its requirement for documentation content **0.28.1 or later** and its pending native visual acceptance. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**.
+God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.31.0` or the immutable commit source from the authoritative catalogue for a released version. The FMOD attributes step retains its requirement for documentation content **0.28.1 or later** and its pending native visual acceptance. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
 
 Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.
 
@@ -152,9 +152,9 @@ Use **Add dependency** for another Asset Store tool: enter a name and product li
 
 For a purchase made directly from a publisher, use **Assets → Import Package → Custom Package** with your licensed download, then refresh. Absence from My Assets does not determine whether a publisher-issued licence is valid.
 
-The manager continues to require Odin Inspector and Quantum Console to compile. For a new project, import those prerequisites before installing God. This section manages dependencies once Game Forge God is running; it is not a separate first-time installer. Unity 6000.3.22f1 is the verified Editor. Unity's internal metadata adapter is isolated; if it becomes unavailable, the public My Assets action remains available with a visible explanation.
+The manager continues to require Odin Inspector and Quantum Console to compile. For a new project, import those prerequisites before installing God. This section manages dependencies once Game Forge God is running; it is not a separate first-time installer. The supported Editor baseline is Unity 6000.6.3f1. Older dependency-manager validation used Unity 6000.3.22f1; that historical result does not establish current visual acceptance. Unity's internal metadata adapter is isolated; if it becomes unavailable, the public My Assets action remains available with a visible explanation.
 
-Unity's [download and import instructions](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-import.html) describe account acquisition, download and native import choices.
+Unity's [download and import instructions](https://docs.unity3d.com/6000.6/Documentation/Manual/upm-ui-import.html) describe account acquisition, download and native import choices.
 
 Updates preserve project settings. Disable stops functionality while preserving the installed package and settings. Remove explains the deletion and requires confirmation. Remove mandatory dependents before providers. God remains enabled and can remove itself only after its dependents are gone; its result persists in `Library/GeurtsGameForge/operations.json`.
 
