@@ -95,6 +95,16 @@ namespace Geurts.GameForge.God.Tests
             finally { Object.DestroyImmediate(draft); }
         }
         private sealed class SettingsDraft { public int Value = -1; }
+        [Test]
+        public void TrackedToolDraftUsesTheSameAdmissionRulesWithoutLoggingOrSaving()
+        {
+            Assert.That(BrickManagerWindow.DependencyDraft("", "", "", null).Findings.Count, Is.EqualTo(1));
+            Assert.That(BrickManagerWindow.DependencyDraft("Fixture", "123", "Fixture.dll", null).Findings, Is.Empty);
+            Assert.That(BrickManagerWindow.DependencyDraft("Fixture", "123", "../invalid", null).Findings.Count, Is.EqualTo(1));
+            var tracked = new[] { AssetDependency.Create("Existing", "123", "") };
+            StringAssert.Contains("already tracked", BrickManagerWindow.DependencyDraft("Fixture", "123", "", tracked).Findings[0].Message);
+            LogAssert.NoUnexpectedReceived();
+        }
         private sealed class SettingsBrick : IBrick, IBrickSettingsEditor
         {
             public SettingsDraft Draft = new SettingsDraft(); public object Settings => Draft;

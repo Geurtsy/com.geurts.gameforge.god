@@ -18,6 +18,8 @@ namespace Geurts.GameForge.God.Editor
         private bool _expandedDependencies;
         private bool _addDependency, _dependencyRefreshQueued;
         private string _dependencyName = "", _dependencyProduct = "", _dependencyAssembly = "", _dependencyMessage;
+        private ForgeAuthoringValidation _dependencyDraftValidation;
+        private bool _expandedDependencyDraft = true;
         internal Action<AssetDependency, DependencyStatus> DependencyDrawnForTests;
 
         private void InitializeDependencies()
@@ -33,6 +35,7 @@ namespace Geurts.GameForge.God.Editor
         }
         private void DisposeDependencies()
         {
+            _dependencyDraftValidation?.Dispose(); _dependencyDraftValidation = null;
             EditorApplication.projectChanged -= QueueDependencyRefresh;
             EditorApplication.delayCall -= RefreshDependencies;
             AssetDatabase.importPackageCompleted -= DependencyImported;
@@ -61,6 +64,7 @@ namespace Geurts.GameForge.God.Editor
             if (_assetStore == null) return;
             _dependencyStatuses.Clear();
             foreach (var dependency in _dependencies) _dependencyStatuses[dependency.productId] = _assetStore.Read(dependency);
+            _dependencyDraftValidation?.Invalidate();
             Repaint();
         }
         private void DependencyAction(Action action)
@@ -129,14 +133,27 @@ namespace Geurts.GameForge.God.Editor
 
         private void DrawAddDependency()
         {
+            if (_dependencyDraftValidation == null)
+            {
+                _dependencyDraftValidation = new ForgeAuthoringValidation(() => new[] { DependencyDraft(_dependencyName, _dependencyProduct, _dependencyAssembly, _dependencies) });
+                _dependencyDraftValidation.Invalidated += Repaint;
+            }
             using (new EditorGUILayout.VerticalScope(_card))
             {
+                _expandedDependencyDraft = EditorGUILayout.Foldout(_expandedDependencyDraft, ForgeAuthoringPresentation.Header("Tracked tool draft", _dependencyDraftValidation), true, _theme.Foldout);
+                if (_expandedDependencyDraft)
+                {
+                ForgeAuthoringPresentation.DrawFindings(_theme, _dependencyDraftValidation);
+                EditorGUI.BeginChangeCheck();
                 _dependencyName = EditorGUILayout.TextField("Name", _dependencyName);
                 _dependencyProduct = EditorGUILayout.TextField("Asset Store link or ID", _dependencyProduct);
                 _dependencyAssembly = EditorGUILayout.TextField(new GUIContent("Assembly (optional)", "Exact assembly name without .dll. If supplied, it must be loaded before this dependency is marked installed. Otherwise Unity's imported-asset record is used."), _dependencyAssembly);
+                if (EditorGUI.EndChangeCheck()) _dependencyDraftValidation.Invalidate();
                 GUILayout.Label("Save adds a tracked tool to this project. It does not purchase or install anything.", _small);
+                }
                 using (new EditorGUILayout.HorizontalScope())
                 {
+                    using (new EditorGUI.DisabledScope(!_dependencyDraftValidation.Summary().Clean))
                     if (GUILayout.Button("Save dependency")) DependencyAction(() =>
                     {
                         _dependencyList.Add(AssetDependency.Create(_dependencyName, _dependencyProduct, _dependencyAssembly));
@@ -145,6 +162,18 @@ namespace Geurts.GameForge.God.Editor
                     if (GUILayout.Button("Cancel")) _addDependency = false;
                 }
             }
+        }
+        internal static ForgeAuthoringObjectResult DependencyDraft(string name, string product, string assembly, AssetDependency[] tracked)
+        {
+            try
+            {
+                var value = AssetDependency.Create(name, product, assembly);
+                if ((tracked ?? Array.Empty<AssetDependency>()).Any(item => item.productId == value.productId))
+                    return new ForgeAuthoringObjectResult("Tracked tool draft", FORGE_AUTHORING_STATE.CHECKED, new[] { new ForgeAuthoringFinding("Tool", "Product", "This dependency is already tracked. Choose another product or cancel.") });
+                return new ForgeAuthoringObjectResult("Tracked tool draft", FORGE_AUTHORING_STATE.CHECKED);
+            }
+            catch (ArgumentException error) { return new ForgeAuthoringObjectResult("Tracked tool draft", FORGE_AUTHORING_STATE.CHECKED,
+                new[] { new ForgeAuthoringFinding("Tool", "Name / Product / Assembly", error.Message) }); }
         }
     }
 }

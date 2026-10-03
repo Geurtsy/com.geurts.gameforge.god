@@ -17,6 +17,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             DocumentationUpdateConfirmation window = CreateInstance<DocumentationUpdateConfirmation>();
             window.titleContent = new GUIContent("Confirm Commandments Update");
             window.minSize = new Vector2(620f, 350f);
+            ForgeEditorTheme.SetInitialSize(window, window.minSize);
             // Only capture the choice here. The caller starts work after the modal event loop returns.
             window.ShowModalUtility();
             return window._confirmed;
@@ -38,7 +39,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             // Keep exact replacement targets readable at a narrow window size.
             var message = new ScrollView();
             message.style.flexGrow = 1f;
-            var warning = new HelpBox(DocumentationPackageConstants.BuildConfirmationMessage(), HelpBoxMessageType.Warning);
+            var warning = new HelpBox("Warning · " + DocumentationPackageConstants.BuildConfirmationMessage(), HelpBoxMessageType.Warning);
             warning.AddToClassList("forge-warning");
             message.Add(warning);
             root.Add(message);

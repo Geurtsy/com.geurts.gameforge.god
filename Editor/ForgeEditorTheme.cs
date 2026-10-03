@@ -63,13 +63,21 @@ namespace Geurts.GameForge.God.Editor
             if (alreadyOpen || window.docked || window.maximized) return window;
 
             window.minSize = minimumSize;
+            SetInitialSize(window, minimumSize);
+            return window;
+        }
+
+        /// <summary>Fits the canonical initial size for a newly created modal utility; existing windows should keep their position.</summary>
+        public static void SetInitialSize(EditorWindow window, Vector2 minimumSize)
+        {
+            if (window == null) throw new ArgumentNullException(nameof(window));
+            window.minSize = minimumSize;
             // Fit the preferred size to the main Editor area while retaining the window's supported minimum.
             Rect editor = EditorGUIUtility.GetMainWindowPosition();
             var size = new Vector2(
                 Mathf.Max(minimumSize.x, Mathf.Min(1000f, editor.width - 40f)),
                 Mathf.Max(minimumSize.y, Mathf.Min(760f, editor.height - 80f)));
             window.position = new Rect(editor.center - size * 0.5f, size);
-            return window;
         }
 
         /// <summary>Creates cached styles and window-owned textures in an active IMGUI context.</summary>

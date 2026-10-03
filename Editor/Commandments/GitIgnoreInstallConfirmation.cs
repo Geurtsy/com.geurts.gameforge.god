@@ -17,6 +17,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             window._message = message;
             window.titleContent = new GUIContent("Confirm .gitignore Installation");
             window.minSize = new Vector2(580f, 280f);
+            ForgeEditorTheme.SetInitialSize(window, window.minSize);
             window.ShowModalUtility();
             return window._confirmed;
         }
@@ -32,7 +33,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             root.Add(heading);
             var message = new ScrollView();
             message.style.flexGrow = 1f;
-            var warning = new HelpBox(_message, HelpBoxMessageType.Warning);
+            var warning = new HelpBox("Warning · " + _message, HelpBoxMessageType.Warning);
             warning.AddToClassList("forge-warning");
             message.Add(warning);
             root.Add(message);
