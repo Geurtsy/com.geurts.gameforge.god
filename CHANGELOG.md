@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.31.0 (candidate)
+## 0.31.0
 
 - Keep the configured console and EventSystem in their authored bootstrap scene and disable Quantum Console's supported persistence singleton during explicit setup.
 - Initialize the runtime brick registry after the initial scene loads, before scene Start callbacks. Add ForgeBootstrap.RequireOwnershipScene and CreateRuntimeHost for ordinary bootstrap-owned service roots independent of the active content scene.

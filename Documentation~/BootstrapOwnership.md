@@ -1,4 +1,4 @@
-# Bootstrap scene ownership — God 0.31.0 candidate
+# Bootstrap scene ownership — God 0.31.0
 
 Commandments 0.44.0 (d671759caf8fc68ced37a0484fe4bb2c4a467ccd), Technical 0.17.0, requires application-wide first-party objects to remain in an ordinary loaded bootstrap scene. God initializes its one runtime registry after the first scene loads, before scene Start callbacks. Content loads additively; replacing content must not unload bootstrap. Scene Loading remains optional.
 
@@ -18,4 +18,6 @@ The bridge reconnects its existing listeners at each Play boundary, including wh
 
 ## Validation status
 
-Candidate source changes are under validation. No new Windows Editor/player or native appearance acceptance is claimed yet. Repeat the generated-bootstrap integration fixture and bootstrap ownership probes in an isolated Windows Unity 6000.6.3f1 project with licensed Odin Inspector and Quantum Console. Verify content-active creation, retained console/EventSystem, actual input suspension/restoration, repeated Play/reload, service teardown and both Windows player backends. Existing package appearance gaps remain in the compliance audit.
+In an isolated Windows Unity 6000.6.3f1 project, the full ordered Editor suite passed 492 checks with zero failures and two unavailable symbolic-link cases. The expanded runtime/cooperation suite passed 32/32, including repeated Play with domain reload disabled and with both domain and scene reload disabled. Windows x64 Mono and IL2CPP High-stripping players each passed 14/14 native ownership, content-unload and programmatic input-coordination checks and exited 0. See [exact evidence and limitations](BootstrapOwnershipValidation.md).
+
+Physical keyboard/input acceptance and the full appearance matrix remain unverified. Existing appearance gaps and dependent-brick persistence migrations remain in the compliance programme. This release does not certify the whole framework or the licensed FMOD vendor lifetime.
