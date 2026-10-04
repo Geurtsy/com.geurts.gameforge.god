@@ -1,10 +1,10 @@
 # Commandments in God
 
-God 0.29.0 includes the complete Commandments Editor service and offline reader. Open **Tools > Geurts Game Forge > Commandments** or **View Commandments** in God. Content acquisition keeps its separate four-target confirmation. Existing Companion users update to the passive 0.15.0 adapter in either order. See [migration and ownership](Documentation~/CommandmentsMigration.md) and the [public Editor API](Documentation~/CommandmentsEditorAPI.md).
+God 0.29.0 includes the complete Commandments Editor service and offline reader. Open **Tools > Geurts Game Forge > Commandments** or **View Commandments** in God. Content acquisition keeps its separate four-target confirmation. Existing Companion users update to the passive 0.15.1 adapter in either order. See [migration and ownership](Documentation~/CommandmentsMigration.md) and the [public Editor API](Documentation~/CommandmentsEditorAPI.md).
 
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.33.1 · **Unity:** 6000.6.3f1
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.33.2 · **Unity:** 6000.6.3f1
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
@@ -18,9 +18,9 @@ God 0.30.0 adds optional Settings catalogue and Editor authoring contracts. `For
 
 God 0.31.0 keeps its console and EventSystem in the retained ordinary bootstrap scene, initializes runtime bricks after the first scene loads, and provides explicit bootstrap host ownership. Existing saved scenes need the explicit console configuration migration after manual installation; see [bootstrap ownership and validation](Documentation~/BootstrapOwnership.md). Optional bricks publish their own host migrations separately.
 
-God 0.32.0 adds shared Editor finding caches, boxed collapsible Odin and Toolkit sections, explicit evidence/severity presentation and aligned console health rules. See [the shared API and scoped validation](Documentation~/AuthoringValidation.md). Remaining owner adoption and the full appearance matrix remain separate work.
+God 0.32.0 adds shared Editor finding caches, boxed collapsible Odin and Toolkit sections, explicit evidence/severity presentation and aligned console health rules. See [the shared API and scoped validation](Documentation~/AuthoringValidation.md). The full rendered appearance and physical input matrix remains unverified.
 
-God0.33.1 adds supported build-time preservation of current attributed brick roots, so installed packages without direct gameplay references remain available to the existing player registry. It neither creates another initializer nor changes authored content. See [automatic discovery evidence](Documentation~/PlayerDiscoveryValidation.md).
+God 0.33.1 added supported build-time preservation of current attributed brick roots, retained in 0.33.2, so installed packages without direct gameplay references remain available to the existing player registry. It neither creates another initializer nor changes authored content. See [automatic discovery evidence](Documentation~/PlayerDiscoveryValidation.md).
 
 ## Installation
 
@@ -33,7 +33,7 @@ God 0.26.1 declares **Input System 1.20.0**, **uGUI 2.6.0** (which includes Text
 The standalone Git installation uses:
 
 ```text
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.33.1
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.33.2
 ```
 
 Git must be available to Unity and authenticated for repositories that require it. No `?path=` argument is required. Use the authoritative catalogue's immutable source for a specific published release.
@@ -61,3 +61,5 @@ Read the consuming project's `GeurtsGameForgeCommandments/AI_READ_FIRST.md` and 
 The package history was extracted from `Geurtsy/GeurtsGameForge` at commit `3d0a2d2fa38c8de74b436144ec711c3002f85081`. The extraction retained all 19 package-history commits and the original package tree before the 0.6.4 release edits.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+New controlled creation follows the current Naming registry; existing assets, scene objects, prefab identities and displayed labels stay preserved. See [current naming and preservation acceptance](Documentation~/NamingPreservationValidation.md) for exact source, native workflow and Windows evidence. Historical authoring records retain their originally tested revisions.

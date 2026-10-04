@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.2
+
+- Apply the current naming structure only to newly controlled objects. Preserve all existing assets/scene names/GUIDs, public interfaces and visible workflow labels; keep historical validation evidence at its actual revisions.
+- Verified affected native Build Forge checks, public creation and legacy repair, foreign destination preservation, integrated Editor and Windows Mono/IL2CPP workflows. See the naming validation record for exact scope and remaining rendered/physical limitations. Users install updates manually.
+
 ## 0.33.1
 
 - Preserve installed attributed brick roots for automatic player discovery through supported build-time linker input from the current player assembly inventory. Exclude Editor/test, removed, unattributed and nonconstructible roots without constructing bricks or adding an initializer.
