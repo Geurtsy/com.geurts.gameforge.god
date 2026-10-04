@@ -4,7 +4,7 @@ God 0.29.0 includes the complete Commandments Editor service and offline reader.
 
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.33.0 · **Unity:** 6000.6.3f1
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.33.1 · **Unity:** 6000.6.3f1
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
@@ -20,6 +20,8 @@ God 0.31.0 keeps its console and EventSystem in the retained ordinary bootstrap 
 
 God 0.32.0 adds shared Editor finding caches, boxed collapsible Odin and Toolkit sections, explicit evidence/severity presentation and aligned console health rules. See [the shared API and scoped validation](Documentation~/AuthoringValidation.md). Remaining owner adoption and the full appearance matrix remain separate work.
 
+God0.33.1 adds supported build-time preservation of current attributed brick roots, so installed packages without direct gameplay references remain available to the existing player registry. It neither creates another initializer nor changes authored content. See [automatic discovery evidence](Documentation~/PlayerDiscoveryValidation.md).
+
 ## Installation
 
 God 0.33.0 resolves nested section finding paths and binds its settings dashboard to optional read-only owner rules, with Not checked for absent rules. Setup, metadata, guidance and licensed-tool content use collapsible boxed headers with explicit state/severity icons. Native confirmation consent and critical outcomes/actions remain reachable. See [the adoption record](Documentation~/EditorAdoptionValidation.md): 508/0/2 Editor cases and 34/34 in each Windows backend; full rendered appearance remains unverified.
@@ -31,7 +33,7 @@ God 0.26.1 declares **Input System 1.20.0**, **uGUI 2.6.0** (which includes Text
 The standalone Git installation uses:
 
 ```text
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.32.0
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.33.1
 ```
 
 Git must be available to Unity and authenticated for repositories that require it. No `?path=` argument is required. Use the authoritative catalogue's immutable source for a specific published release.

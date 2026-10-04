@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.1
+
+- Preserve installed attributed brick roots for automatic player discovery through supported build-time linker input from the current player assembly inventory. Exclude Editor/test, removed, unattributed and nonconstructible roots without constructing bricks or adding an initializer.
+- Fix the demonstrated stripping of unreferenced SaveLoad and Audio assemblies while retaining existing runtime discovery, interfaces and authored identities. Native complete514 selected:512 passed/0 failed/2 unavailable; EditorPlay and WindowsMonoLow/IL2CPPHigh each38/38 exit0. See Documentation~/PlayerDiscoveryValidation.md and exact evidence. Full rendered/physical acceptance and remaining owners remain unverified.
+
 ## 0.33.0
 
 - Resolve nested Odin section paths through actual owning groups, including collection members and qualified child paths.
