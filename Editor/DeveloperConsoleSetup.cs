@@ -180,7 +180,7 @@ namespace Geurts.GameForge.God.Editor
             var events = Components<EventSystem>(scene).FirstOrDefault();
             if (!events)
             {
-                var instance = new GameObject("CTRL_God_DeveloperConsoleInput", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                var instance = new GameObject("UI_God_DeveloperConsoleInput", typeof(EventSystem), typeof(InputSystemUIInputModule));
                 SceneManager.MoveGameObjectToScene(instance, scene);
                 Undo.RegisterCreatedObjectUndo(instance, "Add developer console EventSystem");
                 changed = true;
