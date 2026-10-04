@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.3
+
+- Classify newly created console EventSystems as UI coordination under Naming primary-role precedence. Preserve existing saved names and all asset/GUID/API/vendor identities.
+- Fresh public setup12, affected native117/0/2 and Windows Mono/IL2CPP peer34/console140 checks pass; full rendered/physical acceptance remains unverified. See the dedicated role evidence. Users install manually.
+
 ## 0.33.2
 
 - Apply the current naming structure only to newly controlled objects. Preserve all existing assets/scene names/GUIDs, public interfaces and visible workflow labels; keep historical validation evidence at its actual revisions.
