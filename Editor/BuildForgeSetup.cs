@@ -112,7 +112,7 @@ namespace Geurts.GameForge.God.Editor
                 bool changed = DeveloperConsoleSetup.EnsureInScene(boot, prefab);
                 if (DeveloperConsoleSetup.Components<ForgeBootstrap>(boot).Length == 0)
                 {
-                    var bootstrap = new GameObject("Forge Bootstrap", typeof(ForgeBootstrap));
+                    var bootstrap = new GameObject("CTRL_God_Bootstrap", typeof(ForgeBootstrap));
                     SceneManager.MoveGameObjectToScene(bootstrap, boot);
                     Undo.RegisterCreatedObjectUndo(bootstrap, "Add Forge bootstrap");
                     changed = true;

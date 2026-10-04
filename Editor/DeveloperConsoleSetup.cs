@@ -146,13 +146,17 @@ namespace Geurts.GameForge.God.Editor
             }
             if (console.KeyConfig == null || console.KeyConfig.ToggleConsoleVisibilityKey.Key != KeyCode.BackQuote)
             {
-                const string keyPath = "Assets/_Generated/GeurtsGameForge/ForgeConsoleKeys.asset";
+                const string legacyKeyPath = "Assets/_Generated/GeurtsGameForge/ForgeConsoleKeys.asset";
+                string keyPath = File.Exists(legacyKeyPath) || File.Exists(legacyKeyPath + ".meta") || !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(legacyKeyPath))
+                    ? legacyKeyPath : "Assets/_Generated/GeurtsGameForge/DATA_God_ConsoleKeys.asset";
                 Directory.CreateDirectory("Assets/_Generated/GeurtsGameForge"); AssetDatabase.Refresh();
                 var keys = AssetDatabase.LoadAssetAtPath<QuantumKeyConfig>(keyPath);
                 if (!keys)
                 {
+                    if (File.Exists(keyPath) || File.Exists(keyPath + ".meta") || AssetDatabase.LoadMainAssetAtPath(keyPath))
+                        throw new InvalidOperationException("The generated console key destination is occupied by unrelated content: " + keyPath);
                     keys = console.KeyConfig ? UnityEngine.Object.Instantiate(console.KeyConfig) : ScriptableObject.CreateInstance<QuantumKeyConfig>();
-                    keys.name = "Forge Console Keys";
+                    keys.name = "DATA_God_ConsoleKeys";
                     AssetDatabase.CreateAsset(keys, keyPath);
                 }
                 keys.ToggleConsoleVisibilityKey = KeyCode.BackQuote; keys.ShowConsoleKey = KeyCode.None; keys.HideConsoleKey = KeyCode.None;
@@ -176,7 +180,7 @@ namespace Geurts.GameForge.God.Editor
             var events = Components<EventSystem>(scene).FirstOrDefault();
             if (!events)
             {
-                var instance = new GameObject("Developer Console EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                var instance = new GameObject("CTRL_God_DeveloperConsoleInput", typeof(EventSystem), typeof(InputSystemUIInputModule));
                 SceneManager.MoveGameObjectToScene(instance, scene);
                 Undo.RegisterCreatedObjectUndo(instance, "Add developer console EventSystem");
                 changed = true;
