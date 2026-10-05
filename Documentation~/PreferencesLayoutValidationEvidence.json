@@ -1,0 +1,92 @@
+{
+  "dateUtc": "2026-10-05T06:30:53.3345875Z",
+  "unity": "6000.6.3f1",
+  "god": {
+    "testedCommit": "7e9b42ab1d4857602329fcabc4e2ad71908b6fd4",
+    "version": "0.33.4"
+  },
+  "diagnostics": {
+    "testedCommit": "692f8d43aed255722ea7686f5d6687d3d86f3d20",
+    "version": "0.9.3",
+    "minimumGod": "0.33.4"
+  },
+  "instructionGuide": {
+    "path": "C:/Users/david/Documents/GitHub/GeurtsGameForge/UNITY_TEST_GeurtsGameForge/GeurtsGameForgeDocumentation/AI_READ_FIRST.md",
+    "version": "0.36.4"
+  },
+  "vendors": {
+    "Odin": "4.0.2.4",
+    "QuantumConsole": "2.6.7"
+  },
+  "fixture": "C:/gf/dpref/p",
+  "editor": {
+    "failed": 0,
+    "god": 18,
+    "skipped": 0,
+    "passed": 92,
+    "diagnostics": 74,
+    "exit": 0
+  },
+  "embedded": {
+    "passed": true,
+    "failure": "",
+    "checks": [
+      "God creates an independent Diagnostics view while preserving the standalone window",
+      "Pinned Back to God remains available",
+      "Host navigation stays outside owner scrolling",
+      "Native views retain independent owned Odin property trees",
+      "Each native view retains an independent validation cache",
+      "Embedded Odin control rows retain usable width and separate rows at 480",
+      "Embedded Odin control rows retain usable width and separate rows at 1000",
+      "Inactive or closed preferences expose actual shared-rule severity in God",
+      "Associated visible preference summary includes severity text and its distinct icon",
+      "Native presentation does not automatically run health checks",
+      "Back navigation disposes the embedded owner and validation cache",
+      "Back navigation preserves the independent standalone owner and cache"
+    ],
+    "unity": "6000.6.3f1"
+  },
+  "artifacts": [
+    {
+      "path": "C:/gf/dpref/Evidence/editor-final.xml",
+      "sha256": "06DCA01933E0C73A80F0C6B3D069418364CFCB26B63CF8F6B628D08CC0340EE2"
+    },
+    {
+      "path": "C:/gf/dpref/Evidence/editor-final.log",
+      "sha256": "7AA083231FAD545FB9764A69A73E68B17A7AA3C15D4835DFA0E4C5AAAC34FED9"
+    },
+    {
+      "path": "C:/gf/dpref/Evidence/embedded-v2.json",
+      "sha256": "0F7648BCD2BBB4A94F275892E76ADCE4FB2C8B8C6C6158693CEB33BF6F0A4A15"
+    },
+    {
+      "path": "C:/gf/dpref/Evidence/embedded-v2.log",
+      "sha256": "354FD84E24DD326CE8BFA0546439D12E927B309C6FCC12E9068C7ADBC6AF33FF"
+    },
+    {
+      "path": "C:/gf/dpref/Evidence/editor-v1.xml",
+      "sha256": "4AD074E7EEEA6F36DCBEB5B3B8064BB3A2170A90A6E1DF18246DDBD0B95B0B66"
+    },
+    {
+      "path": "C:/gf/dpref/Evidence/layout-v3.xml",
+      "sha256": "9093ABBB4C33B4B215776C1545CB315E91D8B4D7EB26958FE53C707BB60EC416"
+    },
+    {
+      "path": "C:/gf/dpref/Evidence/embedded-v1.json",
+      "sha256": "2EA0F4B2C9BA18888A73D09A615581B52F824DA1B99EDD7A944981A05BC3824F"
+    }
+  ],
+  "attempts": [
+    "Editor V1: 89/91; new header regression caught minimum-height constraint; preference test used a grouped property path.",
+    "Layout V2: invalid fixture Git URL prevented launch; corrected only the marked fixture manifest.",
+    "Layout V3: shared headers 3/3 passed; preference test treated Odin full-row rectangle as value-only bounds; corrected assertion.",
+    "Embedded V1: both widths passed; startup service rebinding disposed the initial cache; probe now reacquires the current owned cache.",
+    "Final Editor: 92/92 passed; embedded V2: 12/12 passed."
+  ],
+  "preservation": "Saved consumer manifests, locks, Unity versions, build settings and scenes matched recorded baseline; no live installation or desktop interaction.",
+  "limitations": [
+    "Rendered pixels/physical input, light/dark, DPI and docked/floating acceptance remain unverified.",
+    "Editor-only layout patch; no new player build, device or runtime console acceptance claimed.",
+    "Historical acceptance reports retain their originally tested revisions."
+  ]
+}

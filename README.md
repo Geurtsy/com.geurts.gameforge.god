@@ -67,3 +67,5 @@ New controlled creation follows the current Naming registry; existing assets, sc
 God 0.33.3 corrects the primary role for new console input coordination to `UI_God_DeveloperConsoleInput`. Existing scene names remain intact. See [current role validation](Documentation~/ConsoleInputRoleValidation.md) for fresh native and Windows checks; the earlier record retains its original revision.
 
 God 0.33.4 fixes wrapped authoring section headers: status icons stay compact and complete validation text reserves its own height.
+
+See [preferences layout validation](Documentation~/PreferencesLayoutValidation.md) for current Editor geometry and embedded checks, exact sources and remaining rendered/physical limits.
