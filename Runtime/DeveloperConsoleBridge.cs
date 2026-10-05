@@ -37,6 +37,6 @@ namespace Geurts.GameForge.God
         private void OnEnable() => BindingsChanged?.Invoke();
         private void OnDisable() => BindingsChanged?.Invoke();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() { _provider = null; BindingsChanged = null; }
+        private static void ResetExecutionContext() { _provider = null; BindingsChanged = null; }
     }
 }
