@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
@@ -22,7 +22,39 @@ namespace Geurts.GameForge.God.Editor
             public ValidationScope(ForgeAuthoringValidation current, ForgeEditorTheme theme) { _previous = _current; _previousTheme = ForgeSectionTheme.Current; current?.Refresh(); _current = current; ForgeSectionTheme.Current = theme; }
             public void Dispose() { if (_disposed) return; _disposed = true; _current = _previous; ForgeSectionTheme.Current = _previousTheme; }
         }
-        public static Texture Icon(FORGE_AUTHORING_SEVERITY severity) => EditorGUIUtility.IconContent(severity == FORGE_AUTHORING_SEVERITY.ERROR ? "console.erroricon" : severity == FORGE_AUTHORING_SEVERITY.WARNING ? "console.warnicon" : "console.infoicon").image;
+        public static Texture Icon(FORGE_AUTHORING_SEVERITY severity) => EditorGUIUtility.IconContent(severity == FORGE_AUTHORING_SEVERITY.ERROR ? "console.erroricon.sml" : severity == FORGE_AUTHORING_SEVERITY.WARNING ? "console.warnicon.sml" : "console.infoicon.sml").image;
+
+        /// <summary>Creates an owned foldout style with reserved arrow/icon space and height determined by wrapped text.</summary>
+        /// <param name="source">The host's themed foldout style. It is never modified.</param>
+        /// <returns>A cached style owned by the calling drawer.</returns>
+        public static GUIStyle CreateFoldoutStyle(GUIStyle source)
+        {
+            if (source == null) throw new ArgumentNullException(nameof(source));
+            return new GUIStyle(source)
+            {
+                wordWrap = true, fixedHeight = 0, fixedWidth = 0, imagePosition = ImagePosition.TextOnly,
+                alignment = TextAnchor.UpperLeft,
+                padding = new RectOffset(36, source.padding.right, 3, 3)
+            };
+        }
+
+        /// <summary>Draws a collapsible section with a bounded severity icon independent of the text layout.</summary>
+        /// <param name="expanded">Current expansion state.</param>
+        /// <param name="heading">Full evidence text and optional severity icon.</param>
+        /// <param name="style">A cached style created through CreateFoldoutStyle.</param>
+        /// <returns>The expansion state after native mouse or keyboard interaction.</returns>
+        public static bool DrawFoldout(bool expanded, GUIContent heading, GUIStyle style)
+        {
+            if (heading == null) throw new ArgumentNullException(nameof(heading));
+            if (style == null) throw new ArgumentNullException(nameof(style));
+            // Large native icon dimensions must never participate in the text's wrapping calculation.
+            var text = new GUIContent(heading.text, heading.tooltip);
+            var rect = GUILayoutUtility.GetRect(text, style, GUILayout.ExpandWidth(true));
+            bool result = EditorGUI.Foldout(rect, expanded, text, true, style);
+            if (heading.image != null && Event.current.type == EventType.Repaint)
+                GUI.DrawTexture(new Rect(rect.x + 16, rect.y + 3, 16, 16), heading.image, ScaleMode.ScaleToFit);
+            return result;
+        }
         public static Color Accent(FORGE_AUTHORING_SEVERITY severity) => severity == FORGE_AUTHORING_SEVERITY.ERROR ? ForgeEditorTheme.Error : severity == FORGE_AUTHORING_SEVERITY.WARNING ? ForgeEditorTheme.Warning : ForgeEditorTheme.Muted;
         /// <summary>Header combines explicit evidence/severity text with a distinct icon, including when collapsed or inactive.</summary>
         public static GUIContent Header(string title, ForgeAuthoringValidation validation, string section = null)
@@ -94,10 +126,9 @@ namespace Geurts.GameForge.God.Editor
             string title = path.Substring(path.LastIndexOf('/') + 1);
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                _header = _header ?? new GUIStyle(EditorStyles.foldout) { wordWrap = true, fixedHeight = 0 };
+                _header = _header ?? ForgeAuthoringPresentation.CreateFoldoutStyle(ForgeSectionTheme.Current?.Foldout ?? EditorStyles.foldout);
                 var heading = ForgeAuthoringPresentation.Header(title, ForgeAuthoringPresentation.Current, path);
-                var rect = GUILayoutUtility.GetRect(heading, _header, GUILayout.ExpandWidth(true));
-                expanded.Value = EditorGUI.Foldout(rect, expanded.Value, heading, true, _header);
+                expanded.Value = ForgeAuthoringPresentation.DrawFoldout(expanded.Value, heading, _header);
                 if (!expanded.Value) return;
                 var theme = ForgeSectionTheme.Current;
                 if (theme != null) ForgeAuthoringPresentation.DrawFindings(theme, ForgeAuthoringPresentation.Current, path);
