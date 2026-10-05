@@ -18,8 +18,14 @@ public static class GodBootstrapValidation
     {
         try
         {
-            if (Path.GetFileName(Root) != "p" || !File.Exists(Path.Combine(Root, "ComplianceValidation.marker"))) throw new InvalidOperationException("Use the marked isolated compliance fixture.");
-            string result = await BuildForgeSetup.BuildAsync();
+            if (!File.Exists(Path.Combine(Root, "ComplianceValidation.marker"))) throw new InvalidOperationException("Use the marked isolated compliance fixture.");
+            Directory.CreateDirectory(Path.Combine(Root, "Evidence"));
+            Geurts.GameForge.God.BrickHost.Initialize();
+            // Only this marked fixture disables an optional startup provider to exercise God alone.
+            Geurts.GameForge.God.BrickHost.Current.SetEnabled("com.geurts.gameforge.sceneloading", false);
+            EditorSceneManager.playModeStartScene = null;
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            string result = await BuildForgeSetup.SetupScenesAsync();
             Scene boot = EditorSceneManager.OpenScene(BuildForgeSetup.BootScenePath, OpenSceneMode.Single);
             var owner = new GameObject("DBG_Compliance_BootstrapProbe"); SceneManager.MoveGameObjectToScene(owner, boot); owner.AddComponent<GodBootstrapProbe>();
             if (!EditorSceneManager.SaveScene(boot)) throw new InvalidOperationException("Could not save isolated bootstrap fixture.");
