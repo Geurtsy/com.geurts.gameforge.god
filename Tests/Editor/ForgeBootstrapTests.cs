@@ -17,7 +17,7 @@ namespace Geurts.GameForge.God.Tests
 {
     public sealed class ForgeBootstrapTests
     {
-        /// <summary>Exercises the generated bootstrap and real console twice without domain reload, including an already loaded target.</summary>
+        /// <summary>Exercises God's generated bootstrap independently of the optional scene-startup provider twice without domain reload, including an already loaded target.</summary>
         [UnityTest, Category("BuildForgeIntegration")]
         public IEnumerator BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay()
             => VerifyBootstrap(EnterPlayModeOptions.DisableDomainReload);
@@ -35,6 +35,11 @@ namespace Geurts.GameForge.God.Tests
             string expectedInitial;
             try { expectedInitial = preview.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ForgeBootstrap>(true)).Single().InitialScenePath; }
             finally { EditorSceneManager.ClosePreviewScene(preview); }
+            BrickHost.Initialize();
+            const string startupOwner = "com.geurts.gameforge.sceneloading";
+            bool startupInstalled = BrickHost.Current.Find(startupOwner) != null;
+            bool startupEnabled = startupInstalled && BrickHost.Current.Settings.Read(startupOwner).enabled;
+            if (startupInstalled) BrickHost.Current.SetEnabled(startupOwner, false);
             var previousStart = EditorSceneManager.playModeStartScene;
             bool previousEnabled = EditorSettings.enterPlayModeOptionsEnabled;
             var previousOptions = EditorSettings.enterPlayModeOptions;
@@ -75,6 +80,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally
             {
+                if (startupInstalled && BrickHost.Current != null) BrickHost.Current.SetEnabled(startupOwner, startupEnabled);
                 EditorSceneManager.playModeStartScene = previousStart;
                 EditorSettings.enterPlayModeOptions = previousOptions;
                 EditorSettings.enterPlayModeOptionsEnabled = previousEnabled;
