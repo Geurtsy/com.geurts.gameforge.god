@@ -4,7 +4,7 @@ God 0.29.0 includes the complete Commandments Editor service and offline reader.
 
 # Geurts Game Forge God
 
-**Package:** `com.geurts.gameforge.god` · **Version:** 0.33.3 · **Unity:** 6000.6.3f1
+**Package:** `com.geurts.gameforge.god` · **Version:** 0.33.4 · **Unity:** 6000.6.3f1
 
 God provides Build Forge project setup, the Game Forge God dashboard, shared brick lifecycle, settings, logging contracts and optional cooperation between bricks. Its shared dark sci-fi Editor theme uses green accents across windows and Forge-owned inspectors. This is its standalone Unity package repository. The package lives at the repository root.
 
@@ -33,7 +33,7 @@ God 0.26.1 declares **Input System 1.20.0**, **uGUI 2.6.0** (which includes Text
 The standalone Git installation uses:
 
 ```text
-https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.33.3
+https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.33.4
 ```
 
 Git must be available to Unity and authenticated for repositories that require it. No `?path=` argument is required. Use the authoritative catalogue's immutable source for a specific published release.
@@ -65,3 +65,5 @@ See [CHANGELOG.md](CHANGELOG.md) for release history.
 New controlled creation follows the current Naming registry; existing assets, scene objects, prefab identities and displayed labels stay preserved. See [0.33.2 naming and preservation evidence](Documentation~/NamingPreservationValidation.md) for exact source, native workflow and Windows evidence. Historical authoring records retain their originally tested revisions.
 
 God 0.33.3 corrects the primary role for new console input coordination to `UI_God_DeveloperConsoleInput`. Existing scene names remain intact. See [current role validation](Documentation~/ConsoleInputRoleValidation.md) for fresh native and Windows checks; the earlier record retains its original revision.
+
+God 0.33.4 fixes wrapped authoring section headers: status icons stay compact and complete validation text reserves its own height.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.4
+
+- Fix shared authoring foldout layout by measuring wrapped text independently of icon dimensions and drawing severity icons at a bounded size. Use compact native status icons across authoring surfaces.
+- Expose the shared foldout presentation to dependent Editor windows without changing validation, runtime lifecycle or settings contracts.
+
 ## 0.33.3
 
 - Classify newly created console EventSystems as UI coordination under Naming primary-role precedence. Preserve existing saved names and all asset/GUID/API/vendor identities.

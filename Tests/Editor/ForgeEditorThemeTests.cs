@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
 using Geurts.GameForge.God.Editor;
@@ -12,6 +12,56 @@ namespace Geurts.GameForge.God.Tests
 {
     public sealed class ForgeEditorThemeTests
     {
+        private sealed class FoldoutLayoutWindow : EditorWindow
+        {
+            internal bool Drawn, SourcePreserved;
+            internal Rect Header, Following;
+            internal float RequiredHeight;
+            private GUIStyle _style;
+            private Texture2D _largeIcon;
+            private const string Heading = "Performance overlay — Warning · check configuration\nA long actionable explanation must remain fully visible when this section is collapsed, including its final words.";
+            private void OnGUI()
+            {
+                _largeIcon = _largeIcon ?? new Texture2D(256, 256);
+                if (_style == null)
+                {
+                    var source = new GUIStyle(EditorStyles.foldout) { fixedHeight = 22, wordWrap = false };
+                    int padding = source.padding.left;
+                    _style = ForgeAuthoringPresentation.CreateFoldoutStyle(source);
+                    SourcePreserved = source.fixedHeight == 22 && !source.wordWrap && source.padding.left == padding;
+                }
+                ForgeAuthoringPresentation.DrawFoldout(false, new GUIContent(Heading, _largeIcon), _style);
+                if (Event.current.type == EventType.Repaint)
+                {
+                    Header = GUILayoutUtility.GetLastRect();
+                    RequiredHeight = _style.CalcHeight(new GUIContent(Heading), Header.width);
+                }
+                GUILayout.Button("Following control", GUILayout.Height(24));
+                if (Event.current.type == EventType.Repaint) { Following = GUILayoutUtility.GetLastRect(); Drawn = true; }
+            }
+            private void OnDisable() { if (_largeIcon) DestroyImmediate(_largeIcon); }
+        }
+
+        [UnityTest]
+        public IEnumerator CollapsedFoldoutReservesWrappedTextHeightWithoutUsingIconDimensions()
+        {
+            var window = ScriptableObject.CreateInstance<FoldoutLayoutWindow>(); window.Show();
+            try
+            {
+                foreach (float width in new[] { 480f, 1000f })
+                {
+                    window.position = new Rect(40, 40, width, 500); window.Drawn = false;
+                    for (int frame = 0; frame < 15 && !window.Drawn; frame++) { window.Repaint(); yield return null; }
+                    Assert.That(window.Drawn, Is.True);
+                    Assert.That(window.SourcePreserved, Is.True, "Do not alter the host's cached foldout style.");
+                    Assert.That(window.Header.height, Is.GreaterThanOrEqualTo(window.RequiredHeight - 1));
+                    Assert.That(window.Header.height, Is.LessThan(200), "A 256px icon must not inflate the header.");
+                    Assert.That(window.Following.yMin, Is.GreaterThanOrEqualTo(window.Header.yMax), "Wrapped findings cannot overlap the next control.");
+                }
+            }
+            finally { window.Close(); }
+        }
+
         private sealed class ScopeWindow : EditorWindow
         {
             internal bool Drawn, NestedPreserved, SkinRestored, LabelRestored, ButtonRestored, BorderRestored;
