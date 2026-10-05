@@ -1,8 +1,8 @@
-# Commandments Editor API 1.0.0
+# Commandments Editor API 1.1.0
 
-God 0.29.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
+God 0.34.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
-Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including future Angels work, custom Editor tools and optional post-install BigBang capabilities.
+Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
 
 | Interface | Behavior |
 |---|---|
@@ -20,6 +20,14 @@ Normal use needs no code: God's Commandments view exposes local reading, module 
 
 `CommandmentsSetupIntegration` exposes `IsBusy`, `LoadGitIgnore(projectRoot)`, `LoadCodexGuide(projectRoot)`, `IsCodexGuideInstalled(projectRoot, target)`, `IsGitIgnoreInstalled(projectRoot)`, `InstallGitIgnore(projectRoot)` and `InstallCodexGuide(projectRoot, target)`. These retain separate confirmations and their exact setup boundaries. They are not part of content acquisition.
 
-BigBang keeps its independent assembly and supported menu handoff. Do not add God to BigBang's package/assembly dependencies. Optional future discovery may use `Type.GetType("Geurts.GameForge.God.Editor.CommandmentsIntegration, Geurts.GameForge.God.Editor")` after verification, handle absence/version mismatch visibly, and call only these public surfaces. Angels implementation is outside this release.
+BigBang keeps its independent assembly and supported menu handoff. Do not add God to BigBang's package/assembly dependencies. Optional future discovery may use `Type.GetType("Geurts.GameForge.God.Editor.CommandmentsIntegration, Geurts.GameForge.God.Editor")` after verification, handle absence/version mismatch visibly, and call only these public surfaces. Angels 0.1.0 supplies the optional tools through these contracts.
 
 For existing Companion callers, retain adapter 0.15.0 while changing assembly references and namespace imports, then remove it through UPM. Never auto-rewrite custom code, AGENTS.md, legacy content or project design. See [migration](CommandmentsMigration.md).
+
+## Help for local foundation API 1.1
+
+InspectLocalFoundation() or InspectLocalFoundation(projectRoot) checks compatible bounded local content independently of module enablement, remote comparison, Copilot routes, guides and GDDs. ReadLocalBytes(relativePath) and its selected-root overload return exact bytes from a regular contained path, with strict UTF-8 validation and a 4 MiB limit. Reads stay offline and grant no mutation authority.
+
+Example: an Editor tool first inspects local foundation, displays its actionable reason, and enables its own reviewed action only when ready. Subscribe to Changed only while the host lives. RegisterOperationGuard supplies a scoped busy reason for a real active operation; release its token on shutdown. No runtime assembly may depend on this API.
+
+IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, local inspection and owner navigation from trusted installed code. God validates graph and package identity, keeps disabled/failed owners visible and blocks affected invalid steps while leaving unrelated ones usable. It offers no Execute All. Legacy CommandmentsSetupIntegration mutations forward to Angels or explain its absence; they no longer have a God-owned project-tool engine.

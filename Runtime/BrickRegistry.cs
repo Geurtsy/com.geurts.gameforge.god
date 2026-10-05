@@ -14,6 +14,7 @@ namespace Geurts.GameForge.God
         public BrickSettingsStore Settings { get; }
         public IReadOnlyCollection<BrickRegistration> Registrations => _bricks.Values;
         public event Action Changed;
+        public string ObserverFailure { get; private set; }
 
         /// <summary>Creates an independent lifecycle coordinator with an explicit settings store.</summary>
         public BrickRegistry(BrickSettingsStore settings) { Settings = settings; }
@@ -94,7 +95,8 @@ namespace Geurts.GameForge.God
                 }
                 if (!started) break;
             }
-            Changed?.Invoke();
+            if (Changed != null) foreach (Action observer in Changed.GetInvocationList())
+                try { observer(); } catch (Exception error) { ObserverFailure = "Lifecycle observer failed: " + error.Message; GodLog.Warning(ObserverFailure); }
         }
 
         private void StopDependents(string id, HashSet<string> visited = null)
@@ -153,7 +155,7 @@ namespace Geurts.GameForge.God
         {
             if (!_listeners.TryGetValue(typeof(T), out var list)) return;
             foreach (Action<T> listener in list.ToArray())
-                try { listener(message); } catch (Exception error) { GodLog.Warning("Brick event listener failed: " + error.Message); }
+                try { listener(message); } catch (Exception error) { ObserverFailure = "Brick event listener failed: " + error.Message; GodLog.Warning(ObserverFailure); }
         }
     }
 }

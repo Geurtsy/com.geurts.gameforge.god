@@ -3,17 +3,6 @@ using UnityEngine;
 
 namespace Geurts.GameForge.God
 {
-    /// <summary>Preserves the authored bootstrap EventSystem identity and prevents duplicate active Forge EventSystems.</summary>
-    public sealed class ForgeEventSystemLifetime : MonoBehaviour
-    {
-        private static ForgeEventSystemLifetime _instance;
-        private void Awake()
-        {
-            if (_instance && _instance != this) { Destroy(gameObject); return; }
-            _instance = this;
-        }
-        private void OnDestroy() { if (_instance == this) _instance = null; }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetExecutionContext() { _instance = null; }
-    }
+    /// <summary>Passive compatibility marker for an authored bootstrap EventSystem. Diagnostics owns console integration; user objects are never deleted by this marker.</summary>
+    public sealed class ForgeEventSystemLifetime : MonoBehaviour { }
 }

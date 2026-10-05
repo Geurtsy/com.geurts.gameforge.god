@@ -35,7 +35,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(DocumentationBridge.IsBusy, Is.False);
             Assert.That(DocumentationBridge.IsSetupBlocked, Is.True);
             Assert.That(DocumentationBridge.StatusMessage, Does.Contain("The God Commandments Editor service is unavailable"));
-            Assert.That(BuildForgeStatus.ReadWaitingReason(), Is.EqualTo(DocumentationBridge.MissingMessage));
+            Assert.That(BuildForgeStatus.ReadWaitingReason(), Is.Null, "Local foundation readiness is separate from the old optional shim simulation.");
             Assert.That(DocumentationBridge.ContentAvailability, Is.EqualTo("Unknown"));
             var error = Assert.Throws<InvalidOperationException>(() => DocumentationBridge.UpdateContent());
             Assert.That(error.Message, Is.EqualTo(DocumentationBridge.MissingMessage));

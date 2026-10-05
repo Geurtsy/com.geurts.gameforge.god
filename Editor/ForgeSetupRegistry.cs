@@ -51,6 +51,7 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Supported optional console owner used only by deprecated God entry points.</summary>
     public interface IForgeConsoleSetup
     {
+        string InspectConfiguration(QFSW.QC.QuantumConsole console);
         bool Busy { get; }
         void OpenOwner();
     }

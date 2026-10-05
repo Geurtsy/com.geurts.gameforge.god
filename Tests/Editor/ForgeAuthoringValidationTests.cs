@@ -34,22 +34,11 @@ namespace Geurts.GameForge.God.Tests
             finally { Object.DestroyImmediate(owner); }
         }
         [Test]
-        public void SavedProjectHealthAcceptsSceneOwnedConsoleAndSharedRuleDetectsOldSingleton()
+        public void SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole()
         {
-            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(BuildForgeSetup.BootScenePath)) Assert.Ignore("Requires the explicitly prepared isolated Build Forge fixture.");
+            if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(BuildForgeSetup.BootScenePath)) Assert.Ignore("Requires the explicitly prepared isolated bootstrap fixture.");
             var result = GodEditorHealthChecks.Check();
             Assert.That(result.Status, Is.EqualTo(FORGE_CHECK_STATUS.PASS), result.Details);
-            var scene = EditorSceneManager.OpenPreviewScene(BuildForgeSetup.BootScenePath);
-            try
-            {
-                var console = DeveloperConsoleSetup.Components<QuantumConsole>(scene)[0];
-                Assert.That(GodAuthoringRules.ConsoleConfiguration(console), Is.Null);
-                var data = new SerializedObject(console); data.FindProperty("_singletonMode").boolValue = true; data.ApplyModifiedPropertiesWithoutUndo();
-                StringAssert.Contains("Singleton", GodAuthoringRules.ConsoleConfiguration(console));
-                data.FindProperty("_singletonMode").boolValue = false; data.ApplyModifiedPropertiesWithoutUndo();
-                Assert.That(GodAuthoringRules.ConsoleConfiguration(console), Is.Null);
-            }
-            finally { EditorSceneManager.ClosePreviewScene(scene); }
         }
         private sealed class Draft : ScriptableObject
         {
@@ -230,13 +219,13 @@ namespace Geurts.GameForge.God.Tests
             finally { Object.DestroyImmediate(draft); }
         }
         [Test]
-        public void UnexpectedRuleExceptionRemainsUnavailableAndLogsOncePerEvaluation()
+        public void UnexpectedRuleExceptionRetainsIndependentUnavailableStatusOncePerEvaluation()
         {
             int evaluations = 0;
             using (var cache = new ForgeAuthoringValidation(() => { evaluations++; throw new InvalidOperationException("Intentional unavailable authoring rule"); }))
             {
-                LogAssert.Expect(LogType.Exception, "InvalidOperationException: Intentional unavailable authoring rule");
                 Assert.That(cache.Summary().UnavailableObjects, Is.EqualTo(1));
+                Assert.That(cache.Results.Single().Detail, Does.Contain("Intentional unavailable authoring rule"));
                 for (int index = 0; index < 10; index++) Assert.That(cache.Summary().Clean, Is.False);
                 Assert.That(evaluations, Is.EqualTo(1));
             }

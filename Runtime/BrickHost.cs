@@ -1,6 +1,7 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using QFSW.QC;
@@ -15,11 +16,14 @@ namespace Geurts.GameForge.God
         public const string GodId = "com.geurts.gameforge.god";
         public const string DocumentationId = "com.geurts.gameforge.documentation";
         public static BrickRegistry Current { get; private set; }
+        private static readonly List<string> _discoveryIssues = new List<string>();
+        public static IReadOnlyList<string> DiscoveryIssues => _discoveryIssues.AsReadOnly();
+        private static void DiscoveryIssue(string message) { if (_discoveryIssues.Count < 32) _discoveryIssues.Add(message); GodLog.Warning(message); }
 
         /// <summary>Initializes a fresh registry and discovers attributed bricks.</summary>
         public static void Initialize()
         {
-            Shutdown();
+            Shutdown(); _discoveryIssues.Clear();
             BrickSettingsBundle defaults = null;
             string root;
 #if UNITY_EDITOR
@@ -35,15 +39,16 @@ namespace Geurts.GameForge.God
             {
                 Type[] types;
                 try { types = assembly.GetTypes(); }
-                catch (ReflectionTypeLoadException error) { types = error.Types.Where(type => type != null).ToArray(); }
+                catch (ReflectionTypeLoadException error) { types = error.Types.Where(type => type != null).ToArray(); DiscoveryIssue("Partial brick discovery in " + assembly.GetName().Name + ": " + error.Message); }
+                catch (Exception error) { DiscoveryIssue("Brick discovery failed in " + assembly.GetName().Name + ": " + error.Message); continue; }
                 foreach (var type in types)
                     if (!type.IsAbstract && typeof(IBrick).IsAssignableFrom(type) && type.IsDefined(typeof(BrickAttribute), false))
                         try
                         {
                             var brick = (IBrick)Activator.CreateInstance(type);
-                            if (!Current.Register(brick)) GodLog.Warning("Duplicate brick registration ignored: " + brick.Id);
+                            if (!Current.Register(brick)) DiscoveryIssue("Duplicate brick registration ignored: " + brick.Id);
                         }
-                        catch (Exception error) { GodLog.Warning("Could not register " + type.FullName + ": " + error.GetBaseException().Message); }
+                        catch (Exception error) { DiscoveryIssue("Could not register " + type.FullName + ": " + error.GetBaseException().Message); }
             }
         }
 

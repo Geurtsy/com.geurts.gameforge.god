@@ -30,16 +30,8 @@ namespace Geurts.GameForge.God.Editor
             return ForgeAuthoringObjectResult.Checked(bootstrap, findings.ToArray());
         }
         /// <summary>Returns the same supported vendor-configuration error to inline and explicit project health checks.</summary>
-        public static string ConsoleConfiguration(QuantumConsole console)
-        {
-            if (!console) return "Assign the licensed Quantum Console instance from the retained bootstrap.";
-            var data = new SerializedObject(console);
-            if (data.FindProperty("_singletonMode").boolValue) return "Disable Quantum Console Singleton Mode through God's explicit console setup; the ordinary retained bootstrap owns its lifetime.";
-            if (data.FindProperty("_interceptDebugLogger").boolValue) return "Disable the vendor debug-log interceptor through God's console setup to preserve Forge's single capture route.";
-            if (data.FindProperty("_supportedState").intValue != (int)SupportedState.Always) return "Use supported state Always so the authored developer console remains available in release players.";
-            if (!console.KeyConfig || console.KeyConfig.ToggleConsoleVisibilityKey.Key != KeyCode.BackQuote) return "Assign the configured backquote/tilde key binding through God's explicit console setup.";
-            return null;
-        }
+        public static string ConsoleConfiguration(QuantumConsole console) => ForgeSetupRegistry.FindOwner<IForgeConsoleSetup>("com.geurts.gameforge.diagnostics")?.InspectConfiguration(console) ??
+            (console ? "Diagnostics owns these legacy console references. Install Diagnostics to validate and configure them." : "Assign the retained legacy console reference or use Diagnostics console setup.");
         public static ForgeAuthoringObjectResult ConsoleBridge(DeveloperConsoleBridge bridge)
         {
             if (!bridge) return new ForgeAuthoringObjectResult("Missing console bridge", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The selected bridge no longer exists.");

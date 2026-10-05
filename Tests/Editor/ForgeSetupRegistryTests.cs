@@ -1,4 +1,4 @@
-// IMPORTANT: Comply with the manifest-selected Forge Setup technique.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Linq;
 using NUnit.Framework;

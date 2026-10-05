@@ -56,6 +56,9 @@ namespace Geurts.GameForge.God.Editor
             page.Add(Wrapped("GEURTS  /  GAME FORGE", "forge-eyebrow"));
             page.Add(Wrapped("Build Forge", "forge-title"));
             page.Add(Wrapped("Review the foundation and bootstrap, then open the relevant tools supplied by your installed packages."));
+            var help = new Foldout { text = "Help", value = false, name = "build-forge-help" };
+            help.Add(Wrapped("First open Commandments and explicitly update its local content if missing or incompatible. Then select Set up BigBang bootstrap. This creates only the eight approved bootstrap folders and two saved scenes; it preserves authored scenes and build entries. For example, a new project can bootstrap without a console, Git repository or game design. Recommendations come from installed packages: open Diagnostics for the optional console or Angels for independent project tools. Disabled actions explain the prerequisite; no later action runs automatically."));
+            page.Add(help);
             _body = new VisualElement(); page.Add(_body);
             _result = new HelpBox("", HelpBoxMessageType.Info) { name = "setup-result" }; _result.style.display = DisplayStyle.None; page.Add(_result);
             ApplyStatus();
@@ -76,6 +79,8 @@ namespace Geurts.GameForge.God.Editor
             if (_body == null || this == null) return;
             _body.Clear();
             if (ForgeLog.CaptureFailure != null) _body.Add(new HelpBox("Diagnostics capture failed: " + ForgeLog.CaptureFailure, HelpBoxMessageType.Error));
+            foreach (string issue in BrickHost.DiscoveryIssues) _body.Add(new HelpBox(issue, HelpBoxMessageType.Error));
+            if (BrickHost.Current?.ObserverFailure != null) _body.Add(new HelpBox(BrickHost.Current.ObserverFailure, HelpBoxMessageType.Error));
             var foundation = BuildForgeStatus.Foundation;
             bool current = BuildForgeStatus.IsCurrent;
             var local = Card(_body, "Local Commandments · " + (!current ? "Not checked" : foundation.Ready ? "Ready" : "Needs attention"),

@@ -1,0 +1,60 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+namespace Geurts.GameForge.God.Editor.Commandments.Tests
+{
+    public sealed class LocalFoundationTests
+    {
+        private string _root, _content;
+        [SetUp] public void Setup()
+        {
+            string source = Path.GetFullPath(Path.Combine(Application.dataPath, "..", CommandmentsIntegration.ManagedContentDirectory));
+            if (!Directory.Exists(source)) Assert.Ignore("Run against the isolated compatible local Commandments fixture.");
+            _root = Path.Combine(Path.GetTempPath(), "ForgeFoundation-" + Guid.NewGuid().ToString("N"));
+            _content = Path.Combine(_root, CommandmentsIntegration.ManagedContentDirectory); Directory.CreateDirectory(_content);
+            foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+            {
+                string target = Path.Combine(_content, file.Substring(source.Length + 1));
+                Directory.CreateDirectory(Path.GetDirectoryName(target)); File.Copy(file, target);
+            }
+        }
+        [TearDown] public void Cleanup() { if (_root != null && Directory.Exists(_root)) Directory.Delete(_root, true); }
+        [Test] public void CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign()
+        {
+            var result = CommandmentsIntegration.InspectLocalFoundationAt(_root);
+            Assert.That(result.Ready, Is.True, result.Reason); Assert.That(result.Version, Is.EqualTo("0.45.0"));
+            Assert.That(Directory.Exists(Path.Combine(_root, ".github")), Is.False);
+            Assert.That(File.Exists(Path.Combine(_root, "AGENTS.md")), Is.False);
+            Assert.That(Directory.Exists(Path.Combine(_root, "Docs")), Is.False);
+        }
+        [Test] public void MissingSetupContractIsActionableAndInspectionWritesNothing()
+        {
+            File.Delete(Path.Combine(_content, "GeurtsTechniques/GeurtsForgeSetupContract.json"));
+            string[] before = Directory.GetFiles(_root, "*", SearchOption.AllDirectories);
+            var result = CommandmentsIntegration.InspectLocalFoundationAt(_root);
+            Assert.That(result.Ready, Is.False); Assert.That(result.Reason, Does.Contain("Commandments"));
+            Assert.That(Directory.GetFiles(_root, "*", SearchOption.AllDirectories), Is.EquivalentTo(before));
+        }
+        [Test] public void IncompatibleApiAndMalformedBootstrapDelegationAreRejected()
+        {
+            string contract = Path.Combine(_content, "GeurtsTechniques/GeurtsForgeSetupContract.json"); string original = File.ReadAllText(contract);
+            File.WriteAllText(contract, original.Replace("1.1.0", "2.0.0")); Assert.That(CommandmentsIntegration.InspectLocalFoundationAt(_root).Ready, Is.False);
+            File.WriteAllText(contract, original);
+            string folder = Path.Combine(_content, "GeurtsTechniques/GeurtsFolderStructureDefinition.json");
+            File.WriteAllText(folder, File.ReadAllText(folder).Replace("god-bootstrap", "untrusted-owner"));
+            Assert.That(CommandmentsIntegration.InspectLocalFoundationAt(_root).Ready, Is.False);
+        }
+        [Test] public void ExactByteReadPreservesBomAndRejectsTraversalAndOversize()
+        {
+            string relative = "bounded-read.txt"; byte[] expected = { 0xef, 0xbb, 0xbf, 65, 13, 10 };
+            File.WriteAllBytes(Path.Combine(_content, relative), expected);
+            Assert.That(CommandmentsIntegration.ReadLocalBytes(_root, relative), Is.EqualTo(expected));
+            Assert.Throws<InvalidDataException>(() => CommandmentsIntegration.ReadLocalBytes(_root, "../outside.txt"));
+            using (var file = File.Create(Path.Combine(_content, relative))) file.SetLength(4 * 1024 * 1024 + 1);
+            Assert.Throws<InvalidDataException>(() => CommandmentsIntegration.ReadLocalBytes(_root, relative));
+        }
+    }
+}

@@ -115,6 +115,12 @@ namespace Geurts.GameForge.God.Editor
         internal static void Tick()
         {
             if (ObserverCount == 0 || _checking) return;
+            if (_registry != BrickHost.Current)
+            {
+                if (_registry != null) _registry.Changed -= RequestRefresh;
+                _registry = BrickHost.Current; if (_registry != null) _registry.Changed += RequestRefresh;
+                _pending = true;
+            }
             string reason = WaitingReasonForTests != null ? WaitingReasonForTests() : ReadWaitingReason();
             bool changed = reason != _waitingReason;
             if (changed) { _waitingReason = reason; _pending = true; }

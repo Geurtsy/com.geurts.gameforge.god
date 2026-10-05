@@ -117,7 +117,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 _results = Array.AsReadOnly(new[] { new ForgeAuthoringObjectResult("Selection", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: error.Message) });
                 // This is an unexpected rule failure, not ordinary invalid data. Report once for this evaluation through the established route.
-                ForgeLog.Exception(error, null, "Editor");
+                if (ForgeLog.CaptureAvailable) ForgeLog.Exception(error, null, "Editor");
             }
         }
         public ForgeAuthoringSummary Summary(string section = null) { Refresh(); return new ForgeAuthoringSummary(_results, section); }

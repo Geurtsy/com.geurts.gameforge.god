@@ -30,7 +30,11 @@ namespace Geurts.GameForge.God.Tests
         private IEnumerator VerifyBootstrap(EnterPlayModeOptions options)
         {
             if (!File.Exists(Path.Combine(Application.dataPath, "../BuildForgeValidation.marker")) || !File.Exists(BuildForgeSetup.BootScenePath))
-                Assert.Ignore("Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated scenes and console.");
+                Assert.Ignore("Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes.");
+            var preview = EditorSceneManager.OpenPreviewScene(BuildForgeSetup.BootScenePath);
+            string expectedInitial;
+            try { expectedInitial = preview.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ForgeBootstrap>(true)).Single().InitialScenePath; }
+            finally { EditorSceneManager.ClosePreviewScene(preview); }
             var previousStart = EditorSceneManager.playModeStartScene;
             bool previousEnabled = EditorSettings.enterPlayModeOptionsEnabled;
             var previousOptions = EditorSettings.enterPlayModeOptions;
@@ -43,8 +47,8 @@ namespace Geurts.GameForge.God.Tests
                 {
                     yield return new EnterPlayMode();
                     double deadline = Time.realtimeSinceStartupAsDouble + 15;
-                    while (SceneManager.GetActiveScene().path != ForgeBootstrap.DefaultScenePath && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
-                    Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo(ForgeBootstrap.DefaultScenePath));
+                    while (SceneManager.GetActiveScene().path != expectedInitial && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+                    Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo(expectedInitial));
                     var boot = SceneManager.GetSceneByPath(BuildForgeSetup.BootScenePath);
                     Assert.That(boot.isLoaded, Is.True);
                     Assert.That(Object.FindObjectsByType<ForgeBootstrap>().Length, Is.EqualTo(1));
@@ -58,11 +62,13 @@ namespace Geurts.GameForge.God.Tests
                     Assert.Throws<InvalidOperationException>(() => ForgeBootstrap.CreateRuntimeHost("CTRL_GameForge_RejectedProbe"));
                     Assert.That(Object.FindObjectsByType<Transform>().Length, Is.EqualTo(objectsBefore), "A missing owner must fail before creating a root.");
                     bootstrapOwner.enabled = true;
-                    var second = new GameObject("Already loaded scene check", typeof(ForgeBootstrap));
-                    SceneManager.MoveGameObjectToScene(second, boot);
+                    var second = new GameObject("Already loaded scene check"); second.SetActive(false);
+                    var duplicate = second.AddComponent<ForgeBootstrap>(); var configuration = new SerializedObject(duplicate);
+                    configuration.FindProperty("_initialScenePath").stringValue = expectedInitial; configuration.ApplyModifiedPropertiesWithoutUndo();
+                    SceneManager.MoveGameObjectToScene(second, boot); second.SetActive(true);
                     yield return null;
                     yield return null;
-                    Assert.That(Enumerable.Range(0, SceneManager.sceneCount).Count(index => SceneManager.GetSceneAt(index).path == ForgeBootstrap.DefaultScenePath), Is.EqualTo(1));
+                    Assert.That(Enumerable.Range(0, SceneManager.sceneCount).Count(index => SceneManager.GetSceneAt(index).path == expectedInitial), Is.EqualTo(1));
                     Object.Destroy(second);
                     yield return new ExitPlayMode();
                 }
