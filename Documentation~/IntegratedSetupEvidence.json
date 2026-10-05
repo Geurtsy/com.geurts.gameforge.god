@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-05T10:24:51.686976+00:00",
+  "unity": "6000.6.3f1",
+  "platform": "Windows x64",
+  "fixtureSources": "Immutable remote Git candidates; licensed assets remain private.",
+  "commandmentsCandidate": "7f10a38365c2deacb9f1d5a6079d28c6397f9887",
+  "commandmentsVersion": "0.45.0",
+  "compatibilityAdapter": {
+    "version": "0.15.1",
+    "commit": "e6fd2aaad928d38f2905fa01b94ed1af4dd95bd5",
+    "changed": false
+  },
+  "sourceCandidates": {
+    "God": {
+      "version": "0.34.0",
+      "commit": "a4a267c462b7d787fcdabbad1b050a2dc9fc4d34",
+      "repository": "com.geurts.gameforge.god"
+    },
+    "Diagnostics": {
+      "version": "0.10.0",
+      "commit": "898e32556ca68e0f700691c3462082c9d9f29bee",
+      "repository": "com.geurts.gameforge.diagnostics"
+    },
+    "Angels": {
+      "version": "0.1.0",
+      "commit": "4547a355706dd87ff4771d194afbbb3e452aaafa",
+      "repository": "com.geurts.gameforge.angels"
+    },
+    "BigBang": {
+      "version": "0.5.0",
+      "commit": "5a981b591cabd27ecdce564353374ffdd1a8fbaf",
+      "repository": "GeurtsGameForgeBigBang"
+    },
+    "Object Pooling": {
+      "version": "0.7.2",
+      "commit": "72b20dfbba3d1cc8cc2206f5b05276116255192b",
+      "repository": "com.geurts.gameforge.objectpooling"
+    },
+    "UI Foundations": {
+      "version": "0.12.1",
+      "commit": "80d499dfb84c129f71e5487569731d5a7df58f0d",
+      "repository": "com.geurts.gameforge.userinterface"
+    },
+    "Scene Loading": {
+      "version": "0.6.1",
+      "commit": "a5b3d02d261d531a1076e27a6c5e4aba5166acb3",
+      "repository": "com.geurts.gameforge.sceneloading"
+    }
+  },
+  "tests": {
+    "ScopedEditor9": {
+      "total": 1076,
+      "passed": 1069,
+      "failed": 0,
+      "skipped": 7,
+      "sha256": "5f5c7670214c6dfe45a5e6d02a3859485dad710559f74001230ae91f74fbd7d8",
+      "skippedCases": [
+        {
+          "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+          "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+        },
+        {
+          "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+          "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+        },
+        {
+          "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.AbsentProviderDoesNotConstructEnvelopesOrGrowPerCallAllocation",
+          "reason": "Run in the God-only fixture."
+        },
+        {
+          "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.AvailableProviderCapturesOnceWithoutUnityOrOrdinaryStackTrace",
+          "reason": "Run in the God-only fixture without an already attached Diagnostics provider."
+        },
+        {
+          "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.ThrowingProviderBecomesUnavailableAndRetainsIndependentFailure",
+          "reason": "Run in the God-only fixture."
+        },
+        {
+          "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.WorkerBurstAndExceptionPreserveOneEnvelopePerAcceptedMessage",
+          "reason": "Run in the God-only fixture."
+        },
+        {
+          "name": "Geurts.GameForge.SceneLoading.Tests.SceneLoadingPlayModeTests.ALinkedStorageParentIsRejectedWithoutInspectingItsTarget",
+          "reason": "Windows symbolic-link creation is unavailable (error 1314). This is skipped coverage."
+        }
+      ]
+    },
+    "GodSolo3": {
+      "total": 279,
+      "passed": 279,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "05dd32cd8366bcd019a53e44d53e5d0440b060cabf45fabed32c88124e94fbad",
+      "skippedCases": []
+    },
+    "StartupMetadata1": {
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "1099a8c7ae2640d26df9b0fdcbdb955f6662548c61c70914808e8e5604d6eac5",
+      "skippedCases": []
+    },
+    "BigBangIndependent3": {
+      "total": 113,
+      "passed": 113,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "5004c6c1117f4add3c3f167fd842395b766e134fd13ac0c895dd80b2525bdfc1",
+      "skippedCases": []
+    },
+    "SettingsCooperation1": {
+      "total": 122,
+      "passed": 122,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "e01681086b15f4cfbc04167bd956a0fb02fb4583945b8e14d2dfac4aedbdf3cc",
+      "skippedCases": []
+    },
+    "PlayMode2": {
+      "total": 53,
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "697626d90fe65b2de91f835bb37f90ba539a89fc88c80221c1a9b9d68b9c5a62",
+      "skippedCases": []
+    },
+    "AngelsGit4": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "31b4e3d12f0dfc802ac26483a02c0e16ba5947b4d98a89187ff0e63417bce8ea",
+      "skippedCases": []
+    },
+    "AssetMoves3": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "29e5f10d0693e3fd6e0b0add54c98dda0dd411b27bda5f78a7fe29ba66f4150b",
+      "skippedCases": []
+    }
+  },
+  "players": {
+    "Mono": {
+      "build": "Succeeded\nerrors=0\nwarnings=15\nunity=6000.6.3f1",
+      "passedChecks": 24,
+      "runtimeSha256": "e8c50b11bcc4155bf9d813ee3867e18781867c96ecc75e8e7e387702d6c8cf2c",
+      "renderMode": "Headless NullGfx",
+      "stripping": "Low",
+      "sourcePins": {
+        "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#79ee58767a231ccba83ce7d1c9c5d6e90fb4748c",
+        "com.unity.test-framework": "1.8.0",
+        "com.unity.modules.audio": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0",
+        "com.unity.modules.screencapture": "1.0.0",
+        "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#ba548f831e0bf46cf6c865e36616e116cd66877f",
+        "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#72b20dfbba3d1cc8cc2206f5b05276116255192b",
+        "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#a5b3d02d261d531a1076e27a6c5e4aba5166acb3",
+        "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#f09fda3ed0c7db7714a98a3cd2bf4fb8d66627c3",
+        "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#1c4a6bc445d27c8b7983d102c5532b85b26f0412",
+        "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#f02a49093fdedaf0742721fa43076229151f4d03",
+        "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#64cacc3fcc7a520020231156da67b9ab332dceba",
+        "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#e6fd2aaad928d38f2905fa01b94ed1af4dd95bd5",
+        "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#3fb338f58da13d7e7483b96c31337f870dbc8e80",
+        "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#5a981b591cabd27ecdce564353374ffdd1a8fbaf"
+      }
+    },
+    "IL2CPP": {
+      "build": "Succeeded\nerrors=0\nwarnings=18\nunity=6000.6.3f1",
+      "passedChecks": 24,
+      "runtimeSha256": "e8c50b11bcc4155bf9d813ee3867e18781867c96ecc75e8e7e387702d6c8cf2c",
+      "renderMode": "Headless NullGfx",
+      "stripping": "High",
+      "sourcePins": {
+        "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#79ee58767a231ccba83ce7d1c9c5d6e90fb4748c",
+        "com.unity.test-framework": "1.8.0",
+        "com.unity.modules.audio": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0",
+        "com.unity.modules.screencapture": "1.0.0",
+        "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#ba548f831e0bf46cf6c865e36616e116cd66877f",
+        "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#72b20dfbba3d1cc8cc2206f5b05276116255192b",
+        "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#a5b3d02d261d531a1076e27a6c5e4aba5166acb3",
+        "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#f09fda3ed0c7db7714a98a3cd2bf4fb8d66627c3",
+        "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#1c4a6bc445d27c8b7983d102c5532b85b26f0412",
+        "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#f02a49093fdedaf0742721fa43076229151f4d03",
+        "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#64cacc3fcc7a520020231156da67b9ab332dceba",
+        "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#e6fd2aaad928d38f2905fa01b94ed1af4dd95bd5",
+        "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#3fb338f58da13d7e7483b96c31337f870dbc8e80",
+        "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#5a981b591cabd27ecdce564353374ffdd1a8fbaf"
+      }
+    }
+  },
+  "performance": {
+    "absentProviderCalls": 10000,
+    "allocatedBytesAfterWarmup": 0,
+    "scope": "Facade calls with constant message and cached topics; not a benchmark of arbitrary caller formatting."
+  },
+  "unverified": [
+    "Full desktop docking, skin and DPI appearance matrix",
+    "Physical keyboard/device input and listening acceptance",
+    "Windows symbolic links requiring unavailable privilege (error 1314)",
+    "Licensed FMOD lifetime and unrelated vendor combinations"
+  ],
+  "manualConsumers": true,
+  "independentBigBangCandidate": "869a91c80e97039eb03ac14712a488b60dad3cdf",
+  "licensedFixtureFingerprints": {
+    "OdinInspectorAttributesSha256": "50f8ef46371268b1f2fa0dad5c2887571b4a6b5d3505e59cf7b5945b82108acf",
+    "QuantumConsoleSourceSha256": "7bffb3987abc0fd3eb914d499a98f135514657b8fc95c8700df89cc435132227",
+    "scope": "Licensed asset snapshots actually used; product versions and other combinations were not independently certified."
+  },
+  "warnings": "Player builds have 15 Mono and 18 IL2CPP warnings, from licensed vendor API/analyzer usage, the private assembly-enumeration probe and a TMP shader directive. Both builds have zero errors.",
+  "priorFailures": "Initial suites exposed obsolete fallback expectations and missing fixture scenes/overrides; these were corrected and rerun. One earlier God-only full suite had a startup-window check timing failure; its focused nine checks and final combined suite pass. Earlier evidence is retained and is not presented as passing."
+}
