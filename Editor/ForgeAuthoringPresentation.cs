@@ -49,7 +49,7 @@ namespace Geurts.GameForge.God.Editor
             if (style == null) throw new ArgumentNullException(nameof(style));
             // Large native icon dimensions must never participate in the text's wrapping calculation.
             var text = new GUIContent(heading.text, heading.tooltip);
-            var rect = GUILayoutUtility.GetRect(text, style, GUILayout.ExpandWidth(true), GUILayout.MinHeight(22));
+            var rect = GUILayoutUtility.GetRect(text, style, GUILayout.ExpandWidth(true));
             bool result = EditorGUI.Foldout(rect, expanded, text, true, style);
             if (heading.image != null && Event.current.type == EventType.Repaint)
                 GUI.DrawTexture(new Rect(rect.x + 16, rect.y + 3, 16, 16), heading.image, ScaleMode.ScaleToFit);
