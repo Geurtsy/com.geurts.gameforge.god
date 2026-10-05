@@ -63,9 +63,15 @@ namespace Geurts.GameForge.God
         private static readonly object _gate = new object();
         private static readonly HashSet<string> _topics = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private static IForgeLogCapture _capture;
+        private static string _captureFailure;
+        private static readonly string[] _responseTopics = { "QuantumConsole" };
         [ThreadStatic] private static bool _forwarding;
         internal static bool Forwarding => _forwarding;
+        /// <summary>Whether this thread is already delivering a captured record; adapters can skip recursive envelope construction.</summary>
+        public static bool IsForwarding => _forwarding;
         public static bool CaptureAvailable => Volatile.Read(ref _capture) != null;
+        /// <summary>Retains the last provider failure without logging recursively. A new attachment clears it.</summary>
+        public static string CaptureFailure => Volatile.Read(ref _captureFailure);
         public static string[] Topics { get { lock (_gate) return _topics.OrderBy(x => x).ToArray(); } }
 
         /// <summary>Registers game-defined topics before their first use; repeated registrations share one identity.</summary>
@@ -85,50 +91,55 @@ namespace Geurts.GameForge.God
             lock (_gate)
             {
                 if (_capture != null) throw new InvalidOperationException("A logging provider is already attached.");
+                Volatile.Write(ref _captureFailure, null);
                 Volatile.Write(ref _capture, capture);
             }
             return new ForgeRegistration(() => { lock (_gate) if (ReferenceEquals(_capture, capture)) Volatile.Write(ref _capture, null); });
         }
-        /// <summary>Writes information through optional Diagnostics and exactly once to Unity.</summary>
+        /// <summary>Captures information through available Diagnostics. Otherwise this is a no-op.</summary>
         public static void Info(string message, FORGE_AUDIENCE audience = FORGE_AUDIENCE.DEVELOPER, UnityEngine.Object context = null, params string[] topics) => Write(message, FORGE_SEVERITY.INFO, audience, context, null, topics);
-        /// <summary>Writes a warning through optional Diagnostics and exactly once to Unity.</summary>
+        /// <summary>Captures a warning through available Diagnostics. Otherwise this is a no-op.</summary>
         public static void Warning(string message, FORGE_AUDIENCE audience = FORGE_AUDIENCE.DEVELOPER, UnityEngine.Object context = null, params string[] topics) => Write(message, FORGE_SEVERITY.WARNING, audience, context, null, topics);
-        /// <summary>Writes an error through optional Diagnostics and exactly once to Unity.</summary>
+        /// <summary>Captures an error through available Diagnostics. Otherwise this is a no-op.</summary>
         public static void Error(string message, FORGE_AUDIENCE audience = FORGE_AUDIENCE.DEVELOPER, UnityEngine.Object context = null, params string[] topics) => Write(message, FORGE_SEVERITY.ERROR, audience, context, null, topics);
-        /// <summary>Preserves the exception and Unity object context in both outputs.</summary>
+        /// <summary>Preserves exception details and context only when a Diagnostics provider is available.</summary>
         public static void Exception(Exception error, UnityEngine.Object context = null, params string[] topics) => Write(error?.Message, FORGE_SEVERITY.ERROR, FORGE_AUDIENCE.DEVELOPER, context, error, topics);
         private static void Write(string message, FORGE_SEVERITY severity, FORGE_AUDIENCE audience, UnityEngine.Object context, Exception exception, string[] topics)
         {
             var capture = Volatile.Read(ref _capture);
-            bool previous = _forwarding;
+            if (_forwarding || capture == null) return;
             _forwarding = true;
             try
             {
-                if (!previous && capture != null)
-                {
-                    try { capture.Capture(new ForgeLogMessage(message, severity, audience, topics, exception?.ToString() ?? Environment.StackTrace, context)); }
-                    catch (Exception error) { Debug.LogWarning("Diagnostics capture failed; Unity output retained: " + error.Message); }
-                }
-                if (exception != null) Debug.LogException(exception, context);
-                else if (severity == FORGE_SEVERITY.ERROR) Debug.LogError(message, context);
-                else if (severity == FORGE_SEVERITY.WARNING) Debug.LogWarning(message, context);
-                else Debug.Log(message, context);
+                capture.Capture(new ForgeLogMessage(message, severity, audience, topics, exception?.ToString(), context));
             }
-            finally { _forwarding = previous; }
+            catch (Exception error) { FailCapture(capture, error); }
+            finally { _forwarding = false; }
         }
         /// <summary>Used by supported external adapters; captured messages are not re-emitted to Unity.</summary>
         public static void CaptureExternal(ForgeLogMessage message)
         {
-            if (_forwarding || message == null) return;
+            var capture = Volatile.Read(ref _capture);
+            if (_forwarding || message == null || capture == null) return;
             _forwarding = true;
-            try { Volatile.Read(ref _capture)?.Capture(message); }
-            catch (Exception error) { Debug.LogWarning("Diagnostics external capture failed; original source output retained: " + error.Message); }
+            try { capture.Capture(message); }
+            catch (Exception error) { FailCapture(capture, error); }
             finally { _forwarding = false; }
+        }
+        private static void FailCapture(IForgeLogCapture capture, Exception error)
+        {
+            lock (_gate)
+            {
+                if (!ReferenceEquals(_capture, capture)) return;
+                Volatile.Write(ref _captureFailure, "Diagnostics capture stopped: " + error.Message + ". Restart Diagnostics after correcting the provider.");
+                Volatile.Write(ref _capture, null);
+            }
         }
         /// <summary>Explicit response adapter for deferred command work. Capture audience at invocation; check cheat/authority again before any deferred mutation.</summary>
         public static void CommandResponse(string message, FORGE_AUDIENCE invocationAudience)
         {
-            CaptureExternal(new ForgeLogMessage(message, FORGE_SEVERITY.INFO, invocationAudience, new[] { "QuantumConsole" }, "Explicit command response", response: true));
+            if (!CaptureAvailable || _forwarding) return;
+            CaptureExternal(new ForgeLogMessage(message, FORGE_SEVERITY.INFO, invocationAudience, _responseTopics, "Explicit command response", response: true));
         }
     }
 

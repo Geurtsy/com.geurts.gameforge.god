@@ -18,7 +18,7 @@ namespace Geurts.GameForge.God.Editor
         static GodEditorHealthChecks() { GodHealthChecks.RegisterEditorChecks += Register; }
         private static void Register(BrickContext context)
         {
-            context.Own(ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = BrickHost.GodId, Id = "ProjectSetup", Description = "Saved bootstrap, development scene, build order and licensed console setup", Run = Check }));
+            context.Own(ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = BrickHost.GodId, Id = "ProjectSetup", Description = "Saved bootstrap, development scene and build order", Run = Check }));
         }
         internal static ForgeCheckResult Check()
         {
@@ -29,23 +29,10 @@ namespace Geurts.GameForge.God.Editor
                 return new ForgeCheckResult(id, FORGE_CHECK_STATUS.FAIL, "Enabled build scenes do not start with BigBang then DevPlayground.", "Run Build Forge and review the active Build Profile scene list.");
             if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(BuildForgeSetup.BootScenePath) || !AssetDatabase.LoadAssetAtPath<SceneAsset>(BuildForgeSetup.DevelopmentScenePath))
                 return new ForgeCheckResult(id, FORGE_CHECK_STATUS.FAIL, "A required saved scene is missing.", "Run Build Forge to create the missing project-owned scenes.");
-            try { DeveloperConsoleSetup.FindPrefab(); DeveloperConsoleSetup.ValidateResources(); }
-            catch (Exception error) { return new ForgeCheckResult(id, FORGE_CHECK_STATUS.FAIL, error.Message, "Import or repair your licensed Quantum Console and TMP resources, then run Build Forge."); }
-            if (EditorApplication.isPlaying) return new ForgeCheckResult(id, FORGE_CHECK_STATUS.PASS, "Saved required scenes, effective build order and licensed resources are present. Runtime connection is checked separately.");
-            var preview = EditorSceneManager.OpenPreviewScene(BuildForgeSetup.BootScenePath);
-            try
-            {
-                var boot = DeveloperConsoleSetup.Components<ForgeBootstrap>(preview);
-                var consoles = DeveloperConsoleSetup.Components<QuantumConsole>(preview);
-                var events = DeveloperConsoleSetup.Components<EventSystem>(preview);
-                bool valid = boot.Length == 1 && boot[0].LoadOnStart && boot[0].InitialScenePath == BuildForgeSetup.DevelopmentScenePath && consoles.Length == 1 && events.Length == 1 && events[0].GetComponent<InputSystemUIInputModule>() && events[0].GetComponent<ForgeEventSystemLifetime>();
-                if (consoles.Length == 1)
-                {
-                    valid &= consoles[0].GetComponent<DeveloperConsoleBridge>() && GodAuthoringRules.ConsoleConfiguration(consoles[0]) == null;
-                }
-                return new ForgeCheckResult(id, valid ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.FAIL, valid ? "Saved bootstrap startup, one ordinary bootstrap-owned tilde console and Input System EventSystem are configured; effective build order is correct." : "Saved bootstrap or console wiring does not match the required setup.", valid ? "" : "Review authored startup settings, then run Build Forge to repair the owned integration. No scenes were modified by this check.");
-            }
-            finally { EditorSceneManager.ClosePreviewScene(preview); }
+            if (EditorApplication.isPlaying) return new ForgeCheckResult(id, FORGE_CHECK_STATUS.PASS, "Saved required scenes and effective build order are present. Runtime startup is checked separately.");
+            var result = BuildForgeSetup.InspectBootstrap();
+            return new ForgeCheckResult(id, result.Status == FORGE_SETUP_STATUS.READY ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.FAIL,
+                result.Detail, result.Status == FORGE_SETUP_STATUS.READY ? "" : "Open God Build Forge and review bootstrap setup.");
         }
     }
 }

@@ -18,6 +18,8 @@ namespace Geurts.GameForge.God
         private static readonly Dictionary<InputActionMap, MapState> _maps = new Dictionary<InputActionMap, MapState>();
         private static readonly HashSet<ForgeInputSuspensionLease> _leases = new HashSet<ForgeInputSuspensionLease>();
         private static bool _listening;
+        /// <summary>Retained restoration failure, independently visible when logging is unavailable.</summary>
+        public static string RestorationFailure { get; private set; }
 
         /// <summary>Suspends selected maps until every overlapping lease releases them. UI and unrelated maps are untouched.</summary>
         /// <param name="maps">Gameplay maps to suspend, including maps already suspended by another owner.</param>
@@ -56,6 +58,7 @@ namespace Geurts.GameForge.God
             if (state.RestoreEnabled) map.Enable();
         }
 
+        internal static void RecordRestorationFailure(List<Exception> failures) { RestorationFailure = string.Join("; ", failures.ConvertAll(item => item.Message)); }
         internal static void Forget(ForgeInputSuspensionLease lease) { _leases.Remove(lease); }
 
         private static void ActionChanged(object subject, InputActionChange change)
@@ -76,6 +79,7 @@ namespace Geurts.GameForge.God
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
         {
+            RestorationFailure = null;
             // Invalidate tokens retained across a no-domain-reload session before restoring the previous map state.
             foreach (var lease in _leases) lease.Invalidate();
             _leases.Clear();
@@ -85,7 +89,7 @@ namespace Geurts.GameForge.God
             foreach (var entry in previous)
                 if (entry.Value.RestoreEnabled)
                     try { entry.Key.Enable(); }
-                    catch (Exception error) { ForgeLog.Exception(error, null, "GameForge"); }
+                    catch (Exception error) { RestorationFailure = "Gameplay input restoration failed: " + error.Message; if (ForgeLog.CaptureAvailable) ForgeLog.Exception(error, null, "GameForge"); }
         }
     }
 
@@ -134,7 +138,7 @@ namespace Geurts.GameForge.God
                     }
             }
             finally { _maps.Clear(); ForgeInputSuspension.Forget(this); }
-            if (failures != null) throw new AggregateException("Some suspended gameplay maps could not be restored.", failures);
+            if (failures != null) { ForgeInputSuspension.RecordRestorationFailure(failures); throw new AggregateException("Some suspended gameplay maps could not be restored.", failures); }
         }
 
         internal void Invalidate() { _disposed = true; _maps.Clear(); }

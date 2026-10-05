@@ -1,0 +1,31 @@
+// IMPORTANT: Comply with the manifest-selected Forge Setup technique.
+using System;
+using System.Linq;
+using NUnit.Framework;
+namespace Geurts.GameForge.God.Editor.Tests
+{
+    public sealed class ForgeSetupRegistryTests
+    {
+        private static ForgeSetupStep Step(string id, int order = 0, params string[] dependencies) => new ForgeSetupStep(id, BrickHost.GodId, id, order, false, dependencies,
+            () => new ForgeSetupAssessment(FORGE_SETUP_STATUS.READY, "ready"), () => { });
+        [Test] public void PrerequisitesComeBeforeLowOrderDependentAndIndependentOrderIsStable()
+        {
+            var steps = new[] { Step("dependent", -10, "prerequisite"), Step("prerequisite", 20), Step("independent", 0) };
+            Assert.That(ForgeSetupRegistry.OrderSteps(steps).Select(item => item.Id), Is.EqualTo(new[] { "independent", "prerequisite", "dependent" }));
+        }
+        [Test] public void InvalidGraphBlocksOnlyAffectedSteps()
+        {
+            var steps = new[] { Step("good"), Step("cycle_a", 0, "cycle_b"), Step("cycle_b", 0, "cycle_a"), Step("missing", 0, "absent"), Step("child", 0, "missing") };
+            var foundation = new CommandmentsReadiness(true, "0.45.0", "Ready");
+            Assert.That(ForgeSetupRegistry.ValidateGraph(steps).Count, Is.EqualTo(2));
+            Assert.That(ForgeSetupRegistry.Inspect(steps[0], steps, foundation).Status, Is.EqualTo(FORGE_SETUP_STATUS.READY));
+            foreach (var step in steps.Skip(1)) Assert.That(ForgeSetupRegistry.Inspect(step, steps, foundation).Status, Is.EqualTo(FORGE_SETUP_STATUS.BLOCKED));
+        }
+        [Test] public void DuplicateIdentityIsVisibleWithoutBlockingIndependentStep()
+        {
+            var steps = new[] { Step("duplicate"), Step("duplicate"), Step("good") };
+            Assert.That(ForgeSetupRegistry.ValidateGraph(steps).Single(), Does.Contain("Duplicate"));
+            Assert.That(ForgeSetupRegistry.Inspect(steps[2], steps, new CommandmentsReadiness(true, "0.45.0", "ready")).Status, Is.EqualTo(FORGE_SETUP_STATUS.READY));
+        }
+    }
+}

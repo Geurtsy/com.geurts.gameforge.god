@@ -24,6 +24,8 @@ namespace Geurts.GameForge.God
 
         public string InitialScenePath => _initialScenePath;
         public bool LoadOnStart => _loadOnStart;
+        /// <summary>Retained startup failure, readable without an available logging provider.</summary>
+        public string StartupFailure { get; private set; }
 
         /// <summary>Finds the explicitly authored, loaded bootstrap scene that owns application-wide service objects.</summary>
         /// <returns>The ordinary SCN_BigBang scene, or the single loaded scene containing an enabled Forge Bootstrap.</returns>
@@ -74,7 +76,7 @@ namespace Geurts.GameForge.God
             if (!_loadOnStart) yield break;
             if (string.IsNullOrWhiteSpace(_initialScenePath) || _initialScenePath == gameObject.scene.path)
             {
-                GodLog.Warning("Bootstrap requires an initial scene other than its own scene. Check Forge Bootstrap in the Inspector.");
+                Fail("Bootstrap requires an initial scene other than its own scene. Check Forge Bootstrap in the Inspector.");
                 yield break;
             }
 
@@ -83,7 +85,7 @@ namespace Geurts.GameForge.God
             {
                 if (!Application.CanStreamedLevelBeLoaded(_initialScenePath))
                 {
-                    GodLog.Warning("Bootstrap cannot load " + _initialScenePath + ". Enable it in the current Build Profile scene list.");
+                    Fail("Bootstrap cannot load " + _initialScenePath + ". Enable it in the current Build Profile scene list.");
                     yield break;
                 }
                 // Duplicate bootstrap components join an existing native operation rather than start a second load.
@@ -91,7 +93,7 @@ namespace Geurts.GameForge.God
                 if (!_initialLoads.TryGetValue(_initialScenePath, out var operation) || operation.isDone)
                 {
                     operation = SceneManager.LoadSceneAsync(_initialScenePath, LoadSceneMode.Additive);
-                    if (operation == null) { GodLog.Warning("Bootstrap could not begin loading " + _initialScenePath + "."); yield break; }
+                    if (operation == null) { Fail("Bootstrap could not begin loading " + _initialScenePath + "."); yield break; }
                     _initialLoads[_initialScenePath] = operation;
                 }
                 yield return operation;
@@ -106,13 +108,14 @@ namespace Geurts.GameForge.God
             try { return startup.TryHandleStartup(this); }
             catch (Exception error)
             {
+                StartupFailure = "Scene startup provider failed; bootstrap retained. Correct the provider and retry its startup: " + error.Message;
                 // A failing provider may have begun an uncancellable native operation. Do not start a competing loader.
-                ForgeLog.Error("Scene startup provider failed; bootstrap retained. Correct the provider and retry its startup: " + error.Message,
-                    FORGE_AUDIENCE.DEVELOPER, this, "GameForge");
-                ForgeLog.Exception(error, this, "GameForge");
+                if (ForgeLog.CaptureAvailable) ForgeLog.Exception(error, this, "GameForge");
                 return true;
             }
         }
+
+        private void Fail(string message) { StartupFailure = message; GodLog.Warning(message); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetLoads() { _initialLoads.Clear(); }

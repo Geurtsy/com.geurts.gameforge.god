@@ -71,6 +71,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
             Queue<string> directories = new Queue<string>();
             directories.Enqueue(fullRoot);
+            int entries = 0;
+            long bytes = 0;
 
             while (directories.Count > 0)
             {
@@ -83,6 +85,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
                 foreach (string child in Directory.EnumerateFileSystemEntries(directory))
                 {
+                    if (++entries > 10000) throw new InvalidDataException("Commandments exceed the supported 10000-entry inspection bound.");
                     FileAttributes attributes = File.GetAttributes(child);
                     if ((attributes & FileAttributes.ReparsePoint) != 0)
                     {
@@ -97,6 +100,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
                     if ((attributes & FileAttributes.Directory) != 0)
                     {
                         directories.Enqueue(child);
+                    }
+                    else
+                    {
+                        long length = new FileInfo(child).Length;
+                        if (length > 4L * 1024 * 1024 || (bytes += length) > DocumentationPackageConstants.ExtractedLimitBytes)
+                            throw new InvalidDataException("Commandments exceed the supported per-file or complete-content size bound.");
                     }
                 }
             }

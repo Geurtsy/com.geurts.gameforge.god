@@ -23,10 +23,9 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Shares read-only setup verification between open Forge windows; no completion flag is persisted.</summary>
     internal static class BuildForgeStatus
     {
-        internal const int StepCount = 6;
-        internal const int GameDesignStep = 4;
-        internal const int GitAttributesStep = 5;
-        private static readonly string[] _names = { ".gitignore", "Codex guide", "Project folders", "Bootstrap scenes", "Game Design Context", "FMOD .gitattributes" };
+        internal const int StepCount = 1;
+        private static readonly string[] _names = { "BigBang bootstrap" };
+        internal static CommandmentsReadiness Foundation { get; private set; } = new CommandmentsReadiness(false, null, "Local Commandments not checked.");
         private static Action _changed;
         private static bool _pending = true, _checked, _checking;
         private static string _waitingReason;
@@ -34,28 +33,20 @@ namespace Geurts.GameForge.God.Editor
         private static string _fingerprint;
         private static double _nextPoll;
         internal static Func<BuildForgeStepStatus[]> EvaluateForTests;
+        internal static Func<CommandmentsReadiness> EvaluateFoundationForTests;
         internal static Func<string> WaitingReasonForTests;
         internal static string ProjectRootForTests;
         internal static int ObserverCount { get; private set; }
         internal static int EvaluationCount { get; private set; }
         internal static BuildForgeStepStatus[] Steps { get; private set; } = EmptySteps();
         internal static string ProjectRoot => ProjectRootForTests ?? Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-        internal static string PrimaryGameDesignPath { get; private set; }
-        private static string GuidePreference => "GeurtsGameForge.BuildForge.CodexTarget." + Hash128.Compute(ProjectRoot);
-        internal static string GuideTarget => EditorPrefs.GetString(GuidePreference, Path.Combine(ProjectRoot, "AGENTS.md"));
         internal static string WaitingReason => _waitingReason;
         internal static bool IsCurrent => _checked && !_pending && _waitingReason == null;
-        internal static bool IsComplete => IsCurrent && CompletedCount == StepCount;
+        internal static bool IsComplete => IsCurrent && Foundation.Ready && CompletedCount == StepCount;
         internal static int CompletedCount => Steps.Count(step => step.Complete);
         internal static int NextStep => Array.FindIndex(Steps, step => !step.Complete);
         internal static string ProgressText => _waitingReason != null ? "Setup verification paused" : !IsCurrent ? "Checking setup…" :
-            IsComplete ? "✓ Setup complete — " + StepCount + " of " + StepCount + " steps verified" : CompletedCount + " of " + StepCount + " steps complete";
-
-        internal static void SetGuideTarget(string target)
-        {
-            EditorPrefs.SetString(GuidePreference, target);
-            RequestRefresh();
-        }
+            IsComplete ? "Foundation and bootstrap ready" : !Foundation.Ready ? "Local Commandments need attention" : "Bootstrap needs setup";
 
         internal static IDisposable Subscribe(Action changed)
         {
@@ -79,7 +70,7 @@ namespace Geurts.GameForge.God.Editor
         {
             _checked = false; _pending = true; _waitingReason = null;
             Steps = EmptySteps();
-            PrimaryGameDesignPath = null;
+
             _watchedPaths = Array.Empty<string>(); _fingerprint = null; _nextPoll = 0;
             EditorApplication.update += Tick;
             EditorApplication.projectChanged += RequestRefresh;
@@ -102,7 +93,7 @@ namespace Geurts.GameForge.God.Editor
             EditorSceneManager.sceneOpened -= SceneOpened;
             Undo.undoRedoPerformed -= RequestRefresh;
             _checked = false; _pending = true; _waitingReason = null;
-            PrimaryGameDesignPath = null;
+
             _watchedPaths = Array.Empty<string>(); _fingerprint = null;
         }
 
@@ -134,6 +125,7 @@ namespace Geurts.GameForge.God.Editor
             try
             {
                 var result = EvaluateForTests != null ? EvaluateForTests() : Evaluate();
+                if (EvaluateFoundationForTests != null) Foundation = EvaluateFoundationForTests();
                 if (result == null || result.Length != StepCount || result.Any(step => step == null))
                     throw new InvalidOperationException("Setup verification returned an incomplete result. Recheck the forge.");
                 Steps = result;
@@ -156,71 +148,46 @@ namespace Geurts.GameForge.God.Editor
 
         internal static string ReadWaitingReason()
         {
-            if (!DocumentationBridge.IsInstalled) return DocumentationBridge.MissingMessage;
+
             if (EditorApplication.isPlayingOrWillChangePlaymode) return "Exit Play Mode to verify the saved forge setup.";
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return "Waiting for Unity to finish compiling or importing. Setup will be checked automatically.";
             if (EditorUtility.scriptCompilationFailed) return "Fix Unity script errors before verifying the forge setup.";
             if (BuildPipeline.isBuildingPlayer) return "Waiting for the player build to finish.";
             if (BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy) return "Build Forge is working. Setup will be checked when it finishes.";
             if (PackageOperations.instance.Busy) return "Waiting for the current package operation to finish.";
-            if (DocumentationBridge.IsSetupBlocked) return "Wait for Commandments Companion operations to finish and resolve any missing required tools, then setup will be checked automatically.";
+            if (CommandmentsIntegration.IsBusy) return "Wait for the current Commandments operation to finish.";
             return null;
         }
 
         private delegate bool CheckStep(out string detail);
+        private static BuildForgeStepStatus[] EmptySteps() => _names.Select(name => new BuildForgeStepStatus(name, false, "Not checked.")).ToArray();
         private static BuildForgeStepStatus Check(int index, CheckStep check)
         {
             try { bool complete = check(out string detail); return new BuildForgeStepStatus(_names[index], complete, detail); }
             catch (Exception error) { return new BuildForgeStepStatus(_names[index], false, error.Message); }
         }
 
-        private static BuildForgeStepStatus[] Evaluate() => new[]
+        private static BuildForgeStepStatus[] Evaluate()
         {
-            Check(0, (out string detail) => BuildForgeFiles.GitIgnoreComplete(ProjectRoot, out detail)),
-            Check(1, (out string detail) => BuildForgeFiles.CodexGuideComplete(ProjectRoot, GuideTarget, out detail)),
-            Check(2, BuildForgeSetup.FoldersComplete), Check(3, BuildForgeSetup.ScenesComplete), EvaluateGameDesign(ProjectRoot),
-            Check(GitAttributesStep, (out string detail) => BuildForgeGitAttributes.Complete(ProjectRoot, out detail))
-        };
-
-        internal static BuildForgeStepStatus EvaluateGameDesign(string root)
-        {
-            bool complete = BuildForgeGameDesign.TryGetPrimary(root, out string path, out string detail);
-            PrimaryGameDesignPath = path;
-            return new BuildForgeStepStatus(_names[GameDesignStep], complete, detail);
+            Foundation = CommandmentsIntegration.InspectLocalFoundationAt(ProjectRoot);
+            return new[] { Check(0, BuildForgeSetup.ScenesComplete) };
         }
-
-        private static BuildForgeStepStatus[] EmptySteps() => _names.Select(name => new BuildForgeStepStatus(name, false, "Waiting for verification…")).ToArray();
 
         private static string[] WatchedPaths()
         {
-            string documentation = Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments");
-            var paths = new List<string> { Path.Combine(ProjectRoot, ".gitignore"), Path.Combine(ProjectRoot, ".gitattributes"), GuideTarget,
-                Path.Combine(documentation, "AI_READ_FIRST.md"), Path.Combine(documentation, "GeurtsTechniqueManifest.md"),
-                Path.Combine(documentation, "GeurtsTechniques/GeurtsAgentTechnique.md"),
-                Path.Combine(documentation, "GeurtsTechniques/GeurtsGitIgnoreTechnique.md"),
-                Path.Combine(ProjectRoot, BuildForgeGitAttributes.DocumentationPath),
-                Path.Combine(ProjectRoot, ForgeProjectLayout.DefinitionPath),
-                Path.Combine(ProjectRoot, BuildForgeSetup.BootScenePath), Path.Combine(ProjectRoot, BuildForgeSetup.DevelopmentScenePath),
-                Path.Combine(ProjectRoot, "Docs"), Path.Combine(ProjectRoot, "Docs/GameDesign"),
-                Path.Combine(ProjectRoot, BuildForgeGameDesign.ManifestPath) };
-            // Observe the bounded selected path parent-first: visibility and link changes can invalidate
-            // the source without changing its own metadata. Retain it while missing or unreadable.
-            var designPaths = new List<string>();
-            if (!string.IsNullOrEmpty(PrimaryGameDesignPath)) designPaths.Add(PrimaryGameDesignPath);
-            try { designPaths.AddRange(BuildForgeGameDesign.GetDocumentPaths(ProjectRoot)); }
-            catch { /* The document panel reports malformed routing; never scan as a fallback. */ }
-            foreach (string designPath in designPaths.Distinct(StringComparer.OrdinalIgnoreCase))
+            var paths = new List<string> { Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/AI_READ_FIRST.md"),
+                Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"),
+                Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsCommandmentsCompanionContract.json"),
+                Path.Combine(ProjectRoot, ForgeProjectLayout.DefinitionPath), Path.Combine(ProjectRoot, BuildForgeSetup.BootScenePath),
+                Path.Combine(ProjectRoot, BuildForgeSetup.DevelopmentScenePath), Path.Combine(ProjectRoot, "ProjectSettings/EditorBuildSettings.asset") };
+            try
             {
-                string selected = ProjectRoot;
-                foreach (string segment in designPath.Split('/'))
-                {
-                    selected = Path.Combine(selected, segment);
-                    paths.Add(selected);
-                }
+                string manifest = System.Text.Encoding.UTF8.GetString(CommandmentsIntegration.ReadLocalBytes(ProjectRoot, "GeurtsTechniqueManifest.md"));
+                foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(manifest, @"(?m)^\| `(?<path>[^`]+)` \|"))
+                    paths.Add(ForgeProjectLayout.SafePath(ProjectRoot, "GeurtsGameForgeCommandments/" + match.Groups["path"].Value));
             }
-            try { paths.AddRange(ForgeProjectLayout.Read(ProjectRoot, false).Select(path => Path.Combine(ProjectRoot, path))); }
-            catch { /* The normal folder validator already explains an invalid or missing definition. */ }
-            return paths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            catch { /* Foundation reports the validation failure. */ }
+            return paths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         }
 
         private static string Fingerprint(IEnumerable<string> paths)

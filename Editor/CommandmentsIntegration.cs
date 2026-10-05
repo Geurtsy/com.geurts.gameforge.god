@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEditor;
@@ -13,7 +14,11 @@ namespace Geurts.GameForge.God.Editor
     public static class CommandmentsIntegration
     {
         /// <summary>Version of this public Editor API, independent of the content contract.</summary>
-        public const string ApiVersion = "1.0.0";
+        public const string ApiVersion = "1.1.0";
+        /// <summary>Oldest local content containing the integrated setup contracts.</summary>
+        public const string MinimumContentVersion = "0.45.0";
+        /// <summary>Exact managed local content directory; package integrations must never fall back to the old name.</summary>
+        public const string ManagedContentDirectory = DocumentationPackageConstants.ManagedDocumentationDirectory;
         /// <summary>Exact package that owns the service; the compatibility adapter is never required.</summary>
         public const string OwnerPackageId = "com.geurts.gameforge.god";
         /// <summary>Reports active content work only; package work has its existing God owner.</summary>
@@ -73,6 +78,65 @@ namespace Geurts.GameForge.God.Editor
         {
             return ReadLocalDocumentAt(CatalogueService.ProjectRoot, relativePath);
         }
+        /// <summary>Reads exact bytes from one bounded regular local Commandments file. Starts no network work.</summary>
+        /// <param name="relativePath">Safe path relative to the managed Commandments directory.</param>
+        /// <returns>A caller-owned byte array preserving encoding, BOM and newlines.</returns>
+        public static byte[] ReadLocalBytes(string relativePath) => ReadLocalBytesAt(CatalogueService.ProjectRoot, relativePath);
+        /// <summary>Reads one exact local Commandments file from an explicitly selected project root; no other project content is read.</summary>
+        public static byte[] ReadLocalBytes(string projectRoot, string relativePath) => ReadLocalBytesAt(projectRoot, relativePath);
+        internal static byte[] ReadLocalBytesAt(string project, string relativePath)
+        {
+            string managed = DocumentationPackageConstants.ManagedDocumentationDirectory;
+            string root = DocumentationFileOperations.GetSafeFullPath(project, managed);
+            string file = DocumentationFileOperations.GetSafeFullPath(root, relativePath);
+            DocumentationFileOperations.EnsureManagedTargetIsRegular(project, managed + "/" + relativePath, false);
+            using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                if (input.Length > 4 * 1024 * 1024) throw new InvalidDataException("The selected local Commandments file exceeds 4 MiB.");
+                using (var output = new MemoryStream()) { input.CopyTo(output); return output.ToArray(); }
+            }
+        }
+        /// <summary>Explicitly validates local foundation content. Call from an action or scoped refresh, never from repaint.
+        /// This does not inspect AI routes, project guides, scenes or game design, and starts no network work.</summary>
+        /// <returns>Separate local readiness, content version and an actionable reason.</returns>
+        public static CommandmentsReadiness InspectLocalFoundation() => InspectLocalFoundationAt(CatalogueService.ProjectRoot);
+        internal static CommandmentsReadiness InspectLocalFoundationAt(string project)
+        {
+            try
+            {
+                string managed = DocumentationPackageConstants.ManagedDocumentationDirectory;
+                DocumentationFileOperations.EnsureManagedTargetIsRegular(project, managed, true);
+                string root = DocumentationFileOperations.GetSafeFullPath(project, managed);
+                var contract = DocumentationContractReader.LoadAndValidate(root);
+                if (new Version(contract.PackageVersion) < new Version(MinimumContentVersion))
+                    return new CommandmentsReadiness(false, contract.PackageVersion, "Update local Commandments to " + MinimumContentVersion + " or newer through God.");
+                ValidateFoundationContract(project, contract.PackageVersion);
+                return new CommandmentsReadiness(true, contract.PackageVersion, "Compatible local Commandments validated. Remote availability is checked separately.");
+            }
+            catch (Exception error) { return new CommandmentsReadiness(false, null, "Local Commandments are unavailable or incompatible: " + error.Message + " Open Commandments in God to acquire or repair them."); }
+        }
+        [Serializable] private sealed class SetupContract
+        {
+            public string schemaVersion, packageVersion, minimumGodVersion, minimumEditorApiVersion, bootstrapProfile, bootstrapOwner, projectToolsOwner, consoleOwner, confirmationDefault;
+            public int setupContributionVersion;
+            public bool commandmentsRequiredForEditorMutation, commandmentsRuntimeDependency;
+            public string[] statuses;
+        }
+        private static void ValidateFoundationContract(string project, string packageVersion)
+        {
+            foreach (string entry in new[] { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupTechnique.md" })
+                if (string.IsNullOrWhiteSpace(ReadLocalDocumentAt(project, entry))) throw new InvalidDataException("Required foundation entry is empty: " + entry);
+            var contract = UnityEngine.JsonUtility.FromJson<SetupContract>(ReadLocalDocumentAt(project, "GeurtsTechniques/GeurtsForgeSetupContract.json"));
+            if (contract == null || contract.schemaVersion != "1.0.0" || contract.packageVersion != packageVersion || contract.setupContributionVersion != 1 ||
+                contract.bootstrapProfile != "bootstrap" || contract.bootstrapOwner != "god-bootstrap" || contract.projectToolsOwner != "com.geurts.gameforge.angels" || contract.consoleOwner != "com.geurts.gameforge.diagnostics" ||
+                contract.confirmationDefault != "cancel" || !contract.commandmentsRequiredForEditorMutation || contract.commandmentsRuntimeDependency ||
+                !System.Version.TryParse(contract.minimumGodVersion, out var god) || !System.Version.TryParse(UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(CommandmentsIntegration).Assembly)?.version, out var installed) || god > installed ||
+                !System.Version.TryParse(contract.minimumEditorApiVersion, out var api) || api > new System.Version(ApiVersion) || api.Major != 1 ||
+                contract.statuses == null || !contract.statuses.SequenceEqual(new[] { "unknown", "available", "in-progress", "ready", "needs-action", "blocked", "disabled", "failed", "not-applicable" }))
+                throw new InvalidDataException("The local setup contract is incompatible with this God release. Update God and Commandments as a compatible cohort.");
+            ForgeProjectLayout.Read(project, false);
+        }
+
         internal static string ReadLocalDocumentAt(string project, string relativePath)
         {
             string managed = DocumentationPackageConstants.ManagedDocumentationDirectory;
@@ -87,36 +151,49 @@ namespace Geurts.GameForge.God.Editor
         }
     }
 
+    /// <summary>Immutable result of an explicit local check, independent of remote metadata or module preference.</summary>
+    public sealed class CommandmentsReadiness
+    {
+        public bool Ready { get; }
+        public string Version { get; }
+        public string Reason { get; }
+        /// <summary>Creates a local foundation assessment.</summary>
+        public CommandmentsReadiness(bool ready, string version, string reason) { Ready = ready; Version = version; Reason = reason; }
+    }
+
     /// <summary>Supported Editor setup helpers, separate from the four-target content-update permission.</summary>
     public static class CommandmentsSetupIntegration
     {
+        private static IForgeProjectTools Owner => ForgeSetupRegistry.FindOwner<IForgeProjectTools>("com.geurts.gameforge.angels") ??
+            throw new InvalidOperationException("Project tools now belong to Angels. Install Angels and open its owning workflow; God does not require it for bootstrap.");
+
         /// <summary>Whether a conflict, disabled module or missing prerequisite blocks setup.</summary>
-        public static bool IsBusy => !CommandmentsIntegration.ModuleEnabled || BuildForgeIntegration.IsBusy;
+        public static bool IsBusy => ForgeSetupRegistry.FindOwner<IForgeProjectTools>("com.geurts.gameforge.angels") is not IForgeProjectTools owner || owner.Busy || ForgeEditorOperations.UnavailableReason != null;
         /// <summary>Reads the approved installed Git ignore payload without writing.</summary>
         /// <param name="projectRoot">Absolute selected Unity root.</param>
         /// <returns>Validated payload bytes.</returns>
-        public static byte[] LoadGitIgnore(string projectRoot) => BuildForgeIntegration.LoadGitIgnore(projectRoot);
+        public static byte[] LoadGitIgnore(string projectRoot) => Owner.LoadGitIgnore(projectRoot);
         /// <summary>Renders the installed Codex guide without writing.</summary>
         /// <param name="projectRoot">Absolute selected Unity root.</param>
         /// <returns>Validated payload bytes.</returns>
-        public static byte[] LoadCodexGuide(string projectRoot) => BuildForgeIntegration.LoadCodexGuide(projectRoot);
+        public static byte[] LoadCodexGuide(string projectRoot) => Owner.LoadCodexGuide(projectRoot);
         /// <summary>Checks only the selected guide and its installed template.</summary>
         /// <param name="projectRoot">Absolute selected Unity root.</param>
         /// <param name="target">Explicitly selected guide file.</param>
         /// <returns>Whether its bytes match the template.</returns>
-        public static bool IsCodexGuideInstalled(string projectRoot, string target) => BuildForgeIntegration.IsCodexGuideInstalled(projectRoot, target);
+        public static bool IsCodexGuideInstalled(string projectRoot, string target) => Owner.IsCodexGuideInstalled(projectRoot, target);
         /// <summary>Checks the approved Git ignore text without mutation.</summary>
         /// <param name="projectRoot">Absolute selected Unity root.</param>
         /// <returns>Whether the approved payload is installed.</returns>
-        public static bool IsGitIgnoreInstalled(string projectRoot) => BuildForgeIntegration.IsGitIgnoreInstalled(projectRoot);
+        public static bool IsGitIgnoreInstalled(string projectRoot) => Owner.IsGitIgnoreInstalled(projectRoot);
         /// <summary>Installs only a separately selected guide after its own cancel-default confirmation.</summary>
         /// <param name="projectRoot">Absolute selected Unity root.</param>
         /// <param name="target">Explicitly selected guide file.</param>
         /// <returns>True on verified installation, false on cancellation.</returns>
-        public static bool InstallCodexGuide(string projectRoot, string target) => BuildForgeIntegration.InstallCodexGuide(projectRoot, target);
+        public static bool InstallCodexGuide(string projectRoot, string target) => Owner.InstallCodexGuide(projectRoot, target);
         /// <summary>Creates a missing Git ignore after confirmation; existing differing content is preserved.</summary>
         /// <param name="projectRoot">Absolute selected Unity root.</param>
         /// <returns>True on verified creation/reuse, false on cancellation or preserved differing content.</returns>
-        public static bool InstallGitIgnore(string projectRoot) => BuildForgeIntegration.InstallGitIgnore(projectRoot);
+        public static bool InstallGitIgnore(string projectRoot) => Owner.InstallGitIgnore(projectRoot);
     }
 }

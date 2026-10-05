@@ -1,288 +1,128 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
-using System.IO;
+using System.Linq;
+using System.Threading;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.God.Editor
 {
-    /// <summary>Explicit project setup with independently verified, repeatable steps.</summary>
-    public sealed partial class BuildForgeWindow : EditorWindow
+    /// <summary>Foundation and bootstrap status with recommendations supplied by trusted installed owners.</summary>
+    public sealed class BuildForgeWindow : EditorWindow
     {
-        private readonly VisualElement[] _cards = new VisualElement[BuildForgeStatus.StepCount];
-        private readonly Toggle[] _ticks = new Toggle[BuildForgeStatus.StepCount];
-        private readonly Label[] _details = new Label[BuildForgeStatus.StepCount];
-        private readonly Button[] _actions = new Button[BuildForgeStatus.StepCount];
-        private bool _running;
         private IDisposable _statusSubscription;
-        private Label _progress;
+        private VisualElement _body;
         private HelpBox _result;
-        private HelpBox _busyNotice;
-        private readonly Foldout[] _sections = new Foldout[BuildForgeStatus.StepCount];
-        private readonly Image[] _sectionIcons = new Image[BuildForgeStatus.StepCount];
-        private Button _next;
-        private Button _refresh;
-        private Button _console;
-        private Button _documentation;
-        private Button _importGameDesign;
-        private Button _openGameDesign;
-        private static string ProjectRoot => BuildForgeStatus.ProjectRoot;
-        private bool Busy => _running || BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ||
-            DocumentationBridge.IsSetupBlocked || PackageOperations.instance.Busy || EditorApplication.isPlayingOrWillChangePlaymode ||
-            EditorApplication.isCompiling || EditorApplication.isUpdating || BuildPipeline.isBuildingPlayer;
+        private CatalogueService _catalogue;
+        private CancellationTokenSource _lifetime;
+        private bool _running;
+        private static bool EditorBusy => EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
+            EditorApplication.isUpdating || EditorUtility.scriptCompilationFailed || BuildPipeline.isBuildingPlayer ||
+            PackageOperations.instance.Busy || CommandmentsIntegration.IsBusy || DeveloperConsoleSetup.Busy || BuildForgeSetup.Busy;
 
-        /// <summary>Opens setup without installing or changing project content.</summary>
+        /// <summary>Opens the read-only overview. No acquisition, initializer or optional tool operation runs on opening.</summary>
         public static void ShowWindow()
         {
-            var window = ForgeEditorTheme.OpenWindow<BuildForgeWindow>(new Vector2(580, 620));
+            var window = ForgeEditorTheme.OpenWindow<BuildForgeWindow>(new Vector2(520, 420));
             window.titleContent = new GUIContent("Build Forge");
-            window.Show();
         }
-
         private void OnEnable()
         {
+            _lifetime = new CancellationTokenSource();
+            _catalogue = new CatalogueService();
+            _catalogue.LoadLocal();
+            _catalogue.Changed += ApplyStatus;
             _statusSubscription = BuildForgeStatus.Subscribe(ApplyStatus);
-            EditorApplication.update += Tick;
+            CommandmentsIntegration.Changed += RequestRefresh;
         }
-
         private void OnDisable()
         {
-            _statusSubscription?.Dispose();
-            _statusSubscription = null;
-            EditorApplication.update -= Tick;
+            _statusSubscription?.Dispose(); _statusSubscription = null;
+            CommandmentsIntegration.Changed -= RequestRefresh;
+            if (_catalogue != null) _catalogue.Changed -= ApplyStatus;
+            _lifetime?.Cancel(); _lifetime?.Dispose(); _lifetime = null;
         }
-
         private void OnFocus() => RequestRefresh();
         private void RequestRefresh() => BuildForgeStatus.RequestRefresh();
-
-        /// <summary>Builds the setup checklist. Status checks never run from a repaint.</summary>
+        private void RefreshOwners() { ForgeSetupRegistry.Refresh(); RequestRefresh(); }
         public void CreateGUI()
         {
             rootVisualElement.Clear();
             ForgeEditorTheme.ApplyToolkit(rootVisualElement);
-            var scroll = new ScrollView();
-            scroll.style.paddingLeft = 22; scroll.style.paddingRight = 22;
-            scroll.style.paddingTop = 18; scroll.style.paddingBottom = 18;
+            var scroll = new ScrollView { name = "forge-scroll" };
             rootVisualElement.Add(scroll);
-            var eyebrow = new Label("GEURTS GAME FORGE") { name = "forge-eyebrow" };
-            eyebrow.AddToClassList("forge-eyebrow");
-            scroll.Add(eyebrow);
-            var title = new Label("Build your forge");
-            title.AddToClassList("forge-title");
-            title.style.fontSize = 26; title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.marginBottom = 6;
-            scroll.Add(title);
-            scroll.Add(Wrapped("Set up the project one step at a time. A tick means the installed files or scene setup have been verified."));
-            _progress = new Label("Checking setup…") { name = "setup-progress" };
-            _progress.style.marginTop = 14; _progress.style.marginBottom = 8;
-            _progress.style.unityFontStyleAndWeight = FontStyle.Bold;
-            scroll.Add(_progress);
-            string[] titles = { "Install .gitignore", "Install Codex guide", "Create project folders", "Set up bootstrap scenes", "Game Design Context", "Install FMOD .gitattributes" };
-            string[] buttons = { "Install .gitignore", "Choose folder and install", "Create folders", "Set up bootstrap", "Add Markdown file…", "Install FMOD .gitattributes" };
-            for (int index = 0; index < titles.Length; index++)
-            {
-                int step = index;
-                var card = new Foldout { name = "setup-step-" + index, value = true, viewDataKey = "ForgeSetupStep" + index };
-                card.AddToClassList("forge-card");
-                _cards[index] = card;
-                _sections[index] = card;
-                var header = card.Q<Toggle>();
-                _sectionIcons[index] = new Image(); _sectionIcons[index].style.width = 20; _sectionIcons[index].style.height = 20;
-                _sectionIcons[index].style.marginRight = 6; header.Add(_sectionIcons[index]);
-                var headerLabel = header.Q<Label>(); if (headerLabel != null) { headerLabel.style.whiteSpace = WhiteSpace.Normal; headerLabel.style.flexShrink = 1; }
-                // Reserve the border so verification never changes the card's layout.
-                card.style.borderTopWidth = card.style.borderRightWidth = card.style.borderBottomWidth = card.style.borderLeftWidth = 2;
-                card.style.borderTopColor = card.style.borderRightColor = card.style.borderBottomColor = card.style.borderLeftColor = ForgeEditorTheme.Border;
-                card.style.paddingTop = 10; card.style.paddingBottom = 10;
-                card.style.paddingLeft = 12; card.style.paddingRight = 12;
-                card.style.marginBottom = 8;
-                card.style.backgroundColor = ForgeEditorTheme.Panel;
-                _ticks[index] = new Toggle((index + 1) + ". " + titles[index]) { name = "step-tick-" + index };
-                _ticks[index].SetEnabled(false);
-                _ticks[index].style.unityFontStyleAndWeight = FontStyle.Bold;
-                card.Add(_ticks[index]);
-                if (index == BuildForgeStatus.GameDesignStep)
-                    card.Add(Wrapped("Import Markdown (.md) documents and choose one primary source of context about your game. GeurtsGameForgeCommandments points to it through the project design manifest and remains the source of technical design guidance."));
-                if (index == BuildForgeStatus.GitAttributesStep)
-                    card.Add(Wrapped("Keep LF line endings for FMOD bundles and Info.plist files. Creates .gitattributes or appends the approved rules while preserving existing content. Requires Documentation 0.28.1 or later."));
-                _details[index] = Wrapped("Waiting for verification…");
-                _details[index].name = "step-detail-" + index;
-                _details[index].style.marginTop = 5; _details[index].style.marginBottom = 7;
-                card.Add(_details[index]);
-                _actions[index] = new Button(() => RunStep(step)) { text = buttons[index], name = "step-action-" + index };
-                _actions[index].style.alignSelf = Align.FlexStart;
-                _actions[index].style.minHeight = 25;
-                card.Add(_actions[index]);
-                if (index == BuildForgeStatus.GameDesignStep)
-                {
-                    _importGameDesign = _actions[index];
-                    _importGameDesign.name = "import-game-design";
-                    _openGameDesign = new Button(OpenGameDesign) { text = "Open primary document", name = "open-game-design" };
-                    _openGameDesign.style.alignSelf = Align.FlexStart;
-                    _openGameDesign.style.minHeight = 25;
-                    card.Add(_openGameDesign);
-                    CreateGameDesignControls(card);
-                }
-                scroll.Add(card);
-            }
-            _busyNotice = new HelpBox("Exit Play Mode, resolve script errors or missing required tools, and wait for imports, compilation or package operations to finish before setup.", HelpBoxMessageType.Info);
-            scroll.Add(_busyNotice);
-            _result = new HelpBox("", HelpBoxMessageType.Info) { name = "setup-result" };
-            _result.style.display = DisplayStyle.None;
-            scroll.Add(_result);
-            var controls = new VisualElement(); controls.style.flexDirection = FlexDirection.Row;
-            _next = new Button(RunNext) { text = "Start setup", name = "next-step" };
-            _next.AddToClassList("forge-primary");
-            _next.style.flexGrow = 1; _next.style.height = 32;
-            _refresh = new Button(RequestRefresh) { text = "Recheck", name = "recheck-setup" };
-            controls.Add(_next); controls.Add(_refresh); scroll.Add(controls);
-            var extras = new Foldout { text = "Other setup tools", value = false };
-            extras.AddToClassList("forge-card"); extras.viewDataKey = "ForgeOtherSetupTools";
-            extras.style.marginTop = 12;
-            extras.Add(Wrapped("Bootstrap setup includes Quantum Console. For another scene, use the separate console action below."));
-            _console = new Button(DeveloperConsoleSetup.AddToScene) { text = "Add developer console to active scene" };
-            _documentation = new Button(DocumentationBridge.OpenDocumentation) { text = "Open Commandments Companion", name = "open-documentation" };
-            extras.Add(_console); extras.Add(_documentation); scroll.Add(extras);
-            RequestRefresh();
+            var page = new VisualElement(); page.AddToClassList("forge-page"); scroll.Add(page);
+            page.Add(Wrapped("GEURTS  /  GAME FORGE", "forge-eyebrow"));
+            page.Add(Wrapped("Build Forge", "forge-title"));
+            page.Add(Wrapped("Review the foundation and bootstrap, then open the relevant tools supplied by your installed packages."));
+            _body = new VisualElement(); page.Add(_body);
+            _result = new HelpBox("", HelpBoxMessageType.Info) { name = "setup-result" }; _result.style.display = DisplayStyle.None; page.Add(_result);
             ApplyStatus();
-            UpdateControls();
         }
-
-        private static Label Wrapped(string text)
+        private static Label Wrapped(string text, string className = null)
         {
-            var label = new Label(text);
-            label.style.whiteSpace = WhiteSpace.Normal;
+            var label = new Label(text); label.style.whiteSpace = WhiteSpace.Normal;
+            if (className != null) label.AddToClassList(className);
             return label;
         }
-
-        private void Tick()
+        private static VisualElement Card(VisualElement parent, string heading, string detail, string name)
         {
-            if (_progress == null) return;
-            UpdateControls();
+            var card = new VisualElement { name = name }; card.AddToClassList("forge-card");
+            card.Add(Wrapped(heading, "forge-card-title")); card.Add(Wrapped(detail)); parent.Add(card); return card;
         }
-
         private void ApplyStatus()
         {
-            if (_progress == null) return;
-            for (int index = 0; index < BuildForgeStatus.StepCount; index++)
+            if (_body == null || this == null) return;
+            _body.Clear();
+            var foundation = BuildForgeStatus.Foundation;
+            bool current = BuildForgeStatus.IsCurrent;
+            var local = Card(_body, "Local Commandments · " + (!current ? "Not checked" : foundation.Ready ? "Ready" : "Needs attention"),
+                current ? foundation.Reason : BuildForgeStatus.WaitingReason ?? "Waiting for local verification.", "foundation-status");
+            local.Add(new Button(CommandmentsIntegration.OpenWindow) { text = "Open Commandments", name = "open-commandments" });
+            var bootstrap = BuildForgeStatus.Steps[0];
+            var boot = Card(_body, "BigBang bootstrap · " + (!current ? "Not checked" : bootstrap.Complete ? "Ready" : "Needs setup"), bootstrap.Detail, "setup-step-0");
+            var tick = new Toggle("Saved bootstrap verified") { name = "step-tick-0" }; tick.SetValueWithoutNotify(current && bootstrap.Complete); tick.SetEnabled(false); boot.Add(tick);
+            var action = new Button(RunBootstrap) { text = _running ? "Setting up bootstrap…" : "Set up BigBang bootstrap", name = "step-action-0" };
+            action.SetEnabled(!_running && !EditorBusy && current && foundation.Ready); boot.Add(action);
+            var refresh = new Button(RefreshOwners) { text = "Recheck local setup and installed owners", name = "recheck-setup" }; refresh.SetEnabled(!_running && !EditorBusy); _body.Add(refresh);
+            if (current && !EditorBusy && !_running)
             {
-                var step = BuildForgeStatus.Steps[index];
-                bool complete = BuildForgeStatus.IsCurrent && step.Complete;
-                _sections[index].text = (index + 1) + ". " + step.Name + " — " + (!BuildForgeStatus.IsCurrent ? "Not checked" : complete ? "Checked · complete" : "Warning · setup needed");
-                _sectionIcons[index].image = ForgeAuthoringPresentation.Icon(BuildForgeStatus.IsCurrent && !complete ? FORGE_AUTHORING_SEVERITY.WARNING : FORGE_AUTHORING_SEVERITY.INFORMATION);
-                _ticks[index].SetValueWithoutNotify(complete);
-                _cards[index].EnableInClassList("setup-step-complete", complete);
-                Color border = complete ? ForgeEditorTheme.Green : ForgeEditorTheme.Border;
-                _cards[index].style.borderTopColor = _cards[index].style.borderRightColor =
-                    _cards[index].style.borderBottomColor = _cards[index].style.borderLeftColor = border;
-                _details[index].text = step.Detail;
-            }
-            _progress.text = BuildForgeStatus.ProgressText;
-            if (BuildForgeStatus.IsCurrent) RefreshGameDesignDocuments();
-            UpdateControls();
-        }
-
-        private void UpdateControls()
-        {
-            bool busy = Busy;
-            for (int index = 0; index < _actions.Length; index++)
-                _actions[index]?.SetEnabled(!busy && (index == 1 || index == BuildForgeStatus.GameDesignStep || !BuildForgeStatus.IsCurrent || !BuildForgeStatus.Steps[index].Complete));
-            int next = BuildForgeStatus.NextStep;
-            _next.SetEnabled(!busy && next >= 0 && BuildForgeStatus.IsCurrent);
-            _next.text = !DocumentationBridge.IsInstalled ? "Install Commandments Companion first" : _running ? "Setting up…" : !BuildForgeStatus.IsCurrent ? "Checking setup…" : next < 0 ? "Setup complete" : "Run step " + (next + 1);
-            _refresh.SetEnabled(!busy);
-            _console.SetEnabled(!busy);
-            _documentation.text = DocumentationBridge.IsInstalled ? "Open Commandments Companion" : "Install Commandments Companion in Game Forge God";
-            _documentation.SetEnabled(!EditorApplication.isCompiling && !EditorApplication.isUpdating);
-            _busyNotice.text = BuildForgeStatus.WaitingReason ?? "Exit Play Mode, resolve script errors or missing required tools, and wait for imports, compilation or package operations to finish before setup.";
-            _importGameDesign.tooltip = busy
-                ? "Wait for setup, imports, compilation, builds and package operations to finish, and exit Play Mode."
-                : "Add a .md file to the import queue. You can add several before importing.";
-            bool primaryAvailable = BuildForgeStatus.IsCurrent && BuildForgeStatus.Steps[BuildForgeStatus.GameDesignStep].Complete;
-            _openGameDesign.SetEnabled(!busy && primaryAvailable);
-            _openGameDesign.tooltip = busy ? _importGameDesign.tooltip : !primaryAvailable
-                ? "Import a Markdown document, or restore the missing primary document, before opening it."
-                : "Open " + BuildForgeStatus.PrimaryGameDesignPath;
-            _designControls?.SetEnabled(!busy);
-            _busyNotice.style.display = busy && !_running ? DisplayStyle.Flex : DisplayStyle.None;
-        }
-
-        private void ImportGameDesign()
-        {
-            if (Busy) return;
-            string source = EditorUtility.OpenFilePanel("Add Game Design Document (.md)", ProjectRoot, "md");
-            if (!string.IsNullOrEmpty(source)) QueueGameDesignFiles(new[] { source });
-        }
-
-        private void OpenGameDesign()
-        {
-            if (Busy) return;
-            if (!BuildForgeGameDesign.TryGetPrimary(ProjectRoot, out string path, out string detail))
-            {
-                RequestRefresh();
-                ShowResult(detail, true);
-                return;
-            }
-            EditorUtility.OpenWithDefaultApp(ForgeProjectLayout.SafePath(ProjectRoot, path));
-        }
-
-        private void RunNext()
-        {
-            int step = BuildForgeStatus.NextStep;
-            if (step >= 0) RunStep(step);
-        }
-
-        private async void RunStep(int step)
-        {
-            if (Busy) return;
-            if (step == BuildForgeStatus.GameDesignStep) { ImportGameDesign(); return; }
-            _running = true;
-            UpdateControls();
-            try
-            {
-                string message;
-                switch (step)
+                var steps = ForgeSetupRegistry.ReadSteps();
+                foreach (var step in steps.Where(item => item.OwnerPackageId != BrickHost.GodId))
                 {
-                    case 0: message = BuildForgeFiles.InstallGitIgnore(ProjectRoot); break;
-                    case 1:
-                        string folder = EditorUtility.OpenFolderPanel("Choose where to install AGENTS.md", Path.GetDirectoryName(BuildForgeStatus.GuideTarget), "");
-                        if (string.IsNullOrEmpty(folder)) { ShowResult("Codex guide installation cancelled.", false); return; }
-                        string target = Path.Combine(folder, "AGENTS.md");
-                        if (!DocumentationBridge.InstallCodexGuide(ProjectRoot, target)) { ShowResult("Codex guide installation cancelled.", false); return; }
-                        BuildForgeStatus.SetGuideTarget(target);
-                        message = "Installed and verified the Codex guide at " + target;
-                        break;
-                    case 2: message = BuildForgeSetup.CreateFolders(); break;
-                    case 3: message = await BuildForgeSetup.SetupScenesAsync(); break;
-                    case BuildForgeStatus.GitAttributesStep: message = BuildForgeGitAttributes.Install(ProjectRoot); break;
-                    default: throw new ArgumentOutOfRangeException(nameof(step));
+                    var result = ForgeSetupRegistry.Inspect(step, steps, foundation);
+                    if (result.Status == FORGE_SETUP_STATUS.NOT_APPLICABLE) continue;
+                    var card = Card(_body, step.Label + " · " + result.Status.ToString().Replace('_', ' '), result.Detail + "\nOwner: " + step.OwnerPackageId, "recommendation-" + step.Id);
+                    card.Add(new Button(step.OpenOwner) { text = "Open owning tool", name = "owner-" + step.Id });
                 }
-                GodLog.Info(message);
-                ShowResult(message, false);
+                foreach (string issue in ForgeSetupRegistry.Issues) _body.Add(new HelpBox(issue, HelpBoxMessageType.Error));
+                if (steps.Count == 1) _body.Add(Wrapped("No optional setup owners are installed. Discover packages in God when you need them."));
             }
-            catch (Exception error)
-            {
-                GodLog.Warning("Build Forge: " + error.Message);
-                ShowResult(error.Message, true);
-            }
-            finally
-            {
-                _running = false;
-                BuildForgeStatus.RequestRefresh();
-                // A closed window must not receive UI work; reopened windows verify from project state.
-                if (this != null) UpdateControls();
-            }
+            var catalogue = Card(_body, "Discover optional packages", _catalogue?.Message ?? "Catalogue not loaded.", "catalogue-guidance");
+            var online = new Button(RefreshCatalogue) { text = "Refresh catalogue online", name = "refresh-catalogue" };
+            online.SetEnabled(!_running && !EditorBusy && _catalogue?.Busy != true); catalogue.Add(online);
+            catalogue.Add(new Button(BrickManagerWindow.Open) { text = "Open God package dashboard" });
+            _body.Add(Wrapped("Foundation readiness covers God, compatible local Commandments and bootstrap. Each optional tool reports its own status."));
         }
-
+        private async void RefreshCatalogue()
+        {
+            if (EditorBusy || _catalogue == null || _catalogue.Busy) return;
+            await _catalogue.Refresh(_lifetime.Token);
+            if (this != null) ApplyStatus();
+        }
+        private async void RunBootstrap()
+        {
+            if (_running || EditorBusy) return;
+            _running = true; ApplyStatus();
+            try { ShowResult(await BuildForgeSetup.SetupScenesAsync(), false); }
+            catch (Exception error) { ShowResult(error.Message, true); }
+            finally { _running = false; RequestRefresh(); if (this != null) ApplyStatus(); }
+        }
         private void ShowResult(string message, bool failed)
         {
             if (this == null || _result == null) return;
-            _result.text = (failed ? "Error · " : "Information · ") + message;
-            _result.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info;
-            _result.EnableInClassList("forge-error", failed);
-            _result.style.display = DisplayStyle.Flex;
-            _result.schedule.Execute(() => _result.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(_result));
+            _result.text = message; _result.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info; _result.style.display = DisplayStyle.Flex;
         }
     }
 }

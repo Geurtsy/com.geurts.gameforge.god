@@ -438,17 +438,16 @@ namespace Geurts.GameForge.God.Editor
         {
             bool current = BuildForgeStatus.IsCurrent;
             bool ready = BuildForgeStatus.IsComplete;
-            string heading = ready ? "✓ Forge ready" : current ? "Forge setup needs attention" :
+            string heading = ready ? "✓ Foundation and bootstrap ready" : current ? "Forge setup needs attention" :
                 BuildForgeStatus.WaitingReason != null ? "Forge verification paused" : "Checking forge setup…";
             string detail;
-            if (!current) detail = BuildForgeStatus.WaitingReason ?? "Checking your ignore rules, Codex guide, project folders, bootstrap scenes and game design context.";
-            else if (ready) detail = "All " + BuildForgeStatus.StepCount + " setup steps are verified. Your forge is ready to use.";
+            if (!current) detail = BuildForgeStatus.WaitingReason ?? "Checking local Commandments and the saved bootstrap. Optional recommendations are shown in Build Forge.";
+            else if (ready) detail = "Local Commandments and bootstrap are ready. Optional tools have their own scoped status in Build Forge.";
             else
             {
-                int next = BuildForgeStatus.NextStep;
+                int next = Math.Max(0, BuildForgeStatus.NextStep);
                 var step = BuildForgeStatus.Steps[next];
-                detail = BuildForgeStatus.CompletedCount + " of " + BuildForgeStatus.StepCount + " steps complete. Next: " + step.Name + ".\n" + step.Detail +
-                    "\nOpen Build Forge to complete the highlighted setup steps.";
+                detail = !BuildForgeStatus.Foundation.Ready ? BuildForgeStatus.Foundation.Reason : step.Detail + "\nOpen Build Forge to review bootstrap setup and installed owners.";
             }
             using (var card = new EditorGUILayout.VerticalScope(_card))
             {
@@ -459,7 +458,7 @@ namespace Geurts.GameForge.God.Editor
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     if (GUILayout.Button(new GUIContent(ready ? "Open Build Forge" : "Build Forge — complete setup",
-                        "Open the setup checklist. No installation runs until you select a step."), GUILayout.Height(30))) OpenForgeSetup();
+                        "Review foundation, bootstrap and recommendations from installed owners."), GUILayout.Height(30))) OpenForgeSetup();
                     using (new EditorGUI.DisabledScope(BuildForgeStatus.WaitingReason != null))
                         if (GUILayout.Button("Recheck", GUILayout.Width(85), GUILayout.Height(30))) BuildForgeStatus.RequestRefresh();
                 }

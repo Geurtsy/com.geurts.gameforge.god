@@ -55,7 +55,6 @@ namespace Geurts.GameForge.God
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Start()
         {
-            DeveloperConsoleBridge.RestoreLoadedBridges();
             Initialize(); Application.quitting -= Shutdown; Application.quitting += Shutdown;
         }
 
@@ -71,26 +70,28 @@ namespace Geurts.GameForge.God
         {
             public string Id => GodId;
             public string DisplayName => "Geurts Game Forge God";
-            public string Version => "0.33.4";
+            public string Version => "0.34.0";
             public string[] Dependencies => Array.Empty<string>();
             public void Start(BrickContext context) { ForgeLog.RegisterTopics("GameForge"); GodHealthChecks.Register(context); GodLog.Info("Geurts Game Forge God started."); }
             public void Stop() { }
         }
     }
 
-    /// <summary>Shared project logging entry point; uses an optional Diagnostics provider and otherwise preserves Unity Console output.</summary>
+    /// <summary>Shared project logging entry point. Logging is optional and requires available Diagnostics.</summary>
     public static class GodLog
     {
-        /// <summary>Emits one Unity log captured by the configured Quantum Console instance.</summary>
+        private static readonly string[] _topics = { "GameForge" };
+        /// <summary>Captures information only when Diagnostics is available.</summary>
         public static void Info(string message) { Write(message, GameForgeLogSeverity.Info); }
-        /// <summary>Emits a warning captured by Quantum Console's Unity logging integration.</summary>
+        /// <summary>Captures a warning only when Diagnostics is available.</summary>
         public static void Warning(string message) { Write(message, GameForgeLogSeverity.Warning); }
         public static void Error(string message) { Write(message, GameForgeLogSeverity.Error); }
         private static void Write(string message, GameForgeLogSeverity severity)
         {
-            if (severity == GameForgeLogSeverity.Warning) ForgeLog.Warning(message, FORGE_AUDIENCE.DEVELOPER, null, "GameForge");
-            else if (severity == GameForgeLogSeverity.Error) ForgeLog.Error(message, FORGE_AUDIENCE.DEVELOPER, null, "GameForge");
-            else ForgeLog.Info(message, FORGE_AUDIENCE.DEVELOPER, null, "GameForge");
+            if (!ForgeLog.CaptureAvailable) return;
+            if (severity == GameForgeLogSeverity.Warning) ForgeLog.Warning(message, FORGE_AUDIENCE.DEVELOPER, null, _topics);
+            else if (severity == GameForgeLogSeverity.Error) ForgeLog.Error(message, FORGE_AUDIENCE.DEVELOPER, null, _topics);
+            else ForgeLog.Info(message, FORGE_AUDIENCE.DEVELOPER, null, _topics);
         }
     }
 }

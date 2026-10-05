@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace Geurts.GameForge.God.Editor
@@ -11,7 +12,7 @@ namespace Geurts.GameForge.God.Editor
     internal static class ForgeProjectLayout
     {
         internal const string DefinitionPath = "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureDefinition.json";
-        private const string Profile = "full-project-structure";
+        private const string Profile = "bootstrap";
 
         [Serializable] private sealed class Definition
         {
@@ -19,13 +20,18 @@ namespace Geurts.GameForge.God.Editor
             public string definitionVersion;
             public int managedFolderCount;
             public int projectStructureFolderCount;
+            public ProfileDefinition[] creationProfiles;
+            public string[] contentCategories;
             public Folder[] managedFolders;
         }
+        [Serializable] private sealed class ProfileDefinition { public string id, owner; public int folderCount; }
+        [Serializable] private sealed class DelegatedOwners { public string bootstrap; }
         [Serializable] private sealed class Folder
         {
             public string path;
             public string requirement;
             public string parent;
+            public string contentCategory;
             public Automation automation;
         }
         [Serializable] private sealed class Automation
@@ -34,6 +40,7 @@ namespace Geurts.GameForge.God.Editor
             public bool mayRemove;
             public string owner;
             public string[] creationProfiles;
+            public DelegatedOwners delegatedOwners;
         }
 
         internal static string[] Read(string root, bool checkFolderConflicts = true)
@@ -41,7 +48,14 @@ namespace Geurts.GameForge.God.Editor
             string source = SafePath(root, DefinitionPath);
             if (!File.Exists(source))
                 throw new InvalidOperationException("Build Forge needs the installed documentation folder template. Use Update Geurts Game Forge Commandments to install the project guidance first.");
-            return Parse(root, File.ReadAllText(source), checkFolderConflicts);
+            string json = CommandmentsIntegration.ReadLocalDocumentAt(root, "GeurtsTechniques/GeurtsFolderStructureDefinition.json");
+            string markdown = CommandmentsIntegration.ReadLocalDocumentAt(root, "GeurtsTechniques/GeurtsFolderStructureTechnique.md");
+            var registry = Regex.Match(markdown, @"(?ms)<!-- GEURTS-FOLDER-PATHS:BEGIN -->\s*```text\s*(.*?)\s*```\s*<!-- GEURTS-FOLDER-PATHS:END -->");
+            var definition = JsonUtility.FromJson<Definition>(json);
+            if (!registry.Success || Regex.Matches(markdown, "GEURTS-FOLDER-PATHS:BEGIN").Count != 1 || Regex.Matches(markdown, "GEURTS-FOLDER-PATHS:END").Count != 1 || definition?.managedFolders == null ||
+                !registry.Groups[1].Value.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(item => item.Trim()).OrderBy(item => item, StringComparer.Ordinal).SequenceEqual(definition.managedFolders.Select(item => item.path).OrderBy(item => item, StringComparer.Ordinal)))
+                throw new InvalidOperationException("The Commandments folder definition and Markdown registry disagree.");
+            return Parse(root, json, checkFolderConflicts);
         }
 
         internal static bool Complete(string root, string[] folders, out string detail)
@@ -62,28 +76,43 @@ namespace Geurts.GameForge.God.Editor
         {
             var definition = JsonUtility.FromJson<Definition>(json);
             if (definition == null || definition.schemaVersion != "1.0.0" ||
-                !Version.TryParse(definition.definitionVersion, out var version) || version < new Version(0, 11, 0) ||
+                !Version.TryParse(definition.definitionVersion, out var version) || version < new Version(0, 13, 0) ||
                 definition.managedFolders == null || definition.managedFolders.Length != definition.managedFolderCount)
-                throw new InvalidOperationException("Update Documentation to 0.14.0 or later: Build Forge requires a valid folder definition 0.11.0 or later (schema 1.0.0).");
+                throw new InvalidOperationException("Update Commandments: bootstrap needs folder definition 0.13.0 or newer (schema 1.0.0).");
+
+            if (definition.contentCategories == null || !definition.contentCategories.OrderBy(item => item).SequenceEqual(new[] { "unity-project", "generated-content", "tooling", "documentation", "third-party-content" }.OrderBy(item => item)) ||
+                definition.creationProfiles == null || definition.creationProfiles.Length != 4 || !definition.creationProfiles.Select(item => item.id).OrderBy(item => item).SequenceEqual(new[] { "bootstrap", "full-project-structure", "native-entry", "gdd-scaffolding" }.OrderBy(item => item)))
+                throw new InvalidOperationException("Unsupported folder categories or creation profiles.");
+            var profile = definition.creationProfiles?.SingleOrDefault(item => item.id == Profile);
+            if (profile == null || profile.owner != "god-bootstrap" || profile.folderCount != 8 || definition.contentCategories == null)
+                throw new InvalidOperationException("The bootstrap profile must delegate exactly eight folders to god-bootstrap.");
 
             var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var selected = new List<Folder>();
             foreach (var folder in definition.managedFolders)
             {
                 if (folder == null) throw new InvalidOperationException("The folder definition contains an empty entry.");
+                if (!definition.contentCategories.Contains(folder.contentCategory)) throw new InvalidOperationException("Unknown folder category: " + folder.path);
                 SafePath(root, folder.path);
                 if (!known.Add(folder.path)) throw new InvalidOperationException("Duplicate folder definition: " + folder.path);
                 string parent = folder.path.Contains('/') ? folder.path.Substring(0, folder.path.LastIndexOf('/')) : null;
                 // Unity's JSON serializer represents a JSON null string as an empty string.
                 if (!string.Equals(parent ?? "", folder.parent ?? "", StringComparison.Ordinal))
                     throw new InvalidOperationException("Incorrect parent in folder definition: " + folder.path);
+                if (folder.requirement != "required" && folder.requirement != "optional" || folder.automation?.creationProfiles == null || folder.automation.creationProfiles.Any(id => !definition.creationProfiles.Any(item => item.id == id)))
+                    throw new InvalidOperationException("Invalid folder requirement or profile scope: " + folder.path);
                 if (folder.automation?.creationProfiles?.Contains(Profile) != true) continue;
-                if (!folder.automation.mayCreate || folder.automation.mayRemove || folder.automation.owner != "folder-structure-tool")
+                if (!folder.automation.mayCreate || folder.automation.mayRemove || folder.automation.owner != "folder-structure-tool" || folder.automation.delegatedOwners?.bootstrap != profile.owner)
                     throw new InvalidOperationException("Folder creation is not authorized by the definition: " + folder.path);
                 selected.Add(folder);
             }
-            if (selected.Count == 0 || selected.Count != definition.projectStructureFolderCount)
-                throw new InvalidOperationException("The folder definition's project structure count is invalid.");
+            foreach (var folder in definition.managedFolders)
+                if (!string.IsNullOrEmpty(folder.parent) && !definition.managedFolders.Any(item => item.path == folder.parent)) throw new InvalidOperationException("The registry omits a parent: " + folder.path);
+            if (selected.Count != profile.folderCount)
+                throw new InvalidOperationException("The folder definition's bootstrap count is invalid.");
+            var allowed = new[] { "Assets", "Assets/_Project", "Assets/_Project/Scenes", "Assets/_Project/Scenes/Boot", "Assets/_Project/Scenes/Frontend", "Assets/_Project/Scenes/Gameplay", "Assets/_Project/Scenes/Test", "Assets/_Project/Scenes/Sandbox" };
+            if (!selected.Select(item => item.path).OrderBy(item => item, StringComparer.Ordinal).SequenceEqual(allowed.OrderBy(item => item, StringComparer.Ordinal)))
+                throw new InvalidOperationException("The bootstrap profile contains unsupported folders.");
             foreach (var folder in selected)
             {
                 if (!string.IsNullOrEmpty(folder.parent) && !selected.Any(item => item.path == folder.parent))
@@ -104,10 +133,11 @@ namespace Geurts.GameForge.God.Editor
             if (string.IsNullOrWhiteSpace(relative) || relative.Contains('\\') || Path.IsPathRooted(relative) ||
                 relative.Split('/').Any(part => string.IsNullOrWhiteSpace(part) || part == "." || part == ".." ||
                     part.EndsWith(".", StringComparison.Ordinal) || part.EndsWith(" ", StringComparison.Ordinal) ||
-                    part.IndexOfAny(new[] { ':', '*', '?', '"', '<', '>', '|', '\0' }) >= 0))
+                    part.IndexOfAny(new[] { ':', '*', '?', '"', '<', '>', '|', '\0' }) >= 0 ||
+                    part.Any(char.IsControl) || Regex.IsMatch(part, @"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", RegexOptions.IgnoreCase)))
                 throw new InvalidOperationException("Invalid project-relative path: " + relative);
             string current = Path.GetFullPath(root);
-            CheckLink(current);
+            for (string ancestor = current; !string.IsNullOrEmpty(ancestor); ancestor = Path.GetDirectoryName(ancestor)) CheckLink(ancestor);
             foreach (string part in relative.Split('/'))
             {
                 current = Path.Combine(current, part);

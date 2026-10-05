@@ -98,31 +98,6 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(map.enabled, Is.True);
         }
 
-        [Test]
-        public void ConsoleBridgeAddsItsOwnLeaseEvenWhenTransitionAlreadyDisabledMap()
-        {
-            var asset = ScriptableObject.CreateInstance<InputActionAsset>();
-            var map = new InputActionMap("Gameplay");
-            map.AddAction("Move", binding: "<Keyboard>/space");
-            asset.AddActionMap(map);
-            map.Enable();
-            var root = new GameObject("Input focus test");
-            root.SetActive(false);
-            try
-            {
-                var bridge = root.AddComponent<DeveloperConsoleBridge>();
-                typeof(DeveloperConsoleBridge).GetField("_gameplayInput", BindingFlags.NonPublic | BindingFlags.Instance)
-                    .SetValue(bridge, new[] { asset });
-                var scene = Own(ForgeInputSuspension.Acquire(new[] { map }));
-                typeof(DeveloperConsoleBridge).GetMethod("PauseInput", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(bridge, null);
-                scene.Dispose();
-                Assert.That(map.enabled, Is.False, "Console focus remains after the scene transition releases input.");
-                typeof(DeveloperConsoleBridge).GetMethod("ResumeInput", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(bridge, null);
-                Assert.That(map.enabled, Is.True);
-            }
-            finally { Object.DestroyImmediate(root); Object.DestroyImmediate(asset); }
-        }
-
         private InputActionMap Map(string name, bool enabled)
         {
             var map = Own(new InputActionMap(name));
@@ -197,12 +172,11 @@ namespace Geurts.GameForge.God.Tests
                 _registry.SetEnabled(provider.Id, false);
             }
             Configure(true);
-            LogAssert.Expect(LogType.Warning, "Bootstrap requires an initial scene other than its own scene. Check Forge Bootstrap in the Inspector.");
             Assert.That(Start().MoveNext(), Is.False);
             if (provider != null) Assert.That(provider.Calls, Is.Zero);
             // Native log delivery and Test Framework scope restoration can cross the Play boundary.
             yield return null;
-            AssertNativeLog(LogType.Warning, "Bootstrap requires an initial scene other than its own scene.");
+            Assert.That(_object.GetComponent<ForgeBootstrap>().StartupFailure, Does.Contain("initial scene other than its own"));
         }
 
         /// <summary>A declining optional provider still emits actionable legacy validation.</summary>
@@ -212,11 +186,10 @@ namespace Geurts.GameForge.God.Tests
             var provider = new StartupBrick { Handles = false };
             _registry.Register(provider);
             Configure(true);
-            LogAssert.Expect(LogType.Warning, "Bootstrap requires an initial scene other than its own scene. Check Forge Bootstrap in the Inspector.");
             Assert.That(Start().MoveNext(), Is.False);
             Assert.That(provider.Calls, Is.EqualTo(1));
             yield return null;
-            AssertNativeLog(LogType.Warning, "Bootstrap requires an initial scene other than its own scene.");
+            Assert.That(_object.GetComponent<ForgeBootstrap>().StartupFailure, Does.Contain("initial scene other than its own"));
         }
 
         /// <summary>A failing optional provider reports both failure and exception without starting another native load.</summary>
@@ -225,12 +198,9 @@ namespace Geurts.GameForge.God.Tests
         {
             _registry.Register(new StartupBrick { Throw = true });
             Configure(true);
-            LogAssert.Expect(LogType.Error, new Regex("Scene startup provider failed; bootstrap retained"));
-            LogAssert.Expect(LogType.Exception, new Regex("InvalidOperationException: Provider failed"));
             Assert.That(Start().MoveNext(), Is.False);
             yield return null;
-            AssertNativeLog(LogType.Error, "Scene startup provider failed; bootstrap retained");
-            AssertNativeLog(LogType.Exception, "Provider failed");
+            Assert.That(_object.GetComponent<ForgeBootstrap>().StartupFailure, Does.Contain("Provider failed"));
         }
 
         private void Configure(bool loadOnStart)

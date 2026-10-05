@@ -35,9 +35,11 @@ namespace Geurts.GameForge.God
         /// <summary>Releases registered capabilities and subscriptions.</summary>
         public void Dispose()
         {
+            System.Collections.Generic.List<Exception> failures = null;
             for (int i = _cleanup.Count - 1; i >= 0; i--)
-                try { _cleanup[i](); } catch (Exception error) { GodLog.Warning("Owned registration cleanup failed for " + Owner + ": " + error.Message); }
+                try { _cleanup[i](); } catch (Exception error) { (failures ??= new System.Collections.Generic.List<Exception>()).Add(error); }
             _cleanup.Clear();
+            if (failures != null) throw new AggregateException("Owned registration cleanup failed for " + Owner, failures);
         }
     }
 

@@ -76,10 +76,10 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(original.path, Is.Empty);
                 Assert.That(original.isDirty, Is.EqualTo(dirty));
                 yield return EditorTestReadiness.WaitForIdle();
-                BuildForgeSetup.CreateFolders();
+                // God creates only its documented bootstrap folders during the explicit scene step.
                 Assert.That(File.Exists(BuildForgeSetup.BootScenePath), Is.False, "The folder step must not create scenes.");
                 Assert.That(File.Exists(BuildForgeSetup.DevelopmentScenePath), Is.False, "The folder step must not create scenes.");
-                Assert.That(BuildForgeSetup.FoldersComplete(out string folderDetail), Is.True, folderDetail);
+
                 Assert.That(BuildForgeSetup.ScenesComplete(out _), Is.False);
                 byte[] bootBytes = null, developmentBytes = null;
                 for (int pass = 0; pass < 2; pass++)
@@ -120,8 +120,8 @@ namespace Geurts.GameForge.God.Tests
                 }
                 var boot = EditorSceneManager.OpenScene(BuildForgeSetup.BootScenePath, OpenSceneMode.Additive);
                 Assert.That(DeveloperConsoleSetup.Components<ForgeBootstrap>(boot).Length, Is.EqualTo(1));
-                Assert.That(DeveloperConsoleSetup.Components<QuantumConsole>(boot).Length, Is.EqualTo(1));
-                Assert.That(DeveloperConsoleSetup.Components<DeveloperConsoleBridge>(boot).Length, Is.EqualTo(1));
+                Assert.That(DeveloperConsoleSetup.Components<QuantumConsole>(boot).Length, Is.Zero, "Bootstrap does not implant an optional console.");
+                Assert.That(DeveloperConsoleSetup.Components<DeveloperConsoleBridge>(boot).Length, Is.Zero);
                 var development = EditorSceneManager.OpenScene(BuildForgeSetup.DevelopmentScenePath, OpenSceneMode.Additive);
                 Assert.That(DeveloperConsoleSetup.Components<Camera>(development).Single().orthographic, Is.EqualTo(mode == EditorBehaviorMode.Mode2D));
                 Assert.That(DeveloperConsoleSetup.Components<Light>(development).Length, Is.EqualTo(mode == EditorBehaviorMode.Mode2D ? 0 : 1));

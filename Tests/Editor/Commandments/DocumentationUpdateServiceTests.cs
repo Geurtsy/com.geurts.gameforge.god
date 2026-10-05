@@ -745,7 +745,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Dictionary<string, string> files = new Dictionary<string, string>(StringComparer.Ordinal)
                 {
                     ["AI_READ_FIRST.md"] = "Read GeurtsTechniqueManifest.md next.",
-                    [CodexGuideInstaller.TechniquePath] = "# Codex guide technique",
+                    ["GeurtsTechniques/GeurtsAgentTechnique.md"] = "# Codex guide technique",
                     ["README.md"] = "**Version:** 0.11.0",
                     ["Guide.md"] = guideText,
                     ["GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md"] = "# Companion technique",

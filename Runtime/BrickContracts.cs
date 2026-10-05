@@ -28,6 +28,8 @@ namespace Geurts.GameForge.God
         public IBrick Brick { get; internal set; }
         public BRICK_STATUS Status { get; internal set; }
         public string Message { get; internal set; }
+        /// <summary>Retained cleanup failure, independent of optional logging and enable/disable state.</summary>
+        public string ShutdownFailure { get; internal set; }
         internal BrickContext Context;
     }
 

@@ -41,7 +41,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             Array.AsReadOnly(new[]
             {
                 "AI_READ_FIRST.md",
-                CodexGuideInstaller.TechniquePath,
+                "GeurtsTechniques/GeurtsAgentTechnique.md",
                 "GeurtsTechniqueManifest.md"
             });
 

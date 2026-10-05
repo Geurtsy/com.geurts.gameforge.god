@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.34.0
+
+- Integrate separate foundation readiness and package-owned setup workflows.
+- See the owning package guide for migration, logging and preservation boundaries.
+
+
 ## 0.33.4
 
 - Fix shared authoring foldout layout by measuring wrapped text independently of icon dimensions and drawing severity icons at a bounded size. Use compact native status icons across authoring surfaces.

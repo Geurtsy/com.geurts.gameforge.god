@@ -3,13 +3,10 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using QFSW.QC;
 using UnityEditor;
 using UnityEditor.Build.Profile;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.God.Editor
@@ -26,40 +23,45 @@ namespace Geurts.GameForge.God.Editor
         [MenuItem("Tools/Geurts Game Forge/Build Forge", priority = 1)]
         public static void ShowBuildForge() => BuildForgeWindow.ShowWindow();
 
-        private static bool CanBuild() => !Busy && !DeveloperConsoleSetup.Busy && !DocumentationBridge.IsSetupBlocked && !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling &&
+        private static bool CanBuild() => !Busy && !DeveloperConsoleSetup.Busy && !CommandmentsIntegration.IsBusy && !EditorUtility.scriptCompilationFailed && !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling &&
             !EditorApplication.isUpdating && !BuildPipeline.isBuildingPlayer && !PackageOperations.instance.Busy;
 
-        /// <summary>Creates only missing folders from the installed documentation's full project structure.</summary>
+        /// <summary>Compatibility entry point delegating full project folders to the optional Angels owner.</summary>
         /// <returns>The number of created and existing folders. Existing content is preserved.</returns>
         public static string CreateFolders()
         {
-            RequireAvailable();
-            Busy = true;
-            try
-            {
-                string root = Path.GetDirectoryName(Application.dataPath);
-                string[] folders = ForgeProjectLayout.Read(root);
-                int created = CreateFolders(root, folders);
-                return "Created " + created + " folders; " + (folders.Length - created) + " already existed.";
-            }
-            finally { Busy = false; }
+            var owner = ForgeSetupRegistry.FindOwner<IForgeProjectTools>("com.geurts.gameforge.angels");
+            if (owner == null) throw new InvalidOperationException("Install Angels and open its Project folders tool. God owns bootstrap setup only.");
+            return owner.CreateFolders();
         }
 
         /// <summary>Creates missing folders and scenes, configures startup and repairs scene ordering. Existing scene contents and unrelated entries are preserved.</summary>
         /// <returns>A concise report of the completed setup. Throws with an actionable explanation on failure.</returns>
-        public static Task<string> BuildAsync() => SetupAsync(true);
+        public static Task<string> BuildAsync() => SetupScenesAsync();
 
         /// <summary>Sets up the bootstrap and development scenes after the folder step, preserving existing scene content and settings.</summary>
         /// <returns>A report of scene creation, bootstrap setup and build scene ordering.</returns>
-        public static Task<string> SetupScenesAsync() => SetupAsync(false);
+        public static Task<string> SetupScenesAsync()
+        {
+            try { return Task.FromResult(Setup()); }
+            catch (Exception error) { return Task.FromException<string>(error); }
+        }
 
-        private static async Task<string> SetupAsync(bool createFolders)
+        /// <summary>Checks only the saved bootstrap and required scene lists, without a console or optional package requirement.</summary>
+        /// <returns>The scoped bootstrap assessment.</returns>
+        public static ForgeSetupAssessment InspectBootstrap()
+        {
+            bool ready = ScenesComplete(out string detail);
+            return new ForgeSetupAssessment(ready ? FORGE_SETUP_STATUS.READY : FORGE_SETUP_STATUS.NEEDS_ACTION, detail);
+        }
+
+        private static string Setup()
         {
             RequireAvailable();
+            var readiness = CommandmentsIntegration.InspectLocalFoundation();
+            if (!readiness.Ready) throw new InvalidOperationException(readiness.Reason);
             string root = Path.GetDirectoryName(Application.dataPath);
             string[] folders = ForgeProjectLayout.Read(root);
-            if (!createFolders && !ForgeProjectLayout.Complete(root, folders, out string folderDetail))
-                throw new InvalidOperationException("Complete the project folders step before setting up the bootstrap. " + folderDetail);
             ValidateSceneAsset(root, BootScenePath);
             ValidateSceneAsset(root, DevelopmentScenePath);
             string developmentTemplate = TemplateRoot + (EditorSettings.defaultBehaviorMode == EditorBehaviorMode.Mode2D ? "ForgeDevelopment2D.unity" : "ForgeDevelopment3D.unity");
@@ -71,8 +73,6 @@ namespace Geurts.GameForge.God.Editor
                 .Where(profile => profile && profile.overrideGlobalScenes).ToArray();
             foreach (var profile in profiles) RequireEditable(AssetDatabase.GetAssetPath(profile));
             RequireEditable("ProjectSettings/EditorBuildSettings.asset");
-            var prefab = DeveloperConsoleSetup.FindPrefab();
-            DeveloperConsoleSetup.ValidateResources();
 
             var originalActive = SceneManager.GetActiveScene();
             var boot = SceneManager.GetSceneByPath(BootScenePath);
@@ -86,17 +86,14 @@ namespace Geurts.GameForge.God.Editor
                 if (!bootWasLoaded && File.Exists(BootScenePath)) boot = EditorSceneManager.OpenScene(BootScenePath, OpenSceneMode.Additive);
                 if (boot.isLoaded)
                 {
-                    DeveloperConsoleSetup.ValidateScene(boot);
-                    if (DeveloperConsoleSetup.Components<ForgeBootstrap>(boot).Length > 1)
+                    if (Components<ForgeBootstrap>(boot).Length > 1)
                         throw new InvalidOperationException("Resolve duplicate Forge Bootstrap components in SCN_BigBang before setup.");
                 }
-                if (createFolders) created = CreateFolders(root, folders);
-                await DeveloperConsoleSetup.EnsureResources();
+                created = CreateFolders(root, folders);
                 if (EditorApplication.isPlayingOrWillChangePlaymode)
                     throw new InvalidOperationException("Exit Play Mode, then run Build Forge again to finish scene setup.");
                 ValidateSceneAsset(root, BootScenePath);
                 ValidateSceneAsset(root, DevelopmentScenePath);
-                if (boot.isLoaded) DeveloperConsoleSetup.ValidateScene(boot);
 
                 if (!File.Exists(DevelopmentScenePath))
                 {
@@ -109,8 +106,8 @@ namespace Geurts.GameForge.God.Editor
                 if (newBoot) { boot = CopySceneTemplate(root, bootTemplate, BootScenePath); sceneCount++; }
                 // New GameObjects must be born in the bootstrap, without dirtying the user's active scene.
                 SceneManager.SetActiveScene(boot);
-                bool changed = DeveloperConsoleSetup.EnsureInScene(boot, prefab);
-                if (DeveloperConsoleSetup.Components<ForgeBootstrap>(boot).Length == 0)
+                bool changed = false;
+                if (Components<ForgeBootstrap>(boot).Length == 0)
                 {
                     var bootstrap = new GameObject("CTRL_God_Bootstrap", typeof(ForgeBootstrap));
                     SceneManager.MoveGameObjectToScene(bootstrap, boot);
@@ -133,7 +130,7 @@ namespace Geurts.GameForge.God.Editor
                 return "Forge ready. Created " + created + " folders; " + (folders.Length - created) + " already existed. Created " + sceneCount + " scenes.\n\n" +
                     "Build index 0: SCN_BigBang (Boot)\nBuild index 1: SCN_DevPlayground (Test)\n" +
                     "Updated the global scene list and " + profiles.Length + " Build Profile overrides.\n\n" +
-                    "The bootstrap contains Quantum Console and loads DevPlayground additively by default. Existing startup and console settings are preserved on subsequent runs.";
+                    "The bootstrap loads DevPlayground additively by default. Existing authored startup settings are preserved. Optional console setup is available through Diagnostics.";
             }
             finally
             {
@@ -147,6 +144,9 @@ namespace Geurts.GameForge.God.Editor
         {
             if (!CanBuild()) throw new InvalidOperationException("Exit Play Mode and wait for compilation, imports, builds and package operations before Build Forge.");
         }
+
+        internal static T[] Components<T>(Scene scene) where T : Component => scene.GetRootGameObjects()
+            .SelectMany(root => root.GetComponentsInChildren<T>(true)).ToArray();
 
         private static int CreateFolders(string root, string[] folders)
         {
@@ -198,35 +198,11 @@ namespace Geurts.GameForge.God.Editor
                     if (profile && profile.overrideGlobalScenes && !HasRequiredScenes(profile.scenes))
                         throw new InvalidOperationException("Build Profile " + profile.name + " needs the required bootstrap and development scene order.");
                 }
-                if (!Resources.Load<TMPro.TMP_Settings>("TMP Settings"))
-                    throw new InvalidOperationException("The bootstrap console needs TextMesh Pro Essential Resources.");
                 preview = EditorSceneManager.OpenPreviewScene(BootScenePath);
-                DeveloperConsoleSetup.ValidateScene(preview);
-                var bootstraps = DeveloperConsoleSetup.Components<ForgeBootstrap>(preview);
-                var consoles = DeveloperConsoleSetup.Components<QuantumConsole>(preview);
-                var bridges = DeveloperConsoleSetup.Components<DeveloperConsoleBridge>(preview);
-                var events = DeveloperConsoleSetup.Components<EventSystem>(preview);
-                if (bootstraps.Length != 1 || consoles.Length != 1 || bridges.Length != 1 || events.Length != 1)
-                    throw new InvalidOperationException("SCN_BigBang needs one Forge Bootstrap, Quantum Console, console bridge and EventSystem.");
-                if (!bootstraps[0].enabled || !bootstraps[0].gameObject.activeInHierarchy ||
-                    !consoles[0].enabled || !consoles[0].gameObject.activeInHierarchy ||
-                    !bridges[0].enabled || !bridges[0].gameObject.activeInHierarchy ||
-                    !events[0].enabled || !events[0].gameObject.activeInHierarchy)
-                    throw new InvalidOperationException("Enable the bootstrap, console, bridge and EventSystem objects and components in SCN_BigBang, then save the scene.");
-                var input = events[0].GetComponent<InputSystemUIInputModule>();
-                var lifetime = events[0].GetComponent<ForgeEventSystemLifetime>();
-                if (!input || !input.enabled || !lifetime || !lifetime.enabled ||
-                    new SerializedObject(bridges[0]).FindProperty("_console").objectReferenceValue != consoles[0])
-                    throw new InvalidOperationException("The bootstrap console needs its input bridge and persistent Input System EventSystem connections.");
-                var consoleSettings = new SerializedObject(consoles[0]);
-                if (consoleSettings.FindProperty("_supportedState").intValue != (int)SupportedState.Always ||
-                    consoleSettings.FindProperty("_singletonMode").boolValue ||
-                    !consoleSettings.FindProperty("_initialiseOnStartup").boolValue ||
-                    consoleSettings.FindProperty("_activateOnStartup").boolValue ||
-                    consoleSettings.FindProperty("_interceptDebugLogger").boolValue ||
-                    !consoles[0].KeyConfig || consoles[0].KeyConfig.ToggleConsoleVisibilityKey.Key != KeyCode.BackQuote)
-                    throw new InvalidOperationException("Run bootstrap setup to restore scene-owned console configuration (Singleton Mode off) and the backquote shortcut.");
-                detail = "SCN_BigBang and SCN_DevPlayground are saved, the bootstrap console is connected, and all build scene lists have the required order.";
+                var bootstraps = Components<ForgeBootstrap>(preview);
+                if (bootstraps.Length != 1 || !bootstraps[0].isActiveAndEnabled)
+                    throw new InvalidOperationException("SCN_BigBang needs one enabled Forge Bootstrap on an active object.");
+                detail = "SCN_BigBang and SCN_DevPlayground are saved with one enabled bootstrap and the required build scene order.";
                 return true;
             }
             catch (Exception error) { detail = error.Message; return false; }

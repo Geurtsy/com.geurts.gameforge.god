@@ -68,7 +68,7 @@ namespace Geurts.GameForge.God
                         StopDependents(item.Brick.Id);
                         Stop(item);
                         item.Status = BRICK_STATUS.DISABLED;
-                        item.Message = "Disabled; settings retained.";
+                        item.Message = "Disabled; settings retained." + (item.ShutdownFailure == null ? "" : " " + item.ShutdownFailure);
                     }
                     else if (item.Status == BRICK_STATUS.DISABLED) item.Status = BRICK_STATUS.WAITING_FOR_DEPENDENCY;
                 }
@@ -83,12 +83,12 @@ namespace Geurts.GameForge.God
                     var missing = (item.Brick.Dependencies ?? Array.Empty<string>()).Where(id => Find(id)?.Status != BRICK_STATUS.RUNNING).ToArray();
                     if (missing.Length > 0) { item.Message = "Waiting for enabled dependencies: " + string.Join(", ", missing); continue; }
                     item.Context = new BrickContext(this, item.Brick.Id);
-                    try { item.Brick.Start(item.Context); item.Status = BRICK_STATUS.RUNNING; item.Message = "Running"; started = true; }
+                    try { item.Brick.Start(item.Context); item.ShutdownFailure = null; item.Status = BRICK_STATUS.RUNNING; item.Message = "Running"; started = true; }
                     catch (Exception error)
                     {
                         Stop(item);
                         item.Status = BRICK_STATUS.FAILED;
-                        item.Message = "Startup failed: " + error.Message;
+                        item.Message = "Startup failed: " + error.Message + (item.ShutdownFailure == null ? "" : " " + item.ShutdownFailure);
                         GodLog.Warning(item.Message);
                     }
                 }
@@ -110,7 +110,7 @@ namespace Geurts.GameForge.God
         {
             if (item.Context == null) return;
             try { item.Brick.Stop(); }
-            catch (Exception error) { GodLog.Warning("Shutdown failed for " + item.Brick.Id + ": " + error.Message); }
+            catch (Exception error) { item.ShutdownFailure = "Shutdown failed for " + item.Brick.Id + ": " + error.Message; GodLog.Warning(item.ShutdownFailure); }
             finally { item.Context.Dispose(); item.Context = null; item.Status = BRICK_STATUS.WAITING_FOR_DEPENDENCY; }
         }
 

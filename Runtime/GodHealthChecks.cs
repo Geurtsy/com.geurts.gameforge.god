@@ -15,10 +15,13 @@ namespace Geurts.GameForge.God
         public static void Register(BrickContext context)
         {
             RegisterEditorChecks?.Invoke(context);
+            context.Own(ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = BrickHost.GodId, Id = "Input restoration", Description = "Gameplay input lease restoration", Run = () =>
+                new ForgeCheckResult("Input restoration", ForgeInputSuspension.RestorationFailure == null ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.FAIL,
+                    ForgeInputSuspension.RestorationFailure ?? "No input restoration failure is retained.") }));
             context.Own(ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = BrickHost.GodId, Id = "Bricks", Description = "Registered brick startup and dependencies", Run = () =>
             {
                 var registrations = BrickHost.Current.Registrations.ToArray();
-                var failed = registrations.Where(x => x.Status == BRICK_STATUS.FAILED || x.Status == BRICK_STATUS.WAITING_FOR_DEPENDENCY).ToArray();
+                var failed = registrations.Where(x => x.Status == BRICK_STATUS.FAILED || x.Status == BRICK_STATUS.WAITING_FOR_DEPENDENCY || x.ShutdownFailure != null).ToArray();
                 return new ForgeCheckResult("Bricks", failed.Length == 0 ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.FAIL,
                     string.Join("\n", registrations.Select(x => x.Brick.DisplayName + ": " + x.Status + " — " + x.Message)), failed.Length == 0 ? "" : "Enable required providers and retry the failed brick in Game Forge God.");
             }}));
@@ -31,8 +34,9 @@ namespace Geurts.GameForge.God
             {
                 if (!Application.isPlaying) return new ForgeCheckResult("Bootstrap", FORGE_CHECK_STATUS.SKIPPED, "Runtime bootstrap is checked in Play Mode. Editor setup checks are provided by God.Editor.");
                 bool scenes = SceneUtility.GetScenePathByBuildIndex(0) == "Assets/_Project/Scenes/Boot/SCN_BigBang.unity" && SceneUtility.GetScenePathByBuildIndex(1) == ForgeBootstrap.DefaultScenePath;
-                bool bootstrap = UnityEngine.Object.FindAnyObjectByType<ForgeBootstrap>() != null;
-                return new ForgeCheckResult("Bootstrap", scenes && bootstrap ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.FAIL, "Required scene order: " + scenes + "; live bootstrap: " + bootstrap, scenes && bootstrap ? "" : "Run Build Forge and start from SCN_BigBang.");
+                var bootstrap = UnityEngine.Object.FindAnyObjectByType<ForgeBootstrap>();
+                bool valid = scenes && bootstrap && bootstrap.StartupFailure == null;
+                return new ForgeCheckResult("Bootstrap", valid ? FORGE_CHECK_STATUS.PASS : FORGE_CHECK_STATUS.FAIL, "Required scene order: " + scenes + "; live bootstrap: " + (bootstrap != null) + "; startup: " + (bootstrap ? bootstrap.StartupFailure ?? "No reported failure" : "Missing"), valid ? "" : "Review the bootstrap failure, correct its scene/provider and restart from SCN_BigBang.");
             }}));
         }
     }
