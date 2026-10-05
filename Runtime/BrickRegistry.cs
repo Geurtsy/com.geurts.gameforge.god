@@ -111,7 +111,12 @@ namespace Geurts.GameForge.God
             if (item.Context == null) return;
             try { item.Brick.Stop(); }
             catch (Exception error) { item.ShutdownFailure = "Shutdown failed for " + item.Brick.Id + ": " + error.Message; GodLog.Warning(item.ShutdownFailure); }
-            finally { item.Context.Dispose(); item.Context = null; item.Status = BRICK_STATUS.WAITING_FOR_DEPENDENCY; }
+            finally
+            {
+                try { item.Context.Dispose(); }
+                catch (Exception error) { item.ShutdownFailure = (item.ShutdownFailure == null ? "" : item.ShutdownFailure + " ") + "Owned cleanup failed: " + error.GetBaseException().Message; GodLog.Warning(item.ShutdownFailure); }
+                finally { item.Context = null; item.Status = BRICK_STATUS.WAITING_FOR_DEPENDENCY; }
+            }
         }
 
         /// <summary>Stops all bricks and clears registrations and subscriptions.</summary>

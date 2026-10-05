@@ -75,6 +75,7 @@ namespace Geurts.GameForge.God.Editor
         {
             if (_body == null || this == null) return;
             _body.Clear();
+            if (ForgeLog.CaptureFailure != null) _body.Add(new HelpBox("Diagnostics capture failed: " + ForgeLog.CaptureFailure, HelpBoxMessageType.Error));
             var foundation = BuildForgeStatus.Foundation;
             bool current = BuildForgeStatus.IsCurrent;
             var local = Card(_body, "Local Commandments · " + (!current ? "Not checked" : foundation.Ready ? "Ready" : "Needs attention"),

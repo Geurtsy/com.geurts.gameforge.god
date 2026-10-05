@@ -62,6 +62,7 @@ namespace Geurts.GameForge.God.Editor
         {
             if (Busy) return false;
             if (!confirmed) { _record = new OperationRecord { state = OPERATION_STATE.CANCELLED, message = "Cancelled. Packages and settings are unchanged." }; Persist(); return false; }
+            if (BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy || ForgeSetupRegistry.FindOwner<IForgeProjectTools>("com.geurts.gameforge.angels")?.Busy == true) throw new InvalidOperationException("Wait for owning Forge project work to finish before changing packages.");
             if (DocumentationBridge.BlocksPackageOperations)
                 throw new InvalidOperationException("Wait for Commandments Companion operations to finish and resolve missing required tools before changing packages.");
             var list = jobs.ToList();
@@ -87,6 +88,7 @@ namespace Geurts.GameForge.God.Editor
             if (list.Count == 0) return false;
             if (list.Any(job => job == null || job.remove) || list.Select(job => job.id).Distinct(StringComparer.Ordinal).Count() != list.Count)
                 throw new ArgumentException("Grouped installations require distinct install jobs; removals use the ordinary queue.");
+            if (BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy || ForgeSetupRegistry.FindOwner<IForgeProjectTools>("com.geurts.gameforge.angels")?.Busy == true) throw new InvalidOperationException("Wait for owning Forge project work to finish before changing packages.");
             if (DocumentationBridge.BlocksPackageOperations || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
                 throw new InvalidOperationException("Finish documentation operations and wait for an idle Editor outside Play Mode.");
             foreach (var job in list)

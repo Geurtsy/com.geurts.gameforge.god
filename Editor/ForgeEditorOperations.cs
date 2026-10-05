@@ -14,6 +14,7 @@ namespace Geurts.GameForge.God.Editor
             PackageOperations.instance.Busy ? "Wait for God package operations to finish." :
             CommandmentsHost.LegacyOwnerPresent ? CommandmentsHost.TransitionMessage :
             CommandmentsIntegration.IsBusy ? "Wait for Commandments work to finish." :
+            ForgeSetupRegistry.FindOwner<IForgeProjectTools>("com.geurts.gameforge.angels")?.Busy == true ? "Wait for Angels project work to finish." :
             BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ? "Wait for Forge scene setup to finish." : null;
     }
 }

@@ -74,6 +74,7 @@ namespace Geurts.GameForge.God.Editor
         private static readonly List<IForgeSetupProvider> _providers = new List<IForgeSetupProvider>();
         private static readonly List<string> _issues = new List<string>();
         private static bool _discovered;
+        static ForgeSetupRegistry() { Events.registeredPackages += _ => { _discovered = false; }; }
         public static IReadOnlyList<string> Issues => _issues.AsReadOnly();
 
         /// <summary>Returns the already-discovered single owner, discovering local package code on first explicit use.</summary>

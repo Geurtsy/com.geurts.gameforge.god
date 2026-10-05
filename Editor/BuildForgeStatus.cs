@@ -27,6 +27,7 @@ namespace Geurts.GameForge.God.Editor
         private static readonly string[] _names = { "BigBang bootstrap" };
         internal static CommandmentsReadiness Foundation { get; private set; } = new CommandmentsReadiness(false, null, "Local Commandments not checked.");
         private static Action _changed;
+        private static BrickRegistry _registry;
         private static bool _pending = true, _checked, _checking;
         private static string _waitingReason;
         private static string[] _watchedPaths = Array.Empty<string>();
@@ -72,6 +73,9 @@ namespace Geurts.GameForge.God.Editor
             Steps = EmptySteps();
 
             _watchedPaths = Array.Empty<string>(); _fingerprint = null; _nextPoll = 0;
+            _registry = BrickHost.Current; if (_registry != null) _registry.Changed += RequestRefresh;
+            UnityEditor.PackageManager.Events.registeredPackages += PackagesChanged;
+            CommandmentsIntegration.Changed += RequestRefresh;
             EditorApplication.update += Tick;
             EditorApplication.projectChanged += RequestRefresh;
             EditorBuildSettings.sceneListChanged += RequestRefresh;
@@ -84,6 +88,9 @@ namespace Geurts.GameForge.God.Editor
 
         private static void StopWatching()
         {
+            if (_registry != null) _registry.Changed -= RequestRefresh; _registry = null;
+            UnityEditor.PackageManager.Events.registeredPackages -= PackagesChanged;
+            CommandmentsIntegration.Changed -= RequestRefresh;
             EditorApplication.update -= Tick;
             EditorApplication.projectChanged -= RequestRefresh;
             EditorBuildSettings.sceneListChanged -= RequestRefresh;
@@ -97,6 +104,7 @@ namespace Geurts.GameForge.God.Editor
             _watchedPaths = Array.Empty<string>(); _fingerprint = null;
         }
 
+        private static void PackagesChanged(UnityEditor.PackageManager.PackageRegistrationEventArgs _) { RequestRefresh(); }
         private static void SceneOpened(Scene scene, OpenSceneMode mode) => SceneChanged(scene);
         private static void SceneChanged(Scene scene)
         {
@@ -153,7 +161,7 @@ namespace Geurts.GameForge.God.Editor
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return "Waiting for Unity to finish compiling or importing. Setup will be checked automatically.";
             if (EditorUtility.scriptCompilationFailed) return "Fix Unity script errors before verifying the forge setup.";
             if (BuildPipeline.isBuildingPlayer) return "Waiting for the player build to finish.";
-            if (BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy) return "Build Forge is working. Setup will be checked when it finishes.";
+            if (BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy || ForgeSetupRegistry.FindOwner<IForgeProjectTools>("com.geurts.gameforge.angels")?.Busy == true) return "Build Forge is working. Setup will be checked when it finishes.";
             if (PackageOperations.instance.Busy) return "Waiting for the current package operation to finish.";
             if (CommandmentsIntegration.IsBusy) return "Wait for the current Commandments operation to finish.";
             return null;

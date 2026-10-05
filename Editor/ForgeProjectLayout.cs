@@ -140,6 +140,11 @@ namespace Geurts.GameForge.God.Editor
             for (string ancestor = current; !string.IsNullOrEmpty(ancestor); ancestor = Path.GetDirectoryName(ancestor)) CheckLink(ancestor);
             foreach (string part in relative.Split('/'))
             {
+                if (Directory.Exists(current))
+                {
+                    string actual = Directory.EnumerateFileSystemEntries(current).Select(Path.GetFileName).FirstOrDefault(item => string.Equals(item, part, StringComparison.OrdinalIgnoreCase));
+                    if (actual != null && actual != part) throw new InvalidOperationException("Existing path differs only in case: " + Path.Combine(current, actual));
+                }
                 current = Path.Combine(current, part);
                 CheckLink(current);
             }

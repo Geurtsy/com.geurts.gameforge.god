@@ -23,7 +23,7 @@ namespace Geurts.GameForge.God.Editor
         [MenuItem("Tools/Geurts Game Forge/Build Forge", priority = 1)]
         public static void ShowBuildForge() => BuildForgeWindow.ShowWindow();
 
-        private static bool CanBuild() => !Busy && !DeveloperConsoleSetup.Busy && !CommandmentsIntegration.IsBusy && !EditorUtility.scriptCompilationFailed && !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling &&
+        private static bool CanBuild() => ForgeSetupRegistry.FindOwner<IForgeProjectTools>("com.geurts.gameforge.angels")?.Busy != true && !Busy && !DeveloperConsoleSetup.Busy && !CommandmentsIntegration.IsBusy && !EditorUtility.scriptCompilationFailed && !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling &&
             !EditorApplication.isUpdating && !BuildPipeline.isBuildingPlayer && !PackageOperations.instance.Busy;
 
         /// <summary>Compatibility entry point delegating full project folders to the optional Angels owner.</summary>
