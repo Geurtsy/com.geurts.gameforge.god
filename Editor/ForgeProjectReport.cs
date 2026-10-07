@@ -76,7 +76,7 @@ namespace Geurts.GameForge.God.Editor
                         findings = result.Findings.Select(finding => new FindingData { ownerPackageId = string.IsNullOrEmpty(finding.OwnerPackageId) ? provider.OwnerPackageId : finding.OwnerPackageId,
                             ruleId = finding.RuleId, ruleState = string.IsNullOrEmpty(finding.RuleId) ? "unknown" : "resolved", section = finding.Section, field = finding.Field, message = finding.Message, remedy = finding.Remedy, severity = finding.Severity.ToString(), target = finding.Target }).ToArray() });
                 }
-                data.state = results.Count == 0 ? "not_checked" : results.Any(value => value.state != FORGE_AUTHORING_STATE.CHECKED.ToString()) ? "partial" : "checked";
+                data.state = results.Count == 0 || results.All(value => value.state == FORGE_AUTHORING_STATE.NOT_CHECKED.ToString()) ? "not_checked" : results.All(value => value.state == FORGE_AUTHORING_STATE.UNAVAILABLE.ToString()) ? "unavailable" : results.Any(value => value.state != FORGE_AUTHORING_STATE.CHECKED.ToString()) ? "partial" : "checked";
                 if (results.Count > 0) data.detail = "Owner rules ran for the listed objects only. Checked does not mean finding-free or runtime-ready.";
             }
             catch (Exception error) { data.state = results.Count == 0 ? "unavailable" : "partial"; data.detail = error.GetBaseException().Message; }

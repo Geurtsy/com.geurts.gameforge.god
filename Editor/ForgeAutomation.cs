@@ -40,7 +40,7 @@ namespace Geurts.GameForge.God.Editor
             else if (!EditorUtility.IsPersistent(value) && value is GameObject gameObject) target.path = gameObject.scene.path;
             if (!string.IsNullOrEmpty(target.path))
             {
-                var id = GlobalObjectId.GetGlobalObjectIdSlow(value);
+                var id = UnityEditor.GlobalObjectId.GetGlobalObjectIdSlow(value);
                 if (id.identifierType != 0 && id.targetObjectId != 0) { target.globalObjectId = id.ToString(); target.identityState = "resolved"; }
             }
             if (!string.IsNullOrEmpty(serializedPropertyPath))
@@ -101,10 +101,11 @@ namespace Geurts.GameForge.God.Editor
         public static ForgeOperationResult FromAuthoring(ForgeOperationRequest request, ForgeAuthoringResult result)
         {
             if (result == null) return For(request, FORGE_OPERATION_STATUS.FAILED, "The owner returned no authoring result.");
-            var changed = result.Created.Concat(result.Changed).Concat(result.Reused).Where(value => value).Distinct().ToArray();
+            var changed = result.Created.Concat(result.Changed).Where(value => value).Distinct().ToArray();
+            var actual = changed.Concat(result.Reused).Where(value => value).Distinct().ToArray();
             bool errors = !result.Succeeded;
             return new ForgeOperationResult(request.OwnerPackageId, request.OperationId, errors ? changed.Length > 0 ? FORGE_OPERATION_STATUS.PARTIAL : FORGE_OPERATION_STATUS.FAILED : FORGE_OPERATION_STATUS.SUCCEEDED,
-                string.Join("\n", result.Issues.Select(issue => issue.ToString())), changed.Select(value => ForgeTarget.Capture(value)), FORGE_VERIFICATION.UNKNOWN);
+                string.Join("\n", result.Issues.Select(issue => issue.ToString())), actual.Select(value => ForgeTarget.Capture(value)), FORGE_VERIFICATION.UNKNOWN, result.Issues.Select(issue => ForgeAuthoringFinding.FromIssue("Authoring", issue.Code, issue)));
         }
         /// <summary>Serializes this frozen outcome with the versioned contract wrapper.</summary>
         public string ToJson() => JsonUtility.ToJson(new OperationJson { schemaVersion = ForgeOperations.ApiVersion, result = this,
@@ -180,6 +181,7 @@ namespace Geurts.GameForge.God.Editor
         {
             providers.Clear(); issues.Clear(); discovered = true;
             var candidates = new List<IForgeAutomationProvider>();
+            var failedOwners = new HashSet<string>(StringComparer.Ordinal);
             foreach (Type type in TypeCache.GetTypesDerivedFrom<IForgeAutomationProvider>().OrderBy(value => value.FullName, StringComparer.Ordinal))
             {
                 if (type.IsAbstract || !type.IsPublic || type.GetConstructor(Type.EmptyTypes) == null) continue;
@@ -190,10 +192,10 @@ namespace Geurts.GameForge.God.Editor
                     if (provider.ContractVersion != 1 || provider.OwnerPackageId != package.name) throw new InvalidOperationException("Provider contract or package identity mismatch.");
                     Validate(provider); candidates.Add(provider);
                 }
-                catch (Exception error) { issues.Add(type.FullName + ": " + error.GetBaseException().Message); }
+                catch (Exception error) { failedOwners.Add(package.name); issues.Add(type.FullName + ": " + error.GetBaseException().Message); }
             }
             foreach (var group in candidates.GroupBy(value => value.OwnerPackageId))
-                if (group.Count() == 1) providers.Add(group.Single()); else issues.Add(group.Key + ": duplicate providers; all contributions for this owner are unavailable.");
+                if (group.Count() == 1 && !failedOwners.Contains(group.Key)) providers.Add(group.Single()); else issues.Add(group.Key + ": duplicate or invalid providers; all contributions for this owner are unavailable.");
         }
         private static void Ensure() { if (!discovered) Refresh(); }
         internal static void Validate(IForgeAutomationProvider provider)

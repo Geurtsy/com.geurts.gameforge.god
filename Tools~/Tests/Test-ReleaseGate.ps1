@@ -1,0 +1,41 @@
+# IMPORTANT: Follow GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+param([string]$RepositoryRoot = ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))), [string]$TemporaryRoot = 'C:\gf\ai\gate-tests')
+$ErrorActionPreference = 'Stop'
+$fixture = Join-Path $TemporaryRoot ([Guid]::NewGuid().ToString('N'))
+$passed = 0
+New-Item -ItemType Directory -Path $fixture -Force | Out-Null
+foreach ($item in Get-ChildItem -LiteralPath $RepositoryRoot -Force | Where-Object { $_.Name -ne '.git' }) { Copy-Item -LiteralPath $item.FullName -Destination $fixture -Recurse }
+$gate = Join-Path $fixture 'Tools~/Validate-Release.ps1'
+function Check-Rejection([string]$Name, [string]$Relative, [scriptblock]$Change, [switch]$UnityEvidence) {
+    $path = Join-Path $fixture $Relative
+    $before = if (Test-Path -LiteralPath $path -PathType Leaf) { [IO.File]::ReadAllBytes($path) } else { $null }
+    try {
+        & $Change $path
+        $rejected = $false
+        try { & $gate -RepositoryRoot $fixture -RequireUnityEvidence:$UnityEvidence | Out-Null } catch { $rejected = $true }
+        if (-not $rejected) { throw "Release gate accepted invalid fixture: $Name" }
+        $script:passed++
+    }
+    finally { if ($null -eq $before) { if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force } } else { [IO.File]::WriteAllBytes($path, $before) } }
+}
+try {
+    & $gate -RepositoryRoot $fixture | Out-Null; $passed++
+    Check-Rejection 'stale capability version' 'ForgeCapabilities.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.packageVersion='0.0.1'; $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
+    Check-Rejection 'unsupported operation' 'ForgeCapabilities.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.operations[0].id='invented_operation'; $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
+    Check-Rejection 'planned feature operation' 'ForgeCapabilities.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.features[0].implemented=$false; $data.features[0].operations=@($data.operations[0].id); $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
+    Check-Rejection 'missing dependency declaration' 'ForgeCapabilities.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.prerequisites=@(); $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
+    Check-Rejection 'stale guide release claim' 'Documentation~/AIUsability.md' { param($p) $text=[IO.File]::ReadAllText($p); $text=$text.Replace('"packageVersion": "0.35.0"','"packageVersion": "0.0.1"'); [IO.File]::WriteAllText($p,$text) }
+    Check-Rejection 'guide/example drift' 'Tools~/Examples/AutomationExample.cs' { param($p) [IO.File]::AppendAllText($p,"`r`n// Changed source without updating the supported guide example.") }
+    Check-Rejection 'unclassified guide' 'Documentation~/UnclassifiedGateFixture.md' { param($p) [IO.File]::WriteAllText($p,'Current guide without release classification.') }
+    Check-Rejection 'unmatched Unity evidence' 'Documentation~/AIUsabilityValidation.json' { param($p) [IO.File]::WriteAllText($p,'{"packageVersion":"0.35.0","sourceFingerprint":"wrong","unityVersion":"6000.6.3f1","failed":0,"passed":1,"examplesCompiled":true}') } -UnityEvidence
+    $documents = Get-Content -LiteralPath (Join-Path $fixture 'ReleaseDocumentation.json') -Raw | ConvertFrom-Json
+    $history = Join-Path $fixture $documents.historicalDocuments[0]; $historyBytes = [IO.File]::ReadAllBytes($history)
+    try { [IO.File]::WriteAllText($history,'Historical release 0.0.1; deliberately retained evidence.'); & $gate -RepositoryRoot $fixture | Out-Null; $passed++ } finally { [IO.File]::WriteAllBytes($history,$historyBytes) }
+    [pscustomobject]@{Passed=$passed;Failed=0;Scope='Valid release, eight rejected invalid fixtures, explicitly retained history.'} | ConvertTo-Json -Compress
+}
+finally {
+    $resolved = [IO.Path]::GetFullPath($fixture)
+    $allowed = [IO.Path]::GetFullPath($TemporaryRoot).TrimEnd('\','/') + [IO.Path]::DirectorySeparatorChar
+    if (-not $resolved.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe gate fixture cleanup refused.' }
+    Remove-Item -LiteralPath $resolved -Recurse -Force
+}
