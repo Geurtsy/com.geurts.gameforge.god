@@ -11,3 +11,18 @@ Preferences expose normalized category volume, independent mute, reset, flush an
 `BrickSettingsStore.SaveJson(id, json)` is for an already validated JSON object payload. The caller owns its schema and unknown-field preservation; God deliberately acquires no JSON-library dependency. The method reads the latest record to retain its enabled flag, writes and flushes an owned temporary file, then atomically replaces the destination. A malformed existing envelope or denied replacement is reported without intentionally truncating the original. Existing typed `Save<T>` behavior is unchanged.
 
 Audio 0.2.0 uses this API for ordinary player preference data. Shared project defaults and player overrides are separate objects inside the Audio payload. Publication and complete Unity/player validation are pending; see the consuming Audio package's validation record.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.35.0",
+  "dependencies": {
+    "com.unity.inputsystem": "1.20.0",
+    "com.unity.ugui": "2.6.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

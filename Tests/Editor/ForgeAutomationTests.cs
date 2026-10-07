@@ -1,0 +1,148 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.God.Tests
+{
+    public sealed class ForgeAutomationTests
+    {
+        [Test]
+        public void InputCollectionsAndReturnedIdentityAreFrozen()
+        {
+            var value = new GameObject("Before");
+            try
+            {
+                var targets = new List<Object> { value }; var arguments = new Dictionary<string, string> { { "name", "reviewed" } };
+                var request = new ForgeOperationRequest(BrickHost.GodId, "inspect_sources", targets, arguments);
+                var target = ForgeTarget.Capture(value); targets.Clear(); arguments["name"] = "changed"; value.name = "After";
+                Assert.That(request.Targets.Count, Is.EqualTo(1)); Assert.That(request.Argument("name"), Is.EqualTo("reviewed"));
+                Assert.That(target.Label, Is.EqualTo("Before")); Assert.That(target.IdentityState, Is.EqualTo("unknown")); Assert.That(target.GlobalObjectId, Is.Empty);
+            }
+            finally { Object.DestroyImmediate(value); }
+        }
+        [Test]
+        public void ExactSerializedPathsResolveAndUnknownLabelsRemainUnknown()
+        {
+            var value = new GameObject("Unsaved bootstrap");
+            try
+            {
+                var owner = value.AddComponent<ForgeBootstrap>();
+                var exact = ForgeTarget.Capture(owner, "_initialScenePath"); var label = ForgeTarget.Capture(owner, "Initial Scene Path");
+                Assert.That(exact.PropertyPath, Is.EqualTo("_initialScenePath")); Assert.That(exact.PropertyState, Is.EqualTo("resolved"));
+                Assert.That(label.PropertyPath, Is.Empty); Assert.That(label.PropertyState, Is.EqualTo("unknown"));
+                var data = new SerializedObject(owner); data.FindProperty("_initialScenePath").stringValue = ""; data.ApplyModifiedPropertiesWithoutUndo();
+                var finding = GodAuthoringRules.Bootstrap(owner).Findings.Single();
+                Assert.That(finding.RuleId, Is.EqualTo("initial_scene_reference")); Assert.That(finding.OwnerPackageId, Is.EqualTo(BrickHost.GodId));
+                Assert.That(finding.Target.PropertyPath, Is.EqualTo("_initialScenePath")); Assert.That(finding.Remedy, Is.Not.Empty);
+            }
+            finally { Object.DestroyImmediate(value); }
+        }
+        [Test]
+        public void PersistentPrefabComponentKeepsAssetAndGlobalIdentity()
+        {
+            string directory = "Assets/ForgeAutomationTest_" + Guid.NewGuid().ToString("N");
+            AssetDatabase.CreateFolder("Assets", Path.GetFileName(directory));
+            var value = new GameObject("Prefab identity");
+            try
+            {
+                value.AddComponent<ForgeBootstrap>(); string path = directory + "/PFB_Identity.prefab";
+                var prefab = PrefabUtility.SaveAsPrefabAsset(value, path); var owner = prefab.GetComponent<ForgeBootstrap>();
+                var target = ForgeTarget.Capture(owner, "_initialScenePath");
+                Assert.That(target.Path, Is.EqualTo(path)); Assert.That(target.IdentityState, Is.EqualTo("resolved")); Assert.That(target.GlobalObjectId, Is.Not.Empty);
+            }
+            finally { Object.DestroyImmediate(value); AssetDatabase.DeleteAsset(directory); }
+        }
+        [Test]
+        public void AuthoringErrorsRetainConfirmedChangesAsPartialAndUnknownVerification()
+        {
+            var value = new GameObject("Changed owner");
+            try
+            {
+                var request = new ForgeOperationRequest(BrickHost.GodId, "setup_bootstrap"); var result = new ForgeAuthoringResult(); result.Changed.Add(value);
+                result.Issues.Add(new ForgeAuthoringIssue("fixture_failure", "Another part failed.", "Review the changed object."));
+                var outcome = ForgeOperationResult.FromAuthoring(request, result);
+                Assert.That(outcome.Status, Is.EqualTo(FORGE_OPERATION_STATUS.PARTIAL)); Assert.That(outcome.Verification, Is.EqualTo(FORGE_VERIFICATION.UNKNOWN)); Assert.That(outcome.Targets.Count, Is.EqualTo(1));
+                Assert.That(outcome.ToJson(), Does.Contain("\"status\": \"partial\"")); Assert.That(outcome.ToJson(), Does.Contain("\"verification\": \"unknown\""));
+            }
+            finally { Object.DestroyImmediate(value); }
+        }
+        [Test]
+        public void UnknownOperationDoesNotBecomeSuccess()
+        {
+            var request = new ForgeOperationRequest(BrickHost.GodId, "missing_fixture_operation");
+            Assert.That(ForgeOperations.Inspect(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.UNAVAILABLE));
+            Assert.That(ForgeOperations.Execute(request).Verification, Is.EqualTo(FORGE_VERIFICATION.UNKNOWN));
+        }
+        [Test]
+        public void DuplicateOperationDescriptorsAreRejected()
+        {
+            Assert.Throws<InvalidOperationException>(() => ForgeOperations.Validate(new FixtureProvider { Duplicate = true }));
+        }
+        [Test]
+        public void FailedInspectionRetainsEarlierEvidenceAndOtherOwnerCanStillRun()
+        {
+            var failed = ForgeProjectReport.InspectOwner(new FixtureProvider { ThrowAfterFirst = true }, null);
+            var good = ForgeProjectReport.InspectOwner(new FixtureProvider(), null);
+            Assert.That(failed.state, Is.EqualTo("partial")); Assert.That(failed.objects.Length, Is.EqualTo(1)); Assert.That(failed.detail, Does.Contain("fixture failure"));
+            Assert.That(good.state, Is.EqualTo("checked"));
+        }
+        [Test]
+        public void CheckedSourceWithUnknownRuleNeverInventsAnIdentifierOrProperty()
+        {
+            var data = ForgeProjectReport.InspectOwner(new FixtureProvider(), null);
+            var finding = data.objects.Single().findings.Single();
+            Assert.That(finding.ruleState, Is.EqualTo("unknown")); Assert.That(finding.target.PropertyState, Is.EqualTo("unknown")); Assert.That(finding.ownerPackageId, Is.EqualTo(BrickHost.GodId));
+        }
+        [TestCase("com.geurts.gameforge.other", "0.35.0")]
+        [TestCase("com.geurts.gameforge.god", "0.34.0")]
+        public void InstalledIdentityAndVersionMustMatchDeclaration(string id, string version)
+        {
+            Assert.Throws<InvalidDataException>(() => ForgeProjectReport.ValidateDeclaration(Declaration(), id, version));
+        }
+        [Test]
+        public void PlannedFeaturesCannotAdvertiseOperations()
+        {
+            var declaration = Declaration(); declaration.operations = new[] { new ForgeCapabilityOperation { id = "save_game" } };
+            declaration.features = new[] { new ForgeCapabilityFeature { id = "gameplay_persistence", implemented = false, provider = "runtime", operations = new[] { "save_game" }, validation = new[] { "not_implemented" } } };
+            Assert.Throws<InvalidDataException>(() => ForgeProjectReport.ValidateDeclaration(declaration, declaration.packageId, declaration.packageVersion));
+        }
+        [Test]
+        public void ExplicitReportScopeAndReadOnlySourceOperationDoNotMutateObject()
+        {
+            var value = new GameObject("Read-only report");
+            try
+            {
+                var owner = value.AddComponent<ForgeBootstrap>(); string before = EditorJsonUtility.ToJson(owner);
+                string report = ForgeProjectReport.Capture(new Object[] { owner }).Json;
+                var result = ForgeOperations.Inspect(new ForgeOperationRequest(BrickHost.GodId, "inspect_sources", new Object[] { owner }));
+                Assert.That(EditorJsonUtility.ToJson(owner), Is.EqualTo(before)); Assert.That(report, Does.Contain("Explicit targets only"));
+                Assert.That(result.Findings.Count, Is.EqualTo(GodAuthoringRules.Bootstrap(owner).Findings.Count));
+            }
+            finally { Object.DestroyImmediate(value); }
+        }
+        private static ForgeCapabilityDeclaration Declaration() => new ForgeCapabilityDeclaration { schemaVersion = "1.0.0", packageId = BrickHost.GodId, packageVersion = "0.35.0", maturity = "pre_release", operations = Array.Empty<ForgeCapabilityOperation>(), features = Array.Empty<ForgeCapabilityFeature>(), prerequisites = Array.Empty<ForgeCapabilityPrerequisite>() };
+        private sealed class FixtureProvider : IForgeAutomationProvider
+        {
+            public int ContractVersion => 1;
+            public string OwnerPackageId => BrickHost.GodId;
+            internal bool Duplicate, ThrowAfterFirst;
+            public IEnumerable<ForgeOperation> Operations()
+            {
+                var operation = new ForgeOperation("fixture_inspection", "Fixture source inspection.", r => ForgeAutomationUtility.Available(r, "read"), r => ForgeAutomationUtility.Available(r, "read"), mutatesProject: false);
+                yield return operation; if (Duplicate) yield return operation;
+            }
+            public IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
+            {
+                yield return new ForgeAuthoringObjectResult("Fixture", FORGE_AUTHORING_STATE.CHECKED, new[] { new ForgeAuthoringFinding("Scope", "Label", "Fixture finding.") });
+                if (ThrowAfterFirst) throw new IOException("fixture failure");
+            }
+        }
+    }
+}

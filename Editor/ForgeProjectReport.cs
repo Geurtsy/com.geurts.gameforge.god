@@ -1,0 +1,135 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
+
+namespace Geurts.GameForge.God.Editor
+{
+    /// <summary>Versioned declaration shipped by an owner; declarations alone never prove live readiness.</summary>
+    [Serializable]
+    public sealed class ForgeCapabilityDeclaration
+    {
+        public string schemaVersion, packageId, packageVersion, maturity;
+        public ForgeCapabilityFeature[] features;
+        public ForgeCapabilityOperation[] operations;
+        public ForgeCapabilityPrerequisite[] prerequisites;
+    }
+    /// <summary>Implemented/planned scope and the provider needed to use it.</summary>
+    [Serializable]
+    public sealed class ForgeCapabilityFeature
+    {
+        public string id, description, maturity, provider;
+        public bool implemented;
+        public string[] operations, validation;
+    }
+    /// <summary>Declared supported operation, cross-checked against installed provider code.</summary>
+    [Serializable]
+    public sealed class ForgeCapabilityOperation { public string id, description, source, symbol; public bool confirmationRequired; }
+    /// <summary>Declared prerequisite; unobservable licensed integrations remain explicitly unknown.</summary>
+    [Serializable]
+    public sealed class ForgeCapabilityPrerequisite { public string id, kind, minimumVersion, detail; public bool required; }
+
+    /// <summary>Frozen JSON snapshot of local installed evidence. Capture never runs deep checks or owner mutations.</summary>
+    public sealed class ForgeProjectReport
+    {
+        public const string SchemaVersion = "1.0.0";
+        public string Json { get; }
+        private ForgeProjectReport(ReportData data) { Json = JsonUtility.ToJson(data, true); }
+        /// <summary>Inspects owned project assets and loaded scenes, or only explicitly supplied targets. Unopened scenes, runtime behavior and GDD are outside this report.</summary>
+        public static ForgeProjectReport Capture(IEnumerable<Object> targets = null)
+        {
+            var selection = targets?.ToArray();
+            var data = new ReportData { schemaVersion = SchemaVersion, capturedUtc = DateTime.UtcNow.ToString("O"), scope = selection == null ? "Owned project assets and loaded scenes. Unopened scenes and runtime behavior are not checked." : "Explicit targets only. Other assets, unopened scenes and runtime behavior are not checked." };
+            try { var readiness = CommandmentsIntegration.InspectLocalFoundation(); data.foundation = new FoundationData { ready = readiness.Ready, version = readiness.Version, detail = readiness.Reason }; }
+            catch (Exception error) { data.foundation = new FoundationData { ready = false, detail = error.GetBaseException().Message }; }
+            var providers = ForgeOperations.Providers.ToArray();
+            data.discoveryIssues = ForgeOperations.Issues.ToArray();
+            var packages = PackageInfo.GetAllRegisteredPackages().Where(package => package.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal)).OrderBy(package => package.name, StringComparer.Ordinal).ToArray();
+            data.packages = packages.Select(package => InspectPackage(package, providers, packages)).ToArray();
+            data.owners = providers.Select(provider => InspectOwner(provider, selection)).ToArray();
+            return new ForgeProjectReport(data);
+        }
+        /// <summary>Exports a report only after an explicit menu action and destination selection.</summary>
+        [MenuItem("Tools/Geurts Game Forge/Export Read-only Project Report")]
+        public static void Export()
+        {
+            string path = EditorUtility.SaveFilePanel("Export read-only Forge report", "", "ForgeProjectReport.json", "json");
+            if (string.IsNullOrEmpty(path)) return;
+            var report = Capture(); File.WriteAllText(path, report.Json, new UTF8Encoding(false));
+        }
+        internal static OwnerData InspectOwner(IForgeAutomationProvider provider, IEnumerable<Object> selection)
+        {
+            var data = new OwnerData { ownerPackageId = provider.OwnerPackageId, state = "not_checked", detail = "No targets matched this owner's supported inspection scope.", objects = Array.Empty<ObjectData>() };
+            var results = new List<ObjectData>();
+            try
+            {
+                foreach (var result in provider.Inspect(selection) ?? Array.Empty<ForgeAuthoringObjectResult>())
+                {
+                    if (result == null) throw new InvalidOperationException("The owner returned a null object result.");
+                    results.Add(new ObjectData { label = result.Owner, state = result.State.ToString(), detail = result.Detail, target = result.Target,
+                        findings = result.Findings.Select(finding => new FindingData { ownerPackageId = string.IsNullOrEmpty(finding.OwnerPackageId) ? provider.OwnerPackageId : finding.OwnerPackageId,
+                            ruleId = finding.RuleId, ruleState = string.IsNullOrEmpty(finding.RuleId) ? "unknown" : "resolved", section = finding.Section, field = finding.Field, message = finding.Message, remedy = finding.Remedy, severity = finding.Severity.ToString(), target = finding.Target }).ToArray() });
+                }
+                data.state = results.Count == 0 ? "not_checked" : results.Any(value => value.state != FORGE_AUTHORING_STATE.CHECKED.ToString()) ? "partial" : "checked";
+                if (results.Count > 0) data.detail = "Owner rules ran for the listed objects only. Checked does not mean finding-free or runtime-ready.";
+            }
+            catch (Exception error) { data.state = results.Count == 0 ? "unavailable" : "partial"; data.detail = error.GetBaseException().Message; }
+            data.objects = results.ToArray(); return data;
+        }
+        internal static PackageData InspectPackage(PackageInfo package, IForgeAutomationProvider[] providers, PackageInfo[] installed)
+        {
+            var data = new PackageData { packageId = package.name, installedVersion = package.version, declarationState = "unknown", providerState = providers.Any(provider => provider.OwnerPackageId == package.name) ? "available" : "unavailable", runtimeState = BrickHost.Current?.Find(package.name)?.Status.ToString() ?? "not_observed", features = Array.Empty<FeatureData>(), prerequisites = Array.Empty<PrerequisiteData>(), operations = Array.Empty<OperationData>() };
+            try
+            {
+                string path = ForgeProjectPaths.RequireRegularTarget(package.resolvedPath, "ForgeCapabilities.json", false);
+                var file = new FileInfo(path); if (!file.Exists || file.Length > 1024 * 1024) throw new InvalidDataException("Capability declaration missing or exceeds 1 MiB.");
+                var declaration = JsonUtility.FromJson<ForgeCapabilityDeclaration>(File.ReadAllText(path, new UTF8Encoding(false, true)));
+                ValidateDeclaration(declaration, package.name, package.version);
+                data.declarationState = "matched"; data.maturity = declaration.maturity;
+                var operations = ForgeOperations.Discover(package.name);
+                data.operations = declaration.operations.Select(value => new OperationData { id = value.id, confirmationRequired = value.confirmationRequired,
+                    state = operations.Any(operation => operation.Id == value.id && operation.ConfirmationRequired == value.confirmationRequired) ? "available" : "unavailable" }).ToArray();
+                data.prerequisites = declaration.prerequisites.Select(value => new PrerequisiteData { id = value.id, required = value.required, detail = value.detail,
+                    state = value.kind == "package" ? PackagePrerequisite(value, installed) : "not_observed" }).ToArray();
+                bool missing = data.prerequisites.Any(value => value.required && value.state == "unavailable");
+                bool unknown = data.prerequisites.Any(value => value.required && value.state == "not_observed");
+                data.features = declaration.features.Select(value => new FeatureData { id = value.id, implemented = value.implemented, maturity = value.maturity, validation = value.validation,
+                    state = !value.implemented ? "planned" : missing ? "blocked" : value.operations.Any(id => !data.operations.Any(operation => operation.id == id && operation.state == "available")) ? "unavailable" : value.provider == "editor" ? data.providerState == "available" ? unknown ? "provider_available_prerequisites_unknown" : "provider_available" : "unavailable" : value.provider == "runtime" ? data.runtimeState == BRICK_STATUS.RUNNING.ToString() ? "owner_running_feature_not_exercised" : "not_observed" : "declared_only" }).ToArray();
+                data.detail = "Declaration matches the installed release. Provider availability and lifecycle are separate observations; prerequisites and feature execution may remain unverified.";
+            }
+            catch (Exception error) { data.detail = error.GetBaseException().Message; }
+            return data;
+        }
+        private static string PackagePrerequisite(ForgeCapabilityPrerequisite prerequisite, PackageInfo[] installed)
+        {
+            var match = installed.SingleOrDefault(package => package.name == prerequisite.id);
+            if (match == null) return "unavailable";
+            return Version.TryParse(match.version, out var actual) && Version.TryParse(prerequisite.minimumVersion, out var minimum) ? actual >= minimum ? "available" : "unavailable" : "not_observed";
+        }
+        /// <summary>Rejects malformed or mismatched release claims before they can be treated as evidence.</summary>
+        public static void ValidateDeclaration(ForgeCapabilityDeclaration declaration, string packageId, string packageVersion)
+        {
+            if (declaration == null || declaration.schemaVersion != "1.0.0" || declaration.packageId != packageId || declaration.packageVersion != packageVersion || string.IsNullOrWhiteSpace(declaration.maturity) || declaration.features == null || declaration.operations == null || declaration.prerequisites == null)
+                throw new InvalidDataException("Capability schema, package identity or installed version mismatch.");
+            bool ValidId(string id) => System.Text.RegularExpressions.Regex.IsMatch(id ?? "", "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$");
+            if (declaration.operations.Any(value => value == null || !ValidId(value.id)) || declaration.operations.GroupBy(value => value.id).Any(group => group.Count() != 1) ||
+                declaration.features.Any(value => value == null || !ValidId(value.id) || value.operations == null || value.validation == null || !new[] { "editor", "runtime", "none" }.Contains(value.provider) || !value.implemented && value.operations.Length > 0 || value.operations.Any(id => !declaration.operations.Any(operation => operation.id == id))) || declaration.features.GroupBy(value => value.id).Any(group => group.Count() != 1) || declaration.prerequisites.Any(value => value == null || string.IsNullOrWhiteSpace(value.id)))
+                throw new InvalidDataException("Capability features, prerequisites or operation references are invalid.");
+        }
+        [Serializable] private sealed class ReportData { public string schemaVersion, capturedUtc, scope; public FoundationData foundation; public string[] discoveryIssues; public PackageData[] packages; public OwnerData[] owners; }
+        [Serializable] private sealed class FoundationData { public bool ready; public string version, detail; }
+        [Serializable] internal sealed class OwnerData { public string ownerPackageId, state, detail; public ObjectData[] objects; }
+        [Serializable] internal sealed class ObjectData { public string label, state, detail; public ForgeTarget target; public FindingData[] findings; }
+        [Serializable] internal sealed class FindingData { public string ownerPackageId, ruleId, ruleState, section, field, message, remedy, severity; public ForgeTarget target; }
+        [Serializable] internal sealed class PackageData { public string packageId, installedVersion, declarationState, providerState, runtimeState, maturity, detail; public FeatureData[] features; public PrerequisiteData[] prerequisites; public OperationData[] operations; }
+        [Serializable] internal sealed class FeatureData { public string id, maturity, state; public bool implemented; public string[] validation; }
+        [Serializable] internal sealed class PrerequisiteData { public string id, state, detail; public bool required; }
+        [Serializable] internal sealed class OperationData { public string id, state; public bool confirmationRequired; }
+    }
+}

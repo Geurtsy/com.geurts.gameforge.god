@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-**Package:** com.geurts.gameforge.god · **Version:** 0.34.0 · **Unity:** 6000.6.3f1
+**Package:** com.geurts.gameforge.god · **Version:** 0.35.0 · **Unity:** 6000.6.3f1
 
 God is the required framework brick. It owns package management, lifecycle, shared runtime contracts, the Commandments Editor service and minimal BigBang bootstrap. Optional peers supply their own capabilities and setup recommendations. God has no dependency on Angels or Diagnostics.
 
@@ -22,6 +22,21 @@ Supported Editor integrations use CommandmentsIntegration 1.1, IForgeSetupProvid
 
 ## Development and installation
 
-The UPM package lives at this repository root. Use https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.34.0 or the release/catalogue's immutable commit URL. Unity resolves declared Input System, uGUI/TMP and built-in module dependencies; licensed tools remain separate.
+The UPM package lives at this repository root. Use https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.35.0 or the release/catalogue's immutable commit URL. Unity resolves declared Input System, uGUI/TMP and built-in module dependencies; licensed tools remain separate.
 
 Develop and publish in this owning repository. Validate immutable Git candidates in disposable projects; users update consumers manually. Read the consuming project's exact documentation entry and manifest-selected techniques before changes. Preserve historical evidence as historical evidence. See CHANGELOG.md for release history and IntegratedSetup.md for current evidence and limitations.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.35.0",
+  "dependencies": {
+    "com.unity.inputsystem": "1.20.0",
+    "com.unity.ugui": "2.6.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

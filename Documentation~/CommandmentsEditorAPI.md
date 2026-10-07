@@ -1,6 +1,5 @@
-# Commandments Editor API 1.1.0
-
-God 0.34.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
+# Commandments Editor API 0.35.0
+God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
 Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
 
@@ -31,3 +30,18 @@ InspectLocalFoundation() or InspectLocalFoundation(projectRoot) checks compatibl
 Example: an Editor tool first inspects local foundation, displays its actionable reason, and enables its own reviewed action only when ready. Subscribe to Changed only while the host lives. RegisterOperationGuard supplies a scoped busy reason for a real active operation; release its token on shutdown. No runtime assembly may depend on this API.
 
 IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, local inspection and owner navigation from trusted installed code. God validates graph and package identity, keeps disabled/failed owners visible and blocks affected invalid steps while leaving unrelated ones usable. It offers no Execute All. Legacy CommandmentsSetupIntegration mutations forward to Angels or explain its absence; they no longer have a God-owned project-tool engine.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.35.0",
+  "dependencies": {
+    "com.unity.inputsystem": "1.20.0",
+    "com.unity.ugui": "2.6.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

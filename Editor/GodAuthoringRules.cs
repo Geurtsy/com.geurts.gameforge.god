@@ -19,15 +19,15 @@ namespace Geurts.GameForge.God.Editor
             {
                 string path = bootstrap.InitialScenePath;
                 if (string.IsNullOrWhiteSpace(path) || path == bootstrap.gameObject.scene.path || !AssetDatabase.LoadAssetAtPath<SceneAsset>(path))
-                    findings.Add(new ForgeAuthoringFinding("Startup", "Initial Scene Path", "Assign a saved content scene different from the retained bootstrap. Scene Loading can supply its own starting destination when enabled."));
+                    findings.Add(ForgeAuthoringFinding.Detailed("Startup", "Initial Scene Path", "Assign a saved content scene different from the retained bootstrap. Scene Loading can supply its own starting destination when enabled.", ruleId: "initial_scene_reference", ownerPackageId: "com.geurts.gameforge.god", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
                 else
                 {
                     var profile = BuildProfile.GetActiveBuildProfile();
                     var scenes = profile && profile.overrideGlobalScenes ? profile.scenes : EditorBuildSettings.globalScenes;
-                    if (!scenes.Any(scene => scene.enabled && scene.path == path)) findings.Add(new ForgeAuthoringFinding("Startup", "Initial Scene Path", "Enable this content scene in the effective Build Profile scene list before building."));
+                    if (!scenes.Any(scene => scene.enabled && scene.path == path)) findings.Add(ForgeAuthoringFinding.Detailed("Startup", "Initial Scene Path", "Enable this content scene in the effective Build Profile scene list before building.", ruleId: "initial_scene_build", ownerPackageId: "com.geurts.gameforge.god", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
                 }
             }
-            return ForgeAuthoringObjectResult.Checked(bootstrap, findings.ToArray());
+            return ForgeAuthoringObjectResult.Checked(bootstrap, findings.Select(finding => finding.ForObject(bootstrap, "_initialScenePath")).ToArray());
         }
         /// <summary>Returns the same supported vendor-configuration error to inline and explicit project health checks.</summary>
         public static string ConsoleConfiguration(QuantumConsole console) => ForgeSetupRegistry.FindOwner<IForgeConsoleSetup>("com.geurts.gameforge.diagnostics")?.InspectConfiguration(console) ??
@@ -39,12 +39,12 @@ namespace Geurts.GameForge.God.Editor
             var console = (QuantumConsole)data.FindProperty("_console").objectReferenceValue;
             var findings = new List<ForgeAuthoringFinding>();
             string error = ConsoleConfiguration(console);
-            if (error != null) findings.Add(new ForgeAuthoringFinding("Developer console", "Console", error));
-            if (console && console.gameObject.scene != bridge.gameObject.scene) findings.Add(new ForgeAuthoringFinding("Developer console", "Console", "Keep this bridge and its configured console in the same ordinary bootstrap scene."));
+            if (error != null) findings.Add(ForgeAuthoringFinding.Detailed("Developer console", "Console", error, ruleId: "console_configuration", ownerPackageId: "com.geurts.gameforge.god", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
+            if (console && console.gameObject.scene != bridge.gameObject.scene) findings.Add(ForgeAuthoringFinding.Detailed("Developer console", "Console", "Keep this bridge and its configured console in the same ordinary bootstrap scene.", ruleId: "console_scene_owner", ownerPackageId: "com.geurts.gameforge.god", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             var input = data.FindProperty("_gameplayInput");
             for (int index = 0; index < input.arraySize; index++)
-                if (!input.GetArrayElementAtIndex(index).objectReferenceValue) findings.Add(new ForgeAuthoringFinding("Gameplay input", "Gameplay Input [" + index + "]", "Assign an additional gameplay input asset or remove this empty entry. Active PlayerInput maps are handled automatically.", FORGE_AUTHORING_SEVERITY.WARNING));
-            return ForgeAuthoringObjectResult.Checked(bridge, findings.ToArray());
+                if (!input.GetArrayElementAtIndex(index).objectReferenceValue) findings.Add(ForgeAuthoringFinding.Detailed("Gameplay input", "Gameplay Input [" + index + "]", "Assign an additional gameplay input asset or remove this empty entry. Active PlayerInput maps are handled automatically.", FORGE_AUTHORING_SEVERITY.WARNING, ruleId: "gameplay_input_reference", ownerPackageId: "com.geurts.gameforge.god", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
+            return ForgeAuthoringObjectResult.Checked(bridge, findings.Select(finding => finding.ForObject(bridge, finding.Field.StartsWith("Gameplay Input [", System.StringComparison.Ordinal) ? "_gameplayInput.Array.data[" + finding.Field.Split('[')[1] : "_console")).ToArray());
         }
     }
 }

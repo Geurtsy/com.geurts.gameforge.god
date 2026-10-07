@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.35.0",
+  "maturity": "pre_release",
+  "prerequisites": [
+    {
+      "id": "com.unity.inputsystem",
+      "kind": "package",
+      "minimumVersion": "1.20.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.ugui",
+      "kind": "package",
+      "minimumVersion": "2.6.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.jsonserialize",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.unitywebrequest",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "odin_inspector",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Odin Inspector through its supported distribution; declaration does not prove vendor readiness."
+    },
+    {
+      "id": "quantum_console",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Quantum Console through its supported distribution; declaration does not prove vendor readiness."
+    }
+  ],
+  "features": [
+    {
+      "id": "foundation",
+      "description": "Retained bootstrap and shared lifecycle/contracts.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "existing_runtime_contracts_not_feature_execution"
+      ]
+    },
+    {
+      "id": "package_management",
+      "description": "Explicit package catalogue and operation queue.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "inspect_sources",
+        "inspect_sources",
+        "setup_bootstrap"
+      ],
+      "validation": [
+        "editor_source_and_contracts"
+      ]
+    },
+    {
+      "id": "commandments_content",
+      "description": "God-owned explicit local documentation service.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "inspect_sources",
+        "inspect_sources",
+        "setup_bootstrap"
+      ],
+      "validation": [
+        "editor_source_and_contracts"
+      ]
+    },
+    {
+      "id": "automation",
+      "description": "Structured supported owner operations and read-only project report.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "inspect_sources",
+        "inspect_sources",
+        "setup_bootstrap"
+      ],
+      "validation": [
+        "editor_source_and_contracts"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "inspect_sources",
+      "description": "Read-only supported owner source rules. No deep/runtime checks.",
+      "source": "Editor/ForgeAutomationProvider.cs",
+      "symbol": "ForgeAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "setup_bootstrap",
+      "description": "Create/repair the retained bootstrap through God's existing scoped setup.",
+      "source": "Editor/ForgeAutomationProvider.cs",
+      "symbol": "ForgeAutomationProvider",
+      "confirmationRequired": false
+    }
+  ],
+  "validation": {
+    "unityVersion": "6000.6.3f1",
+    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "unverified": [
+      "Interactive desktop and physical input acceptance.",
+      "Declared runtime features have not been exercised by merely capturing a report."
+    ]
+  }
+}

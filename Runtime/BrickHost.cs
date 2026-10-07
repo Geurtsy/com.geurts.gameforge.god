@@ -75,7 +75,7 @@ namespace Geurts.GameForge.God
         {
             public string Id => GodId;
             public string DisplayName => "Geurts Game Forge God";
-            public string Version => "0.34.0";
+            public string Version => "0.35.0";
             public string[] Dependencies => Array.Empty<string>();
             public void Start(BrickContext context) { ForgeLog.RegisterTopics("GameForge"); GodHealthChecks.Register(context); GodLog.Info("Geurts Game Forge God started."); }
             public void Stop() { }

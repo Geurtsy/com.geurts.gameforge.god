@@ -1,5 +1,4 @@
-# Optional object pooling contracts — God 0.24.0
-
+# Optional object pooling contracts — God 0.35.0
 God declares `IForgeObjectPooling`, `IForgePoolScenePreparation`, immutable `ForgePoolLease`, structured `ForgePoolResult`, requests/snapshots and `IForgePoolLifetimeController`. These are optional cooperation boundaries; God does not implement prefab pooling and does not reference its package.
 
 God 0.24.0 also declares `IForgePoolLifecycle`, `IForgePoolCompletionSource` and `FORGE_POOL_COMPLETION_STATE`. Optional bricks can participate in initialization, prepare, spawn, return and dispose without referencing the Object Pooling assembly. Completion distinguishes waiting, running, paused, completed and failed; only completed is natural completion. Unknown or retired leases fail. Object Pooling 0.4.0 supports these contracts alongside its existing pool-local interfaces. Audio 0.5.0 owns the optional FMOD participant and explicit setup, requiring an active provider and an exact captured lease before playback.
@@ -11,3 +10,18 @@ Call GameObject/scene operations on the main thread. Capture an exact lease for 
 Scene Loading may discover `IForgePoolScenePreparation` on active behaviours. Required preparation must fail when unavailable and await real completion. Unload cooperation closes admission first; reopening after a confirmed settled failure creates a fresh scene-local lifetime, never resurrecting old leases.
 
 See the owning packages' validation records for exact Git revisions, automated Editor/Play/player evidence and remaining visual or listening checks. Source checkouts are authoring workspaces; consumers install published immutable Git releases in dependency order.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.35.0",
+  "dependencies": {
+    "com.unity.inputsystem": "1.20.0",
+    "com.unity.ugui": "2.6.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

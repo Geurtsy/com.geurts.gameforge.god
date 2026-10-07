@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.35.0 - 2026-10-07
+
+- Add versioned AI capability declarations and a documentation/source-evidence release gate.
+- Add structured supported owner operations and read-only inspection, retaining existing APIs, lifecycle and required reviews.
+- Add shared Editor operation/target contracts and a unified local project report.
+
+
 ## 0.34.0
 
 - Integrate separate foundation readiness and package-owned setup workflows.

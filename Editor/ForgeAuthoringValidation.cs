@@ -19,13 +19,25 @@ namespace Geurts.GameForge.God.Editor
         public string Field { get; }
         public string Message { get; }
         public FORGE_AUTHORING_SEVERITY Severity { get; }
+        public string RuleId { get; }
+        public string OwnerPackageId { get; }
+        public string Remedy { get; }
+        public ForgeTarget Target { get; }
         public ForgeAuthoringFinding(string section, string field, string message, FORGE_AUTHORING_SEVERITY severity = FORGE_AUTHORING_SEVERITY.ERROR)
-        { Section = section ?? ""; Field = field ?? ""; Message = message ?? throw new ArgumentNullException(nameof(message)); Severity = severity; }
+            : this(section, field, message, severity, "", "", null, "") { }
+        private ForgeAuthoringFinding(string section, string field, string message, FORGE_AUTHORING_SEVERITY severity,
+            string ruleId, string ownerPackageId, ForgeTarget target, string remedy)
+        { Section = section ?? ""; Field = field ?? ""; Message = message ?? throw new ArgumentNullException(nameof(message)); Severity = severity; RuleId = ruleId ?? ""; OwnerPackageId = ownerPackageId ?? ""; Target = target ?? ForgeTarget.Capture(null); Remedy = remedy ?? ""; }
+        /// <summary>Creates owner-defined machine evidence without changing the legacy constructor signature.</summary>
+        public static ForgeAuthoringFinding Detailed(string section, string field, string message, FORGE_AUTHORING_SEVERITY severity = FORGE_AUTHORING_SEVERITY.ERROR,
+            string ruleId = "", string ownerPackageId = "", ForgeTarget target = null, string remedy = "") => new ForgeAuthoringFinding(section, field, message, severity, ruleId, ownerPackageId, target, remedy);
+        /// <summary>Resolves a known owner's actual object and optional serialized property, keeping other metadata frozen.</summary>
+        public ForgeAuthoringFinding ForObject(Object owner, string serializedPropertyPath = null) => new ForgeAuthoringFinding(Section, Field, Message, Severity, RuleId, OwnerPackageId, ForgeTarget.Capture(owner, serializedPropertyPath), Remedy);
         /// <summary>Adapts existing public authoring issues without recreating their domain rules or changing their severity.</summary>
         public static ForgeAuthoringFinding FromIssue(string section, string field, ForgeAuthoringIssue issue)
         {
             if (issue == null) throw new ArgumentNullException(nameof(issue));
-            return new ForgeAuthoringFinding(section, field, issue.Message + (string.IsNullOrEmpty(issue.Action) ? "" : " " + issue.Action), issue.Severity);
+            return Detailed(section, field, issue.Message + (string.IsNullOrEmpty(issue.Action) ? "" : " " + issue.Action), issue.Severity, issue.Code, target: ForgeTarget.Capture(issue.Context), remedy: issue.Action);
         }
     }
 
@@ -36,10 +48,14 @@ namespace Geurts.GameForge.God.Editor
         public FORGE_AUTHORING_STATE State { get; }
         public string Detail { get; }
         public ReadOnlyCollection<ForgeAuthoringFinding> Findings { get; }
+        public ForgeTarget Target { get; }
+        public string OwnerPackageId { get; }
         public ForgeAuthoringObjectResult(string owner, FORGE_AUTHORING_STATE state, IEnumerable<ForgeAuthoringFinding> findings = null, string detail = null)
-        { Owner = owner ?? "Selection"; State = state; Detail = detail ?? ""; Findings = Array.AsReadOnly((findings ?? Array.Empty<ForgeAuthoringFinding>()).ToArray()); }
+            : this(owner, state, findings, detail, null, "") { }
+        public ForgeAuthoringObjectResult(string owner, FORGE_AUTHORING_STATE state, IEnumerable<ForgeAuthoringFinding> findings, string detail, ForgeTarget target, string ownerPackageId)
+        { Owner = owner ?? "Selection"; State = state; Detail = detail ?? ""; Findings = Array.AsReadOnly((findings ?? Array.Empty<ForgeAuthoringFinding>()).ToArray()); Target = target ?? ForgeTarget.Capture(null); OwnerPackageId = ownerPackageId ?? ""; }
         public static ForgeAuthoringObjectResult Checked(Object owner, params ForgeAuthoringFinding[] findings) => owner
-            ? new ForgeAuthoringObjectResult(owner.name + " [" + owner.GetEntityId() + "]", FORGE_AUTHORING_STATE.CHECKED, findings)
+            ? new ForgeAuthoringObjectResult(owner.name + " [" + owner.GetEntityId() + "]", FORGE_AUTHORING_STATE.CHECKED, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(owner) : finding), "", ForgeTarget.Capture(owner), "")
             : new ForgeAuthoringObjectResult("Missing object", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The object no longer exists.");
     }
 

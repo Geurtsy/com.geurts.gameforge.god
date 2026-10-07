@@ -19,3 +19,18 @@ Tool: built-in `image_gen.imagegen`. Output: `exec-02e49d07-cfe3-44ec-8b59-0666e
 Exact generation prompt:
 
 > Use case: stylized-concept. Asset type: production transparent PNG UI icon for Game Forge God, displayed at only 48 x 48 pixels in a dark sci-fi Unity Editor toolbar. Create a NEW higher-quality compact forge/furnace icon. Single front-facing squat industrial forge, broad beveled charcoal metal body, short centered chimney, broad luminous orange/yellow open firebox with a clearly recognizable flame, sturdy minimal base. Polished premium hand-painted game UI icon with bold simplified shapes, clean crisp silhouette, restrained mint-green outline (#6EF29D), dark metal colors derived from #172425 and #2B433F, bright controlled fire contrast. Symmetrical, designed for legibility when tiny, few broad facets instead of fussy rivets, no texture noise. One isolated icon only on a genuinely transparent background. Center it with tight balanced padding; full object visible; no shadow outside silhouette, no text, no logo, no frame, no labels, no environment, no smoke or particles (these will animate separately). Square composition. Keep the chimney opening exactly centered and visibly defined.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.35.0",
+  "dependencies": {
+    "com.unity.inputsystem": "1.20.0",
+    "com.unity.ugui": "2.6.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

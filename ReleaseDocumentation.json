@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.35.0",
+  "previousVersion": "0.34.0",
+  "currentDocuments": [
+    "Documentation~/AIUsability.md",
+    "Documentation~/AudioContracts.md",
+    "Documentation~/BootstrapOwnership.md",
+    "Documentation~/CommandmentsEditorAPI.md",
+    "Documentation~/CommandmentsMigration.md",
+    "Documentation~/ForgeArtwork.md",
+    "Documentation~/GettingStarted.md",
+    "Documentation~/IntegratedSetup.md",
+    "Documentation~/ObjectPoolingContracts.md",
+    "Documentation~/SettingsAuthoring.md",
+    "README.md"
+  ],
+  "historicalDocuments": [
+    "Documentation~/AIUsabilityImplementationPlan.md",
+    "Documentation~/AuthoringValidation.md",
+    "Documentation~/BootstrapOwnershipValidation.md",
+    "Documentation~/CommandmentsValidation.md",
+    "Documentation~/ConsoleInputRoleValidation.md",
+    "Documentation~/EditorAdoptionValidation.md",
+    "Documentation~/EmbeddedPanelsValidation.md",
+    "Documentation~/FmodGitAttributesValidation.md",
+    "Documentation~/GddOverwriteValidation.md",
+    "Documentation~/GitOnlyValidation.md",
+    "Documentation~/MultiDocumentImportValidation.md",
+    "Documentation~/NamingPreservationValidation.md",
+    "Documentation~/OpeningOptionsValidation.md",
+    "Documentation~/PlayerDiscoveryValidation.md",
+    "Documentation~/PreferencesLayoutValidation.md",
+    "Documentation~/StartupOfflineValidation.md"
+  ],
+  "examples": [
+    {
+      "source": "Tools~/Examples/AutomationExample.cs",
+      "symbol": "ForgeAutomationExample"
+    }
+  ]
+}
