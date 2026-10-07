@@ -64,6 +64,7 @@ namespace Geurts.GameForge.God.Editor
         public bool HasExplicitTargets { get; }
         public IReadOnlyDictionary<string, string> Arguments { get; }
         public object Payload { get; }
+        /// <summary>Copies the explicit target and argument collections while retaining the caller-owned typed payload for later dispatch.</summary>
         public ForgeOperationRequest(string ownerPackageId, string operationId, IEnumerable<Object> targets = null, IDictionary<string, string> arguments = null, object payload = null)
         {
             OwnerPackageId = ownerPackageId ?? ""; OperationId = operationId ?? "";
@@ -95,6 +96,7 @@ namespace Geurts.GameForge.God.Editor
         public FORGE_VERIFICATION Verification => (FORGE_VERIFICATION)Enum.Parse(typeof(FORGE_VERIFICATION), verification, true);
         public IReadOnlyList<ForgeTarget> Targets => Array.AsReadOnly(targets);
         public IReadOnlyList<ForgeAuthoringFinding> Findings => findings;
+        /// <summary>Freezes an owner outcome, actual target identities and findings with an independent verification state.</summary>
         public ForgeOperationResult(string owner, string operation, FORGE_OPERATION_STATUS outcome, string message, IEnumerable<ForgeTarget> actualTargets = null, FORGE_VERIFICATION checkedState = FORGE_VERIFICATION.UNKNOWN, IEnumerable<ForgeAuthoringFinding> findings = null)
         { ownerPackageId = owner ?? ""; operationId = operation ?? ""; status = outcome.ToString().ToLowerInvariant(); detail = message ?? ""; targets = (actualTargets ?? Array.Empty<ForgeTarget>()).ToArray(); verification = checkedState.ToString().ToLowerInvariant(); this.findings = Array.AsReadOnly((findings ?? Array.Empty<ForgeAuthoringFinding>()).ToArray()); }
         /// <summary>Builds an outcome for the explicitly requested targets.</summary>
@@ -126,6 +128,7 @@ namespace Geurts.GameForge.God.Editor
         public Func<ForgeOperationRequest, ForgeOperationResult> Inspect { get; }
         public Func<ForgeOperationRequest, ForgeOperationResult> Execute { get; }
         public Func<ForgeOperationRequest, Task<ForgeOperationResult>> ExecuteAsync { get; }
+        /// <summary>Declares read-only admission and explicit synchronous execution, including the owner consent and mutation requirements.</summary>
         public ForgeOperation(string id, string description, Func<ForgeOperationRequest, ForgeOperationResult> inspect, Func<ForgeOperationRequest, ForgeOperationResult> execute, bool confirmationRequired = false, bool mutatesProject = true)
         { Id = id; Description = description; Inspect = inspect; Execute = execute; ConfirmationRequired = confirmationRequired; MutatesProject = mutatesProject; }
         /// <summary>Describes an asynchronous owner operation without blocking Unity's main thread.</summary>
@@ -138,6 +141,7 @@ namespace Geurts.GameForge.God.Editor
     {
         int ContractVersion { get; }
         string OwnerPackageId { get; }
+        /// <summary>Describes supported owner operations without inspecting or changing project content.</summary>
         IEnumerable<ForgeOperation> Operations();
         /// <summary>Null targets means owned project assets and loaded scenes; explicit targets mean only that selection.</summary>
         IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets);

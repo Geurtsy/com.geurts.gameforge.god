@@ -11,8 +11,10 @@ using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises the supported operation contracts, persistent targets, partial evidence and installed capability declarations in an isolated Editor fixture.</summary>
     public sealed class ForgeAutomationTests
     {
+        /// <summary>Verifies input Collections And Returned Identity Are Frozen.</summary>
         [Test]
         public void InputCollectionsAndReturnedIdentityAreFrozen()
         {
@@ -27,6 +29,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { Object.DestroyImmediate(value); }
         }
+        /// <summary>Verifies exact Serialized Paths Resolve And Unknown Labels Remain Unknown.</summary>
         [Test]
         public void ExactSerializedPathsResolveAndUnknownLabelsRemainUnknown()
         {
@@ -44,6 +47,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { Object.DestroyImmediate(value); }
         }
+        /// <summary>Verifies persistent Prefab Component Keeps Asset And Global Identity.</summary>
         [Test]
         public void PersistentPrefabComponentKeepsAssetAndGlobalIdentity()
         {
@@ -59,6 +63,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { Object.DestroyImmediate(value); AssetDatabase.DeleteAsset(directory); }
         }
+        /// <summary>Verifies authoring Errors Retain Confirmed Changes As Partial And Unknown Verification.</summary>
         [Test]
         public void AuthoringErrorsRetainConfirmedChangesAsPartialAndUnknownVerification()
         {
@@ -73,6 +78,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { Object.DestroyImmediate(value); }
         }
+        /// <summary>Verifies unknown Operation Does Not Become Success.</summary>
         [Test]
         public void UnknownOperationDoesNotBecomeSuccess()
         {
@@ -80,11 +86,13 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(ForgeOperations.Inspect(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.UNAVAILABLE));
             Assert.That(ForgeOperations.Execute(request).Verification, Is.EqualTo(FORGE_VERIFICATION.UNKNOWN));
         }
+        /// <summary>Verifies duplicate Operation Descriptors Are Rejected.</summary>
         [Test]
         public void DuplicateOperationDescriptorsAreRejected()
         {
             Assert.Throws<InvalidOperationException>(() => ForgeOperations.Validate(new FixtureProvider { Duplicate = true }));
         }
+        /// <summary>Verifies failed Inspection Retains Earlier Evidence And Other Owner Can Still Run.</summary>
         [Test]
         public void FailedInspectionRetainsEarlierEvidenceAndOtherOwnerCanStillRun()
         {
@@ -93,6 +101,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(failed.state, Is.EqualTo("partial")); Assert.That(failed.objects.Length, Is.EqualTo(1)); Assert.That(failed.detail, Does.Contain("fixture failure"));
             Assert.That(good.state, Is.EqualTo("checked"));
         }
+        /// <summary>Verifies checked Source With Unknown Rule Never Invents An Identifier Or Property.</summary>
         [Test]
         public void CheckedSourceWithUnknownRuleNeverInventsAnIdentifierOrProperty()
         {
@@ -100,12 +109,14 @@ namespace Geurts.GameForge.God.Tests
             var finding = data.objects.Single().findings.Single();
             Assert.That(finding.ruleState, Is.EqualTo("unknown")); Assert.That(finding.target.PropertyState, Is.EqualTo("unknown")); Assert.That(finding.ownerPackageId, Is.EqualTo(BrickHost.GodId));
         }
+        /// <summary>Verifies installed Identity And Version Must Match Declaration.</summary>
         [TestCase("com.geurts.gameforge.other", "0.35.0")]
         [TestCase("com.geurts.gameforge.god", "0.34.0")]
         public void InstalledIdentityAndVersionMustMatchDeclaration(string id, string version)
         {
             Assert.Throws<InvalidDataException>(() => ForgeProjectReport.ValidateDeclaration(Declaration(), id, version));
         }
+        /// <summary>Verifies planned Features Cannot Advertise Operations.</summary>
         [Test]
         public void PlannedFeaturesCannotAdvertiseOperations()
         {
@@ -113,6 +124,7 @@ namespace Geurts.GameForge.God.Tests
             declaration.features = new[] { new ForgeCapabilityFeature { id = "gameplay_persistence", implemented = false, provider = "runtime", operations = new[] { "save_game" }, validation = new[] { "not_implemented" } } };
             Assert.Throws<InvalidDataException>(() => ForgeProjectReport.ValidateDeclaration(declaration, declaration.packageId, declaration.packageVersion));
         }
+        /// <summary>Verifies explicit Report Scope And Read Only Source Operation Do Not Mutate Object.</summary>
         [Test]
         public void ExplicitReportScopeAndReadOnlySourceOperationDoNotMutateObject()
         {
@@ -127,6 +139,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { Object.DestroyImmediate(value); }
         }
+        /// <summary>Verifies omitted And Explicitly Empty Selections Have Different Scope.</summary>
         [Test]
         public void OmittedAndExplicitlyEmptySelectionsHaveDifferentScope()
         {
@@ -136,6 +149,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(ForgeOperations.Inspect(empty).Status, Is.EqualTo(FORGE_OPERATION_STATUS.UNAVAILABLE));
             Assert.That(ForgeOperations.Inspect(omitted).Status, Is.Not.EqualTo(FORGE_OPERATION_STATUS.UNAVAILABLE), "God always inspects saved bootstrap setup when no selection was supplied.");
         }
+        /// <summary>Verifies every Installed Declaration Matches Real Owner Operations.</summary>
         [Test]
         public void EveryInstalledDeclarationMatchesRealOwnerOperations()
         {
@@ -157,11 +171,13 @@ namespace Geurts.GameForge.God.Tests
             public int ContractVersion => 1;
             public string OwnerPackageId => BrickHost.GodId;
             internal bool Duplicate, ThrowAfterFirst;
+            /// <summary>Verifies operations.</summary>
             public IEnumerable<ForgeOperation> Operations()
             {
                 var operation = new ForgeOperation("fixture_inspection", "Fixture source inspection.", r => ForgeAutomationUtility.Available(r, "read"), r => ForgeAutomationUtility.Available(r, "read"), mutatesProject: false);
                 yield return operation; if (Duplicate) yield return operation;
             }
+            /// <summary>Verifies inspect.</summary>
             public IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
             {
                 yield return new ForgeAuthoringObjectResult("Fixture", FORGE_AUTHORING_STATE.CHECKED, new[] { new ForgeAuthoringFinding("Scope", "Label", "Fixture finding.") });

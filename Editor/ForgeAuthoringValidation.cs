@@ -23,6 +23,7 @@ namespace Geurts.GameForge.God.Editor
         public string OwnerPackageId { get; }
         public string Remedy { get; }
         public ForgeTarget Target { get; }
+        /// <summary>Creates a compatible source finding with unknown rule and target identity until an owner supplies that evidence.</summary>
         public ForgeAuthoringFinding(string section, string field, string message, FORGE_AUTHORING_SEVERITY severity = FORGE_AUTHORING_SEVERITY.ERROR)
             : this(section, field, message, severity, "", "", null, "") { }
         private ForgeAuthoringFinding(string section, string field, string message, FORGE_AUTHORING_SEVERITY severity,
@@ -50,10 +51,13 @@ namespace Geurts.GameForge.God.Editor
         public ReadOnlyCollection<ForgeAuthoringFinding> Findings { get; }
         public ForgeTarget Target { get; }
         public string OwnerPackageId { get; }
+        /// <summary>Copies the scoped source findings and explicit inspection state without implying runtime readiness.</summary>
         public ForgeAuthoringObjectResult(string owner, FORGE_AUTHORING_STATE state, IEnumerable<ForgeAuthoringFinding> findings = null, string detail = null)
             : this(owner, state, findings, detail, null, "") { }
+        /// <summary>Copies the scoped source findings and explicit inspection state without implying runtime readiness.</summary>
         public ForgeAuthoringObjectResult(string owner, FORGE_AUTHORING_STATE state, IEnumerable<ForgeAuthoringFinding> findings, string detail, ForgeTarget target, string ownerPackageId)
         { Owner = owner ?? "Selection"; State = state; Detail = detail ?? ""; Findings = Array.AsReadOnly((findings ?? Array.Empty<ForgeAuthoringFinding>()).ToArray()); Target = target ?? ForgeTarget.Capture(null); OwnerPackageId = ownerPackageId ?? ""; }
+        /// <summary>Captures the selected Unity object and fills unresolved finding targets while retaining explicit unknown property identity.</summary>
         public static ForgeAuthoringObjectResult Checked(Object owner, params ForgeAuthoringFinding[] findings) => owner
             ? new ForgeAuthoringObjectResult(owner.name + " [" + owner.GetEntityId() + "]", FORGE_AUTHORING_STATE.CHECKED, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(owner) : finding), "", ForgeTarget.Capture(owner), "")
             : new ForgeAuthoringObjectResult("Missing object", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The object no longer exists.");
@@ -105,6 +109,7 @@ namespace Geurts.GameForge.God.Editor
         private bool _dirty = true, _disposed;
         public event Action Invalidated;
         public IReadOnlyList<ForgeAuthoringObjectResult> Results { get { Refresh(); return _results; } }
+        /// <summary>Creates a disposable, cached source evaluator; evaluation reads owner rules without applying repairs.</summary>
         public ForgeAuthoringValidation(Func<IEnumerable<ForgeAuthoringObjectResult>> evaluate)
         {
             _evaluate = evaluate ?? throw new ArgumentNullException(nameof(evaluate));
@@ -136,7 +141,9 @@ namespace Geurts.GameForge.God.Editor
                 if (ForgeLog.CaptureAvailable) ForgeLog.Exception(error, null, "Editor");
             }
         }
+        /// <summary>Refreshes invalidated source results and returns the summary for the requested section.</summary>
         public ForgeAuthoringSummary Summary(string section = null) { Refresh(); return new ForgeAuthoringSummary(_results, section); }
+        /// <summary>Releases cached validation results and observers when the owning Editor surface closes.</summary>
         public void Dispose()
         {
             if (_disposed) return; _disposed = true;

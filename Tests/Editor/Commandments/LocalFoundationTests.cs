@@ -6,9 +6,11 @@ using NUnit.Framework;
 using UnityEngine;
 namespace Geurts.GameForge.God.Editor.Commandments.Tests
 {
+    /// <summary>Checks compatible local documentation readiness independently of Codex routes and project-authored game design.</summary>
     public sealed class LocalFoundationTests
     {
         private string _root, _content;
+        /// <summary>Prepares a disposable fixture so these checks preserve the active project.</summary>
         [SetUp] public void Setup()
         {
             string source = Path.GetFullPath(Path.Combine(Application.dataPath, "..", CommandmentsIntegration.ManagedContentDirectory));
@@ -21,6 +23,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Directory.CreateDirectory(Path.GetDirectoryName(target)); File.Copy(file, target);
             }
         }
+        /// <summary>Verifies compatible Local Foundation Does Not Require Copilot Routes Guide Or Game Design.</summary>
         [TearDown] public void Cleanup() { if (_root != null && Directory.Exists(_root)) Directory.Delete(_root, true); }
         [Test] public void CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign()
         {
@@ -30,6 +33,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(File.Exists(Path.Combine(_root, "AGENTS.md")), Is.False);
             Assert.That(Directory.Exists(Path.Combine(_root, "Docs")), Is.False);
         }
+        /// <summary>Verifies missing Setup Contract Is Actionable And Inspection Writes Nothing.</summary>
         [Test] public void MissingSetupContractIsActionableAndInspectionWritesNothing()
         {
             File.Delete(Path.Combine(_content, "GeurtsTechniques/GeurtsForgeSetupContract.json"));
@@ -38,6 +42,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(result.Ready, Is.False); Assert.That(result.Reason, Does.Contain("Commandments"));
             Assert.That(Directory.GetFiles(_root, "*", SearchOption.AllDirectories), Is.EquivalentTo(before));
         }
+        /// <summary>Verifies incompatible Api And Malformed Bootstrap Delegation Are Rejected.</summary>
         [Test] public void IncompatibleApiAndMalformedBootstrapDelegationAreRejected()
         {
             string contract = Path.Combine(_content, "GeurtsTechniques/GeurtsForgeSetupContract.json"); string original = File.ReadAllText(contract);
@@ -47,6 +52,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             File.WriteAllText(folder, File.ReadAllText(folder).Replace("god-bootstrap", "untrusted-owner"));
             Assert.That(CommandmentsIntegration.InspectLocalFoundationAt(_root).Ready, Is.False);
         }
+        /// <summary>Verifies exact Byte Read Preserves Bom And Rejects Traversal And Oversize.</summary>
         [Test] public void ExactByteReadPreservesBomAndRejectsTraversalAndOversize()
         {
             string relative = "bounded-read.txt"; byte[] expected = { 0xef, 0xbb, 0xbf, 65, 13, 10 };

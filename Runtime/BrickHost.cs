@@ -77,7 +77,9 @@ namespace Geurts.GameForge.God
             public string DisplayName => "Geurts Game Forge God";
             public string Version => "0.35.0";
             public string[] Dependencies => Array.Empty<string>();
+            /// <summary>Starts the owned brick through its existing God lifecycle context.</summary>
             public void Start(BrickContext context) { ForgeLog.RegisterTopics("GameForge"); GodHealthChecks.Register(context); GodLog.Info("Geurts Game Forge God started."); }
+            /// <summary>Releases the owned brick lifecycle state through the existing stop boundary.</summary>
             public void Stop() { }
         }
     }
@@ -90,6 +92,7 @@ namespace Geurts.GameForge.God
         public static void Info(string message) { Write(message, GameForgeLogSeverity.Info); }
         /// <summary>Captures a warning only when Diagnostics is available.</summary>
         public static void Warning(string message) { Write(message, GameForgeLogSeverity.Warning); }
+        /// <summary>Routes an owned error through the existing Forge logging boundary.</summary>
         public static void Error(string message) { Write(message, GameForgeLogSeverity.Error); }
         private static void Write(string message, GameForgeLogSeverity severity)
         {

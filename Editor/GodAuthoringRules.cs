@@ -11,6 +11,7 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Read-only God authoring rules shared by inspectors, explicit health checks and repeatable checks.</summary>
     public static class GodAuthoringRules
     {
+        /// <summary>Checks the saved initial-scene reference on the selected bootstrap without editing scenes or build configuration.</summary>
         public static ForgeAuthoringObjectResult Bootstrap(ForgeBootstrap bootstrap)
         {
             if (!bootstrap) return new ForgeAuthoringObjectResult("Missing bootstrap", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The selected bootstrap no longer exists.");
@@ -32,6 +33,7 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Returns the same supported vendor-configuration error to inline and explicit project health checks.</summary>
         public static string ConsoleConfiguration(QuantumConsole console) => ForgeSetupRegistry.FindOwner<IForgeConsoleSetup>("com.geurts.gameforge.diagnostics")?.InspectConfiguration(console) ??
             (console ? "Diagnostics owns these legacy console references. Install Diagnostics to validate and configure them." : "Assign the retained legacy console reference or use Diagnostics console setup.");
+        /// <summary>Checks existing console and gameplay-input references without installing or rewiring a console.</summary>
         public static ForgeAuthoringObjectResult ConsoleBridge(DeveloperConsoleBridge bridge)
         {
             if (!bridge) return new ForgeAuthoringObjectResult("Missing console bridge", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The selected bridge no longer exists.");
