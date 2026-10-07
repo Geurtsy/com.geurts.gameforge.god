@@ -8,10 +8,8 @@
     "Documentation~/AudioContracts.md",
     "Documentation~/BootstrapOwnership.md",
     "Documentation~/CommandmentsEditorAPI.md",
-    "Documentation~/CommandmentsMigration.md",
     "Documentation~/ForgeArtwork.md",
     "Documentation~/GettingStarted.md",
-    "Documentation~/IntegratedSetup.md",
     "Documentation~/ObjectPoolingContracts.md",
     "Documentation~/SettingsAuthoring.md",
     "README.md"
@@ -32,7 +30,9 @@
     "Documentation~/OpeningOptionsValidation.md",
     "Documentation~/PlayerDiscoveryValidation.md",
     "Documentation~/PreferencesLayoutValidation.md",
-    "Documentation~/StartupOfflineValidation.md"
+    "Documentation~/StartupOfflineValidation.md",
+    "Documentation~/IntegratedSetup.md",
+    "Documentation~/CommandmentsMigration.md"
   ],
   "examples": [
     {

@@ -1,4 +1,6 @@
-# Optional Audio contracts - God 0.18.0 preview
+# Optional Audio contracts
+
+These neutral optional contracts were introduced in God 0.18.0. Current release identity and package dependencies are declared below.
 
 God declares `IForgeAudioPlayback`, `IForgeAudioPreferences`, request/result values and readiness/category/save-state enums. They contain no FMOD or Audio assembly references. Installing God alone does not start audio or require an Audio provider.
 

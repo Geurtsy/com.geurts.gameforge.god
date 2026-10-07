@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.35.0",
+  "unityVersion": "6000.6.3f1",
+  "sourceFingerprint": "f01ba85a07333cded9d8e87c3cd3cec1c52f88fbee3972e78d82c790f3f54d7e",
+  "testedCandidateCommit": "1f9f9ed489503f9423f682321b12e2d581f1d8bb",
+  "recordedUtc": "2026-10-07T07:32:40.230959+00:00",
+  "passed": 370,
+  "failed": 0,
+  "skipped": 10,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "scope": "Installed candidate Git packages; Editor source, owner operations, metadata and existing regression suites. Graphics-enabled hidden Unity batch fixture with separately installed licensed vendors.",
+  "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
+  "conditionalChecks": [
+    {
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+      "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation."
+    },
+    {
+      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    },
+    {
+      "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    },
+    {
+      "test": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.AbsentProviderDoesNotConstructEnvelopesOrGrowPerCallAllocation",
+      "reason": "Run in the God-only fixture."
+    },
+    {
+      "test": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.AvailableProviderCapturesOnceWithoutUnityOrOrdinaryStackTrace",
+      "reason": "Run in the God-only fixture without an already attached Diagnostics provider."
+    },
+    {
+      "test": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.ThrowingProviderBecomesUnavailableAndRetainsIndependentFailure",
+      "reason": "Run in the God-only fixture."
+    },
+    {
+      "test": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.WorkerBurstAndExceptionPreserveOneEnvelopePerAcceptedMessage",
+      "reason": "Run in the God-only fixture."
+    }
+  ],
+  "unverified": [
+    "Physical input and visual acceptance on the user desktop",
+    "Vendor devices, native backend playback and real player behavior",
+    "Unopened scenes and game-design content",
+    "Conditions explicitly skipped by the recorded fixture"
+  ]
+}

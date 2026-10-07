@@ -1,3 +1,5 @@
+> Historical snapshot. This file preserves the earlier integration, decision or API record below; it does not certify the current release. Use AIUsability.md and AIUsabilityValidation.json for this release.
+
 # Commandments ownership migration
 
 God 0.29.0 takes ownership of the Commandments Editor service. The authoritative content remains in `Geurtsy/GeurtsGameForge_Commandments` and remains readable with ordinary Markdown tools without God.
@@ -38,18 +40,3 @@ Install the licensed prerequisites and God, directly or through BigBang. Open Go
 ## Validation scope
 
 Validate God alone, God plus the adapter, both update orders from Companion 0.14.1, preserved preferences/consent, single menu and updater ownership, public API forwarding, cancelled/failed/successful content acquisition, exact route bytes and unrelated-content preservation in isolated fixtures. Keep runtime assemblies, Angels, scenes and Diagnostics/logging implementation unchanged. Record final release evidence separately after these checks complete.
-
-<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
-```json
-{
-  "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.35.0",
-  "dependencies": {
-    "com.unity.inputsystem": "1.20.0",
-    "com.unity.ugui": "2.6.0",
-    "com.unity.modules.jsonserialize": "1.0.0",
-    "com.unity.modules.unitywebrequest": "1.0.0"
-  }
-}
-```
-<!-- GEURTS-RELEASE-CONTEXT:END -->

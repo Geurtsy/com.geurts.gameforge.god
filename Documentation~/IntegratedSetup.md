@@ -1,8 +1,10 @@
+> Historical snapshot. This file preserves the earlier integration, decision or API record below; it does not certify the current release. Use AIUsability.md and AIUsabilityValidation.json for this release.
+
 # Integrated Forge setup
 
-**Owning release:** God 0.35.0. **Environment:** Windows x64, Unity 6000.6.3f1.
+**Owning release:** God 0.34.0. **Environment:** Windows x64, Unity 6000.6.3f1.
 
-The compatible cohort is God 0.35.0, Diagnostics 0.10.0, Angels 0.1.0, BigBang 0.5.0 and Commandments 0.45.0. Optional Object Pooling 0.7.2 and UI Foundations 0.12.1 guard frequent logging work; Scene Loading 0.6.1 retains cleanup/cancellation failures without capture. The unchanged passive compatibility adapter 0.15.1 is optional.
+The compatible cohort is God 0.34.0, Diagnostics 0.10.0, Angels 0.1.0, BigBang 0.5.0 and Commandments 0.45.0. Optional Object Pooling 0.7.2 and UI Foundations 0.12.1 guard frequent logging work; Scene Loading 0.6.1 retains cleanup/cancellation failures without capture. The unchanged passive compatibility adapter 0.15.1 is optional.
 
 ## Help and manual migration
 
@@ -26,18 +28,3 @@ Exact candidates, raw-result hashes, skipped cases, player pins and source-parit
 ## Limits
 
 Scripted canvas and headless player checks do not certify the full desktop docking/skin/DPI matrix, physical keyboard/device behavior, audio listening or licensed FMOD lifetime. Windows symbolic-link cases were unavailable because this host lacks the required privilege. Other vendor product-version combinations were not certified; licensed fixtures remain private. Player warnings are classified in the evidence record. No live consumer, installed package, scene, guide or design document was changed.
-
-<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
-```json
-{
-  "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.35.0",
-  "dependencies": {
-    "com.unity.inputsystem": "1.20.0",
-    "com.unity.ugui": "2.6.0",
-    "com.unity.modules.jsonserialize": "1.0.0",
-    "com.unity.modules.unitywebrequest": "1.0.0"
-  }
-}
-```
-<!-- GEURTS-RELEASE-CONTEXT:END -->
