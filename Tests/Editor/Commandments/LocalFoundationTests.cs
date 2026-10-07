@@ -25,7 +25,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         [Test] public void CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign()
         {
             var result = CommandmentsIntegration.InspectLocalFoundationAt(_root);
-            Assert.That(result.Ready, Is.True, result.Reason); Assert.That(result.Version, Is.EqualTo("0.45.0"));
+            Assert.That(result.Ready, Is.True, result.Reason); Assert.That(result.Version, Is.EqualTo(DocumentationContractReader.LoadAndValidate(_content).PackageVersion));
             Assert.That(Directory.Exists(Path.Combine(_root, ".github")), Is.False);
             Assert.That(File.Exists(Path.Combine(_root, "AGENTS.md")), Is.False);
             Assert.That(Directory.Exists(Path.Combine(_root, "Docs")), Is.False);
