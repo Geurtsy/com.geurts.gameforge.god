@@ -60,11 +60,14 @@ namespace Geurts.GameForge.God.Editor
         public string OwnerPackageId { get; }
         public string OperationId { get; }
         public ReadOnlyCollection<Object> Targets { get; }
+        /// <summary>Distinguishes omitted scope from an explicitly empty selection.</summary>
+        public bool HasExplicitTargets { get; }
         public IReadOnlyDictionary<string, string> Arguments { get; }
         public object Payload { get; }
         public ForgeOperationRequest(string ownerPackageId, string operationId, IEnumerable<Object> targets = null, IDictionary<string, string> arguments = null, object payload = null)
         {
             OwnerPackageId = ownerPackageId ?? ""; OperationId = operationId ?? "";
+            HasExplicitTargets = targets != null;
             Targets = Array.AsReadOnly((targets ?? Array.Empty<Object>()).ToArray());
             Arguments = new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(arguments ?? new Dictionary<string, string>(), StringComparer.Ordinal));
             Payload = payload;
@@ -149,9 +152,9 @@ namespace Geurts.GameForge.God.Editor
             if (selection != null) return selection.OfType<T>().Where(value => value).Distinct().ToArray();
             IEnumerable<T> assets;
             if (typeof(Component).IsAssignableFrom(typeof(T)))
-                assets = AssetDatabase.FindAssets("t:Prefab").Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<GameObject>).Where(value => value).SelectMany(value => value.GetComponentsInChildren(typeof(T), true)).OfType<T>();
-            else assets = AssetDatabase.FindAssets("t:" + typeof(T).Name).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<T>).Where(value => value);
-            var loaded = Resources.FindObjectsOfTypeAll<T>().Where(value => value && (EditorUtility.IsPersistent(value) || value is Component component && component.gameObject.scene.isLoaded && !UnityEditor.SceneManagement.EditorSceneManager.IsPreviewScene(component.gameObject.scene) || value is GameObject gameObject && gameObject.scene.isLoaded && !UnityEditor.SceneManagement.EditorSceneManager.IsPreviewScene(gameObject.scene)));
+                assets = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<GameObject>).Where(value => value).SelectMany(value => value.GetComponentsInChildren(typeof(T), true)).OfType<T>();
+            else assets = AssetDatabase.FindAssets("t:" + typeof(T).Name, new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<T>).Where(value => value);
+            var loaded = Resources.FindObjectsOfTypeAll<T>().Where(value => value && (EditorUtility.IsPersistent(value) && AssetDatabase.GetAssetPath(value).StartsWith("Assets/", StringComparison.Ordinal) || value is Component component && component.gameObject.scene.isLoaded && !UnityEditor.SceneManagement.EditorSceneManager.IsPreviewScene(component.gameObject.scene) || value is GameObject gameObject && gameObject.scene.isLoaded && !UnityEditor.SceneManagement.EditorSceneManager.IsPreviewScene(gameObject.scene)));
             return assets.Concat(loaded).Distinct().ToArray();
         }
         /// <summary>Read-only operation inspection without invoking its mutation callback.</summary>

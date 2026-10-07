@@ -24,10 +24,10 @@ namespace Geurts.GameForge.God.Editor
         }
         private ForgeOperationResult InspectSources(ForgeOperationRequest request)
         {
-            var results = Inspect(request.Targets).ToArray();
+            var results = Inspect(request.HasExplicitTargets ? request.Targets : null).ToArray();
             int checkedCount = results.Count(value => value.State == FORGE_AUTHORING_STATE.CHECKED);
             var findings = results.SelectMany(value => value.Findings).ToArray();
-            return new ForgeOperationResult(OwnerPackageId, request.OperationId, results.Length == 0 ? FORGE_OPERATION_STATUS.UNAVAILABLE : checkedCount != results.Length ? FORGE_OPERATION_STATUS.PARTIAL : FORGE_OPERATION_STATUS.SUCCEEDED,
+            return new ForgeOperationResult(OwnerPackageId, request.OperationId, checkedCount == 0 ? FORGE_OPERATION_STATUS.UNAVAILABLE : checkedCount != results.Length ? FORGE_OPERATION_STATUS.PARTIAL : FORGE_OPERATION_STATUS.SUCCEEDED,
                 "Source rules checked " + checkedCount + " of " + results.Length + " result(s), with " + findings.Length + " finding(s). Unchecked evidence is not a pass.", results.Select(value => value.Target),
                 results.Length > 0 && checkedCount == results.Length ? FORGE_VERIFICATION.VERIFIED : FORGE_VERIFICATION.UNKNOWN, findings);
         }

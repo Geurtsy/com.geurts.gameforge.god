@@ -8,3 +8,6 @@ jobs:
       - name: Verify current guides, capabilities and matching Unity evidence
         shell: pwsh
         run: '& ./Tools~/Validate-Release.ps1 -RequireUnityEvidence'
+      - name: Reject stale and unsupported release claims
+        shell: pwsh
+        run: '& ./Tools~/Tests/Test-ReleaseGate.ps1'

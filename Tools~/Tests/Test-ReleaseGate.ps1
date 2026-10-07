@@ -1,5 +1,5 @@
 # IMPORTANT: Follow GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
-param([string]$RepositoryRoot = ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))), [string]$TemporaryRoot = 'C:\gf\ai\gate-tests')
+param([string]$RepositoryRoot = ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))), [string]$TemporaryRoot = ([IO.Path]::Combine([IO.Path]::GetTempPath(), 'ggf-release-gate')))
 $ErrorActionPreference = 'Stop'
 $fixture = Join-Path $TemporaryRoot ([Guid]::NewGuid().ToString('N'))
 $passed = 0

@@ -127,6 +127,30 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { Object.DestroyImmediate(value); }
         }
+        [Test]
+        public void OmittedAndExplicitlyEmptySelectionsHaveDifferentScope()
+        {
+            var omitted = new ForgeOperationRequest(BrickHost.GodId, "inspect_sources");
+            var empty = new ForgeOperationRequest(BrickHost.GodId, "inspect_sources", Array.Empty<Object>());
+            Assert.That(omitted.HasExplicitTargets, Is.False); Assert.That(empty.HasExplicitTargets, Is.True);
+            Assert.That(ForgeOperations.Inspect(empty).Status, Is.EqualTo(FORGE_OPERATION_STATUS.UNAVAILABLE));
+            Assert.That(ForgeOperations.Inspect(omitted).Status, Is.Not.EqualTo(FORGE_OPERATION_STATUS.UNAVAILABLE), "God always inspects saved bootstrap setup when no selection was supplied.");
+        }
+        [Test]
+        public void EveryInstalledDeclarationMatchesRealOwnerOperations()
+        {
+            foreach (var package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Where(value => value.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal)))
+            {
+                var declaration = JsonUtility.FromJson<ForgeCapabilityDeclaration>(File.ReadAllText(Path.Combine(package.resolvedPath, "ForgeCapabilities.json")));
+                ForgeProjectReport.ValidateDeclaration(declaration, package.name, package.version);
+                var actual = ForgeOperations.Discover(package.name);
+                Assert.That(actual.Select(value => value.Id), Is.EquivalentTo(declaration.operations.Select(value => value.id)), package.name);
+                foreach (var operation in actual) Assert.That(operation.ConfirmationRequired, Is.EqualTo(declaration.operations.Single(value => value.id == operation.Id).confirmationRequired), package.name + "/" + operation.Id);
+                var observation = ForgeProjectReport.InspectPackage(package, ForgeOperations.Providers.ToArray(), UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages());
+                Assert.That(observation.declarationState, Is.EqualTo("matched"), package.name + ": " + observation.detail);
+                foreach (var feature in observation.features.Where(value => !value.implemented)) Assert.That(feature.state, Is.EqualTo("planned"));
+            }
+        }
         private static ForgeCapabilityDeclaration Declaration() => new ForgeCapabilityDeclaration { schemaVersion = "1.0.0", packageId = BrickHost.GodId, packageVersion = "0.35.0", maturity = "pre_release", operations = Array.Empty<ForgeCapabilityOperation>(), features = Array.Empty<ForgeCapabilityFeature>(), prerequisites = Array.Empty<ForgeCapabilityPrerequisite>() };
         private sealed class FixtureProvider : IForgeAutomationProvider
         {
