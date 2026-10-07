@@ -79,10 +79,24 @@ foreach ($file in Get-ChildItem -LiteralPath (Join-Path $RepositoryRoot 'Documen
 foreach ($example in $documents.examples) {
     $path = Resolve-Owned $example.source
     Require ((Test-Path -LiteralPath $path -PathType Leaf) -and [IO.File]::ReadAllText($path).Contains($example.symbol)) "Missing supported example: $($example.source)"
+    $sourceText = [IO.File]::ReadAllText($path).Replace("`r`n", "`n").TrimEnd()
+    $found = $false
+    foreach ($relative in $current) {
+        $text = [IO.File]::ReadAllText((Resolve-Owned $relative)).Replace("`r`n", "`n")
+        $sample = [regex]::Match($text, '(?s)<!-- GEURTS-EXAMPLE: ' + [regex]::Escape($example.source) + ' -->\s*```csharp\n(?<code>.*?)\n```')
+        if ($sample.Success) { Require ($sample.Groups['code'].Value.TrimEnd() -ceq $sourceText) "Guide example differs from compile-checked source: $relative"; $found = $true }
+    }
+    Require $found "Supported example is absent from current guides: $($example.source)"
 }
 # Hash exactly the C# implementation, tests and supported examples; evidence/docs-only commits do not invalidate a tested source snapshot.
 $sourceFiles = @(Get-ChildItem -LiteralPath $RepositoryRoot -Recurse -File -Filter '*.cs' | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } | Sort-Object { $_.FullName.Substring($RepositoryRoot.Length).Replace('\','/') })
-$entries = foreach ($file in $sourceFiles) { $relative = $file.FullName.Substring($RepositoryRoot.Length + 1).Replace('\','/'); $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant(); "$relative`:$hash" }
+$entries = foreach ($file in $sourceFiles) {
+    $relative = $file.FullName.Substring($RepositoryRoot.Length + 1).Replace('\','/')
+    $content = [IO.File]::ReadAllText($file.FullName).Replace("`r`n", "`n").Replace("`r", "`n")
+    $contentSha = [Security.Cryptography.SHA256]::Create()
+    try { $hash = [BitConverter]::ToString($contentSha.ComputeHash([Text.Encoding]::UTF8.GetBytes($content))).Replace('-','').ToLowerInvariant() } finally { $contentSha.Dispose() }
+    "$relative`:$hash"
+}
 $sha = [Security.Cryptography.SHA256]::Create()
 try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($entries -join "`n")))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
 if ($RequireUnityEvidence) {
