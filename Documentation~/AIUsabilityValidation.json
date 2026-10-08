@@ -1,22 +1,38 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.35.0",
+  "packageVersion": "0.36.0",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "f01ba85a07333cded9d8e87c3cd3cec1c52f88fbee3972e78d82c790f3f54d7e",
-  "testedCandidateCommit": "1f9f9ed489503f9423f682321b12e2d581f1d8bb",
-  "recordedUtc": "2026-10-07T07:32:40.230959+00:00",
-  "passed": 370,
+  "sourceFingerprint": "76d26109adf518002950f6bdad2cf1f87448fe7a71944dd26b115a4bb0f9ccf2",
+  "testedCandidateCommit": "12ea0656b9d8e0df3353681e2d00ed51a8135141",
+  "recordedUtc": "2026-10-08T03:11:18.277643+00:00",
+  "passed": 382,
   "failed": 0,
-  "skipped": 10,
+  "skipped": 11,
   "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Installed candidate Git packages; Editor source, owner operations, metadata and existing regression suites. Graphics-enabled hidden Unity batch fixture with separately installed licensed vendors.",
-  "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
+  "scope": "Full God Editor suite in a new God-only graphics-enabled hidden Unity batch fixture, installed from the pushed exact Git candidate with separately installed licensed vendors. New progress tests cover measured fill, unknown stages, received-byte totals, check completion, queue failures, real pinned scrolling at 720x900 and 560x440 and UI Toolkit proportions. Existing embedded Commandments checks cover offline opening and pinning at 1000 and 560 widths.",
+  "resultFileSha256": "97c65a63068bc2a32fba0be69b2806add06095401283830bdcc25af2612c6ab5",
   "conditionalChecks": [
     {
       "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
       "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation."
+    },
+    {
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign",
+      "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
+    },
+    {
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesBomAndRejectsTraversalAndOversize",
+      "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
+    },
+    {
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.IncompatibleApiAndMalformedBootstrapDelegationAreRejected",
+      "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
+    },
+    {
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.MissingSetupContractIsActionableAndInspectionWritesNothing",
+      "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
     },
     {
       "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
@@ -31,34 +47,40 @@
       "reason": "Run only in the isolated Build Forge validation project."
     },
     {
+      "test": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole",
+      "reason": "Requires the explicitly prepared isolated bootstrap fixture."
+    },
+    {
       "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
       "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
     },
     {
       "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
       "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    }
+  ],
+  "renderedEvidence": [
+    {
+      "file": "commandments_1000.png",
+      "sha256": "cffef693dc3ea0a6b8c450d2aff2ef85a8960f071257cc1a2cfea32b3574b5ae"
     },
     {
-      "test": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.AbsentProviderDoesNotConstructEnvelopesOrGrowPerCallAllocation",
-      "reason": "Run in the God-only fixture."
+      "file": "commandments_560.png",
+      "sha256": "0a4db2baa4ea2b732008a4b1e5590b001cf64d6aabd76ef0b07969f8171a6e47"
     },
     {
-      "test": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.AvailableProviderCapturesOnceWithoutUnityOrOrdinaryStackTrace",
-      "reason": "Run in the God-only fixture without an already attached Diagnostics provider."
+      "file": "pinned_progress_560.png",
+      "sha256": "7da6d098fd75e229946e811d7284169fe28d33ac0f690cf7c05d5e1ef2ebf515"
     },
     {
-      "test": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.ThrowingProviderBecomesUnavailableAndRetainsIndependentFailure",
-      "reason": "Run in the God-only fixture."
-    },
-    {
-      "test": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.WorkerBurstAndExceptionPreserveOneEnvelopePerAcceptedMessage",
-      "reason": "Run in the God-only fixture."
+      "file": "pinned_progress_720.png",
+      "sha256": "37938b258e3ffc6b918acfa69b55e653704ca2335fdb59ffa4171e9f8758e247"
     }
   ],
   "unverified": [
-    "Physical input and visual acceptance on the user desktop",
+    "Physical input and user desktop acceptance",
+    "Alternate Editor skin and DPI scaling",
     "Vendor devices, native backend playback and real player behavior",
-    "Unopened scenes and game-design content",
     "Conditions explicitly skipped by the recorded fixture"
   ]
 }
