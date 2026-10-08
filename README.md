@@ -34,7 +34,7 @@ God keeps the current activity and loading bar pinned above dashboard scrolling.
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.36.0",
+  "packageVersion": "0.36.1",
   "dependencies": {
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",

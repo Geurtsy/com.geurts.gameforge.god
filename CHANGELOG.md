@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.1 - 2026-10-08
+
+- Replace the packaged Apply Forge layout with the user-supplied updated GeurtsGameForgeLayout.wlt. Preserve its bytes, existing asset GUID, automatic-apply preference and guarded loading behavior.
+
 ## 0.36.0 - 2026-10-08
 
 - Add a pinned loading bar with measured percentages and clearer progress bars on catalogue cards.
