@@ -49,7 +49,7 @@ namespace Geurts.GameForge.God.Editor
             var record = state.Operation ?? new OperationRecord();
             if (state.Compiling) return Working("Compiling Scripts", "Unity is compiling scripts. Package installation does not yet verify compilation.");
             if (state.Importing) return Working("Importing Assets", "Unity is importing assets and refreshing the project. Waiting for the import to finish.");
-            if (state.DocumentationBusy) return Working("Updating Documentation", state.DocumentationMessage, state.DocumentationProgress, state.DocumentationProgress.HasValue ? "Documentation download" : "Updating documentation");
+            if (state.DocumentationBusy) return Working("Updating Documentation", state.DocumentationMessage, state.DocumentationProgress, state.DocumentationProgress.HasValue ? "Documentation download" : ForgeProgressBar.DocumentationStage(state.DocumentationMessage));
             if (record.state == OPERATION_STATE.RUNNING)
             {
                 if (record.jobs == null || record.index < 0 || record.index >= record.jobs.Count || record.jobs.Any(item => item == null))

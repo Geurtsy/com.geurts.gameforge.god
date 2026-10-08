@@ -77,7 +77,10 @@ namespace Geurts.GameForge.God.Editor
         internal static async Task<string> ReadText(string url, CancellationToken cancellation)
             => await ReadMetadata(url, cancellation, "application/vnd.github+json");
 
-        internal static async Task<string> ReadMetadata(string url, CancellationToken cancellation, string accept, Action<float?> progress = null)
+        internal static Task<string> ReadMetadata(string url, CancellationToken cancellation, string accept)
+            => ReadMetadata(url, cancellation, accept, null);
+
+        internal static async Task<string> ReadMetadata(string url, CancellationToken cancellation, string accept, Action<float?> progress)
         {
             using (var request = new UnityWebRequest(url, "GET"))
             {

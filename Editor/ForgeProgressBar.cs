@@ -79,6 +79,18 @@ namespace Geurts.GameForge.God.Editor
             return measured.HasValue ? Mathf.FloorToInt(measured.Value * 100) + "%" : working ? "Working" : "—";
         }
 
+        internal static string DocumentationStage(string message)
+        {
+            if (message?.StartsWith("Extracting", StringComparison.OrdinalIgnoreCase) == true) return "Extracting documentation";
+            if (message?.StartsWith("Validating", StringComparison.OrdinalIgnoreCase) == true) return "Validating documentation";
+            if (message?.StartsWith("Replacing", StringComparison.OrdinalIgnoreCase) == true) return "Installing documentation";
+            if (message?.StartsWith("Resolving", StringComparison.OrdinalIgnoreCase) == true ||
+                message?.StartsWith("Reading", StringComparison.OrdinalIgnoreCase) == true ||
+                message?.StartsWith("Connecting", StringComparison.OrdinalIgnoreCase) == true) return "Checking documentation";
+            if (message?.StartsWith("Downloading", StringComparison.OrdinalIgnoreCase) == true) return "Documentation download";
+            return "Preparing documentation";
+        }
+
         internal static Rect FillRect(Rect track, float? fraction, bool working, double time)
         {
             var measured = Normalize(fraction);

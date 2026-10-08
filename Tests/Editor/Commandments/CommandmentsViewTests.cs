@@ -50,6 +50,16 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     Assert.That(updates.Contains(root.Q<Label>("commandments_status")), Is.False, "Operation outcomes remain reachable when content controls are closed.");
                     Assert.That(updates.Contains(root.Q<Label>("commandments_unavailable")), Is.False);
                     updates.SetValueWithoutNotify(true);
+                    var progress = root.Q<ForgeProgressBar>("commandments_pinned_progress");
+                    var scroll = root.Q<ScrollView>("commandments_scroll");
+                    Assert.That(progress, Is.Not.Null);
+                    Assert.That(scroll.Contains(progress), Is.False, "Progress must stay outside the scrolling content.");
+                    var pinnedBounds = progress.worldBound;
+                    scroll.scrollOffset = new Vector2(0, 1000);
+                    for (int frame = 0; frame < 5; frame++) { window.Repaint(); yield return null; }
+                    Assert.That(progress.worldBound, Is.EqualTo(pinnedBounds));
+                    scroll.scrollOffset = Vector2.zero;
+                    for (int frame = 0; frame < 5; frame++) { window.Repaint(); yield return null; }
                     Capture(window, width);
                     window.BackToGod();
                 }

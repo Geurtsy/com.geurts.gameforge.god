@@ -122,7 +122,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             {
                 bool busy = CommandmentsIntegration.IsBusy;
                 float? fraction = CommandmentsIntegration.Progress;
-                string stage = fraction.HasValue ? "Commandments download" : busy ? CommandmentsIntegration.StatusMessage : CommandmentsIntegration.Failed ? "Commandments update failed" : "Commandments ready";
+                string stage = fraction.HasValue ? "Commandments download" : busy ? ForgeProgressBar.DocumentationStage(CommandmentsIntegration.StatusMessage) : CommandmentsIntegration.Failed ? "Commandments update failed" : "Commandments ready";
                 _progress.SetProgress(fraction, stage, busy, CommandmentsIntegration.Failed ? ForgeEditorTheme.Error : ForgeEditorTheme.Green);
                 _module.SetValueWithoutNotify(CommandmentsIntegration.ModuleEnabled);
                 _module.SetEnabled(CommandmentsIntegration.ModuleToggleUnavailableReason == null);
