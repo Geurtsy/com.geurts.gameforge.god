@@ -105,15 +105,15 @@
       ]
     },
     {
+      "operations": [],
+      "description": "Vendor-neutral cached platform status, identity and overlay observations; no vendor dependency.",
+      "implemented": true,
+      "provider": "runtime",
       "validation": [
         "focused_contract_and_lifecycle_tests"
       ],
-      "implemented": true,
-      "maturity": "pre_release",
-      "operations": [],
-      "description": "Vendor-neutral cached platform status, identity and overlay observations; no vendor dependency.",
-      "provider": "runtime",
-      "id": "platform_contracts"
+      "id": "platform_contracts",
+      "maturity": "pre_release"
     }
   ],
   "operations": [

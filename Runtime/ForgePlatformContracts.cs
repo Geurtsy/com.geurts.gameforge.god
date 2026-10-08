@@ -47,6 +47,7 @@ namespace Geurts.GameForge.God
         public FORGE_PLATFORM_FACT ClientConnection { get; }
         public FORGE_PLATFORM_FACT IdentityAvailability { get; }
         public FORGE_PLATFORM_FACT OverlayAvailability { get; }
+        public FORGE_PLATFORM_FACT OverlayActive { get; }
         /// <summary>Freezes independent facts observed by the owning provider.</summary>
         /// <param name="providerId">Stable provider identity.</param>
         /// <param name="availability">The service lifetime state.</param>
@@ -55,14 +56,17 @@ namespace Geurts.GameForge.God
         /// <param name="clientConnection">Observed current connectivity; a disconnection need not end the session.</param>
         /// <param name="identityAvailability">Whether a current identity has been observed.</param>
         /// <param name="overlayAvailability">Observed overlay support, independently of overlay activation.</param>
+        /// <param name="overlayActive">Current activation observation, so late consumers can reconcile without waiting for another event.</param>
         public ForgePlatformSnapshot(string providerId, FORGE_PLATFORM_AVAILABILITY availability, string reason,
             bool nativeSessionReady = false, FORGE_PLATFORM_FACT clientConnection = FORGE_PLATFORM_FACT.UNKNOWN,
-            FORGE_PLATFORM_FACT identityAvailability = FORGE_PLATFORM_FACT.UNKNOWN, FORGE_PLATFORM_FACT overlayAvailability = FORGE_PLATFORM_FACT.UNKNOWN)
+            FORGE_PLATFORM_FACT identityAvailability = FORGE_PLATFORM_FACT.UNKNOWN, FORGE_PLATFORM_FACT overlayAvailability = FORGE_PLATFORM_FACT.UNKNOWN,
+            FORGE_PLATFORM_FACT overlayActive = FORGE_PLATFORM_FACT.UNKNOWN)
         {
             if (string.IsNullOrWhiteSpace(providerId)) throw new ArgumentException("A provider identity is required.", nameof(providerId));
             ProviderId = providerId; Availability = availability; Reason = reason ?? "";
             NativeSessionReady = nativeSessionReady; ClientConnection = clientConnection;
             IdentityAvailability = identityAvailability; OverlayAvailability = overlayAvailability;
+            OverlayActive = overlayActive;
         }
     }
     /// <summary>Optional platform provider's cached status, available through BrickContext.TryGet.</summary>
