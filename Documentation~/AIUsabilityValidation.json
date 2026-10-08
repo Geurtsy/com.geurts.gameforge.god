@@ -1,18 +1,28 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.36.0",
+  "packageVersion": "0.36.1",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "76d26109adf518002950f6bdad2cf1f87448fe7a71944dd26b115a4bb0f9ccf2",
-  "testedCandidateCommit": "12ea0656b9d8e0df3353681e2d00ed51a8135141",
-  "recordedUtc": "2026-10-08T03:11:18.277643+00:00",
+  "sourceFingerprint": "c2d1bc6c30fa77c4d0f14b19613f8837d7d8bd6853ee216c2eaabd80c81eefd1",
+  "testedCandidateCommit": "8305f0381f0b146279e5e3978cb46343407bfa89",
+  "recordedUtc": "2026-10-08T11:11:21.971633+00:00",
   "passed": 382,
   "failed": 0,
   "skipped": 11,
   "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Full God Editor suite in a new God-only graphics-enabled hidden Unity batch fixture, installed from the pushed exact Git candidate with separately installed licensed vendors. New progress tests cover measured fill, unknown stages, received-byte totals, check completion, queue failures, real pinned scrolling at 720x900 and 560x440 and UI Toolkit proportions. Existing embedded Commandments checks cover offline opening and pinning at 1000 and 560 widths.",
-  "resultFileSha256": "97c65a63068bc2a32fba0be69b2806add06095401283830bdcc25af2612c6ab5",
+  "scope": "Full God Editor suite from an immutable pushed Git candidate in an isolated licensed-vendor Unity fixture. Native Apply Forge layout probe succeeded and restored the supplied dock arrangement, including God at 618x926 and Scene at 697x403. Reviewed rendered God panel. No live consumer or open Unity session was altered.",
+  "resultFileSha256": "b400e37cd657ceba546733e0e64893e8601e4a3805fde860027fb83c17b4b5d3",
+  "layoutAsset": {
+    "path": "Editor/Layouts/GeurtsGameForgeLayout.wlt",
+    "sha256": "82c22cf24218074978c1c85d581d1599ed7e3d48be76c3c332d19aa56fb4cd7d",
+    "bytes": 58918,
+    "matchesSuppliedFileAndInstalledGitPackage": true,
+    "nativeOutcome": "Forge layout applied",
+    "nativePanelEvidenceSha256": "a0834b38369bc252ef6ae113e9112029e4df6b9128156c605b3486d861768eaa",
+    "renderedGodPanelSha256": "f507c722a598939c59b20ef32601064c7d7f6252d5900ba23399cc89dede6b70",
+    "serializedWhitespacePreserved": true
+  },
   "conditionalChecks": [
     {
       "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
@@ -59,28 +69,9 @@
       "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
     }
   ],
-  "renderedEvidence": [
-    {
-      "file": "commandments_1000.png",
-      "sha256": "cffef693dc3ea0a6b8c450d2aff2ef85a8960f071257cc1a2cfea32b3574b5ae"
-    },
-    {
-      "file": "commandments_560.png",
-      "sha256": "0a4db2baa4ea2b732008a4b1e5590b001cf64d6aabd76ef0b07969f8171a6e47"
-    },
-    {
-      "file": "pinned_progress_560.png",
-      "sha256": "7da6d098fd75e229946e811d7284169fe28d33ac0f690cf7c05d5e1ef2ebf515"
-    },
-    {
-      "file": "pinned_progress_720.png",
-      "sha256": "37938b258e3ffc6b918acfa69b55e653704ca2335fdb59ffa4171e9f8758e247"
-    }
-  ],
   "unverified": [
-    "Physical input and user desktop acceptance",
-    "Alternate Editor skin and DPI scaling",
-    "Vendor devices, native backend playback and real player behavior",
+    "Physical user desktop acceptance",
+    "Alternate Editor skin, monitor arrangements and DPI scaling",
     "Conditions explicitly skipped by the recorded fixture"
   ]
 }
