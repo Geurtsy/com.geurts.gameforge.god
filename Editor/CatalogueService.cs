@@ -20,6 +20,8 @@ namespace Geurts.GameForge.God.Editor
         public BrickCatalogue Catalogue { get; private set; } = new BrickCatalogue { schemaVersion = 1 };
         public string Message { get; private set; } = "No catalogue loaded.";
         public bool Busy { get; private set; }
+        /// <summary>Measured fraction of the current download, or null for stages without a known total.</summary>
+        public float? Progress { get; private set; }
         public bool Failed { get; private set; }
         internal bool Cancelled { get; private set; }
         internal long CompletedUtcTicks { get; private set; }
@@ -27,7 +29,7 @@ namespace Geurts.GameForge.God.Editor
 
         /// <summary>Creates a catalogue reader; explicit paths/transport support isolated failure testing.</summary>
         public CatalogueService(string cachePath = null, string localPath = null, Func<string, CancellationToken, Task<string>> readText = null)
-        { _cachePath = cachePath ?? CachePath; _localPath = localPath ?? LocalPath; _readText = readText ?? ReadText; }
+        { _cachePath = cachePath ?? CachePath; _localPath = localPath ?? LocalPath; _readText = readText ?? ((url, token) => ReadMetadata(url, token, "application/vnd.github+json", value => Progress = value)); }
 
         /// <summary>Reads cache or installed documentation with no network access.</summary>
         public void LoadLocal()
@@ -45,20 +47,20 @@ namespace Geurts.GameForge.God.Editor
         public async Task Refresh(CancellationToken cancellation = default)
         {
             if (Busy) return;
-            Busy = true; Failed = Cancelled = false; Message = "Contacting the authoritative Geurts Game Forge Commandments catalogue…"; Changed?.Invoke();
+            Progress = null; Busy = true; Failed = Cancelled = false; Message = "Contacting the authoritative Geurts Game Forge Commandments catalogue…"; Changed?.Invoke();
             try
             {
                 string json = await _readText(RemoteUrl, cancellation);
-                Message = "Validating the downloaded package catalogue…"; Changed?.Invoke();
+                Progress = null; Message = "Validating the downloaded package catalogue…"; Changed?.Invoke();
                 var candidate = BrickCatalogue.Parse(json);
                 Message = "Saving the verified catalogue for offline use…"; Changed?.Invoke();
                 Directory.CreateDirectory(Path.GetDirectoryName(_cachePath));
                 File.WriteAllText(_cachePath, json);
-                Catalogue = candidate;
+                Catalogue = candidate; Progress = 1;
                 Message = "Catalogue refreshed at " + DateTime.Now.ToShortTimeString() + ".";
             }
-            catch (OperationCanceledException) { Cancelled = true; Message = "Catalogue refresh cancelled. Previous catalogue retained."; }
-            catch (Exception error) { Failed = true; Message = "Catalogue unavailable: " + error.Message + " Previous local data is retained; update availability is unknown until a check succeeds."; }
+            catch (OperationCanceledException) { Progress = null; Cancelled = true; Message = "Catalogue refresh cancelled. Previous catalogue retained."; }
+            catch (Exception error) { Progress = null; Failed = true; Message = "Catalogue unavailable: " + error.Message + " Previous local data is retained; update availability is unknown until a check succeeds."; }
             finally { Busy = false; CompletedUtcTicks = DateTime.UtcNow.Ticks; Changed?.Invoke(); }
         }
 
@@ -75,11 +77,11 @@ namespace Geurts.GameForge.God.Editor
         internal static async Task<string> ReadText(string url, CancellationToken cancellation)
             => await ReadMetadata(url, cancellation, "application/vnd.github+json");
 
-        internal static async Task<string> ReadMetadata(string url, CancellationToken cancellation, string accept)
+        internal static async Task<string> ReadMetadata(string url, CancellationToken cancellation, string accept, Action<float?> progress = null)
         {
             using (var request = new UnityWebRequest(url, "GET"))
             {
-                request.downloadHandler = new LimitedDownload();
+                request.downloadHandler = new LimitedDownload(progress);
                 request.timeout = 20;
                 request.SetRequestHeader("Accept", accept);
                 request.SetRequestHeader("Cache-Control", "no-cache");
@@ -95,15 +97,21 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
-        private sealed class LimitedDownload : DownloadHandlerScript
+        internal sealed class LimitedDownload : DownloadHandlerScript
         {
             private readonly MemoryStream _data = new MemoryStream();
             internal string Text => System.Text.Encoding.UTF8.GetString(_data.ToArray());
-            internal LimitedDownload() : base(new byte[8192]) { }
+            private readonly Action<float?> _progress;
+            private ulong _expected;
+            internal LimitedDownload(Action<float?> progress = null) : base(new byte[8192]) { _progress = progress; }
+            protected override void ReceiveContentLengthHeader(ulong contentLength)
+            { _expected = contentLength; PublishProgress(); }
+            private void PublishProgress() => _progress?.Invoke(_expected > 0 && (ulong)_data.Length <= _expected
+                ? (float)_data.Length / _expected : (float?)null);
             protected override bool ReceiveData(byte[] data, int length)
             {
                 if (data == null || _data.Length + length > 262144) return false;
-                _data.Write(data, 0, length); return true;
+                _data.Write(data, 0, length); PublishProgress(); return true;
             }
             public override void Dispose() { _data.Dispose(); base.Dispose(); }
         }

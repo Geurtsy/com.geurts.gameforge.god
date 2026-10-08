@@ -24,7 +24,7 @@ Exact generation prompt:
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.35.0",
+  "packageVersion": "0.36.0",
   "dependencies": {
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",

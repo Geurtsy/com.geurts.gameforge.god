@@ -17,6 +17,8 @@ namespace Geurts.GameForge.God.Editor
         public CatalogueService Catalogue { get; }
         public List<BrickEntry> Entries { get; private set; } = new List<BrickEntry>();
         public bool Checking { get; private set; }
+        internal int CheckCompletedCount { get; private set; }
+        internal int CheckTotalCount { get; private set; }
         public string Message { get; private set; }
         internal long CheckCompletedUtcTicks { get; private set; }
         internal string CheckResultMessage { get; private set; }
@@ -164,6 +166,7 @@ namespace Geurts.GameForge.God.Editor
             bool pending = PendingMetadata;
             if (!pending)
             {
+                CheckCompletedCount = CheckTotalCount = 0;
                 _requestedIds.Clear(); _checkRequested = _checkAllRequested = _refreshRequested = _refreshPerformed = false;
             }
             if (clearNotice) ClearActionNotice();
@@ -205,6 +208,9 @@ namespace Geurts.GameForge.God.Editor
                     void PublishStage()
                     {
                         if (_disposed || cancellation.IsCancellationRequested || !Entries.Contains(entry)) return;
+                        CheckCompletedCount = checkedEntries.Count;
+                        CheckTotalCount = checkedEntries.Count + Entries.Count(item => !item.IsPlanned &&
+                            (_checkAllRequested || _requestedIds.Contains(item.Id)) && !checkedEntries.Contains(item));
                         Message = entry.Name + " · installed " + (entry.Installed?.version ?? "not installed") +
                             (string.IsNullOrEmpty(entry.AvailableVersion) ? "" : " · available " + entry.AvailableVersion) + "\n" + entry.CheckMessage;
                         Changed?.Invoke();

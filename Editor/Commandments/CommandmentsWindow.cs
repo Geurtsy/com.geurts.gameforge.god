@@ -18,6 +18,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         private bool _drawing;
         private Foldout _updateSection;
         private Image _updateIcon;
+        private ForgeProgressBar _progress;
 
         [MenuItem("Tools/Geurts Game Forge/Commandments")]
 #if !GEURTS_LEGACY_COMPANION
@@ -39,6 +40,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         {
             var root = rootVisualElement;
             root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
+            _progress = new ForgeProgressBar { name = "commandments_pinned_progress" }; root.Add(_progress);
             var scroll = new ScrollView { name = "commandments_scroll" };
             scroll.style.flexGrow = 1; root.Add(scroll);
             scroll.style.paddingLeft = scroll.style.paddingRight = 16;
@@ -118,6 +120,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
             _drawing = true;
             try
             {
+                bool busy = CommandmentsIntegration.IsBusy;
+                float? fraction = CommandmentsIntegration.Progress;
+                string stage = fraction.HasValue ? "Commandments download" : busy ? CommandmentsIntegration.StatusMessage : CommandmentsIntegration.Failed ? "Commandments update failed" : "Commandments ready";
+                _progress.SetProgress(fraction, stage, busy, CommandmentsIntegration.Failed ? ForgeEditorTheme.Error : ForgeEditorTheme.Green);
                 _module.SetValueWithoutNotify(CommandmentsIntegration.ModuleEnabled);
                 _module.SetEnabled(CommandmentsIntegration.ModuleToggleUnavailableReason == null);
                 _versions.text = "Installed content: " + CommandmentsIntegration.InstalledVersion + "\nAvailable content: " + CommandmentsIntegration.AvailableVersion +

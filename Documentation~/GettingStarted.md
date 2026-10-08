@@ -161,7 +161,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.35.0",
+  "packageVersion": "0.36.0",
   "dependencies": {
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",
@@ -171,3 +171,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+## Loading progress
+
+The pinned Activity bar stays visible while the dashboard scrolls. Its label identifies the measured total: packages verified, packages checked, or download bytes received. A download reaching 100% completes only that download; validation, installation and Unity compilation/import remain separate stages. Unknown totals show a moving indicator instead of an invented percentage. Failed or cancelled queues retain their verified fraction and error or warning status. Commandments uses the same display above its scrolling tools.

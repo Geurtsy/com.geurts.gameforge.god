@@ -28,11 +28,13 @@ The UPM package lives at this repository root. Use https://github.com/Geurtsy/co
 
 Develop and publish in this owning repository. Validate immutable Git candidates in disposable projects; users update consumers manually. Read the consuming project's exact documentation entry and manifest-selected techniques before changes. Preserve historical evidence as historical evidence. See CHANGELOG.md for release history and IntegratedSetup.md for current evidence and limitations.
 
+God keeps the current activity and loading bar pinned above dashboard scrolling. Measured percentages track verified packages, completed package checks, or received download bytes. The bar fills to the same fraction; stages without a known total use a moving indicator. Details and recent results stay collapsed by default. Commandments also keeps its progress visible above its own scroll area.
+
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.35.0",
+  "packageVersion": "0.36.0",
   "dependencies": {
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",

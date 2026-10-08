@@ -10,16 +10,21 @@ namespace Geurts.GameForge.God.Editor
     {
         internal readonly string Heading, Detail;
         internal readonly bool IsWorking;
+        internal readonly float? Progress;
+        internal readonly string ProgressLabel;
         internal readonly CARD_TONE Tone;
 
-        internal ForgeActivityStatus(string heading, string detail, bool isWorking, CARD_TONE tone)
-        { Heading = heading; Detail = detail; IsWorking = isWorking; Tone = tone; }
+        internal ForgeActivityStatus(string heading, string detail, bool isWorking, CARD_TONE tone, float? progress = null, string progressLabel = null)
+        { Heading = heading; Detail = detail; IsWorking = isWorking; Tone = tone; Progress = ForgeProgressBar.Normalize(progress); ProgressLabel = progressLabel ?? heading; }
 
         internal static ForgeActivityStatus Read(BrickManagerController controller) => Read(new ForgeActivitySnapshot
         {
             Operation = PackageOperations.instance.Record,
             Compiling = EditorApplication.isCompiling, Importing = EditorApplication.isUpdating,
             CompilationFailed = EditorUtility.scriptCompilationFailed,
+            DocumentationProgress = DocumentationBridge.ContentProgress,
+            CheckCompletedCount = controller?.CheckCompletedCount ?? 0, CheckTotalCount = controller?.CheckTotalCount ?? 0,
+            CatalogueProgress = controller?.Catalogue.Progress,
             DocumentationBusy = DocumentationBridge.IsBusy, DocumentationMessage = DocumentationBridge.StatusMessage,
             Checking = controller?.Checking == true,
             CheckMessage = controller?.Checking == true ? controller.Message : controller?.CheckResultMessage,
@@ -44,7 +49,7 @@ namespace Geurts.GameForge.God.Editor
             var record = state.Operation ?? new OperationRecord();
             if (state.Compiling) return Working("Compiling Scripts", "Unity is compiling scripts. Package installation does not yet verify compilation.");
             if (state.Importing) return Working("Importing Assets", "Unity is importing assets and refreshing the project. Waiting for the import to finish.");
-            if (state.DocumentationBusy) return Working("Updating Documentation", state.DocumentationMessage);
+            if (state.DocumentationBusy) return Working("Updating Documentation", state.DocumentationMessage, state.DocumentationProgress, state.DocumentationProgress.HasValue ? "Documentation download" : "Updating documentation");
             if (record.state == OPERATION_STATE.RUNNING)
             {
                 if (record.jobs == null || record.index < 0 || record.index >= record.jobs.Count || record.jobs.Any(item => item == null))
@@ -54,10 +59,10 @@ namespace Geurts.GameForge.God.Editor
                 string heading = job?.remove == true ? "Removing Packages" : record.jobs.Any(item => item.updating) ? "Installing Updates" : "Installing Packages";
                 string package = job == null ? "" : "Package " + (record.index + 1) + " of " + record.jobs.Count + ": " +
                     (string.IsNullOrEmpty(job.name) ? job.id : job.name) + (string.IsNullOrEmpty(job.version) ? "" : " " + job.version) + ".\n";
-                return Working(heading, record.message?.StartsWith("Package ", StringComparison.Ordinal) == true ? record.message : package + record.message);
+                return Working(heading, record.message?.StartsWith("Package ", StringComparison.Ordinal) == true ? record.message : package + record.message, PackageFraction(record), PackageLabel(record));
             }
-            if (state.CatalogueBusy) return Working("Updating Catalogue", state.CatalogueMessage);
-            if (state.Checking) return Working("Checking for Updates", state.CheckMessage);
+            if (state.CatalogueBusy) return Working("Updating Catalogue", state.CatalogueMessage, state.CatalogueProgress, state.CatalogueProgress.HasValue ? "Catalogue download" : "Refreshing catalogue");
+            if (state.Checking) return Working("Checking for Updates", state.CheckMessage, CheckFraction(state), CheckLabel(state));
             if (state.CompilationFailed) return new ForgeActivityStatus("Compilation Failed", "Unity reports script errors. Review the Console before continuing package or setup operations.", false, CARD_TONE.RED);
             if (state.SetupBusy) return Working("Building Forge Setup", state.SetupMessage);
             if (!string.IsNullOrEmpty(state.MetadataWaitReason))
@@ -75,29 +80,36 @@ namespace Geurts.GameForge.God.Editor
                 string detail = state.CheckMessage;
                 if (state.CatalogueFailed) detail += "\n" + state.CatalogueMessage;
                 return new ForgeActivityStatus(state.CheckFailed ? "Update Checks Failed" : state.CheckUnavailable || state.CatalogueFailed ? "Update Checks Need Attention" : "Update Checks Complete",
-                    detail, false, state.CheckFailed ? CARD_TONE.RED : state.CheckUnavailable || state.CatalogueFailed ? CARD_TONE.ORANGE : CARD_TONE.GREEN);
+                    detail, false, state.CheckFailed ? CARD_TONE.RED : state.CheckUnavailable || state.CatalogueFailed ? CARD_TONE.ORANGE : CARD_TONE.GREEN, CheckFraction(state), CheckLabel(state));
             }
             if (state.CatalogueCompletedUtcTicks > 0 && state.CatalogueCompletedUtcTicks >= record.updatedUtcTicks)
                 return new ForgeActivityStatus(state.CatalogueFailed ? "Catalogue Update Failed" : state.CatalogueCancelled ? "Catalogue Update Cancelled" : "Catalogue Updated",
-                    state.CatalogueMessage, false, state.CatalogueFailed ? CARD_TONE.RED : state.CatalogueCancelled ? CARD_TONE.ORANGE : CARD_TONE.GREEN);
+                    state.CatalogueMessage, false, state.CatalogueFailed ? CARD_TONE.RED : state.CatalogueCancelled ? CARD_TONE.ORANGE : CARD_TONE.GREEN, state.CatalogueFailed || state.CatalogueCancelled ? (float?)null : 1, "Catalogue refresh");
 
             switch (record.state)
             {
-                case OPERATION_STATE.FAILED: return new ForgeActivityStatus("Package Operation Failed", record.message, false, CARD_TONE.RED);
-                case OPERATION_STATE.CANCELLED: return new ForgeActivityStatus("Package Operation Cancelled", record.message, false, CARD_TONE.ORANGE);
-                case OPERATION_STATE.SUCCEEDED: return new ForgeActivityStatus("Package Operations Complete", record.message, false, CARD_TONE.GREEN);
+                case OPERATION_STATE.FAILED: return new ForgeActivityStatus("Package Operation Failed", record.message, false, CARD_TONE.RED, PackageFraction(record), PackageLabel(record));
+                case OPERATION_STATE.CANCELLED: return new ForgeActivityStatus("Package Operation Cancelled", record.message, false, CARD_TONE.ORANGE, PackageFraction(record), PackageLabel(record));
+                case OPERATION_STATE.SUCCEEDED: return new ForgeActivityStatus("Package Operations Complete", record.message, false, CARD_TONE.GREEN, PackageFraction(record), PackageLabel(record));
                 default: return new ForgeActivityStatus("Idle", "Ready for the next catalogue check or package action.", false, CARD_TONE.NEUTRAL);
             }
         }
 
-        private static ForgeActivityStatus Working(string heading, string detail) => new ForgeActivityStatus(heading,
-            string.IsNullOrWhiteSpace(detail) ? "Waiting for the current operation to report its next stage." : detail, true, CARD_TONE.BLUE);
+        private static float? PackageFraction(OperationRecord record) => record.jobs != null && record.jobs.Count > 0 && record.index >= 0 && record.index <= record.jobs.Count
+            ? (float)record.index / record.jobs.Count : (float?)null;
+        private static string PackageLabel(OperationRecord record) => "Packages verified · " + record.index + " of " + (record.jobs?.Count ?? 0);
+        private static float? CheckFraction(ForgeActivitySnapshot state) => state.CheckTotalCount > 0 ? (float)state.CheckCompletedCount / state.CheckTotalCount : (float?)null;
+        private static string CheckLabel(ForgeActivitySnapshot state) => state.CheckTotalCount > 0 ? "Packages checked · " + state.CheckCompletedCount + " of " + state.CheckTotalCount : "Checking packages";
+        private static ForgeActivityStatus Working(string heading, string detail, float? progress = null, string progressLabel = null) => new ForgeActivityStatus(heading,
+            string.IsNullOrWhiteSpace(detail) ? "Waiting for the current operation to report its next stage." : detail, true, CARD_TONE.BLUE, progress, progressLabel);
     }
 
     /// <summary>Observed activity inputs only; constructing a snapshot never starts work or changes a package.</summary>
     internal sealed class ForgeActivitySnapshot
     {
         internal OperationRecord Operation;
+        internal float? DocumentationProgress, CatalogueProgress;
+        internal int CheckCompletedCount, CheckTotalCount;
         internal bool Compiling, Importing, CompilationFailed, DocumentationBusy, Checking, CatalogueBusy,
             CatalogueFailed, CatalogueCancelled, CheckFailed, CheckUnavailable, SetupBusy, SetupChecking;
         internal string DocumentationMessage, CheckMessage, CatalogueMessage, SetupMessage,

@@ -46,6 +46,7 @@ namespace Geurts.GameForge.God.Editor
         internal Action<string, string, bool, Rect> ForgeStatusDrawnForTests;
         internal Action<Rect, Texture2D, int, bool> PinnedForgeDrawnForTests;
         internal Action<Rect, Rect, Rect, string, int, bool> PinnedActivityDrawnForTests;
+        internal Action<Rect, float?, string> PinnedProgressDrawnForTests;
         internal Action<Rect, string, bool> ActivityActionDrawnForTests;
         internal Action<string> ActivityActionForTests;
         internal Func<ForgeActivityStatus> ActivityStatusForTests;
@@ -168,20 +169,23 @@ namespace Geurts.GameForge.God.Editor
                 _displayedActivity.IsWorking || _controller.Busy ? "Wait for the current operation to finish before retrying." : null : null;
             float actionReasonHeight = actionUnavailable == null ? 0 : _small.CalcHeight(new GUIContent(actionUnavailable), textWidth) + 4;
             float actionHeight = action == null ? 0 : 32 + actionReasonHeight;
-            float desiredHeight = Mathf.Ceil(Mathf.Max(iconSize, headingHeight + 6 + contentHeight + actionHeight) + padding * 2);
+            float desiredHeight = Mathf.Ceil(Mathf.Max(iconSize, headingHeight + 12 + ForgeProgressBar.Height + contentHeight + actionHeight) + padding * 2);
             // Keep the activity visible without allowing a long result/history to consume the dashboard.
             float height = Mathf.Min(desiredHeight, Mathf.Max(iconSize + padding * 2, Mathf.Min(260, position.height * .44f)));
             Rect row = GUILayoutUtility.GetRect(0, height, GUILayout.ExpandWidth(true));
             var imageRect = new Rect(row.xMax - inset - iconSize, row.center.y - iconSize * .5f, iconSize, iconSize);
             var textRect = new Rect(row.x + inset, row.y + padding, textWidth, row.height - padding * 2);
             var headingRect = new Rect(textRect.x, textRect.y, textRect.width, headingHeight);
-            var detailRect = new Rect(textRect.x, headingRect.yMax + 6, textRect.width,
-                Mathf.Max(20, textRect.height - headingHeight - 6 - actionHeight));
+            var progressRect = new Rect(textRect.x, headingRect.yMax + 6, textRect.width, ForgeProgressBar.Height);
+            var detailRect = new Rect(textRect.x, progressRect.yMax + 6, textRect.width,
+                Mathf.Max(20, textRect.yMax - progressRect.yMax - 6 - actionHeight));
             Color color = StatusColor(_displayedActivity.Tone);
             EditorGUI.DrawRect(row, ForgeEditorTheme.Panel);
             EditorGUI.DrawRect(new Rect(row.x, row.yMax - 1, row.width, 1), ForgeEditorTheme.Border);
             EditorGUI.DrawRect(new Rect(row.x, row.y, 3, row.height), color);
             GUI.Label(headingRect, title, _section);
+            ForgeProgressBar.Draw(progressRect, _displayedActivity.Progress, _displayedActivity.ProgressLabel,
+                _displayedActivity.IsWorking, _displayedActivity.IsWorking ? ForgeEditorTheme.Green : color, _small);
             _activityScroll = GUI.BeginScrollView(detailRect, _activityScroll, new Rect(0, 0, contentWidth, contentHeight));
             float contentY = 0;
             if (hasDetails)
@@ -215,6 +219,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 PinnedForgeDrawnForTests?.Invoke(imageRect, image, _furnaceAnimation.Frame, _furnaceAnimation.IsWorking && _workingFurnace);
                 Vector2 offset = GUIUtility.GUIToScreenPoint(Vector2.zero) - position.position;
+                PinnedProgressDrawnForTests?.Invoke(new Rect(progressRect.position + offset, progressRect.size), _displayedActivity.Progress, ForgeProgressBar.Percentage(_displayedActivity.Progress, _displayedActivity.IsWorking));
                 PinnedActivityDrawnForTests?.Invoke(new Rect(row.position + offset, row.size),
                     new Rect(textRect.position + offset, textRect.size), new Rect(imageRect.position + offset, imageRect.size),
                     message, _furnaceAnimation.Frame, _furnaceAnimation.IsWorking && _workingFurnace);
@@ -761,18 +766,11 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
-        private static void DrawProgress(BrickCardStatus status, Color color)
+        private void DrawProgress(BrickCardStatus status, Color color)
         {
-            Rect track = GUILayoutUtility.GetRect(0, 7, GUILayout.ExpandWidth(true));
-            EditorGUI.DrawRect(track, new Color(0, 0, 0, 0.18f));
-            if (status.Busy)
-            {
-                float width = track.width * 0.24f;
-                float position = Mathf.PingPong((float)EditorApplication.timeSinceStartup * 0.55f, 1);
-                EditorGUI.DrawRect(new Rect(track.x + position * (track.width - width), track.y, width, track.height), color);
-            }
-            else if (status.Progress > 0)
-                EditorGUI.DrawRect(new Rect(track.x, track.y, track.width * status.Progress, track.height), color);
+            Rect rect = GUILayoutUtility.GetRect(0, ForgeProgressBar.Height, GUILayout.ExpandWidth(true));
+            float? fraction = status.Progress > 0 || status.Busy && status.Progress >= 0 ? status.Progress : (float?)null;
+            ForgeProgressBar.Draw(rect, fraction, status.Label, status.Busy, status.Busy ? ForgeEditorTheme.Green : color, _small);
             GUILayout.Space(6);
         }
         private void Notice(string message, Color color)

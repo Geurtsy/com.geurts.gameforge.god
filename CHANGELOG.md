@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.0 - 2026-10-08
+
+- Add a pinned loading bar with measured percentages and clearer progress bars on catalogue cards.
+- Show verified-package queue and completed-check progress; expose measured catalogue and Commandments download progress.
+- Keep Commandments progress above its scrolling dashboard. Unknown Unity/import/validation stages remain indeterminate; failures retain partial progress.
+
 ## 0.35.0 - 2026-10-07
 
 - Add versioned AI capability declarations and a documentation/source-evidence release gate.
