@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.0
+
+Add optional vendor-neutral platform status, lossless identity and overlay notification contracts. No Steamworks dependency or native activation is added to God.
+
 ## 0.36.1 - 2026-10-08
 
 - Replace the packaged Apply Forge layout with the user-supplied updated GeurtsGameForgeLayout.wlt. Preserve its bytes, existing asset GUID, automatic-apply preference and guarded loading behavior.

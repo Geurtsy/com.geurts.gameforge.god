@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.36.1",
+  "packageVersion": "0.37.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -103,6 +103,17 @@
       "validation": [
         "editor_source_and_contracts"
       ]
+    },
+    {
+      "validation": [
+        "focused_contract_and_lifecycle_tests"
+      ],
+      "implemented": true,
+      "maturity": "pre_release",
+      "operations": [],
+      "description": "Vendor-neutral cached platform status, identity and overlay observations; no vendor dependency.",
+      "provider": "runtime",
+      "id": "platform_contracts"
     }
   ],
   "operations": [

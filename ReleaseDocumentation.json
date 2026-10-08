@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.36.1",
-  "previousVersion": "0.36.0",
+  "packageVersion": "0.37.0",
+  "previousVersion": "0.36.1",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/AudioContracts.md",
@@ -12,7 +12,8 @@
     "Documentation~/GettingStarted.md",
     "Documentation~/ObjectPoolingContracts.md",
     "Documentation~/SettingsAuthoring.md",
-    "README.md"
+    "README.md",
+    "Documentation~/PlatformContracts.md"
   ],
   "historicalDocuments": [
     "Documentation~/AIUsabilityImplementationPlan.md",
