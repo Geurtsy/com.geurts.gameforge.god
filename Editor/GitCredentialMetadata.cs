@@ -15,10 +15,12 @@ namespace Geurts.GameForge.God.Editor
     internal static class GitCredentialMetadata
     {
         internal const int MaximumPathLength = 259;
-        // Reserve the longest pack/index descendant, including a future 64-character object hash
-        // and a lock suffix. Plain pack files and Git's temporary object names are shorter.
-        private static readonly string _generatedPathSuffix = Path.Combine("objects", "pack", "multi-pack-index.d",
-            "multi-pack-index-" + new string('f', 64) + ".bitmap.lock");
+        // Credential Manager also writes a .NET startup sentinel under TEMP. Reserve its
+        // longer filename, allowing 32 characters for its version; this exceeds the reserve
+        // for Git pack/index files with 64-character object hashes and lock suffixes.
+        private static readonly string _generatedPathSuffix = Path.Combine("system-commandline-sentinel-files",
+            "dotnet-suggest-registration-git-credential-manager, Version=" + new string('9', 32) +
+            ", Culture=neutral, PublicKeyToken=null");
         [Serializable] private sealed class Manifest { public string name; public string version; }
 
         internal static async Task Check(BrickEntry entry, Action changed, CancellationToken cancellation)
@@ -105,9 +107,10 @@ namespace Geurts.GameForge.God.Editor
             string temporary = AbsolutePath(temporaryRoot ?? Path.GetTempPath());
             string key;
             using (var hash = SHA256.Create())
-                key = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(
+                // URL-safe Base64 retains the entire SHA-256 identity in a shorter folder name.
+                key = Convert.ToBase64String(hash.ComputeHash(Encoding.UTF8.GetBytes(
                     project.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).ToUpperInvariant() +
-                    "\n" + repository.ToLowerInvariant()))).Replace("-", "").ToLowerInvariant();
+                    "\n" + repository.ToLowerInvariant()))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
             string cache = Path.Combine(temporary, "GGF", "g2", key);
             ValidateCachePath(cache);
             return cache;

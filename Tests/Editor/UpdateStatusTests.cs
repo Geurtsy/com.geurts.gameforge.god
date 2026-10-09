@@ -958,10 +958,11 @@ namespace Geurts.GameForge.God.Tests
 
         [Test] public async Task GitMetadataFetchAndLazyManifestReadStayWithinPathBudget()
         {
-            string root = Path.Combine(Path.GetTempPath(), "g" + Guid.NewGuid().ToString("N").Substring(0, 12));
+            string root = Path.Combine(Path.GetTempPath(), "g" + Guid.NewGuid().ToString("N").Substring(0, 6));
             string source = Path.Combine(root, "source");
             string deepProject = Path.Combine(Path.GetPathRoot(root), new string('p', 200));
             string cache = GitCredentialMetadata.CacheDirectory(deepProject, "Geurtsy/fixture", root);
+            Assert.That(Directory.Exists(root), Is.False, "Never reuse another fixture's temporary content.");
             Directory.CreateDirectory(source);
             Directory.CreateDirectory(cache);
             try
