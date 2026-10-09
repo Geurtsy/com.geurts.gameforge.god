@@ -50,7 +50,18 @@ namespace Geurts.GameForge.God.Editor
             // Large native icon dimensions must never participate in the text's wrapping calculation.
             var text = new GUIContent(heading.text, heading.tooltip);
             var rect = GUILayoutUtility.GetRect(text, style, GUILayout.ExpandWidth(true));
-            bool result = EditorGUI.Foldout(rect, expanded, text, true, style);
+            // Native Foldout paints within labelWidth even when its layout rect spans the full section.
+            // Match paint and measurement widths without changing the following property's label layout.
+            float previousLabelWidth = EditorGUIUtility.labelWidth;
+            int previousIndent = EditorGUI.indentLevel;
+            bool result;
+            try
+            {
+                EditorGUIUtility.labelWidth = Mathf.Max(1, rect.width - style.margin.horizontal);
+                EditorGUI.indentLevel = 0;
+                result = EditorGUI.Foldout(rect, expanded, text, true, style);
+            }
+            finally { EditorGUIUtility.labelWidth = previousLabelWidth; EditorGUI.indentLevel = previousIndent; }
             if (heading.image != null && Event.current.type == EventType.Repaint)
                 GUI.DrawTexture(new Rect(rect.x + 16, rect.y + 3, 16, 16), heading.image, ScaleMode.ScaleToFit);
             return result;

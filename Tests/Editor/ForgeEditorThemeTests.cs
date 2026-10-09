@@ -14,7 +14,7 @@ namespace Geurts.GameForge.God.Tests
     {
         private sealed class FoldoutLayoutWindow : EditorWindow
         {
-            internal bool Drawn, SourcePreserved;
+            internal bool Drawn, SourcePreserved, FieldLayoutPreserved;
             internal Rect Header, Following;
             internal float RequiredHeight;
             private GUIStyle _style;
@@ -30,7 +30,14 @@ namespace Geurts.GameForge.God.Tests
                     _style = ForgeAuthoringPresentation.CreateFoldoutStyle(source);
                     SourcePreserved = source.fixedHeight == 22 && !source.wordWrap && source.padding.left == padding;
                 }
-                ForgeAuthoringPresentation.DrawFoldout(false, new GUIContent(Heading, _largeIcon), _style);
+                float previousLabelWidth = EditorGUIUtility.labelWidth; int previousIndent = EditorGUI.indentLevel;
+                try
+                {
+                    EditorGUIUtility.labelWidth = 80; EditorGUI.indentLevel = 2;
+                    ForgeAuthoringPresentation.DrawFoldout(false, new GUIContent(Heading, _largeIcon), _style);
+                    FieldLayoutPreserved = EditorGUIUtility.labelWidth == 80 && EditorGUI.indentLevel == 2;
+                }
+                finally { EditorGUIUtility.labelWidth = previousLabelWidth; EditorGUI.indentLevel = previousIndent; }
                 if (Event.current.type == EventType.Repaint)
                 {
                     Header = GUILayoutUtility.GetLastRect();
@@ -54,6 +61,7 @@ namespace Geurts.GameForge.God.Tests
                     for (int frame = 0; frame < 15 && !window.Drawn; frame++) { window.Repaint(); yield return null; }
                     Assert.That(window.Drawn, Is.True);
                     Assert.That(window.SourcePreserved, Is.True, "Do not alter the host's cached foldout style.");
+                    Assert.That(window.FieldLayoutPreserved, Is.True, "The full-width header must restore the following property's label width and indentation.");
                     Assert.That(window.Header.height, Is.GreaterThanOrEqualTo(window.RequiredHeight - 1));
                     Assert.That(window.Header.height, Is.LessThan(200), "A 256px icon must not inflate the header.");
                     Assert.That(window.Following.yMin, Is.GreaterThanOrEqualTo(window.Header.yMax), "Wrapped findings cannot overlap the next control.");
