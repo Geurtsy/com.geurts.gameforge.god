@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.37.2] - 2026-10-09
+
+- Keep Git metadata in a short, project/repository-scoped temporary cache rather than beneath the Unity project.
+- Check the 259-character absolute path budget, including generated Git filenames, before creating the cache and before every Git command. Reject oversized or linked cache locations with a precise explanation.
+- Use empty Git templates, controlled temporary output and disabled automatic maintenance; no long-path bypass or migration of existing project content.
+- Validate boundary rejection and filtered fetch/lazy manifest reads with long-path support disabled.
+
 ## 0.37.1 - 2026-10-09
 
 - Fix Git update checks in deeply nested Windows projects by enabling long-path support for every owned Git metadata process, including lazy manifest fetches. Preserve saved credentials and user Git settings.

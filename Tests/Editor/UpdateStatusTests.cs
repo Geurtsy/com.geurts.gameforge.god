@@ -913,18 +913,60 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
-        [Test] public async Task GitMetadataFetchAndLazyManifestReadSupportLongProjectPaths()
+        [Test] public void GitMetadataCacheIsShortStableAndProjectScoped()
         {
-            string root = Path.Combine(Path.GetTempPath(), "ggf_git_" + Guid.NewGuid().ToString("N"));
+            string root = Path.GetTempPath();
+            string project = Path.Combine(Path.GetPathRoot(root), new string('p', 200));
+            string cache = GitCredentialMetadata.CacheDirectory(project, "Geurtsy/fixture");
+            Assert.That(cache.StartsWith(Path.Combine(root, "GGF", "g2")), Is.True);
+            Assert.That(GitCredentialMetadata.ReservedOutputPath(cache).Length, Is.LessThanOrEqualTo(259));
+            Assert.That(GitCredentialMetadata.CacheDirectory(project.ToUpperInvariant(), "geurtsy/FIXTURE"), Is.EqualTo(cache));
+            Assert.That(GitCredentialMetadata.CacheDirectory(project + "2", "Geurtsy/fixture"), Is.Not.EqualTo(cache));
+            Assert.That(GitCredentialMetadata.CacheDirectory(project, "Geurtsy/other"), Is.Not.EqualTo(cache));
+            Assert.Throws<ArgumentException>(() => GitCredentialMetadata.CacheDirectory(project, "Geurtsy/fixture", "relative"));
+        }
+
+        [Test] public void GitMetadataReservesGeneratedPathsAt259CharacterBoundary()
+        {
+            string root = Path.GetPathRoot(Path.GetTempPath());
+            int suffix = GitCredentialMetadata.ReservedOutputPath(root).Length - root.Length;
+            string allowed = Path.Combine(root, new string('p', 258 - suffix - root.Length));
+            Assert.That(GitCredentialMetadata.ReservedOutputPath(allowed).Length, Is.EqualTo(259));
+            Assert.DoesNotThrow(() => GitCredentialMetadata.ValidateCachePath(allowed));
+            string rejected = allowed + "p";
+            var error = Assert.Throws<PathTooLongException>(() => GitCredentialMetadata.ValidateCachePath(rejected));
+            Assert.That(error.Message, Does.Contain(GitCredentialMetadata.ReservedOutputPath(rejected)));
+            Assert.That(error.Message, Does.Contain("260 characters"));
+            Assert.That(Directory.Exists(rejected), Is.False);
+        }
+
+        [Test] public void GitMetadataBlocksOversizedRootsAndCommandsBeforeWrites()
+        {
+            string root = Path.GetPathRoot(Path.GetTempPath());
+            string oversized = Path.Combine(root, new string('p', 260 - root.Length));
+            var error = Assert.Throws<PathTooLongException>(() => GitCredentialMetadata.CacheDirectory(oversized, "Geurtsy/fixture"));
+            Assert.That(error.Message, Does.Contain(oversized));
+            Assert.That(error.Message, Does.Contain("260 characters"));
+            Assert.ThrowsAsync<PathTooLongException>(async () => await GitCredentialMetadata.Run(oversized, default, "init", "--bare", "--template="));
+            Assert.That(Directory.Exists(oversized), Is.False);
+            using (var cancelled = new System.Threading.CancellationTokenSource())
+            {
+                cancelled.Cancel();
+                Assert.ThrowsAsync<OperationCanceledException>(async () => await GitCredentialMetadata.Run(oversized, cancelled.Token, "init"));
+            }
+        }
+
+        [Test] public async Task GitMetadataFetchAndLazyManifestReadStayWithinPathBudget()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "g" + Guid.NewGuid().ToString("N").Substring(0, 12));
             string source = Path.Combine(root, "source");
-            string cache = root;
-            while (cache.Length < 215) cache = Path.Combine(cache, new string('r', Math.Min(45, 215 - cache.Length)));
+            string deepProject = Path.Combine(Path.GetPathRoot(root), new string('p', 200));
+            string cache = GitCredentialMetadata.CacheDirectory(deepProject, "Geurtsy/fixture", root);
             Directory.CreateDirectory(source);
             Directory.CreateDirectory(cache);
             try
             {
-                Assert.That(Path.Combine(cache, "objects", "pack", "pack-" + new string('a', 40) + ".pack").Length,
-                    Is.GreaterThan(260), "Exercise the actual Windows pack-file limit.");
+                Assert.That(GitCredentialMetadata.ReservedOutputPath(cache).Length, Is.LessThanOrEqualTo(259));
                 await GitCredentialMetadata.Run(source, default, "init", "--template=");
                 await GitCredentialMetadata.Run(source, default, "config", "user.name", "Forge Git Test");
                 await GitCredentialMetadata.Run(source, default, "config", "user.email", "forge-test@example.invalid");
@@ -937,7 +979,7 @@ namespace Geurts.GameForge.God.Tests
                     "core.hooksPath=" + Path.Combine(root, "unused-hooks"), "commit", "-m", "Isolated metadata fixture");
                 string commit = (await GitCredentialMetadata.Run(source, default, "rev-parse", "HEAD")).Trim();
                 await GitCredentialMetadata.Run(cache, default, "init", "--bare", "--template=");
-                // The helper must override this locally for its own processes, leaving it intact.
+                // Metadata fetches must work without relying on long-path support.
                 await GitCredentialMetadata.Run(cache, default, "config", "core.longpaths", "false");
                 await GitCredentialMetadata.Run(cache, default, "config", "protocol.file.allow", "always");
                 await GitCredentialMetadata.Run(cache, default, "config", "remote.origin.url", new Uri(source + "/").AbsoluteUri);
@@ -950,6 +992,8 @@ namespace Geurts.GameForge.God.Tests
                     Does.Contain("?"), "The manifest blob must still require a lazy fetch.");
                 Assert.That((await GitCredentialMetadata.Run(cache, default, "show", commit + ":package.json")).Trim(), Is.EqualTo(manifest));
                 Assert.That((await GitCredentialMetadata.Run(cache, default, "config", "--local", "--get", "core.longpaths")).Trim(), Is.EqualTo("false"));
+                foreach (string generated in Directory.EnumerateFileSystemEntries(root, "*", SearchOption.AllDirectories))
+                    Assert.That(generated.Length, Is.LessThanOrEqualTo(259), generated);
             }
             finally
             {

@@ -14,6 +14,11 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Reads private repository metadata through Git's existing credential helper, with no source checkout.</summary>
     internal static class GitCredentialMetadata
     {
+        internal const int MaximumPathLength = 259;
+        // Reserve the longest pack/index descendant, including a future 64-character object hash
+        // and a lock suffix. Plain pack files and Git's temporary object names are shorter.
+        private static readonly string _generatedPathSuffix = Path.Combine("objects", "pack", "multi-pack-index.d",
+            "multi-pack-index-" + new string('f', 64) + ".bitmap.lock");
         [Serializable] private sealed class Manifest { public string name; public string version; }
 
         internal static async Task Check(BrickEntry entry, Action changed, CancellationToken cancellation)
@@ -27,12 +32,11 @@ namespace Geurts.GameForge.God.Editor
                 var target = UpdateChecker.GitSource.Parse(source);
                 entry.CheckedSource = source;
                 Stage("Checking Git using your saved Git credentials…");
-                string cache;
-                using (var hash = SHA256.Create())
-                    cache = Path.Combine(CatalogueService.ProjectRoot, "Library/GeurtsGameForge/git-metadata",
-                        BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(target.Repository))).Replace("-", "").ToLowerInvariant());
+                cancellation.ThrowIfCancellationRequested();
+                string cache = CacheDirectory(CatalogueService.ProjectRoot, target.Repository);
                 Directory.CreateDirectory(cache);
-                await Run(cache, cancellation, "init", "--bare");
+                // User templates can contain arbitrarily deep paths; this metadata-only repository needs none.
+                await Run(cache, cancellation, "init", "--bare", "--template=");
                 string repository = "https://github.com/" + target.Repository + ".git";
                 await Run(cache, cancellation, "config", "remote.origin.url", repository);
                 await Run(cache, cancellation, "config", "remote.origin.promisor", "true");
@@ -78,6 +82,12 @@ namespace Geurts.GameForge.God.Editor
                 entry.UpdateState = UPDATE_STATE.UNKNOWN; entry.CheckMessage = "Git check cancelled. Availability is unknown.";
                 entry.AvailableVersion = null; entry.TargetSource = null; entry.TargetCommit = null;
             }
+            catch (PathTooLongException error)
+            {
+                entry.UpdateState = UPDATE_STATE.FAILED;
+                entry.CheckMessage = "Git metadata check blocked: " + error.Message;
+                entry.AvailableVersion = null; entry.TargetSource = null; entry.TargetCommit = null;
+            }
             catch (Exception error)
             {
                 entry.UpdateState = UPDATE_STATE.FAILED;
@@ -85,6 +95,54 @@ namespace Geurts.GameForge.God.Editor
                 entry.AvailableVersion = null; entry.TargetSource = null; entry.TargetCommit = null;
             }
             finally { entry.LastChecked = DateTime.Now; changed?.Invoke(); }
+        }
+
+        /// <summary>Selects a short, project/repository-scoped cache without creating or migrating content.</summary>
+        internal static string CacheDirectory(string projectRoot, string repository, string temporaryRoot = null)
+        {
+            string project = AbsolutePath(projectRoot);
+            RequireShortPath(project);
+            string temporary = AbsolutePath(temporaryRoot ?? Path.GetTempPath());
+            string key;
+            using (var hash = SHA256.Create())
+                key = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(
+                    project.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).ToUpperInvariant() +
+                    "\n" + repository.ToLowerInvariant()))).Replace("-", "").ToLowerInvariant();
+            string cache = Path.Combine(temporary, "GGF", "g2", key);
+            ValidateCachePath(cache);
+            return cache;
+        }
+
+        /// <summary>The reserved output path is an estimate; its full absolute length must fit before Git starts.</summary>
+        internal static string ReservedOutputPath(string cache) => Path.Combine(AbsolutePath(cache), _generatedPathSuffix);
+
+        /// <summary>Rejects unsafe cache roots and foreseeable generated paths before any filesystem mutation.</summary>
+        internal static void ValidateCachePath(string cache)
+        {
+            string absolute = AbsolutePath(cache);
+            RequireShortPath(absolute);
+            RequireShortPath(ReservedOutputPath(absolute));
+            // A linked ancestor would invalidate both the location and its path-length calculation.
+            for (var directory = new DirectoryInfo(absolute); directory != null; directory = directory.Parent)
+            {
+                if (!directory.Exists) continue;
+                if ((directory.Attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new IOException("Git metadata cache cannot use a linked directory: " + directory.FullName + ". Choose an ordinary short temporary directory and retry.");
+            }
+        }
+
+        private static string AbsolutePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path))
+                throw new ArgumentException("Git metadata paths must be fully qualified.");
+            return Path.GetFullPath(path);
+        }
+
+        private static void RequireShortPath(string path)
+        {
+            if (path.Length > MaximumPathLength)
+                throw new PathTooLongException("Git metadata path \"" + path + "\" is " + path.Length +
+                    " characters; the maximum is 259, including reserved Git output names. Choose a shorter temporary directory and retry. This Git operation was not started.");
         }
 
         private static async Task<bool> IsAncestor(string cache, string older, string newer, CancellationToken cancellation)
@@ -104,6 +162,8 @@ namespace Geurts.GameForge.God.Editor
         private sealed class GitResult { internal int ExitCode; internal string Output; }
         private static async Task<GitResult> Execute(string cache, CancellationToken cancellation, params string[] arguments)
         {
+            cancellation.ThrowIfCancellationRequested();
+            ValidateCachePath(cache); // Recheck before every write and lazy manifest fetch.
             var info = new ProcessStartInfo("git")
             {
                 WorkingDirectory = cache, UseShellExecute = false, CreateNoWindow = true,
@@ -112,9 +172,11 @@ namespace Geurts.GameForge.God.Editor
             info.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0";
             info.EnvironmentVariables["GCM_INTERACTIVE"] = "Never";
             info.EnvironmentVariables["GIT_OPTIONAL_LOCKS"] = "0";
-            // A deeply nested project makes pack filenames exceed MAX_PATH. Apply this to every
-            // command, including Git's lazy manifest fetches, without changing the user's Git settings.
-            info.Arguments = "-c core.longpaths=true " + string.Join(" ", Array.ConvertAll(arguments, Quote));
+            // Keep Git's temporary output inside the validated cache and avoid detached maintenance writers.
+            info.EnvironmentVariables["TMP"] = cache;
+            info.EnvironmentVariables["TEMP"] = cache;
+            info.EnvironmentVariables["TMPDIR"] = cache;
+            info.Arguments = "-c gc.auto=0 -c maintenance.auto=false " + string.Join(" ", Array.ConvertAll(arguments, Quote));
             using (var process = new Process { StartInfo = info })
             using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
             {
@@ -131,6 +193,9 @@ namespace Geurts.GameForge.God.Editor
                     }
                     string text = await output;
                     await error; // Drain Git diagnostics without exposing credential-helper output.
+                    // Verify concrete generated names as well as the preflight reserve.
+                    foreach (string generated in Directory.EnumerateFileSystemEntries(cache, "*", SearchOption.AllDirectories))
+                        RequireShortPath(Path.GetFullPath(generated));
                     return new GitResult { ExitCode = process.ExitCode, Output = text };
                 }
                 catch (OperationCanceledException)
