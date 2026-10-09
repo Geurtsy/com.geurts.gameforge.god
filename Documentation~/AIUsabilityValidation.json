@@ -3,470 +3,193 @@
   "packageId": "com.geurts.gameforge.god",
   "packageVersion": "0.37.0",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "c1616bd7599c9f27d26f38dfd016f757dd75e6075a85def72bbdd002ea2d88ee",
-  "testedCandidateCommit": "3ad33d43beb841b87bca0bfdf99ab88400c2d017",
-  "recordedUtc": "2026-10-08T16:25:44.5381857Z",
-  "publicationReady": false,
-  "passed": 345,
+  "sourceFingerprint": "f231158a18c5902524f88ad86dc119ae89408757ec29718663d697b613c41dbe",
+  "testedCandidateCommit": "94c90229dbcf703df321c1b5d5ccb56944e23868",
+  "recordedUtc": "2026-10-09T01:05:37.0780582Z",
+  "publicationReady": true,
+  "passed": 385,
   "failed": 0,
-  "skipped": 51,
+  "skipped": 11,
   "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "God-only, Steam/vendor-wrapper-absent fixture. 345 headless Editor checks pass including all three new neutral contract checks. Forty unchanged graphics-backed checks are excluded and eleven fixture conditions are skipped. This is not full rendered regression acceptance.",
-  "resultFileSha256": "0e122c1551e2055ec51497bbfe223fe819f4964258bb66ff1346cd855b6e4420",
+  "scope": "Graphics-backed God-only regression without Steam or Steamworks.NET; neutral platform contracts and shared foldout layout/state restoration. Final normal/narrow component Help rendered with this God candidate in the combined disposable fixture.",
+  "resultFileSha256": "03058678f0b83222b64370c6c22118e95ecb702ace6fddce9fbb08dd0ae9e68b",
   "conditionalChecks": [
     {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline"
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+      "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation."
     },
     {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DashboardClickAcceptInstallsOnceAndThenReportsCurrent"
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign",
+      "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
     },
     {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"cancel\")"
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesBomAndRejectsTraversalAndOversize",
+      "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
     },
     {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"close\")"
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.IncompatibleApiAndMalformedBootstrapDelegationAreRejected",
+      "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
     },
     {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"Return\")"
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.MissingSetupContractIsActionableAndInspectionWritesNothing",
+      "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
     },
     {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"KeypadEnter\")"
+      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+      "reason": "Run only in the isolated Build Forge validation project."
     },
     {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"Escape\")"
+      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+      "reason": "Run only in the isolated Build Forge validation project."
     },
     {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.EmbeddedDashboardClickAcceptInstallsOnceAndThenReportsCurrent"
+      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+      "reason": "Run only in the isolated Build Forge validation project."
     },
     {
-      "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent"
+      "test": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole",
+      "reason": "Requires the explicitly prepared isolated bootstrap fixture."
     },
     {
-      "reason": "SetUp : Run against the isolated compatible local Commandments fixture.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign"
+      "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
     },
     {
-      "reason": "SetUp : Run against the isolated compatible local Commandments fixture.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesBomAndRejectsTraversalAndOversize"
-    },
-    {
-      "reason": "SetUp : Run against the isolated compatible local Commandments fixture.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.IncompatibleApiAndMalformedBootstrapDelegationAreRejected"
-    },
-    {
-      "reason": "SetUp : Run against the isolated compatible local Commandments fixture.",
-      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.MissingSetupContractIsActionableAndInspectionWritesNothing"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.BrickPanelTests.InstalledPrimaryWindowsRenderInsideGodIncludingOdin"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.BrickPanelTests.LeavingDocumentationCancelsItsPendingNestedNavigation"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.BrickPanelTests.PanelHasPinnedBackAndHidesUpdatesWithoutClosingAStandaloneWindow"
-    },
-    {
-      "reason": "Run only in the isolated Build Forge validation project.",
-      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState"
-    },
-    {
-      "reason": "Run only in the isolated Build Forge validation project.",
-      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved"
-    },
-    {
-      "reason": "Run only in the isolated Build Forge validation project.",
-      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.BuildForgeWindowTests.OpeningShowsScopedFoundationAndBootstrapWithoutMutation"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.DependencyTests.DocumentationCardSurvivesPartiallyRestoredStyles"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.DependencyTests.RealOdinWindowDrawsBothDependencyCardsAtMinimumWidth"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.DocumentationCardTests.ContentUpdateWorksIndependentlyOfPackageUpdateAndExplainsMissingCompanion"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.EditorLayoutTests.LayoutControlsStayAbovePinnedActivityAtSupportedWidths"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.DashboardRecoversTexturesMissingDuringPackageImport"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.DashboardShowsOutlinedIdleAndWorkingAtlasAndReleasesObservers"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.PinnedActivityChangesStagesAndKeepsHistoryAndActionsReachable"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.PinnedActivitySurvivesScrollingAndStopsWhenIdle"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ActualOdinHierarchyDrawsBoxedCollapsedGroupsAtNarrowWidth"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ActualToolkitPanelRefreshesClosedHeaderAndDisposesSubscriptions"
-    },
-    {
-      "reason": "Requires the explicitly prepared isolated bootstrap fixture.",
-      "test": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole"
-    },
-    {
-      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes.",
-      "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay"
-    },
-    {
-      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes.",
-      "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.ForgeEditorThemeTests.CollapsedFoldoutReservesWrappedTextHeightWithoutUsingIconDimensions"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.ForgeEditorThemeTests.ThemeRestoresSharedStateAfterNestedDrawerThrows"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.ForgeProgressTests.PinnedMeasuredBarStaysVisibleWhenDashboardScrollsAtBothSizes"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.ForgeProgressTests.ToolkitBarShowsMeasuredFillAndStopsShowingPercentageForUnknownStages"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.InstalledBrickMenusWindowTests.OnlyInstalledMenusAreVisibleAndOpenAfterGui"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.ModuleToggleTests.FoldedCatalogueAndInstalledMenuBothExposeTheCheckbox"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.CatalogueFailureRespectsTheSelectedOption(False)"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.CatalogueFailureRespectsTheSelectedOption(True)"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.DisablingPendingCatalogueRefreshPreservesUpdates"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(False,False)"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(False,True)"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(True,False)"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(True,True)"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.RestoredWindowAndDefaultOpeningDoNotCheckRemotely"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.SameSessionReloadRetainsOpeningStage"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.UpdateStatusTests.LocalUpdateNoticeAndButtonRefreshWhenReleaseBecomesVerified"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.UpdateStatusTests.OdinWindowCanRepaintEveryStatusAndDefersActionsUntilLayoutEnds"
-    },
-    {
-      "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-      "test": "Geurts.GameForge.God.Tests.UpdateStatusTests.RealUpdateButtonConfirmsOutsideOdinLayoutAndCancelStartsNoRequest"
+      "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
     }
   ],
   "selectedRun": {
-    "sourceCandidate": "3ad33d43beb841b87bca0bfdf99ab88400c2d017",
-    "resultFile": "C:\\gf\\s2e\\god-headless.xml",
-    "resultFileSha256": "0e122c1551e2055ec51497bbfe223fe819f4964258bb66ff1346cd855b6e4420",
-    "passed": 345,
+    "sourceCandidate": "94c90229dbcf703df321c1b5d5ccb56944e23868",
+    "resultFile": "C:\\gf\\s2e\\god-graphics-complete.xml",
+    "resultFileSha256": "03058678f0b83222b64370c6c22118e95ecb702ace6fddce9fbb08dd0ae9e68b",
+    "passed": 385,
     "failed": 0,
-    "skipped": 51,
+    "skipped": 11,
     "conditionalChecks": [
       {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline"
+        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+        "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation."
       },
       {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DashboardClickAcceptInstallsOnceAndThenReportsCurrent"
+        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign",
+        "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
       },
       {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"cancel\")"
+        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesBomAndRejectsTraversalAndOversize",
+        "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
       },
       {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"close\")"
+        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.IncompatibleApiAndMalformedBootstrapDelegationAreRejected",
+        "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
       },
       {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"Return\")"
+        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.MissingSetupContractIsActionableAndInspectionWritesNothing",
+        "reason": "SetUp : Run against the isolated compatible local Commandments fixture."
       },
       {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"KeypadEnter\")"
+        "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+        "reason": "Run only in the isolated Build Forge validation project."
       },
       {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"Escape\")"
+        "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+        "reason": "Run only in the isolated Build Forge validation project."
       },
       {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.EmbeddedDashboardClickAcceptInstallsOnceAndThenReportsCurrent"
+        "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+        "reason": "Run only in the isolated Build Forge validation project."
       },
       {
-        "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent"
+        "test": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole",
+        "reason": "Requires the explicitly prepared isolated bootstrap fixture."
       },
       {
-        "reason": "SetUp : Run against the isolated compatible local Commandments fixture.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign"
+        "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+        "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
       },
       {
-        "reason": "SetUp : Run against the isolated compatible local Commandments fixture.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesBomAndRejectsTraversalAndOversize"
-      },
-      {
-        "reason": "SetUp : Run against the isolated compatible local Commandments fixture.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.IncompatibleApiAndMalformedBootstrapDelegationAreRejected"
-      },
-      {
-        "reason": "SetUp : Run against the isolated compatible local Commandments fixture.",
-        "test": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.MissingSetupContractIsActionableAndInspectionWritesNothing"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.BrickPanelTests.InstalledPrimaryWindowsRenderInsideGodIncludingOdin"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.BrickPanelTests.LeavingDocumentationCancelsItsPendingNestedNavigation"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.BrickPanelTests.PanelHasPinnedBackAndHidesUpdatesWithoutClosingAStandaloneWindow"
-      },
-      {
-        "reason": "Run only in the isolated Build Forge validation project.",
-        "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState"
-      },
-      {
-        "reason": "Run only in the isolated Build Forge validation project.",
-        "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved"
-      },
-      {
-        "reason": "Run only in the isolated Build Forge validation project.",
-        "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.BuildForgeWindowTests.OpeningShowsScopedFoundationAndBootstrapWithoutMutation"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.DependencyTests.DocumentationCardSurvivesPartiallyRestoredStyles"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.DependencyTests.RealOdinWindowDrawsBothDependencyCardsAtMinimumWidth"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.DocumentationCardTests.ContentUpdateWorksIndependentlyOfPackageUpdateAndExplainsMissingCompanion"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.EditorLayoutTests.LayoutControlsStayAbovePinnedActivityAtSupportedWidths"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.DashboardRecoversTexturesMissingDuringPackageImport"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.DashboardShowsOutlinedIdleAndWorkingAtlasAndReleasesObservers"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.PinnedActivityChangesStagesAndKeepsHistoryAndActionsReachable"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.PinnedActivitySurvivesScrollingAndStopsWhenIdle"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ActualOdinHierarchyDrawsBoxedCollapsedGroupsAtNarrowWidth"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ActualToolkitPanelRefreshesClosedHeaderAndDisposesSubscriptions"
-      },
-      {
-        "reason": "Requires the explicitly prepared isolated bootstrap fixture.",
-        "test": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole"
-      },
-      {
-        "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes.",
-        "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay"
-      },
-      {
-        "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes.",
-        "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.ForgeEditorThemeTests.CollapsedFoldoutReservesWrappedTextHeightWithoutUsingIconDimensions"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.ForgeEditorThemeTests.ThemeRestoresSharedStateAfterNestedDrawerThrows"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.ForgeProgressTests.PinnedMeasuredBarStaysVisibleWhenDashboardScrollsAtBothSizes"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.ForgeProgressTests.ToolkitBarShowsMeasuredFillAndStopsShowingPercentageForUnknownStages"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.InstalledBrickMenusWindowTests.OnlyInstalledMenusAreVisibleAndOpenAfterGui"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.ModuleToggleTests.FoldedCatalogueAndInstalledMenuBothExposeTheCheckbox"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.CatalogueFailureRespectsTheSelectedOption(False)"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.CatalogueFailureRespectsTheSelectedOption(True)"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.DisablingPendingCatalogueRefreshPreservesUpdates"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(False,False)"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(False,True)"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(True,False)"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(True,True)"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.RestoredWindowAndDefaultOpeningDoNotCheckRemotely"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.StartupMetadataTests.SameSessionReloadRetainsOpeningStage"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.UpdateStatusTests.LocalUpdateNoticeAndButtonRefreshWhenReleaseBecomesVerified"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.UpdateStatusTests.OdinWindowCanRepaintEveryStatusAndDefersActionsUntilLayoutEnds"
-      },
-      {
-        "reason": "Unverified native Editor surface: requires the explicitly authorized graphics-backed appearance run. This headless exclusion does not waive acceptance.",
-        "test": "Geurts.GameForge.God.Tests.UpdateStatusTests.RealUpdateButtonConfirmsOutsideOdinLayoutAndCancelStartsNoRequest"
+        "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+        "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
       }
     ]
   },
   "environment": {
+    "scriptingBackend": "Mono",
     "quantumConsole": "2.6.7",
+    "documentationCommit": "56650af7233e736b68243768b0e9b3066a66cbe0",
+    "documentationVersion": "0.51.0",
     "odin": "4.0.2.4",
     "target": "Windows x64",
     "os": "Microsoft Windows NT 10.0.26340.0",
-    "documentationCommit": "56650af7233e736b68243768b0e9b3066a66cbe0",
-    "scriptingBackend": "Mono",
-    "documentationVersion": "0.51.0"
+    "graphicsBackedEditor": true
   },
-  "requiredAcceptancePending": [
-    "Graphics-backed affected Steam/BigBang appearance: normal/narrow, standalone/embedded, states, navigation and reachable Help. Explicit isolated interactive authorization is pending.",
-    "Full graphics-backed God regression remains unverified in this candidate.",
-    "Owner main delivery/releases and verified catalogue follow-up are pending the required acceptance gates."
-  ],
+  "appearanceAcceptance": {
+    "checks": [
+      {
+        "passed": true,
+        "surface": "BigBang standalone",
+        "observations": "Header reflows without overlap; body and operation footer scroll independently; required actions, disabled reasons and Help remain reachable. Read-only source focus and Tab navigation exercised. Local wrapper check honestly leaves independent compilation Unknown when licensed prerequisites are absent.",
+        "sizes": [
+          "1000x760",
+          "360x600"
+        ]
+      },
+      {
+        "passed": true,
+        "surface": "Steam standalone",
+        "observations": "Overview, Configuration, Validation and Help tabs reviewed. Local checks and default-off/native-unconfigured status remain distinct. Long Help and findings remain reachable by scrolling.",
+        "sizes": [
+          "960x780",
+          "420x680"
+        ]
+      },
+      {
+        "passed": true,
+        "surface": "Steam embedded in God",
+        "observations": "Actual Open panel and Back to God navigation exercised. Configuration and Help remain usable at narrow width; standalone view retains separate ownership.",
+        "sizes": [
+          "approximately 610 points wide",
+          "approximately 420 points wide"
+        ]
+      },
+      {
+        "passed": true,
+        "surface": "Steam actual draft",
+        "observations": "Editing Windows backend to unsupported IL2CPP shows an Error; Save is blocked. Collapsing Configuration retains its Error badge; switching to Overview retains the inactive Configuration finding. Actual Undo clears the inactive finding."
+      },
+      {
+        "passed": true,
+        "surface": "Steam Overlay Input Inspector",
+        "observations": "Invalid gameplay-map reference shows field/owner/remedy. Help starts closed, expands, wraps and scrolls to its end. Final shared heading/icon spacing no longer overlaps the Help content.",
+        "sizes": [
+          "700x780",
+          "420x680"
+        ]
+      }
+    ],
+    "reportFile": "C:\\gf\\s2e\\appearance-acceptance.json",
+    "result": "passed_for_recorded_preparation_scope",
+    "scope": "BigBang layout source is unchanged between the 18828 UI candidate and ab5c test correction. Steam window/draft checks use 4c76096 with God 3ad33d; the final normal/narrow component Help recheck uses the corrected shared header from God 94c9022. Screenshots are observations, not geometry inferred from the UI harness.",
+    "unverified": [
+      "Light host skin, other monitors and high DPI. No global Unity skin or display preference was changed.",
+      "Physical-device/gameplay input acceptance, real Steam client/AppID/account initialization, callback delivery and Steam-launched overlay rendering.",
+      "IL2CPP/AOT, customer Steam distribution and Steam Deck are outside the selected preparation scope."
+    ],
+    "reportSha256": "4abaa826a1ca4ddec48e96ddec13f6714eb3758b89e6bc2d8db714aafcbfa2f9"
+  },
+  "requiredAcceptancePending": [],
   "unverified": [
-    "Required rendered acceptance is not passed or waived.",
-    "Real Steam client/App ID/account, native initialization, identity, callbacks, owned shutdown and overlay rendering.",
-    "Physical input, alternate host skins and DPI environments.",
-    "IL2CPP, Steam Deck and customer game distribution; these are outside the selected preparation scope."
+    "Real Steam client/AppID/account initialization, identity, callback delivery, cleanup and Steam-launched overlay rendering.",
+    "Light host skin, high DPI, alternate monitors and physical-device gameplay/input acceptance.",
+    "IL2CPP/AOT, Steam Deck and customer Steam distribution are outside the selected preparation scope."
   ],
+  "nativeMilestoneComplete": false,
+  "distributionMilestoneComplete": false,
   "delivery": {
-    "mainMerged": false,
-    "ownerReleasePublished": false,
-    "catalogueUpdated": false,
-    "status": "candidate_only",
+    "publicationEvidence": "This source record establishes acceptance before delivery. Final main/release/catalogue verification is recorded in the external Stage 2 completion packet.",
+    "status": "validated_for_owner_release",
     "liveConsumerUpdated": false
   },
-  "previousUnqualifiedAttempt": {
-    "passed": 342,
-    "skipped": 11,
-    "failed": 43,
-    "detail": "No-graphics run encountered 40 unavailable native views and three cascaded observer failures. The fresh headless run excludes those 40 native checks and passes 345; no rendered acceptance is inferred.",
-    "file": "C:\\gf\\s2e\\god-only.xml",
-    "resultFileSha256": "0e6875642184d7588c7d17ee5e594c7c976a75131753a9569280e4154225c948"
-  }
+  "priorAttemptScope": "Earlier no-graphics attempts could not exercise native views. They are superseded by this complete graphics-backed run and are not added to the selected totals."
 }

@@ -4,6 +4,8 @@
 
 Add optional vendor-neutral platform status, lossless identity and overlay notification contracts. No Steamworks dependency or native activation is added to God.
 
+Draw shared authoring foldout headings across their measured section width, then restore the following property's label width, indentation and hierarchy mode. This prevents wrapped Help headings overlapping their content in Steam's component inspector.
+
 ## 0.36.1 - 2026-10-08
 
 - Replace the packaged Apply Forge layout with the user-supplied updated GeurtsGameForgeLayout.wlt. Preserve its bytes, existing asset GUID, automatic-apply preference and guarded loading behavior.
