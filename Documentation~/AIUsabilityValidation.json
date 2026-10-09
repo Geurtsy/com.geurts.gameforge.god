@@ -10,21 +10,17 @@
     "quantumConsole": "Existing licensed fixture source; assembly version reports 0.0.0.0",
     "quantumConsoleAssemblySha256": "59771c0dd6c357111efd18ac55903a93a1e866f789b2342c9c2de75d21d86658"
   },
-  "unverified": [
-    "Physical desktop, alternate host skin/DPI and device behavior; no UI layout or interaction implementation was changed.",
-    "Live consumer adoption remains manual."
-  ],
-  "packageVersion": "0.37.2",
-  "sourceFingerprint": "072617d7ab395636e912be0837d7243167e754b1943e0588cf84f89c88201afc",
-  "testedCandidateCommit": "4302288501b4109a8bf1948fa68e5d4d7cfda127",
-  "recordedUtc": "2026-10-09T08:47:41.456672+00:00",
+  "packageVersion": "0.37.3",
+  "sourceFingerprint": "5a48dd7959db0f219f6cdeb2577cd6dcef2fef01a45acaab97dd8861d012fe80",
+  "testedCandidateCommit": "65262aed3b8168cd75e2165dbfbcf11dab82b203",
+  "recordedUtc": "2026-10-09T10:30:51.659327+00:00",
   "publicationReady": true,
-  "passed": 389,
+  "passed": 390,
   "failed": 0,
   "skipped": 11,
   "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "389 unique passing God Editor checks across a graphics-backed full suite and an 88-test focused rerun. New path-boundary, cancellation and real filtered local Git/lazy manifest tests pass without long-path support. Two existing full-run completion-log expectations passed on the focused rerun. Live consumers were untouched.",
+  "scope": "Graphics-backed full God Editor suite passes. Native rendered Build Forge checked at 1000x760, 520x760 and inside God, with action-required, pending and verified-ready states, prerequisite explanations, readiness withdrawal, scrolling and pinned Back navigation. Packaged layout probe confirms a real docked 618x926 God panel with missing-foundation/bootstrap explanations. No live consumer or engine was changed.",
   "conditionalChecks": [
     {
       "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
@@ -74,33 +70,41 @@
   "runs": [
     {
       "kind": "full",
-      "passed": 387,
-      "failed": 2,
-      "skipped": 11,
-      "resultFileSha256": "898893a7936d033ec76551f00758c6cf3b5fee841a949904676c959bab043025",
-      "observedFailures": [
-        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DashboardClickAcceptInstallsOnceAndThenReportsCurrent",
-        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.EmbeddedDashboardClickAcceptInstallsOnceAndThenReportsCurrent"
-      ],
-      "resolution": "Both completion-log expectations passed in the focused rerun; no documentation update implementation was changed."
-    },
-    {
-      "kind": "focused",
-      "passed": 88,
+      "passed": 390,
       "failed": 0,
-      "skipped": 0,
-      "resultFileSha256": "19a2bddf4d1fe0021f5d9dc3f3cb267ac16fac188bfcd3fa8edae79adad786c0",
-      "scope": "DocumentationConfirmationTests, StartupMetadataTests and UpdateStatusTests, including all new/adjusted tests."
+      "skipped": 11,
+      "resultFileSha256": "874fb9b862cb954e2c262141953349460ecad1ce6a1a4d3c32cc0199cf975a07"
     }
   ],
-  "hostReproduction": {
-    "cachePathLength": 84,
-    "reservedPathLength": 249,
-    "maximumGeneratedPathLength": 224.0,
-    "commit": "4302288501b4109a8bf1948fa68e5d4d7cfda127",
-    "package": "com.geurts.gameforge.god",
-    "version": "0.37.2",
-    "gitLongPathsEnabled": false,
-    "operation": "Filtered HTTPS fetch and lazy package manifest read"
-  }
+  "dockedLayout": {
+    "unityVersion": "6000.6.3f1",
+    "foundation": "Action required: Local Commandments are unavailable or incompatible: The candidate documentation root is missing: C:\\Users\\david\\Documents\\GitHub\\GeurtsGameForge\\.local\\LoadingProgress\\Project\\GeurtsGameForgeCommandments Open Commandments in God to acquire or repair them. Open Commandments to acquire or repair the local content.",
+    "docked": true,
+    "width": 618.0,
+    "height": 926.0,
+    "backY": 34.0
+  },
+  "visualEvidence": [
+    {
+      "file": "Documentation~/Validation/BuildForgeSetup/normal-action-required.png",
+      "sha256": "38a3dc1e6459e7045ef62d64861218efd20941a3e1e73202cb7fb078606fdc29"
+    },
+    {
+      "file": "Documentation~/Validation/BuildForgeSetup/normal-waiting.png",
+      "sha256": "3178bda217dff4de7f96e6a0bf07599af8ed8578ca716a6457c857436450757b"
+    },
+    {
+      "file": "Documentation~/Validation/BuildForgeSetup/embedded-ready.png",
+      "sha256": "2b5d732c67273cdce57b80d83306d773896720c126399a86163226b099ebaf7d"
+    },
+    {
+      "file": "Documentation~/Validation/BuildForgeSetup/docked-build-forge.png",
+      "sha256": "dd02d03cae1a07cdc4c2d13537f5a999e3d3d6c7c5b978281fd6e7b2f875cb30"
+    }
+  ],
+  "unverified": [
+    "Physical keyboard/mouse testing and alternate Unity host skin/high-DPI acceptance were not performed; no desktop control was used.",
+    "Optional external owner UI/configuration actions were not changed or executed; their existing assessments remain scoped.",
+    "Live consumer adoption remains manual."
+  ]
 }
