@@ -30,14 +30,14 @@ namespace Geurts.GameForge.God.Tests
                     _style = ForgeAuthoringPresentation.CreateFoldoutStyle(source);
                     SourcePreserved = source.fixedHeight == 22 && !source.wordWrap && source.padding.left == padding;
                 }
-                float previousLabelWidth = EditorGUIUtility.labelWidth; int previousIndent = EditorGUI.indentLevel;
+                float previousLabelWidth = EditorGUIUtility.labelWidth; int previousIndent = EditorGUI.indentLevel; bool previousHierarchyMode = EditorGUIUtility.hierarchyMode;
                 try
                 {
-                    EditorGUIUtility.labelWidth = 80; EditorGUI.indentLevel = 2;
+                    EditorGUIUtility.hierarchyMode = true; EditorGUIUtility.labelWidth = 80; EditorGUI.indentLevel = 2;
                     ForgeAuthoringPresentation.DrawFoldout(false, new GUIContent(Heading, _largeIcon), _style);
-                    FieldLayoutPreserved = EditorGUIUtility.labelWidth == 80 && EditorGUI.indentLevel == 2;
+                    FieldLayoutPreserved = EditorGUIUtility.labelWidth == 80 && EditorGUI.indentLevel == 2 && EditorGUIUtility.hierarchyMode;
                 }
-                finally { EditorGUIUtility.labelWidth = previousLabelWidth; EditorGUI.indentLevel = previousIndent; }
+                finally { EditorGUIUtility.hierarchyMode = previousHierarchyMode; EditorGUIUtility.labelWidth = previousLabelWidth; EditorGUI.indentLevel = previousIndent; }
                 if (Event.current.type == EventType.Repaint)
                 {
                     Header = GUILayoutUtility.GetLastRect();

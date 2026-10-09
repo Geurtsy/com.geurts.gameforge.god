@@ -54,14 +54,16 @@ namespace Geurts.GameForge.God.Editor
             // Match paint and measurement widths without changing the following property's label layout.
             float previousLabelWidth = EditorGUIUtility.labelWidth;
             int previousIndent = EditorGUI.indentLevel;
+            bool previousHierarchyMode = EditorGUIUtility.hierarchyMode;
             bool result;
             try
             {
+                EditorGUIUtility.hierarchyMode = false;
                 EditorGUIUtility.labelWidth = Mathf.Max(1, rect.width - style.margin.horizontal);
                 EditorGUI.indentLevel = 0;
                 result = EditorGUI.Foldout(rect, expanded, text, true, style);
             }
-            finally { EditorGUIUtility.labelWidth = previousLabelWidth; EditorGUI.indentLevel = previousIndent; }
+            finally { EditorGUIUtility.hierarchyMode = previousHierarchyMode; EditorGUIUtility.labelWidth = previousLabelWidth; EditorGUI.indentLevel = previousIndent; }
             if (heading.image != null && Event.current.type == EventType.Repaint)
                 GUI.DrawTexture(new Rect(rect.x + 16, rect.y + 3, 16, 16), heading.image, ScaleMode.ScaleToFit);
             return result;
