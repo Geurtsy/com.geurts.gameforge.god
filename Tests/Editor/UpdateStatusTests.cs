@@ -949,7 +949,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(await GitCredentialMetadata.Run(cache, default, "rev-list", "--objects", "--missing=print", "FETCH_HEAD"),
                     Does.Contain("?"), "The manifest blob must still require a lazy fetch.");
                 Assert.That((await GitCredentialMetadata.Run(cache, default, "show", commit + ":package.json")).Trim(), Is.EqualTo(manifest));
-                Assert.That((await GitCredentialMetadata.Run(cache, default, "config", "--get", "core.longpaths")).Trim(), Is.EqualTo("false"));
+                Assert.That((await GitCredentialMetadata.Run(cache, default, "config", "--local", "--get", "core.longpaths")).Trim(), Is.EqualTo("false"));
             }
             finally
             {
