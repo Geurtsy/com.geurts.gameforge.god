@@ -3,7 +3,7 @@
 ## 0.37.1 - 2026-10-09
 
 - Fix Git update checks in deeply nested Windows projects by enabling long-path support for every owned Git metadata process, including lazy manifest fetches. Preserve saved credentials and user Git settings.
-- Add an isolated real-Git regression covering long cache paths, partial-clone fetches and package manifest reads.
+- Add an isolated real-Git regression covering long cache paths, partial-clone fetches and package manifest reads. Keep startup metadata tests independent of native layout window replacement.
 
 ## 0.37.0
 

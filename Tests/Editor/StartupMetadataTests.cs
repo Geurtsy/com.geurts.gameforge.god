@@ -38,6 +38,8 @@ namespace Geurts.GameForge.God.Tests
                 controller.CheckForTests = (entry, changed, token) => { checks++; entry.UpdateState = UPDATE_STATE.UP_TO_DATE; return Task.CompletedTask; };
                 Set(window, "_controller", controller);
                 window.AutomaticDocumentationForTests = () => { content++; return Task.CompletedTask; };
+                // Layout loading replaces windows; this test owns an injected metadata controller.
+                window.ApplyEditorLayoutOnOpenForTests = () => false;
                 window.Show();
                 foreach (bool enabled in new[] { false, true })
                 {
