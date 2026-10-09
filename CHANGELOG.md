@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.37.3] - 2026-10-09
+
+- Match BigBang's setup border geometry and boxed state explanations in Build Forge. Red identifies required actions and failures, orange identifies waiting/checking or work, and the user-selected yellow identifies verified readiness.
+- Explain missing local prerequisites beside disabled bootstrap actions. Pending verification withdraws old readiness; optional owner assessments remain scoped to their own tools.
+- Preserve setup operations, offline opening, independent standalone/embedded views and the shared Editor theme.
+
 ## [0.37.2] - 2026-10-09
 
 - Keep Git metadata in a short, project/repository-scoped temporary cache rather than beneath the Unity project.

@@ -118,7 +118,7 @@ namespace Geurts.GameForge.God.Tests
 
         // A callable Odin handler can still draw an empty panel when its native clipping is nested.
         // Verify real rendered foreground below the navigation bar, rather than only window existence.
-        private static void AssertBodyHasVisibleContent(EditorWindow window, string id)
+        internal static void AssertBodyHasVisibleContent(EditorWindow window, string id, string evidenceName = null)
         {
             var flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var parent = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
@@ -140,6 +140,19 @@ namespace Geurts.GameForge.God.Tests
                         if (color.r > 100 && color.g > 100 && color.b > 100) foreground++;
                     }
                 Assert.That(foreground, Is.GreaterThan(100), id + " must render actual tools below Back, not a blank embedded body.");
+                string output = Environment.GetEnvironmentVariable("GGF_SETUP_EVIDENCE");
+                if (evidenceName != null && !string.IsNullOrEmpty(output))
+                {
+                    string path = System.IO.Path.GetFullPath(System.IO.Path.Combine(output, evidenceName + ".png"));
+                    Assert.That(path.Length, Is.LessThanOrEqualTo(259));
+                    if (SystemInfo.graphicsUVStartsAtTop)
+                    {
+                        var source = pixels.GetPixels(); var flipped = new Color[source.Length];
+                        for (int y = 0; y < render.height; y++) Array.Copy(source, y * render.width, flipped, (render.height - 1 - y) * render.width, render.width);
+                        pixels.SetPixels(flipped); pixels.Apply();
+                    }
+                    System.IO.File.WriteAllBytes(path, pixels.EncodeToPNG());
+                }
             }
             finally
             {

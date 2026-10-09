@@ -13,6 +13,85 @@ namespace Geurts.GameForge.God.Tests
 {
     public sealed class BuildForgeWindowTests
     {
+        [UnityTest] public IEnumerator SetupBordersAndInfoBoxesFollowVerifiedStateAtNormalNarrowAndEmbeddedSizes()
+        {
+            Assert.That(BuildForgeStatus.ObserverCount, Is.Zero);
+            var evaluate = BuildForgeStatus.EvaluateForTests;
+            var foundation = BuildForgeStatus.EvaluateFoundationForTests;
+            var waiting = BuildForgeStatus.WaitingReasonForTests;
+            bool ready = false; string pause = "Unity is importing. Wait for local verification.";
+            BuildForgeStatus.EvaluateForTests = () => new[] { new BuildForgeStepStatus("BigBang bootstrap", ready, ready ? "Saved bootstrap is verified." : "Required bootstrap is missing.") };
+            BuildForgeStatus.EvaluateFoundationForTests = () => new CommandmentsReadiness(ready, null, ready ? "Compatible local Commandments are verified." : "Local Commandments are missing.");
+            BuildForgeStatus.WaitingReasonForTests = () => pause;
+            BuildForgeWindow window = null; BrickManagerWindow god = null;
+            try
+            {
+                window = ScriptableObject.CreateInstance<BuildForgeWindow>(); window.Show(); window.position = new Rect(40, 40, 1000, 760);
+                for (int frame = 0; frame < 15; frame++) { window.Repaint(); yield return null; }
+                BuildForgeStatus.Tick();
+                AssertSetupState(window.rootVisualElement, Color.Lerp(ForgeEditorTheme.Error, ForgeEditorTheme.Warning, 0.5f), "waiting", false);
+                BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge waiting", "normal-waiting");
+                pause = null; BuildForgeStatus.Tick();
+                for (int frame = 0; frame < 4; frame++) yield return null;
+                AssertSetupState(window.rootVisualElement, ForgeEditorTheme.Error, "Action required", false);
+                Assert.That(window.rootVisualElement.Q<HelpBox>("setup-step-0-status").text, Does.Contain("Open Commandments"));
+                BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge action required", "normal-action-required");
+                ready = true; BuildForgeStatus.RequestRefresh();
+                AssertSetupState(window.rootVisualElement, Color.Lerp(ForgeEditorTheme.Error, ForgeEditorTheme.Warning, 0.5f), "waiting", false);
+                BuildForgeStatus.Tick();
+                for (int frame = 0; frame < 4; frame++) yield return null;
+                AssertSetupState(window.rootVisualElement, ForgeEditorTheme.Warning, "Verified ready", true);
+                BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge ready", "normal-ready");
+                window.position = new Rect(40, 40, 520, 760);
+                for (int frame = 0; frame < 6; frame++) yield return null;
+                var box = window.rootVisualElement.Q<HelpBox>("foundation-status-status");
+                var card = window.rootVisualElement.Q<VisualElement>("foundation-status");
+                Assert.That(box.worldBound.width, Is.GreaterThan(300));
+                Assert.That(box.worldBound.xMax, Is.LessThanOrEqualTo(card.worldBound.xMax));
+                BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge narrow", "narrow-ready");
+                var scroll = window.rootVisualElement.Q<ScrollView>("forge-scroll");
+                scroll.ScrollTo(window.rootVisualElement.Q<Button>("refresh-catalogue"));
+                for (int frame = 0; frame < 4; frame++) yield return null;
+                Assert.That(window.rootVisualElement.Q<Button>("refresh-catalogue").worldBound.Overlaps(scroll.worldBound), Is.True);
+                BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge lower actions", "narrow-scrolled");
+
+                god = ScriptableObject.CreateInstance<BrickManagerWindow>(); god.PanelTypeForTests = entry => typeof(BuildForgeWindow);
+                god.Show(); god.position = new Rect(40, 40, 520, 760);
+                var package = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Single(item => item.name == BrickHost.GodId);
+                god.OpenBrickPanel(new BrickEntry { Installed = package }); BuildForgeStatus.Tick();
+                for (int frame = 0; frame < 12; frame++) { god.Repaint(); yield return null; }
+                Assert.That(god.EmbeddedWindowForTests, Is.Not.SameAs(window));
+                AssertSetupState(god.rootVisualElement, ForgeEditorTheme.Warning, "Verified ready", true);
+                var back = god.rootVisualElement.Q<Button>("brick_panel_back"); float backY = back.worldBound.y;
+                BrickPanelTests.AssertBodyHasVisibleContent(god, "Build Forge embedded", "embedded-ready");
+                god.rootVisualElement.Q<ScrollView>("forge-scroll").ScrollTo(god.rootVisualElement.Q<Button>("refresh-catalogue"));
+                for (int frame = 0; frame < 4; frame++) yield return null;
+                Assert.That(back.worldBound.y, Is.EqualTo(backY));
+                god.BackToGod(); Assert.That(window != null, Is.True, "Back disposes only God's owned view.");
+            }
+            finally
+            {
+                if (god) god.Close(); if (window) window.Close();
+                BuildForgeStatus.EvaluateForTests = evaluate; BuildForgeStatus.EvaluateFoundationForTests = foundation;
+                BuildForgeStatus.WaitingReasonForTests = waiting;
+            }
+            Assert.That(BuildForgeStatus.ObserverCount, Is.Zero);
+        }
+        private static void AssertSetupState(VisualElement root, Color color, string caption, bool verified)
+        {
+            foreach (string id in new[] { "foundation-status", "setup-step-0" })
+            {
+                var card = root.Q<VisualElement>(id); var box = root.Q<HelpBox>(id + "-status");
+                Assert.That(card.style.borderLeftColor.value, Is.EqualTo(color));
+                Assert.That(card.style.borderRightColor.value, Is.EqualTo(color));
+                Assert.That(box.style.borderLeftColor.value, Is.EqualTo(color));
+                Assert.That(box.text, Does.Contain(caption));
+                Assert.That(box.messageType, Is.EqualTo(HelpBoxMessageType.Info), "Yellow readiness is a named step state, not a warning severity.");
+            }
+            Assert.That(root.Q<Toggle>("step-tick-0").value, Is.EqualTo(verified));
+            if (!verified) Assert.That(root.Q<Button>("step-action-0").enabledSelf, Is.False);
+        }
+
         [UnityTest] public IEnumerator OpeningShowsScopedFoundationAndBootstrapWithoutMutation()
         {
             string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));

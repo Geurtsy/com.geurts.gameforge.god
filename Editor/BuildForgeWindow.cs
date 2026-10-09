@@ -56,6 +56,8 @@ namespace Geurts.GameForge.God.Editor
             page.Add(Wrapped("GEURTS  /  GAME FORGE", "forge-eyebrow"));
             page.Add(Wrapped("Build Forge", "forge-title"));
             page.Add(Wrapped("Review the foundation and bootstrap, then open the relevant tools supplied by your installed packages."));
+            var key = Wrapped("Red: Action required  ·  Orange: Waiting / checking  ·  Yellow: Verified ready", "forge-secondary");
+            key.name = "setup-status-key"; page.Add(key);
             var help = new Foldout { text = "Help", value = false, name = "build-forge-help" };
             help.Add(Wrapped("First open Commandments and explicitly update its local content if missing or incompatible. Then select Set up BigBang bootstrap. This creates only the eight approved bootstrap folders and two saved scenes; it preserves authored scenes and build entries. For example, a new project can bootstrap without a console, Git repository or game design. Recommendations come from installed packages: open Diagnostics for the optional console or Angels for independent project tools. Disabled actions explain the prerequisite; no later action runs automatically."));
             page.Add(help);
@@ -65,14 +67,47 @@ namespace Geurts.GameForge.God.Editor
         }
         private static Label Wrapped(string text, string className = null)
         {
-            var label = new Label(text); label.style.whiteSpace = WhiteSpace.Normal;
+            var label = new Label(text) { enableRichText = false }; label.style.whiteSpace = WhiteSpace.Normal;
+            label.style.flexShrink = 0; label.selection.isSelectable = true;
             if (className != null) label.AddToClassList(className);
             return label;
         }
-        private static VisualElement Card(VisualElement parent, string heading, string detail, string name)
+        // Reuse BigBang's border geometry and canonical theme blend; yellow readiness is the user's Build Forge preference.
+        private static Color StatusColor(FORGE_SETUP_STATUS status) => status == FORGE_SETUP_STATUS.READY ? ForgeEditorTheme.Warning :
+            status == FORGE_SETUP_STATUS.UNKNOWN || status == FORGE_SETUP_STATUS.IN_PROGRESS
+                ? Color.Lerp(ForgeEditorTheme.Error, ForgeEditorTheme.Warning, 0.5f) : ForgeEditorTheme.Error;
+        private static string StatusCaption(FORGE_SETUP_STATUS status)
         {
+            switch (status)
+            {
+                case FORGE_SETUP_STATUS.READY: return "Verified ready";
+                case FORGE_SETUP_STATUS.UNKNOWN: return "Not checked / waiting";
+                case FORGE_SETUP_STATUS.IN_PROGRESS: return "Working";
+                case FORGE_SETUP_STATUS.AVAILABLE: return "Optional action available";
+                case FORGE_SETUP_STATUS.BLOCKED: return "Blocked";
+                case FORGE_SETUP_STATUS.DISABLED: return "Module disabled";
+                case FORGE_SETUP_STATUS.FAILED: return "Failed";
+                default: return "Action required";
+            }
+        }
+        private static HelpBox StatusBox(string message, Color color, bool failed, string name)
+        {
+            var box = new HelpBox(message, failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info) { name = name };
+            box.style.flexShrink = 0; box.style.borderLeftWidth = 4; box.style.borderLeftColor = color;
+            return box;
+        }
+        private static VisualElement Card(VisualElement parent, string heading, string detail, string name, FORGE_SETUP_STATUS status)
+        {
+            Color color = StatusColor(status);
             var card = new VisualElement { name = name }; card.AddToClassList("forge-card");
-            card.Add(Wrapped(heading, "forge-card-title")); card.Add(Wrapped(detail)); parent.Add(card); return card;
+            card.style.flexShrink = 0;
+            card.style.borderTopWidth = card.style.borderRightWidth = card.style.borderBottomWidth = 2;
+            card.style.borderLeftWidth = 4;
+            card.style.borderTopColor = card.style.borderRightColor = card.style.borderBottomColor = card.style.borderLeftColor = color;
+            card.Add(Wrapped(heading, "forge-card-title"));
+            card.Add(StatusBox(StatusCaption(status) + ": " + detail, color, status == FORGE_SETUP_STATUS.FAILED,
+                name + "-status"));
+            parent.Add(card); return card;
         }
         private void ApplyStatus()
         {
@@ -83,11 +118,20 @@ namespace Geurts.GameForge.God.Editor
             if (BrickHost.Current?.ObserverFailure != null) _body.Add(new HelpBox(BrickHost.Current.ObserverFailure, HelpBoxMessageType.Error));
             var foundation = BuildForgeStatus.Foundation;
             bool current = BuildForgeStatus.IsCurrent;
-            var local = Card(_body, "Local Commandments · " + (!current ? "Not checked" : foundation.Ready ? "Ready" : "Needs attention"),
-                current ? foundation.Reason : BuildForgeStatus.WaitingReason ?? "Waiting for local verification.", "foundation-status");
+            var local = Card(_body, "1. Local Commandments",
+                current ? foundation.Reason + (!foundation.Ready ? " Open Commandments to acquire or repair the local content." : "") :
+                    BuildForgeStatus.WaitingReason ?? "Waiting for local verification. Recheck local setup if this persists.", "foundation-status",
+                !current ? FORGE_SETUP_STATUS.UNKNOWN : foundation.Ready ? FORGE_SETUP_STATUS.READY : FORGE_SETUP_STATUS.NEEDS_ACTION);
             local.Add(new Button(CommandmentsIntegration.OpenWindow) { text = "Open Commandments", name = "open-commandments" });
             var bootstrap = BuildForgeStatus.Steps[0];
-            var boot = Card(_body, "BigBang bootstrap · " + (!current ? "Not checked" : bootstrap.Complete ? "Ready" : "Needs setup"), bootstrap.Detail, "setup-step-0");
+            string bootReason = _running ? "Setting up the saved bootstrap. Wait for completion and local verification." :
+                !current ? BuildForgeStatus.WaitingReason ?? "Waiting for local verification before setup is available." :
+                !foundation.Ready ? bootstrap.Detail + " Open Commandments and make the local foundation ready before running bootstrap setup." :
+                EditorBusy ? BuildForgeStatus.ReadWaitingReason() ?? "Wait for the current Unity operation to finish." :
+                bootstrap.Detail + (!bootstrap.Complete ? " Select Set up BigBang bootstrap to create or repair the required setup." : "");
+            var boot = Card(_body, "2. BigBang bootstrap", bootReason, "setup-step-0",
+                _running ? FORGE_SETUP_STATUS.IN_PROGRESS : !current ? FORGE_SETUP_STATUS.UNKNOWN :
+                bootstrap.Complete ? FORGE_SETUP_STATUS.READY : FORGE_SETUP_STATUS.NEEDS_ACTION);
             var tick = new Toggle("Saved bootstrap verified") { name = "step-tick-0" }; tick.SetValueWithoutNotify(current && bootstrap.Complete); tick.SetEnabled(false); boot.Add(tick);
             var action = new Button(RunBootstrap) { text = _running ? "Setting up bootstrap…" : "Set up BigBang bootstrap", name = "step-action-0" };
             action.SetEnabled(!_running && !EditorBusy && current && foundation.Ready); boot.Add(action);
@@ -99,13 +143,16 @@ namespace Geurts.GameForge.God.Editor
                 {
                     var result = ForgeSetupRegistry.Inspect(step, steps, foundation);
                     if (result.Status == FORGE_SETUP_STATUS.NOT_APPLICABLE) continue;
-                    var card = Card(_body, step.Label + " · " + result.Status.ToString().Replace('_', ' '), result.Detail + "\nOwner: " + step.OwnerPackageId, "recommendation-" + step.Id);
+                    var card = Card(_body, step.Label + " · " + result.Status.ToString().Replace('_', ' '), result.Detail + "\nOwner: " + step.OwnerPackageId + ". Open the owning tool for its controls and next steps.", "recommendation-" + step.Id, result.Status);
                     card.Add(new Button(step.OpenOwner) { text = "Open owning tool", name = "owner-" + step.Id });
                 }
                 foreach (string issue in ForgeSetupRegistry.Issues) _body.Add(new HelpBox(issue, HelpBoxMessageType.Error));
                 if (steps.Count == 1) _body.Add(Wrapped("No optional setup owners are installed. Discover packages in God when you need them."));
             }
-            var catalogue = Card(_body, "Discover optional packages", _catalogue?.Message ?? "Catalogue not loaded.", "catalogue-guidance");
+            var catalogue = Card(_body, "Discover optional packages", (_catalogue?.Message ?? "Catalogue not loaded.") +
+                " Refresh explicitly to check online; optional packages are never required for foundation readiness.", "catalogue-guidance",
+                _catalogue?.Failed == true ? FORGE_SETUP_STATUS.FAILED : _catalogue?.Busy == true ? FORGE_SETUP_STATUS.IN_PROGRESS :
+                _catalogue?.Progress == 1 ? FORGE_SETUP_STATUS.READY : FORGE_SETUP_STATUS.UNKNOWN);
             var online = new Button(RefreshCatalogue) { text = "Refresh catalogue online", name = "refresh-catalogue" };
             online.SetEnabled(!_running && !EditorBusy && _catalogue?.Busy != true); catalogue.Add(online);
             catalogue.Add(new Button(BrickManagerWindow.Open) { text = "Open God package dashboard" });
@@ -128,7 +175,8 @@ namespace Geurts.GameForge.God.Editor
         private void ShowResult(string message, bool failed)
         {
             if (this == null || _result == null) return;
-            _result.text = message; _result.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info; _result.style.display = DisplayStyle.Flex;
+            _result.style.borderLeftWidth = 4; _result.style.borderLeftColor = failed ? ForgeEditorTheme.Error : ForgeEditorTheme.Warning;
+            _result.text = (failed ? "Failed: " : "Result: ") + message; _result.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info; _result.style.display = DisplayStyle.Flex;
         }
     }
 }
