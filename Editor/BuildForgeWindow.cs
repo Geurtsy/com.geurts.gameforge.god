@@ -56,7 +56,7 @@ namespace Geurts.GameForge.God.Editor
             page.Add(Wrapped("GEURTS  /  GAME FORGE", "forge-eyebrow"));
             page.Add(Wrapped("Build Forge", "forge-title"));
             page.Add(Wrapped("Review the foundation and bootstrap, then open the relevant tools supplied by your installed packages."));
-            var key = Wrapped("Red: Action required  ·  Orange: Waiting / checking  ·  Yellow: Verified ready", "forge-secondary");
+            var key = Wrapped("Red: Action required  ·  Orange: Waiting / checking  ·  Green: Verified ready", "forge-secondary");
             key.name = "setup-status-key"; page.Add(key);
             var help = new Foldout { text = "Help", value = false, name = "build-forge-help" };
             help.Add(Wrapped("First open Commandments and explicitly update its local content if missing or incompatible. Then select Set up BigBang bootstrap. This creates only the eight approved bootstrap folders and two saved scenes; it preserves authored scenes and build entries. For example, a new project can bootstrap without a console, Git repository or game design. Recommendations come from installed packages: open Diagnostics for the optional console or Angels for independent project tools. Disabled actions explain the prerequisite; no later action runs automatically."));
@@ -72,8 +72,8 @@ namespace Geurts.GameForge.God.Editor
             if (className != null) label.AddToClassList(className);
             return label;
         }
-        // Reuse BigBang's border geometry and canonical theme blend; yellow readiness is the user's Build Forge preference.
-        private static Color StatusColor(FORGE_SETUP_STATUS status) => status == FORGE_SETUP_STATUS.READY ? ForgeEditorTheme.Warning :
+        // Reuse BigBang's border geometry and canonical theme colours for setup states.
+        private static Color StatusColor(FORGE_SETUP_STATUS status) => status == FORGE_SETUP_STATUS.READY ? ForgeEditorTheme.Green :
             status == FORGE_SETUP_STATUS.UNKNOWN || status == FORGE_SETUP_STATUS.IN_PROGRESS
                 ? Color.Lerp(ForgeEditorTheme.Error, ForgeEditorTheme.Warning, 0.5f) : ForgeEditorTheme.Error;
         private static string StatusCaption(FORGE_SETUP_STATUS status)
@@ -175,7 +175,7 @@ namespace Geurts.GameForge.God.Editor
         private void ShowResult(string message, bool failed)
         {
             if (this == null || _result == null) return;
-            _result.style.borderLeftWidth = 4; _result.style.borderLeftColor = failed ? ForgeEditorTheme.Error : ForgeEditorTheme.Warning;
+            _result.style.borderLeftWidth = 4; _result.style.borderLeftColor = failed ? ForgeEditorTheme.Error : ForgeEditorTheme.Green;
             _result.text = (failed ? "Failed: " : "Result: ") + message; _result.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info; _result.style.display = DisplayStyle.Flex;
         }
     }

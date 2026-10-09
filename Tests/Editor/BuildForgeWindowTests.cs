@@ -40,7 +40,7 @@ namespace Geurts.GameForge.God.Tests
                 AssertSetupState(window.rootVisualElement, Color.Lerp(ForgeEditorTheme.Error, ForgeEditorTheme.Warning, 0.5f), "waiting", false);
                 BuildForgeStatus.Tick();
                 for (int frame = 0; frame < 4; frame++) yield return null;
-                AssertSetupState(window.rootVisualElement, ForgeEditorTheme.Warning, "Verified ready", true);
+                AssertSetupState(window.rootVisualElement, ForgeEditorTheme.Green, "Verified ready", true);
                 BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge ready", "normal-ready");
                 window.position = new Rect(40, 40, 520, 760);
                 for (int frame = 0; frame < 6; frame++) yield return null;
@@ -61,7 +61,7 @@ namespace Geurts.GameForge.God.Tests
                 god.OpenBrickPanel(new BrickEntry { Installed = package }); BuildForgeStatus.Tick();
                 for (int frame = 0; frame < 12; frame++) { god.Repaint(); yield return null; }
                 Assert.That(god.EmbeddedWindowForTests, Is.Not.SameAs(window));
-                AssertSetupState(god.rootVisualElement, ForgeEditorTheme.Warning, "Verified ready", true);
+                AssertSetupState(god.rootVisualElement, ForgeEditorTheme.Green, "Verified ready", true);
                 var back = god.rootVisualElement.Q<Button>("brick_panel_back"); float backY = back.worldBound.y;
                 BrickPanelTests.AssertBodyHasVisibleContent(god, "Build Forge embedded", "embedded-ready");
                 god.rootVisualElement.Q<ScrollView>("forge-scroll").ScrollTo(god.rootVisualElement.Q<Button>("refresh-catalogue"));
@@ -86,7 +86,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(card.style.borderRightColor.value, Is.EqualTo(color));
                 Assert.That(box.style.borderLeftColor.value, Is.EqualTo(color));
                 Assert.That(box.text, Does.Contain(caption));
-                Assert.That(box.messageType, Is.EqualTo(HelpBoxMessageType.Info), "Yellow readiness is a named step state, not a warning severity.");
+                Assert.That(box.messageType, Is.EqualTo(HelpBoxMessageType.Info), "Verified readiness uses informational severity.");
             }
             Assert.That(root.Q<Toggle>("step-tick-0").value, Is.EqualTo(verified));
             if (!verified) Assert.That(root.Q<Button>("step-action-0").enabledSelf, Is.False);

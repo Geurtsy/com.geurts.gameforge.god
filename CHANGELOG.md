@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.37.4] - 2026-10-09
+
+- Correct Build Forge verified-ready borders, information boxes, result accent and legend from yellow to the shared green success accent, matching BigBang. Red action/failure and orange waiting/checking colours remain unchanged.
+
 ## [0.37.3] - 2026-10-09
 
 - Match BigBang's setup border geometry and boxed state explanations in Build Forge. Red identifies required actions and failures, orange identifies waiting/checking or work, and the user-selected yellow identifies verified readiness.

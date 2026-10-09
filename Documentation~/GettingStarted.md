@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.37.3` or the immutable commit source from the authoritative catalogue for a released version. Optional FMOD attributes belong to Angels and require compatible Commandments 0.45.0. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
+God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.37.4` or the immutable commit source from the authoritative catalogue for a released version. Optional FMOD attributes belong to Angels and require compatible Commandments 0.45.0. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
 
 Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.
 
@@ -167,7 +167,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.37.3"
+  "packageVersion": "0.37.4"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -180,4 +180,4 @@ Git update checks use a short, project/repository-scoped cache under the operati
 
 ### Build Forge setup states
 
-Build Forge uses BigBang-style bordered cards and boxed explanations: red for required action or failure, orange for checking/waiting or active work, and yellow for verified readiness. Each box states its meaning in text; yellow readiness uses informational severity rather than pretending to be a warning. Pending local verification withdraws prior ready ticks. The bootstrap action explains missing Commandments before it can run. Optional recommendations describe only their owning tool and do not affect foundation readiness. The same presentation appears in standalone Build Forge and its owned view inside God. Opening either view stays offline and starts no setup operation.
+Build Forge uses BigBang-style bordered cards and boxed explanations: red for required action or failure, orange for checking/waiting or active work, and green for verified readiness. Each box states its meaning in text; green readiness uses informational severity. Pending local verification withdraws prior ready ticks. The bootstrap action explains missing Commandments before it can run. Optional recommendations describe only their owning tool and do not affect foundation readiness. The same presentation appears in standalone Build Forge and its owned view inside God. Opening either view stays offline and starts no setup operation.
