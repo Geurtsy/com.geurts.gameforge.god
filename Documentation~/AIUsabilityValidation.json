@@ -1,18 +1,30 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.37.1",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "5d7c0b20cbd44e72ff47e2ac572bbf9288563db7725906c87faa19cd59fcad89",
-  "testedCandidateCommit": "9e69415b41979d74f65e9ea40ab527335db9e8f6",
-  "recordedUtc": "2026-10-09T08:04:42.559563+00:00",
+  "validationDependencies": {
+    "inputSystem": "1.20.0",
+    "ugui": "2.6.0",
+    "testFramework": "1.8.0",
+    "odinInspector": "4.0.2.4",
+    "quantumConsole": "Existing licensed fixture source; assembly version reports 0.0.0.0",
+    "quantumConsoleAssemblySha256": "59771c0dd6c357111efd18ac55903a93a1e866f789b2342c9c2de75d21d86658"
+  },
+  "unverified": [
+    "Physical desktop, alternate host skin/DPI and device behavior; no UI layout or interaction implementation was changed.",
+    "Live consumer adoption remains manual."
+  ],
+  "packageVersion": "0.37.2",
+  "sourceFingerprint": "072617d7ab395636e912be0837d7243167e754b1943e0588cf84f89c88201afc",
+  "testedCandidateCommit": "4302288501b4109a8bf1948fa68e5d4d7cfda127",
+  "recordedUtc": "2026-10-09T08:47:41.456672+00:00",
   "publicationReady": true,
-  "passed": 386,
+  "passed": 389,
   "failed": 0,
   "skipped": 11,
   "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "386 unique passing God Editor tests across a graphics-backed full suite and an 85-test focused rerun. Real-Git regression validates >260-character pack paths, a filtered local fetch, lazy manifest acquisition, exact commit and preserved persisted Git configuration. Live consumers remain unchanged.",
+  "scope": "389 unique passing God Editor checks across a graphics-backed full suite and an 88-test focused rerun. New path-boundary, cancellation and real filtered local Git/lazy manifest tests pass without long-path support. Two existing full-run completion-log expectations passed on the focused rerun. Live consumers were untouched.",
   "conditionalChecks": [
     {
       "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
@@ -62,43 +74,33 @@
   "runs": [
     {
       "kind": "full",
-      "passed": 385,
-      "failed": 1,
+      "passed": 387,
+      "failed": 2,
       "skipped": 11,
-      "resultFileSha256": "a6be6019cacf6dff670bede0149653f21ea1c81c247ce6c9ec4cdabe984967b6",
-      "observedFailure": "DocumentationConfirmationTests.DashboardClickAcceptInstallsOnceAndThenReportsCurrent missed the expected completion log; its content, receipt and current-state assertions completed. Confirmed passing in the focused rerun."
+      "resultFileSha256": "898893a7936d033ec76551f00758c6cf3b5fee841a949904676c959bab043025",
+      "observedFailures": [
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DashboardClickAcceptInstallsOnceAndThenReportsCurrent",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.EmbeddedDashboardClickAcceptInstallsOnceAndThenReportsCurrent"
+      ],
+      "resolution": "Both completion-log expectations passed in the focused rerun; no documentation update implementation was changed."
     },
     {
       "kind": "focused",
-      "passed": 85,
+      "passed": 88,
       "failed": 0,
       "skipped": 0,
-      "resultFileSha256": "81b537ad4f06e4fe490f3ae5b485740c5d384604cbcaf6100e8ae186d56df9a0",
-      "scope": "DocumentationConfirmationTests, StartupMetadataTests and UpdateStatusTests; includes all new/adjusted tests and the full-run log failure."
+      "resultFileSha256": "19a2bddf4d1fe0021f5d9dc3f3cb267ac16fac188bfcd3fa8edae79adad786c0",
+      "scope": "DocumentationConfirmationTests, StartupMetadataTests and UpdateStatusTests, including all new/adjusted tests."
     }
   ],
   "hostReproduction": {
-    "gitVersion": "2.56.0.windows.1",
-    "cachePathLength": 207,
-    "packPathLength": 271,
-    "beforeExitCode": 128,
-    "beforeError": "cannot write keep file: Filename too long",
-    "afterExitCode": 0,
-    "verifiedCommit": "4f82c1b082f7e5823902285cdf94a521b3661cb8",
-    "verifiedPackage": "com.geurts.gameforge.god",
-    "verifiedVersion": "0.37.0",
-    "operation": "Filtered HTTPS fetch followed by lazy package.json read in an isolated cache; longpaths set only per command."
-  },
-  "validationDependencies": {
-    "inputSystem": "1.20.0",
-    "ugui": "2.6.0",
-    "testFramework": "1.8.0",
-    "odinInspector": "4.0.2.4",
-    "quantumConsole": "Existing licensed fixture source; assembly version reports 0.0.0.0",
-    "quantumConsoleAssemblySha256": "59771c0dd6c357111efd18ac55903a93a1e866f789b2342c9c2de75d21d86658"
-  },
-  "unverified": [
-    "Physical desktop, alternate host skin/DPI and device behavior; no UI layout or interaction implementation was changed.",
-    "Live consumer adoption remains manual."
-  ]
+    "cachePathLength": 84,
+    "reservedPathLength": 249,
+    "maximumGeneratedPathLength": 224.0,
+    "commit": "4302288501b4109a8bf1948fa68e5d4d7cfda127",
+    "package": "com.geurts.gameforge.god",
+    "version": "0.37.2",
+    "gitLongPathsEnabled": false,
+    "operation": "Filtered HTTPS fetch and lazy package manifest read"
+  }
 }
