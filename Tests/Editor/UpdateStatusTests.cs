@@ -946,10 +946,17 @@ namespace Geurts.GameForge.God.Tests
                 await GitCredentialMetadata.Run(cache, default, "-c", "protocol.version=2", "fetch", "--filter=blob:none",
                     "--depth=32", "--no-tags", "--", "origin", commit);
                 Assert.That((await GitCredentialMetadata.Run(cache, default, "rev-parse", "FETCH_HEAD")).Trim(), Is.EqualTo(commit));
+                Assert.That(await GitCredentialMetadata.Run(cache, default, "rev-list", "--objects", "--missing=print", "FETCH_HEAD"),
+                    Does.Contain("?"), "The manifest blob must still require a lazy fetch.");
                 Assert.That((await GitCredentialMetadata.Run(cache, default, "show", commit + ":package.json")).Trim(), Is.EqualTo(manifest));
                 Assert.That((await GitCredentialMetadata.Run(cache, default, "config", "--get", "core.longpaths")).Trim(), Is.EqualTo("false"));
             }
-            finally { Directory.Delete(root, true); }
+            finally
+            {
+                foreach (string file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
+                    File.SetAttributes(file, FileAttributes.Normal);
+                Directory.Delete(root, true);
+            }
         }
 
         [UnityTest] public IEnumerator RealUpdateButtonConfirmsOutsideOdinLayoutAndCancelStartsNoRequest()
