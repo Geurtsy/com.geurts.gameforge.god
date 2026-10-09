@@ -94,7 +94,7 @@ namespace Geurts.GameForge.God.Editor
             return result.ExitCode == 0;
         }
 
-        private static async Task<string> Run(string cache, CancellationToken cancellation, params string[] arguments)
+        internal static async Task<string> Run(string cache, CancellationToken cancellation, params string[] arguments)
         {
             var result = await Execute(cache, cancellation, arguments);
             if (result.ExitCode != 0) throw new IOException("Git " + (arguments[0] == "-c" ? "fetch" : arguments[0]) + " failed (exit " + result.ExitCode + ").");
@@ -112,7 +112,9 @@ namespace Geurts.GameForge.God.Editor
             info.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0";
             info.EnvironmentVariables["GCM_INTERACTIVE"] = "Never";
             info.EnvironmentVariables["GIT_OPTIONAL_LOCKS"] = "0";
-            info.Arguments = string.Join(" ", Array.ConvertAll(arguments, Quote));
+            // A deeply nested project makes pack filenames exceed MAX_PATH. Apply this to every
+            // command, including Git's lazy manifest fetches, without changing the user's Git settings.
+            info.Arguments = "-c core.longpaths=true " + string.Join(" ", Array.ConvertAll(arguments, Quote));
             using (var process = new Process { StartInfo = info })
             using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
             {

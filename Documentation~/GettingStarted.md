@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.37.0` or the immutable commit source from the authoritative catalogue for a released version. Optional FMOD attributes belong to Angels and require compatible Commandments 0.45.0. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
+God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with `https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.37.1` or the immutable commit source from the authoritative catalogue for a released version. Optional FMOD attributes belong to Angels and require compatible Commandments 0.45.0. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
 
 Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.
 
@@ -167,7 +167,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.37.0"
+  "packageVersion": "0.37.1"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -175,3 +175,5 @@ For related optional integrations, explicit Editor automation may call `PackageO
 ## Loading progress
 
 The pinned Activity bar stays visible while the dashboard scrolls. Its label identifies the measured total: packages verified, packages checked, or download bytes received. A download reaching 100% completes only that download; validation, installation and Unity compilation/import remain separate stages. Unknown totals show a moving indicator instead of an invented percentage. Failed or cancelled queues retain their verified fraction and error or warning status. Commandments uses the same display above its scrolling tools.
+
+Git update checks enable Windows long-path support for their own metadata processes, including partial-clone manifest reads. Long project names do not require changing global Git settings or moving the project. Availability remains unknown when a check fails; retry explicitly after resolving any reported access or network failure.

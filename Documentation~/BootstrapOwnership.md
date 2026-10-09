@@ -1,4 +1,4 @@
-# Bootstrap ownership — God 0.37.0
+# Bootstrap ownership — God 0.37.1
 ## Help
 
 Create bootstrap through God's Build Forge after compatible local Commandments are available. It uses the eight-path bootstrap profile, creates or repairs saved SCN_BigBang and SCN_DevPlayground and preserves other build entries, authored scene content, loaded/active scenes and explicit play-start settings. A console is optional and owned by Diagnostics.
@@ -25,7 +25,7 @@ See IntegratedSetup.md for current revision evidence and limits. BootstrapOwners
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.37.0"
+  "packageVersion": "0.37.1"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

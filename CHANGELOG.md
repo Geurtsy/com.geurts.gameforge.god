@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.37.1 - 2026-10-09
+
+- Fix Git update checks in deeply nested Windows projects by enabling long-path support for every owned Git metadata process, including lazy manifest fetches. Preserve saved credentials and user Git settings.
+- Add an isolated real-Git regression covering long cache paths, partial-clone fetches and package manifest reads.
+
 ## 0.37.0
 
 Add optional vendor-neutral platform status, lossless identity and overlay notification contracts. No Steamworks dependency or native activation is added to God.

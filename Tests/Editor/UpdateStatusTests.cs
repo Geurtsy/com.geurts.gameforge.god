@@ -913,6 +913,45 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        [Test] public async Task GitMetadataFetchAndLazyManifestReadSupportLongProjectPaths()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "ggf_git_" + Guid.NewGuid().ToString("N"));
+            string source = Path.Combine(root, "source");
+            string cache = root;
+            while (cache.Length < 215) cache = Path.Combine(cache, new string('r', Math.Min(45, 215 - cache.Length)));
+            Directory.CreateDirectory(source);
+            Directory.CreateDirectory(cache);
+            try
+            {
+                Assert.That(Path.Combine(cache, "objects", "pack", "pack-" + new string('a', 40) + ".pack").Length,
+                    Is.GreaterThan(260), "Exercise the actual Windows pack-file limit.");
+                await GitCredentialMetadata.Run(source, default, "init", "--template=");
+                await GitCredentialMetadata.Run(source, default, "config", "user.name", "Forge Git Test");
+                await GitCredentialMetadata.Run(source, default, "config", "user.email", "forge-test@example.invalid");
+                await GitCredentialMetadata.Run(source, default, "config", "core.autocrlf", "false");
+                await GitCredentialMetadata.Run(source, default, "config", "uploadpack.allowFilter", "true");
+                const string manifest = "{\"name\":\"com.geurts.fixture\",\"version\":\"0.1.0\"}";
+                File.WriteAllText(Path.Combine(source, "package.json"), manifest);
+                await GitCredentialMetadata.Run(source, default, "add", "package.json");
+                await GitCredentialMetadata.Run(source, default, "-c", "commit.gpgsign=false", "-c",
+                    "core.hooksPath=" + Path.Combine(root, "unused-hooks"), "commit", "-m", "Isolated metadata fixture");
+                string commit = (await GitCredentialMetadata.Run(source, default, "rev-parse", "HEAD")).Trim();
+                await GitCredentialMetadata.Run(cache, default, "init", "--bare", "--template=");
+                // The helper must override this locally for its own processes, leaving it intact.
+                await GitCredentialMetadata.Run(cache, default, "config", "core.longpaths", "false");
+                await GitCredentialMetadata.Run(cache, default, "config", "protocol.file.allow", "always");
+                await GitCredentialMetadata.Run(cache, default, "config", "remote.origin.url", new Uri(source + "/").AbsoluteUri);
+                await GitCredentialMetadata.Run(cache, default, "config", "remote.origin.promisor", "true");
+                await GitCredentialMetadata.Run(cache, default, "config", "remote.origin.partialclonefilter", "blob:none");
+                await GitCredentialMetadata.Run(cache, default, "-c", "protocol.version=2", "fetch", "--filter=blob:none",
+                    "--depth=32", "--no-tags", "--", "origin", commit);
+                Assert.That((await GitCredentialMetadata.Run(cache, default, "rev-parse", "FETCH_HEAD")).Trim(), Is.EqualTo(commit));
+                Assert.That((await GitCredentialMetadata.Run(cache, default, "show", commit + ":package.json")).Trim(), Is.EqualTo(manifest));
+                Assert.That((await GitCredentialMetadata.Run(cache, default, "config", "--get", "core.longpaths")).Trim(), Is.EqualTo("false"));
+            }
+            finally { Directory.Delete(root, true); }
+        }
+
         [UnityTest] public IEnumerator RealUpdateButtonConfirmsOutsideOdinLayoutAndCancelStartsNoRequest()
         {
             var window = EditorWindow.GetWindow<BrickManagerWindow>();
