@@ -952,7 +952,7 @@ namespace Geurts.GameForge.God.Tests
             using (var cancelled = new System.Threading.CancellationTokenSource())
             {
                 cancelled.Cancel();
-                Assert.ThrowsAsync<OperationCanceledException>(async () => await GitCredentialMetadata.Run(oversized, cancelled.Token, "init"));
+                Assert.ThrowsAsync(Is.InstanceOf<OperationCanceledException>(), async () => await GitCredentialMetadata.Run(oversized, cancelled.Token, "init"));
             }
         }
 
