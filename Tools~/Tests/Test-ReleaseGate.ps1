@@ -30,10 +30,14 @@ try {
     Check-Rejection 'unclassified guide' 'Documentation~/UnclassifiedGateFixture.md' { param($p) [IO.File]::WriteAllText($p,'Current guide without release classification.') }
     Check-Rejection 'unmatched Unity evidence' 'Documentation~/AIUsabilityValidation.json' { param($p) [IO.File]::WriteAllText($p,'{"packageVersion":"0.36.1","sourceFingerprint":"wrong","unityVersion":"6000.6.3f1","failed":0,"passed":1,"examplesCompiled":true}') } -UnityEvidence
     Check-Rejection 'pending required acceptance' 'Documentation~/AIUsabilityValidation.json' { param($p) $validation = & $gate -RepositoryRoot $fixture | ConvertFrom-Json; @{ packageVersion=$validation.Version; sourceFingerprint=$validation.SourceFingerprint; unityVersion='6000.6.3f1'; failed=0; passed=1; examplesCompiled=$true; publicationReady=$false } | ConvertTo-Json | Set-Content -LiteralPath $p } -UnityEvidence
+    Check-Rejection 'stale installation tag' 'Documentation~/GameIntegration.md' { param($p) [IO.File]::AppendAllText($p,"`r`nInstall https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.0.1.`r`n") }
+    Check-Rejection 'stale current banner' 'README.md' { param($p) [IO.File]::AppendAllText($p,"`r`n**Version:** 0.0.1`r`n") }
+    Check-Rejection 'missing recipe tests' 'ReleaseDocumentation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.integrationRecipes[0].testSource='Tools~/Examples/Missing.cs'; $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
+    Check-Rejection 'compile-only recipe evidence' 'Documentation~/AIUsabilityValidation.json' { param($p) $validation = & $gate -RepositoryRoot $fixture | ConvertFrom-Json; @{ packageVersion=$validation.Version; sourceFingerprint=$validation.SourceFingerprint; unityVersion='6000.6.3f1'; failed=0; passed=1; examplesCompiled=$true; publicationReady=$true; integrationRecipes=@() } | ConvertTo-Json | Set-Content -LiteralPath $p } -UnityEvidence
     $documents = Get-Content -LiteralPath (Join-Path $fixture 'ReleaseDocumentation.json') -Raw | ConvertFrom-Json
     $history = Join-Path $fixture $documents.historicalDocuments[0]; $historyBytes = [IO.File]::ReadAllBytes($history)
     try { [IO.File]::WriteAllText($history,'Historical release 0.0.1; deliberately retained evidence.'); & $gate -RepositoryRoot $fixture | Out-Null; $passed++ } finally { [IO.File]::WriteAllBytes($history,$historyBytes) }
-    [pscustomobject]@{Passed=$passed;Failed=0;Scope='Valid release, ten rejected invalid fixtures, explicitly retained history.'} | ConvertTo-Json -Compress
+    [pscustomobject]@{Passed=$passed;Failed=0;Scope='Valid release, fourteen rejected invalid fixtures, explicitly retained history.'} | ConvertTo-Json -Compress
 }
 finally {
     $resolved = [IO.Path]::GetFullPath($fixture)
