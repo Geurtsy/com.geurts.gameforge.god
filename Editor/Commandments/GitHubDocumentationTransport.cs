@@ -131,9 +131,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
                         cancellationToken,
                         total =>
                         {
-                            if (length.HasValue && total > length.Value)
-                                throw new InvalidDataException("The documentation download exceeds its declared archive size.");
                             received = total;
+                            if (length.HasValue && total > length.Value)
+                            {
+                                progress?.Invoke(UpdateProgress.ForDownload(received, null));
+                                throw new InvalidDataException("The documentation download exceeds its declared archive size.");
+                            }
                             progress?.Invoke(UpdateProgress.ForDownload(received, length));
                         });
                 }

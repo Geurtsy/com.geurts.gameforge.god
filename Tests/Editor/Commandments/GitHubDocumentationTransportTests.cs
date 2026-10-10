@@ -121,7 +121,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             using (var handler = new ArchiveHandler(archive, lengthKind == "known" ? archive.Length : lengthKind == "zero" ? 0 : (long?)null))
             using (var transport = new GitHubDocumentationTransport(handler))
             {
-                var download = await transport.DownloadCommitAsync(commit, temporaryRoot, CancellationToken.None, observations.Add);
+                // NUnit blocks the Unity synchronization context; pure transport I/O runs independently.
+                var download = await Task.Run(() => transport.DownloadCommitAsync(
+                    commit, temporaryRoot, CancellationToken.None, observations.Add)).ConfigureAwait(false);
                 var transfers = observations.Where(value => value.Download != null).Select(value => value.Download).ToArray();
                 Assert.That(transfers.Length, Is.GreaterThanOrEqualTo(4), "Initial, streamed chunks and completion must be visible.");
                 Assert.That(transfers[0].ReceivedBytes, Is.Zero);
@@ -151,9 +153,11 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             using (var handler = new ArchiveHandler(archive, archive.Length + difference))
             using (var transport = new GitHubDocumentationTransport(handler))
             {
-                Assert.ThrowsAsync<InvalidDataException>(async () => await transport.DownloadCommitAsync(
-                    new string('a', 40), temporaryRoot, CancellationToken.None, observations.Add));
+                Assert.ThrowsAsync<InvalidDataException>(() => Task.Run(() => transport.DownloadCommitAsync(
+                    new string('a', 40), temporaryRoot, CancellationToken.None, observations.Add)));
                 Assert.That(observations.Any(value => value.Download?.Complete == true), Is.False);
+                Assert.That(observations.Last().Download.ReceivedBytes, Is.EqualTo(archive.Length), "Retain actual received bytes even when the declared total is invalid.");
+                Assert.That(observations.Last().Download.TotalBytes.HasValue, Is.EqualTo(difference > 0));
                 Assert.That(observations.Any(value => value.Message.StartsWith("Extracting")), Is.False);
                 Assert.That(Directory.EnumerateFileSystemEntries(Path.Combine(temporaryRoot, "extracted")), Is.Empty);
                 Assert.That(handler.RequestCount, Is.EqualTo(1));
@@ -169,9 +173,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             using (var handler = new ArchiveHandler(TransferArchive(new string('a', 40)), null))
             using (var transport = new GitHubDocumentationTransport(handler))
             {
-                Assert.CatchAsync<OperationCanceledException>(async () => await transport.DownloadCommitAsync(
+                Assert.CatchAsync<OperationCanceledException>(() => Task.Run(() => transport.DownloadCommitAsync(
                     new string('a', 40), temporaryRoot, cancellation.Token, value =>
-                    { observations.Add(value); if (value.Download?.ReceivedBytes > 0) cancellation.Cancel(); }));
+                    { observations.Add(value); if (value.Download?.ReceivedBytes > 0) cancellation.Cancel(); })));
                 Assert.That(observations.Any(value => value.Download?.ReceivedBytes > 0), Is.True);
                 Assert.That(observations.Any(value => value.Download?.Complete == true), Is.False);
                 Assert.That(observations.Any(value => value.Message.StartsWith("Extracting")), Is.False);
