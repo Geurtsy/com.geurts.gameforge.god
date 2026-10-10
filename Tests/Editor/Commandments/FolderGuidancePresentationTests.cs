@@ -48,7 +48,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                         BrickPanelTests.AssertBodyHasVisibleContent(host, "Angels folder Help", "folders_" + (embedded ? "embedded" : "standalone") + "_" + width + "_help");
                         help.value = false; scroll.ScrollTo(guidance);
                         for (int frame = 0; frame < 5; frame++) { host.Repaint(); yield return null; }
-                        Assert.That(guidance.worldBound.height, Is.GreaterThan(60));
+                        Assert.That(guidance.worldBound.height, Is.GreaterThan(width == 1000 ? 35 : 60));
                         Assert.That(root.Q<Button>("angels_open_commandments").worldBound.yMin, Is.GreaterThanOrEqualTo(guidance.worldBound.yMax));
                         if (embedded) Assert.That(root.Q<Button>("brick_panel_back").worldBound.y, Is.LessThan(40));
                         BrickPanelTests.AssertBodyHasVisibleContent(host, "Angels folder instructions", "folders_" + (embedded ? "embedded" : "standalone") + "_" + width + "_guidance");

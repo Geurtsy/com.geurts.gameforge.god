@@ -23,6 +23,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         [SetUp]
         public async Task SetUp()
         {
+            _reason = null;
             _root = Path.Combine(Path.GetTempPath(), "GFUpdate-" + Guid.NewGuid().ToString("N"));
             _project = Path.Combine(_root, "Project"); _candidate = Path.Combine(_root, "Candidate");
             Directory.CreateDirectory(Path.Combine(_project, "Assets")); Directory.CreateDirectory(_candidate);
@@ -128,6 +129,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(message.Severity, Is.EqualTo(outcome == "success" ? FORGE_SEVERITY.INFO :
                     outcome == "failure" ? FORGE_SEVERITY.ERROR : FORGE_SEVERITY.WARNING));
                 if (outcome == "failure") Assert.That(message.Details, Does.Contain("download fixture failure"));
+                if (outcome == "success") Assert.That(_store.Commit, Is.EqualTo(_transport.Head));
+                if (outcome == "warning") Assert.That(DocumentationUpdaterController.StatusMessage, Does.Contain("preference fixture failure"));
+                if (outcome == "failure" || outcome == "blocked") Assert.That(DocumentationUpdaterController.Status.Failed, Is.True);
                 Assert.That(DocumentationUpdaterController.StatusMessage, Is.Not.Empty);
             }
             LogAssert.NoUnexpectedReceived();
