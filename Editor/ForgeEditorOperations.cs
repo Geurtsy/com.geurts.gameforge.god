@@ -23,7 +23,9 @@ namespace Geurts.GameForge.God.Editor
         }
         /// <summary>Current shared conflict, or null when an explicit owner operation may preflight.</summary>
         public static string UnavailableReason => EditorApplication.isPlayingOrWillChangePlaymode ? "Exit Play Mode before project authoring." :
-            EditorApplication.isCompiling || EditorApplication.isUpdating || BuildPipeline.isBuildingPlayer ? "Wait for Unity compilation, imports and builds to finish." :
+            EditorApplication.isCompiling ? "Wait for Unity script compilation to finish." :
+            EditorApplication.isUpdating ? "Wait for Unity asset imports to finish." :
+            BuildPipeline.isBuildingPlayer ? "Wait for the current Unity player build to finish." :
             EditorUtility.scriptCompilationFailed ? "Resolve script compilation errors first." :
             PackageOperations.instance.Busy ? "Wait for God package operations to finish." :
             CommandmentsHost.LegacyOwnerPresent ? CommandmentsHost.TransitionMessage :

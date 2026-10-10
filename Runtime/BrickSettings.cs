@@ -82,7 +82,8 @@ namespace Geurts.GameForge.God
         private static string ReadFile(string path)
         {
             if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new InvalidDataException("The settings file exceeds the supported 4 MiB limit.");
-            return File.ReadAllText(path, new System.Text.UTF8Encoding(false, true));
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var reader = new StreamReader(stream, new System.Text.UTF8Encoding(false, true), true)) return reader.ReadToEnd();
         }
 
         private static BrickSettingsRecord Record(string id, BrickSettingsJson document)
