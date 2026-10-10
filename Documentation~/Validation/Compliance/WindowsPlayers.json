@@ -1,0 +1,41 @@
+{
+  "scope": "Settings Stage/Apply/save and new-process restore; inert serialized-field configuration; Audio empty-library lookup. Runtime compilation and stripping do not certify audible playback, visual appearance, physical input or native-device behavior.",
+  "players": [
+    {
+      "backend": "Mono2x",
+      "recordedUtc": "2026-10-10T03:38:33.924936+00:00",
+      "playerSha256": "96b492cb271111251fe42b8646e65370a1b7b566773a1e35b34c3f2d1ae70873",
+      "build": "Succeeded\nErrors=0\nWarnings=13",
+      "runs": [
+        {
+          "kind": "apply",
+          "exit": 0,
+          "assertion": "PASS: Settings Stage/Apply/save or new-process restore; inert serialized-field configuration; Audio library lookup. Physical input, audible output and display/device acceptance are not asserted."
+        },
+        {
+          "kind": "reload",
+          "exit": 0,
+          "assertion": "PASS: Settings Stage/Apply/save or new-process restore; inert serialized-field configuration; Audio library lookup. Physical input, audible output and display/device acceptance are not asserted."
+        }
+      ]
+    },
+    {
+      "backend": "IL2CPP",
+      "recordedUtc": "2026-10-10T03:40:58.710390+00:00",
+      "playerSha256": "46e56c95ed56a47bcac9baa7dc7ea450aba0ce0998f6ad48db31680fc1d223a1",
+      "build": "Succeeded\nErrors=0\nWarnings=16",
+      "runs": [
+        {
+          "kind": "apply",
+          "exit": 0,
+          "assertion": "PASS: Settings Stage/Apply/save or new-process restore; inert serialized-field configuration; Audio library lookup. Physical input, audible output and display/device acceptance are not asserted."
+        },
+        {
+          "kind": "reload",
+          "exit": 0,
+          "assertion": "PASS: Settings Stage/Apply/save or new-process restore; inert serialized-field configuration; Audio library lookup. Physical input, audible output and display/device acceptance are not asserted."
+        }
+      ]
+    }
+  ]
+}

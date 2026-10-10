@@ -2,9 +2,88 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
   "packageVersion": "0.37.5",
+  "sourceFingerprint": "e06bee57c340ef88adc9b06e229568c13ed24f372ac57ead16ddedbf235870e3",
+  "testedCandidateCommit": "3b0149eb344b94ed022d7c13047d94911e140c41",
   "unityVersion": "6000.6.3f1",
-  "publicationReady": false,
+  "recordedUtc": "2026-10-10T03:43:07.524180+00:00",
+  "publicationReady": true,
+  "passed": 420,
+  "failed": 0,
+  "skipped": 6,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "commandmentsBaseline": {
+    "commit": "58d9fc76391f647f0ba481e426a2099138ab61d3",
+    "version": "0.56.1",
+    "changeFromAudit": "Explicit all-applicable-rules clarification; the eight requirement findings are unchanged."
+  },
   "scope": "Recheck current module, tools, owners and Unity state after acquisition on both confirmed update paths. Metadata checks compare only external commit state; optional version-display failure does not change availability. Commandments outcomes use optional capture-only ForgeLog with independently visible status.",
+  "validationDependencies": {
+    "inputSystem": "1.20.0",
+    "ugui": "2.6.0",
+    "testFramework": "1.8.0",
+    "odinInspector": "4.0.2.4",
+    "licensedAssetSourceFingerprints": {
+      "Sirenix": {
+        "files": 99,
+        "treeSha256": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40",
+        "source": "Copied exactly from existing private isolated fixture C:/gf/ai/t/Assets/Plugins/Sirenix"
+      },
+      "QFSW": {
+        "files": 587,
+        "treeSha256": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2",
+        "source": "Copied exactly from existing private isolated fixture C:/gf/ai/t/Assets/Plugins/QFSW"
+      }
+    }
+  },
+  "runs": [
+    {
+      "kind": "Editor",
+      "passed": 420,
+      "failed": 0,
+      "skipped": 6,
+      "resultFile": "Documentation~/Validation/Compliance/EditorResults.json",
+      "wholeRunResultFileSha256": "3c6ee32b2aec999dfa7c2a938c024b87c9c422c022f41dc089fef4f408b89e72"
+    }
+  ],
+  "conditionalChecks": [
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+      "result": "Skipped",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+      "result": "Skipped",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+      "result": "Skipped",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole",
+      "result": "Skipped",
+      "reason": "Requires the explicitly prepared isolated bootstrap fixture."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+      "result": "Skipped",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+      "result": "Skipped",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    }
+  ],
+  "unverified": [
+    "Physical keyboard/mouse and modal-input acceptance, alternate Editor skin and high-DPI acceptance were not performed. Native graphics-backed layout captures were inspected; no desktop control was used.",
+    "FMOD applicability is verified through injected package/vendor observations. Native FMOD playback and vendor runtime persistence were not changed or certified.",
+    "Optional UI Foundations and URP combinations, bootstrap-specific fixtures and real paid Codex requests were outside this correction. Conditional skips are retained with their actual reasons.",
+    "Live consumer adoption remains manual. BigBang dependency compliance remains exempt. This record closes eight demonstrated audit gaps and does not certify every Forge capability."
+  ],
   "previousReleaseValidation": {
     "schemaVersion": "1.0.0",
     "packageId": "com.geurts.gameforge.god",
@@ -74,7 +153,27 @@
       }
     ]
   },
-  "unverified": [
-    "Current candidate validation is pending. Consumer installation remains manual."
-  ]
+  "visualEvidence": [
+    {
+      "file": "Documentation~/Validation/Compliance/folders_embedded_1000_help.png",
+      "sha256": "a7ff4ee88fa04e34fed39751cfce07061511fb74a41c92164e5fb89185a153b4",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance/folders_embedded_560_help.png",
+      "sha256": "731604c619a579bd945492fb65f6bf775274b59c5f9e800fa92f3a7eae2d719a",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance/folders_standalone_1000_help.png",
+      "sha256": "4724f5066a526073a86def5b46c8a2e16a888f52718d287d01c7fe03832301c5",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance/folders_standalone_560_help.png",
+      "sha256": "3af9e1b7e6e7229b938299ca322bae4716fef0253f7c70bc9a8967f53d149a9e",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    }
+  ],
+  "windowsPlayerValidation": "Documentation~/Validation/Compliance/WindowsPlayers.json"
 }
