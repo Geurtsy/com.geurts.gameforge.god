@@ -125,6 +125,9 @@ namespace Geurts.GameForge.God.Tests
                     status.BeginCheck(); status.Report(UpdateProgress.ForDownload(409600, known ? 819200 : (long?)null));
                     window.position = new Rect(40, 40, width, 900); Set(window, "_showDocumentationDetails", expanded); Set(window, "_scroll", Vector2.zero);
                     CommandmentsDownloadProgress observed = null; float? fraction = null; Rect bounds = default; bool working = false;
+                    GUIContent heading = null; Rect headingBounds = default; float headingLabelWidth = 0;
+                    window.DocumentationHeadingDrawnForTests = (content, rect, labelWidth) =>
+                    { heading = content; headingBounds = rect; headingLabelWidth = labelWidth; };
                     window.DocumentationProgressDrawnForTests = (value, measured, busy, rect) =>
                     { observed = value; fraction = measured; working = busy; bounds = rect; };
                     for (int frame = 0; frame < 12; frame++) { window.Repaint(); yield return null; }
@@ -132,6 +135,10 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(observed.ReceivedBytes, Is.EqualTo(409600));
                     Assert.That(fraction, known ? Is.EqualTo(.5f) : Is.Null);
                     Assert.That(working, Is.True);
+                    Assert.That(heading, Is.Not.Null);
+                    Assert.That(headingLabelWidth, Is.EqualTo(headingBounds.width), "Native foldout text must use its measured width to avoid overlapping fields.");
+                    var headingStyle = (GUIStyle)typeof(BrickManagerWindow).GetField("_catalogueFoldout", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(window);
+                    Assert.That(headingBounds.height, Is.GreaterThanOrEqualTo(headingStyle.CalcHeight(heading, headingBounds.width)));
                     Assert.That(bounds.height, Is.GreaterThanOrEqualTo(ForgeProgressBar.Height));
                     Assert.That(bounds.width, Is.GreaterThan(200));
                     Assert.That(bounds.xMin, Is.GreaterThanOrEqualTo(12));

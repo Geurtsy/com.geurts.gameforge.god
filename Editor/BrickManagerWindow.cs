@@ -53,6 +53,7 @@ namespace Geurts.GameForge.God.Editor
         internal Func<OperationRecord> ActivityRecordForTests;
         internal Action<string, bool, Rect> DocumentationContentDrawnForTests;
         internal Action<CommandmentsDownloadProgress, float?, bool, Rect> DocumentationProgressDrawnForTests;
+        internal Action<GUIContent, Rect, float> DocumentationHeadingDrawnForTests;
         internal Func<string> ActivityForTests;
         private static readonly Color _green = ForgeEditorTheme.Green;
         private static readonly Color _blue = ForgeEditorTheme.Muted;
@@ -671,7 +672,15 @@ namespace Geurts.GameForge.God.Editor
             var severity = DocumentationBridge.ContentFailed ? FORGE_AUTHORING_SEVERITY.ERROR : FORGE_AUTHORING_SEVERITY.INFORMATION;
             var heading = new GUIContent("Commandments · " + ForgeAuthoringPresentation.SeverityLabel(severity) + " · local integrity not checked", ForgeAuthoringPresentation.Icon(severity));
             var headingRect = GUILayoutUtility.GetRect(heading, _catalogueFoldout, GUILayout.ExpandWidth(true));
-            _showDocumentationDetails = EditorGUI.Foldout(headingRect, _showDocumentationDetails, heading, true, _catalogueFoldout);
+            float previousLabelWidth = EditorGUIUtility.labelWidth;
+            try
+            {
+                EditorGUIUtility.labelWidth = headingRect.width;
+                _showDocumentationDetails = EditorGUI.Foldout(headingRect, _showDocumentationDetails, heading, true, _catalogueFoldout);
+                if (Event.current.type == EventType.Repaint)
+                    DocumentationHeadingDrawnForTests?.Invoke(heading, headingRect, EditorGUIUtility.labelWidth);
+            }
+            finally { EditorGUIUtility.labelWidth = previousLabelWidth; }
             if (_showDocumentationDetails)
             {
             GUILayout.Label("Commandments tools are included in God. Content updates remain a separate, explicitly confirmed action.", _body);
