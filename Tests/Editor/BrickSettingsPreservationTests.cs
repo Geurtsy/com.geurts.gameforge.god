@@ -109,5 +109,19 @@ namespace Geurts.GameForge.God.Tests
             Assert.Throws<InvalidDataException>(() => _store.SaveJson(Id, "{garbage")); Assert.That(Directory.Exists(_root), Is.False);
             _store.SaveJson(Id, "{\"formatVersion\":1,\"count\":4}"); Assert.That(_store.Load<Value>(Id).count, Is.EqualTo(4));
         }
+
+        /// <summary>Retries a brief Windows reader lock while retaining the original snapshot and unknown payload fields.</summary>
+        [Test] public void BriefReaderLockAllowsAtomicPromotionAfterRelease()
+        {
+            Saved("{\"count\":2,\"future\":true}");
+            var reader = new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            using var started = new System.Threading.ManualResetEventSlim();
+            var release = System.Threading.Tasks.Task.Run(() => { started.Set(); System.Threading.Thread.Sleep(30); reader.Dispose(); });
+            try { Assert.That(started.Wait(2000), Is.True); _store.Save(Id, new Value { count = 3 }); }
+            finally { reader.Dispose(); Assert.That(release.Wait(2000), Is.True); }
+            Assert.That(_store.Load<Value>(Id).count, Is.EqualTo(3));
+            Assert.That(_store.Read(Id).json, Does.Contain("\"future\":true"));
+            Assert.That(Directory.GetFiles(_root, "*.tmp"), Is.Empty);
+        }
     }
 }

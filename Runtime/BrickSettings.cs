@@ -195,10 +195,24 @@ namespace Geurts.GameForge.God
                 byte[] bytes = new System.Text.UTF8Encoding(false).GetBytes(document.Render());
                 using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 { stream.Write(bytes, 0, bytes.Length); stream.Flush(true); }
-                PathFor(record.id);
-                if ((File.Exists(path) ? ReadFile(path) : null) != original) throw new IOException("The settings file changed while saving. Reload and review the current values.");
-                if (File.Exists(path)) File.Replace(temporary, path, null);
-                else File.Move(temporary, path);
+                for (int attempt = 0; ; attempt++)
+                {
+                    PathFor(record.id);
+                    if ((File.Exists(path) ? ReadFile(path) : null) != original) throw new IOException("The settings file changed while saving. Reload and review the current values.");
+                    try
+                    {
+                        if (File.Exists(path)) File.Replace(temporary, path, null);
+                        else File.Move(temporary, path);
+                        break;
+                    }
+                    catch (IOException) when (attempt < 4 && original != null && File.Exists(temporary) && File.Exists(path) &&
+                        (File.GetAttributes(path) & FileAttributes.ReadOnly) == 0)
+                    {
+                        // Windows readers can briefly deny replacement. Retain the same owned
+                        // temporary file and recheck the original before every bounded attempt.
+                        System.Threading.Thread.Sleep(10 << attempt);
+                    }
+                }
             }
             finally { if (File.Exists(temporary)) File.Delete(temporary); }
         }
