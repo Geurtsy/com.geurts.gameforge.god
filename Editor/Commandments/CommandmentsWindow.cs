@@ -11,7 +11,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
     {
         internal bool EmbeddedInGod;
         internal Action<string> EmbeddedNavigation;
-        private Label _status, _versions, _unavailable;
+        private Label _status, _versions, _unavailable, _downloadSize;
         private Button _check, _update;
         private Toggle _module;
         private TextField _document;
@@ -41,6 +41,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             var root = rootVisualElement;
             root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
             _progress = new ForgeProgressBar { name = "commandments_pinned_progress" }; root.Add(_progress);
+            _downloadSize = Text(""); _downloadSize.name = "commandments_download_size";
+            _downloadSize.style.marginTop = 8; _downloadSize.style.marginBottom = 0;
+            _progress.Add(_downloadSize);
             var scroll = new ScrollView { name = "commandments_scroll" };
             scroll.style.flexGrow = 1; root.Add(scroll);
             scroll.style.paddingLeft = scroll.style.paddingRight = 16;
@@ -83,6 +86,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 else EditorApplication.ExecuteMenuItem("Tools/Geurts Game Forge/Build Forge");
             }) { text = "Open Build Forge", name = "commandments_setup" };
             scroll.Add(setup);
+            var help = new Foldout { text = "Help · Commandments updates", value = false, name = "commandments_help", viewDataKey = "ForgeCommandmentsHelp" };
+            help.AddToClassList("forge-card");
+            help.Add(Text("Use Check to compare the official source with the recorded installed commit. Use Update and confirm its four named targets to acquire content. Odin Inspector and Quantum Console are required for these tools. Use Read local Commandments for offline guidance."));
+            help.Add(Text("The bar measures archive download bytes when a total is supplied. Otherwise it animates and shows bytes received; the exact archive size appears when downloading ends. Extraction, validation and installation have their own stages. A completed download does not mean the content update succeeded: read its final status."));
+            scroll.Add(help);
             // Local version is presentation only. No networking, target validation or content mutation.
             DocumentationUpdaterController.Status.InstalledVersion = DocumentationUpdaterController.Service.ReadInstalledVersion();
             Refresh();
@@ -121,9 +129,14 @@ namespace Geurts.GameForge.God.Editor.Commandments
             try
             {
                 bool busy = CommandmentsIntegration.IsBusy;
-                float? fraction = CommandmentsIntegration.Progress;
-                string stage = fraction.HasValue ? "Commandments download" : busy ? ForgeProgressBar.DocumentationStage(CommandmentsIntegration.StatusMessage) : CommandmentsIntegration.Failed ? "Commandments update failed" : "Commandments ready";
+                var download = CommandmentsIntegration.DownloadProgress;
+                float? fraction = busy ? CommandmentsIntegration.Progress : download?.Fraction;
+                string stage = busy ? ForgeProgressBar.DocumentationStage(CommandmentsIntegration.StatusMessage) :
+                    download != null ? download.Complete ? "Archive download complete" : "Archive download stopped" :
+                    CommandmentsIntegration.Failed ? "Commandments update failed" : "Commandments idle";
                 _progress.SetProgress(fraction, stage, busy, CommandmentsIntegration.Failed ? ForgeEditorTheme.Error : ForgeEditorTheme.Green);
+                _downloadSize.text = download?.SizeLabel ?? "";
+                _downloadSize.style.display = download == null ? DisplayStyle.None : DisplayStyle.Flex;
                 _module.SetValueWithoutNotify(CommandmentsIntegration.ModuleEnabled);
                 _module.SetEnabled(CommandmentsIntegration.ModuleToggleUnavailableReason == null);
                 _versions.text = "Installed content: " + CommandmentsIntegration.InstalledVersion + "\nAvailable content: " + CommandmentsIntegration.AvailableVersion +

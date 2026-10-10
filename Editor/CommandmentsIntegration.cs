@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.IO;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,7 +15,7 @@ namespace Geurts.GameForge.God.Editor
     public static class CommandmentsIntegration
     {
         /// <summary>Version of this public Editor API, independent of the content contract.</summary>
-        public const string ApiVersion = "1.1.0";
+        public const string ApiVersion = "1.2.0";
         /// <summary>Oldest local content containing the integrated setup contracts.</summary>
         public const string MinimumContentVersion = "0.45.0";
         /// <summary>Exact managed local content directory; package integrations must never fall back to the old name.</summary>
@@ -41,6 +42,10 @@ namespace Geurts.GameForge.God.Editor
         public static string ActionUnavailableReason => DocumentationIntegration.ActionUnavailableReason;
         /// <summary>Measured fraction, or null when the underlying operation supplies no total.</summary>
         public static float? Progress => DocumentationIntegration.Progress;
+        /// <summary>Measured archive bytes from the latest content operation, or null before acquisition.
+        /// Retained through validation and its outcome; checking or starting another update clears it.
+        /// Reading this snapshot starts no network or filesystem work.</summary>
+        public static CommandmentsDownloadProgress DownloadProgress => DocumentationUpdaterController.Status.Download;
         /// <summary>Exact local entry path, computed without reading project content.</summary>
         public static string LocalEntryPath => Path.Combine(CatalogueService.ProjectRoot, DocumentationPackageConstants.ManagedDocumentationDirectory, "AI_READ_FIRST.md");
         /// <summary>Shared state changes; callers must unsubscribe when their host closes.</summary>
@@ -149,6 +154,38 @@ namespace Geurts.GameForge.God.Editor
                 using (var reader = new StreamReader(input, new UTF8Encoding(false, true), true)) return reader.ReadToEnd();
             }
         }
+    }
+
+    /// <summary>Immutable archive-transfer measurements, independent of installation success or local content integrity.</summary>
+    /// <remarks>A missing total uses activity rather than a percentage. Complete means the download ended,
+    /// not that extraction, validation or the four-target update succeeded.</remarks>
+    public sealed class CommandmentsDownloadProgress
+    {
+        /// <summary>Actual compressed archive bytes received in the current transfer.</summary>
+        public long ReceivedBytes { get; }
+        /// <summary>Positive response length, or the exact received length after transfer completion; otherwise null.</summary>
+        public long? TotalBytes { get; }
+        /// <summary>Whether the archive transfer has reached its end; subsequent update stages remain separate.</summary>
+        public bool Complete { get; }
+        /// <summary>Measured transfer fraction, or null when the total is unavailable.</summary>
+        public float? Fraction => TotalBytes.GetValueOrDefault() > 0 ? (float)((double)ReceivedBytes / TotalBytes.Value) : (float?)null;
+        /// <summary>Readable binary-unit archive sizes suitable for wrapped status presentation.</summary>
+        public string SizeLabel => (Complete ? "Downloaded archive: " : "Downloading archive: ") + FormatSize(ReceivedBytes) +
+            (TotalBytes.HasValue ? " / " + FormatSize(TotalBytes.Value) : " received · total unknown");
+
+        internal CommandmentsDownloadProgress(long received, long? total, bool complete)
+        {
+            if (received < 0 || total < 0 || (total.HasValue && received > total.Value))
+                throw new ArgumentOutOfRangeException(nameof(received), "Archive byte measurements must be nonnegative and bounded by the total.");
+            ReceivedBytes = received;
+            TotalBytes = complete ? received : total.GetValueOrDefault() > 0 ? total : null;
+            Complete = complete;
+        }
+
+        private static string FormatSize(long bytes) => bytes >= 1048576
+            ? (bytes / 1048576d).ToString("0.00", CultureInfo.InvariantCulture) + " MiB"
+            : bytes >= 1024 ? (bytes / 1024d).ToString("0.0", CultureInfo.InvariantCulture) + " KiB"
+            : bytes.ToString(CultureInfo.InvariantCulture) + " B";
     }
 
     /// <summary>Immutable result of an explicit local check, independent of remote metadata or module preference.</summary>

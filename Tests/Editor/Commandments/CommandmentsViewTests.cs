@@ -13,6 +13,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.God.Editor.Commandments.Tests
 {
+    /// <summary>Verifies offline Commandments views, their reachable controls and truthful transfer presentation.</summary>
     public sealed class CommandmentsViewTests
     {
         [UnityTest] public IEnumerator EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline()
@@ -69,7 +70,68 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             finally { window.Close(); DocumentationUpdaterController.Service = original; }
         }
 
-        private static void Capture(EditorWindow window, int width)
+        /// <summary>Standalone and embedded views keep sizes visible and remove percentages for validation at both widths.</summary>
+        [UnityTest]
+        public IEnumerator TransferSizeAndStageRemainVisibleInStandaloneAndEmbeddedViews()
+        {
+            var status = DocumentationUpdaterController.Status;
+            var previousDownload = status.Download;
+            string previousMessage = status.Message; var previousProgress = status.Progress; bool previousFailed = status.Failed;
+            BrickManagerWindow host = null; CommandmentsWindow standalone = null;
+            try
+            {
+                host = ScriptableObject.CreateInstance<BrickManagerWindow>(); host.Show();
+                foreach (bool embedded in new[] { false, true })
+                foreach (int width in new[] { 1000, 560 })
+                {
+                    EditorWindow view;
+                    if (embedded) { host.position = new Rect(40, 40, width, 760); host.OpenCommandmentsPanel(); view = host.EmbeddedWindowForTests; }
+                    else { standalone = ScriptableObject.CreateInstance<CommandmentsWindow>(); standalone.position = new Rect(40, 40, width, 760); standalone.Show(); view = standalone; }
+                    for (int frame = 0; frame < 12; frame++) { view.Repaint(); yield return null; }
+                    status.BeginCheck();
+                    foreach (string mode in new[] { "known", "unknown", "validation", "failure" })
+                    {
+                        status.Report(mode == "unknown" ? UpdateProgress.ForDownload(409600, null) :
+                            UpdateProgress.ForDownload(409600, 819200));
+                        if (mode == "validation" || mode == "failure")
+                        {
+                            status.Report(UpdateProgress.ForDownload(819200, 819200, true));
+                            status.Report(new UpdateProgress("Validating the documentation contract and required files..."));
+                        }
+                        if (mode == "failure") status.FailCheck("Validation failed before replacement.");
+                        typeof(CommandmentsWindow).GetMethod("Refresh", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(view, null);
+                        for (int frame = 0; frame < 6; frame++) { view.Repaint(); if (embedded) host.Repaint(); yield return null; }
+                        var root = view.rootVisualElement;
+                        var bar = root.Q<ForgeProgressBar>("commandments_pinned_progress");
+                        var size = root.Q<Label>("commandments_download_size");
+                        Assert.That(size.text, Is.EqualTo(CommandmentsIntegration.DownloadProgress.SizeLabel));
+                        Assert.That(size.worldBound.height, Is.GreaterThan(0));
+                        Assert.That(size.worldBound.xMin, Is.GreaterThanOrEqualTo(bar.worldBound.xMin + 12));
+                        Assert.That(size.worldBound.xMax, Is.LessThanOrEqualTo(bar.worldBound.xMax - 12));
+                        Assert.That(root.Q<ScrollView>("commandments_scroll").worldBound.yMin, Is.GreaterThanOrEqualTo(bar.worldBound.yMax));
+                        Assert.That(bar.Q<Label>("progress_percentage").text, Is.EqualTo(mode == "known" ? "50%" : mode == "failure" ? "100%" : "Working"));
+                        if (mode == "failure")
+                            Assert.That(root.Q<Label>("commandments_status").text, Does.StartWith("Error ·"), "A completed archive never hides a failed content update.");
+                        if (mode == "validation")
+                            Assert.That(bar.Q<Label>("progress_stage").text, Does.Contain("Validating"));
+                        var help = root.Q<Foldout>("commandments_help"); Assert.That(help, Is.Not.Null);
+                        Capture(embedded ? host : standalone, width, (embedded ? "embedded" : "standalone") + "_" + mode);
+                    }
+                    if (embedded) host.BackToGod(); else { standalone.Close(); standalone = null; }
+                }
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                if (standalone) standalone.Close(); if (host) host.Close();
+                status.CompleteCheck(status.AvailableVersion, status.RemoteCommit, false);
+                status.ClearDownload();
+                if (previousDownload != null) status.Report(UpdateProgress.ForDownload(previousDownload.ReceivedBytes, previousDownload.TotalBytes, previousDownload.Complete));
+                status.Message = previousMessage; status.Progress = previousProgress; status.Failed = previousFailed;
+            }
+        }
+
+        private static void Capture(EditorWindow window, int width, string suffix = null)
         {
             string output = Environment.GetEnvironmentVariable("GGF_COMMANDMENTS_RENDER");
             if (string.IsNullOrEmpty(output)) return;
@@ -93,7 +155,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                         Array.Copy(source, y * render.width, flipped, (render.height - 1 - y) * render.width, render.width);
                     pixels.SetPixels(flipped); pixels.Apply();
                 }
-                File.WriteAllBytes(Path.Combine(output, "commandments_" + width + ".png"), pixels.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(output, "commandments_" + width + (suffix == null ? "" : "_" + suffix) + ".png"), pixels.EncodeToPNG());
             }
             finally
             {

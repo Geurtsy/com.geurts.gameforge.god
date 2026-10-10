@@ -72,6 +72,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Downloads the exact commit once, reporting measured archive bytes before safe extraction.</summary>
+        /// <param name="commit">Resolved authoritative commit identity.</param>
+        /// <param name="workingDirectory">Owned temporary acquisition directory outside the Unity project.</param>
+        /// <param name="cancellationToken">Cancellation for acquisition and streaming.</param>
+        /// <param name="progress">Optional shared stage and byte measurements; totals may be unknown.</param>
+        /// <returns>The safely extracted candidate, still requiring contract validation before replacement.</returns>
         public async Task<DocumentationDownload> DownloadCommitAsync(
             string commit,
             string workingDirectory,
@@ -105,6 +111,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
                     throw new InvalidDataException("The documentation archive exceeds the download limit.");
                 }
 
+                long? length = response.Content.Headers.ContentLength;
+                if (length.GetValueOrDefault() <= 0) length = null;
+                long received = 0;
+                progress?.Invoke(UpdateProgress.ForDownload(0, length));
                 using (Stream input = await response.Content.ReadAsStreamAsync())
                 using (FileStream output = new FileStream(
                            archivePath,
@@ -121,13 +131,15 @@ namespace Geurts.GameForge.God.Editor.Commandments
                         cancellationToken,
                         total =>
                         {
-                            long? length = response.Content.Headers.ContentLength;
-                            string amount = (total / 1048576f).ToString("0.0") + " MB";
-                            string expected = length.HasValue ? " of " + (length.Value / 1048576f).ToString("0.0") + " MB" : " (total size not supplied)";
-                            progress?.Invoke(new UpdateProgress("Downloading documentation: " + amount + expected,
-                                length.GetValueOrDefault() > 0 ? (float)total / length.Value : -1f));
+                            if (length.HasValue && total > length.Value)
+                                throw new InvalidDataException("The documentation download exceeds its declared archive size.");
+                            received = total;
+                            progress?.Invoke(UpdateProgress.ForDownload(received, length));
                         });
                 }
+                if (length.HasValue && received != length.Value)
+                    throw new InvalidDataException("The documentation download did not match its declared archive size.");
+                progress?.Invoke(UpdateProgress.ForDownload(received, received, true));
             }
 
             progress?.Invoke(new UpdateProgress("Extracting the downloaded documentation archive..."));

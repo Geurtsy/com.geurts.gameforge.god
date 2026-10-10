@@ -100,6 +100,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
             _installing = true;
             Status.Failed = false;
+            Status.ClearDownload();
             ReportProgress(new UpdateProgress("Preparing the documentation update..."));
 
             PreparedDocumentationUpdate prepared = null;
@@ -170,8 +171,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         private static void ReportProgress(UpdateProgress progress)
         {
-            Status.Progress = progress;
-            Status.Message = progress.Message;
+            Status.Report(progress);
             NotifyChanged();
         }
 

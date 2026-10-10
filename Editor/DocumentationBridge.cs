@@ -45,6 +45,7 @@ namespace Geurts.GameForge.God.Editor
         internal static string ContentAvailability => Read(ContentType, "Availability", "Unknown");
         internal static bool ContentFailed => Read(ContentType, "Failed", false);
         internal static float? ContentProgress => Read<float?>(ContentType, "Progress", null);
+        internal static CommandmentsDownloadProgress ContentDownload => Read<CommandmentsDownloadProgress>(ContentType, "DownloadProgress", null);
         internal static string ContentActionUnavailableReason => !IsInstalled ? MissingMessage :
             !SupportsContentActions ? UpgradeMessage : PackageOperations.instance.Busy ? "Wait for the package operation to finish." :
             BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ? "Wait for Build Forge setup to finish." :

@@ -7,15 +7,17 @@ using UnityEditor;
 
 namespace Geurts.GameForge.God.Editor.Commandments.Tests
 {
+    /// <summary>Checks the Editor service owner, compatible public API and passive-adapter transition guards.</summary>
     public sealed class OwnershipTests
     {
+        /// <summary>God owns the versioned Editor API without an adapter or runtime content dependency.</summary>
         [Test] public void GodOwnsEditorApiWithoutCompanionOrRuntimeDocumentationDependency()
         {
             Assert.That(CommandmentsIntegration.OwnerPackageId, Is.EqualTo(BrickHost.GodId));
             Assert.That(typeof(CommandmentsIntegration).Assembly.GetName().Name, Is.EqualTo("Geurts.GameForge.God.Editor"));
             Assert.That(typeof(BrickHost).Assembly.GetReferencedAssemblies().Select(x => x.Name),
                 Has.None.EqualTo("Geurts.GameForge.Documentation.Editor"));
-            Assert.That(CommandmentsIntegration.ApiVersion, Is.EqualTo("1.1.0"));
+            Assert.That(CommandmentsIntegration.ApiVersion, Is.EqualTo("1.2.0"));
         }
 
         [Test] public void OldImplementationBlocksBothOwnersWithoutBlockingPackageTransition()

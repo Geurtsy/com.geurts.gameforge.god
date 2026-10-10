@@ -136,6 +136,53 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             finally { DocumentationFileOperations.DeleteDirectoryBestEffort(root); }
         }
 
+        /// <summary>Unknown totals do not invent fractions, while completed archives retain exact sizes.</summary>
+        [Test]
+        public void ArchiveMeasurementsRemainSeparateFromUpdateStagesAndResetForNewChecks()
+        {
+            var status = new UpdateStatus();
+            var partial = UpdateProgress.ForDownload(409600, null);
+            status.Report(partial);
+            Assert.That(status.Download.ReceivedBytes, Is.EqualTo(409600));
+            Assert.That(status.Download.TotalBytes, Is.Null);
+            Assert.That(status.Download.Fraction, Is.Null);
+            Assert.That(status.Download.SizeLabel, Does.Contain("400.0 KiB received · total unknown"));
+            var completed = UpdateProgress.ForDownload(409661, 409661, true);
+            status.Report(completed);
+            status.Report(new UpdateProgress("Validating the documentation contract and required files..."));
+            Assert.That(status.Progress.Fraction, Is.LessThan(0));
+            Assert.That(status.Download, Is.SameAs(completed.Download));
+            Assert.That(status.Download.Complete, Is.True);
+            Assert.That(status.Download.SizeLabel, Is.EqualTo("Downloaded archive: 400.1 KiB / 400.1 KiB"));
+            status.Failed = true; status.Message = "Validation failed."; status.Progress = null;
+            Assert.That(status.Download, Is.SameAs(completed.Download), "Transfer completion never clears or overrides an update failure.");
+            status.BeginCheck();
+            Assert.That(status.Download, Is.Null, "A new operation cannot inherit an earlier archive size.");
+            status.Report(partial); status.ClearDownload();
+            Assert.That(status.Download, Is.Null);
+        }
+
+        /// <summary>Binary-unit formatting retains 64-bit byte counts and avoids locale-dependent decimal labels.</summary>
+        [Test]
+        public void ArchiveSizeFormattingUsesExactLongCountsAndInvariantUnits()
+        {
+            var old = System.Globalization.CultureInfo.CurrentCulture;
+            try
+            {
+                System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+                var progress = new CommandmentsDownloadProgress(2147483648, 4294967296, false);
+                Assert.That(progress.ReceivedBytes, Is.EqualTo(2147483648));
+                Assert.That(progress.TotalBytes, Is.EqualTo(4294967296));
+                Assert.That(progress.Fraction, Is.EqualTo(.5f));
+                Assert.That(progress.SizeLabel, Is.EqualTo("Downloading archive: 2048.00 MiB / 4096.00 MiB"));
+                Assert.That(new CommandmentsDownloadProgress(0, null, false).Fraction, Is.Null);
+                Assert.That(new CommandmentsDownloadProgress(0, 0, true).SizeLabel, Is.EqualTo("Downloaded archive: 0 B / 0 B"));
+                Assert.Throws<ArgumentOutOfRangeException>(() => new CommandmentsDownloadProgress(-1, null, false));
+                Assert.Throws<ArgumentOutOfRangeException>(() => new CommandmentsDownloadProgress(20, 10, false));
+            }
+            finally { System.Globalization.CultureInfo.CurrentCulture = old; }
+        }
+
         private sealed class FixtureHandler : HttpMessageHandler
         {
             private readonly Queue<string> _responses;

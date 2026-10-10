@@ -81,6 +81,7 @@ namespace Geurts.GameForge.God.Editor
 
         internal static string DocumentationStage(string message)
         {
+            if (message?.StartsWith("Downloaded archive", StringComparison.OrdinalIgnoreCase) == true) return "Archive download complete";
             if (message?.StartsWith("Extracting", StringComparison.OrdinalIgnoreCase) == true) return "Extracting documentation";
             if (message?.StartsWith("Validating", StringComparison.OrdinalIgnoreCase) == true) return "Validating documentation";
             if (message?.StartsWith("Replacing", StringComparison.OrdinalIgnoreCase) == true) return "Installing documentation";

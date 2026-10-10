@@ -52,6 +52,7 @@ namespace Geurts.GameForge.God.Editor
         internal Func<ForgeActivityStatus> ActivityStatusForTests;
         internal Func<OperationRecord> ActivityRecordForTests;
         internal Action<string, bool, Rect> DocumentationContentDrawnForTests;
+        internal Action<CommandmentsDownloadProgress, float?, bool, Rect> DocumentationProgressDrawnForTests;
         internal Func<string> ActivityForTests;
         private static readonly Color _green = ForgeEditorTheme.Green;
         private static readonly Color _blue = ForgeEditorTheme.Muted;
@@ -680,6 +681,22 @@ namespace Geurts.GameForge.God.Editor
             }
             }
             Notice(DocumentationBridge.StatusMessage, DocumentationBridge.ContentFailed ? _red : _accent);
+            var download = DocumentationBridge.ContentDownload;
+            bool contentBusy = DocumentationBridge.IsBusy;
+            if (download != null) GUILayout.Label(download.SizeLabel, _body);
+            if (contentBusy || download != null)
+            {
+                GUILayout.Space(8);
+                string stage = contentBusy ? ForgeProgressBar.DocumentationStage(DocumentationBridge.StatusMessage) :
+                    download.Complete ? "Archive download complete" : "Archive download stopped";
+                float? fraction = contentBusy ? DocumentationBridge.ContentProgress : download.Fraction;
+                var rect = GUILayoutUtility.GetRect(0, ForgeProgressBar.Height, GUILayout.ExpandWidth(true));
+                ForgeProgressBar.Draw(rect, fraction, stage, contentBusy,
+                    DocumentationBridge.ContentFailed ? _red : _accent, _small);
+                if (Event.current.type == EventType.Repaint)
+                    DocumentationProgressDrawnForTests?.Invoke(download, fraction, contentBusy, rect);
+                GUILayout.Space(8);
+            }
             string unavailable = _controller.Busy ? "Wait for the current catalogue, package or Unity operation to finish." :
                 DocumentationBridge.ContentActionUnavailableReason;
             using (new EditorGUI.DisabledScope(unavailable != null))

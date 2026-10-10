@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using Geurts.GameForge.God.Editor;
+using Geurts.GameForge.God.Editor.Commandments;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.PackageManager;
@@ -12,6 +13,7 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Verifies God's compact content card independently of package updates and download progress state.</summary>
     public sealed class DocumentationCardTests
     {
         /// <summary>Guidance remains independently updatable for current or local packages, while an absent companion explains installation.</summary>
@@ -101,6 +103,73 @@ namespace Geurts.GameForge.God.Tests
                 DocumentationBridge.ResolveTypeForTests = previousResolver;
                 if (previousWindow) previousWindow.Focus();
             }
+        }
+
+        /// <summary>Measures the compact card's real bar and ensures collapsed details retain the download size and progress.</summary>
+        [UnityTest]
+        public IEnumerator CompactCardDisplaysMeasuredAndUnknownDownloadProgressOutsideItsDetails()
+        {
+            var status = DocumentationUpdaterController.Status;
+            var previousDownload = status.Download; var previousProgress = status.Progress;
+            string previousMessage = status.Message; bool previousFailed = status.Failed;
+            BrickManagerWindow window = null;
+            try
+            {
+                window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+                window.Show();
+                foreach (int width in new[] { 1000, 560 })
+                foreach (bool expanded in new[] { true, false })
+                foreach (bool known in new[] { true, false })
+                {
+                    status.BeginCheck(); status.Report(UpdateProgress.ForDownload(409600, known ? 819200 : (long?)null));
+                    window.position = new Rect(40, 40, width, 900); Set(window, "_showDocumentationDetails", expanded); Set(window, "_scroll", Vector2.zero);
+                    CommandmentsDownloadProgress observed = null; float? fraction = null; Rect bounds = default; bool working = false;
+                    window.DocumentationProgressDrawnForTests = (value, measured, busy, rect) =>
+                    { observed = value; fraction = measured; working = busy; bounds = rect; };
+                    for (int frame = 0; frame < 12; frame++) { window.Repaint(); yield return null; }
+                    Assert.That(observed, Is.SameAs(CommandmentsIntegration.DownloadProgress));
+                    Assert.That(observed.ReceivedBytes, Is.EqualTo(409600));
+                    Assert.That(fraction, known ? Is.EqualTo(.5f) : Is.Null);
+                    Assert.That(working, Is.True);
+                    Assert.That(bounds.height, Is.GreaterThanOrEqualTo(ForgeProgressBar.Height));
+                    Assert.That(bounds.width, Is.GreaterThan(200));
+                    Assert.That(bounds.xMin, Is.GreaterThanOrEqualTo(12));
+                    Assert.That(bounds.xMax, Is.LessThanOrEqualTo(width - 12));
+                    CaptureCard(window, "dashboard_" + width + "_" + (expanded ? "expanded" : "collapsed") + "_" + (known ? "known" : "unknown"));
+                }
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                if (window) window.Close();
+                status.CompleteCheck(status.AvailableVersion, status.RemoteCommit, false); status.ClearDownload();
+                if (previousDownload != null) status.Report(UpdateProgress.ForDownload(previousDownload.ReceivedBytes, previousDownload.TotalBytes, previousDownload.Complete));
+                status.Progress = previousProgress; status.Message = previousMessage; status.Failed = previousFailed;
+            }
+        }
+
+        private static void CaptureCard(EditorWindow window, string name)
+        {
+            string output = Environment.GetEnvironmentVariable("GGF_COMMANDMENTS_RENDER"); if (string.IsNullOrEmpty(output)) return;
+            System.IO.Directory.CreateDirectory(output);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+            object parent = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
+            var render = new RenderTexture((int)window.position.width, (int)window.position.height, 0);
+            var previous = RenderTexture.active; Texture2D pixels = null;
+            try
+            {
+                render.Create(); parent.GetType().GetMethod("GrabPixels", flags).Invoke(parent, new object[] { render, new Rect(0, 0, render.width, render.height) });
+                RenderTexture.active = render; pixels = new Texture2D(render.width, render.height, TextureFormat.RGB24, false);
+                pixels.ReadPixels(new Rect(0, 0, render.width, render.height), 0, 0); pixels.Apply();
+                if (SystemInfo.graphicsUVStartsAtTop)
+                {
+                    var source = pixels.GetPixels(); var flipped = new Color[source.Length];
+                    for (int y = 0; y < render.height; y++) Array.Copy(source, y * render.width, flipped, (render.height - 1 - y) * render.width, render.width);
+                    pixels.SetPixels(flipped); pixels.Apply();
+                }
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(output, name + ".png"), pixels.EncodeToPNG());
+            }
+            finally { RenderTexture.active = previous; if (pixels) UnityEngine.Object.DestroyImmediate(pixels); UnityEngine.Object.DestroyImmediate(render); }
         }
 
         private static BrickEntry DocumentationEntry()

@@ -1,4 +1,4 @@
-# Commandments Editor API 0.37.5
+# Commandments Editor API 0.38.0
 God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
 Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
@@ -8,6 +8,7 @@ Normal use needs no code: God's Commandments view exposes local reading, module 
 | `ApiVersion`, `OwnerPackageId` | Supported API and owner identities. |
 | `ModuleEnabled`, `SetModuleEnabled(bool)` | Existing project preference; enabling starts no work. |
 | `StatusMessage`, `InstalledVersion`, `AvailableVersion`, `Availability`, `Failed`, `Progress`, `IsBusy` | Last observed shared state; reading it starts no check. Progress may be unknown. |
+| `DownloadProgress` (API 1.2) | Immutable latest archive snapshot: `ReceivedBytes`, nullable `TotalBytes`, `Complete`, nullable `Fraction` and wrapped `SizeLabel`. Reading starts no work. |
 | `ActionUnavailableReason`, `ModuleToggleUnavailableReason` | Visible reasons for guards, dependencies and legacy-owner transition. |
 | `Changed` | Shared notification; unsubscribe when the caller closes. |
 | `CheckForUpdatesAsync()` | Explicit metadata check through the shared service, no content installation. |
@@ -41,7 +42,7 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.37.5"
+  "packageVersion": "0.38.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -53,3 +54,9 @@ Manual and saved-consent updates recheck the current module, licensed tools, ext
 An explicit metadata check reads remote main and the external last-successfully-installed commit only. It does not open the installed documentation manifest or any AI route. Matching commits mean the source has not advanced; local integrity is unverified. Missing/different recorded commits offer Update. Unavailable remote head remains Unknown. Remote version text is optional display metadata and does not override a valid commit comparison. Deliberate local/offline content reads remain separate APIs.
 
 Update outcomes use the registered Commandments topic through God's capture-only ForgeLog. Absent or failed capture emits no Unity fallback; status and manual warning/failure dialogs remain independently available.
+
+## Help for download size and progress
+
+Both the compact God card and standalone/embedded Commandments view show the actual compressed archive size. A supplied positive response length enables a measured percentage. When GitHub omits it, show received bytes and an animated activity bar; the exact total becomes known at the end of that one download. No HEAD/range probe or second archive request is added. Length mismatches fail before extraction.
+
+Subscribe to Changed and read DownloadProgress alongside StatusMessage, Progress, IsBusy and Failed. The snapshot remains available through extraction, validation and the final outcome. A new check or started update clears it. Complete describes only the archive transfer; validation and four-target replacement may still fail. Later stages use their own status and indeterminate bar, rather than retaining the download percentage. A download total is compressed archive bytes, not installed documentation size or a local-integrity certificate. The snapshot is in-memory only and adds no project file or preference.

@@ -15,6 +15,13 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal string Message { get; }
         // A negative fraction means the operation has no measurable total.
         internal float Fraction { get; }
+        internal CommandmentsDownloadProgress Download { get; private set; }
+
+        internal static UpdateProgress ForDownload(long received, long? total, bool complete = false)
+        {
+            var download = new CommandmentsDownloadProgress(received, total, complete);
+            return new UpdateProgress(download.SizeLabel, download.Fraction ?? -1f) { Download = download };
+        }
     }
 
     internal sealed class UpdateStatus
@@ -29,10 +36,21 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal bool IsChecking { get; private set; }
         internal bool Failed { get; set; }
         internal UpdateProgress Progress { get; set; }
+        internal CommandmentsDownloadProgress Download { get; private set; }
+
+        internal void ClearDownload() => Download = null;
+
+        internal void Report(UpdateProgress progress)
+        {
+            Progress = progress;
+            if (progress.Download != null) Download = progress.Download;
+            Message = progress.Message;
+        }
 
         internal void BeginCheck()
         {
             IsChecking = true;
+            ClearDownload();
             Failed = false;
             Availability = DocumentationAvailability.Unknown;
             AvailableVersion = "Checking...";

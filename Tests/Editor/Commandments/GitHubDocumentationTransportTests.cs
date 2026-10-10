@@ -3,6 +3,8 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Net;
 using System.Net.Http;
@@ -105,6 +107,114 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.CatchAsync<Exception>(async () => await transport.ResolveHeadCommitAsync(CancellationToken.None));
                 Assert.That(handler.RequestCount, Is.EqualTo(1), "No automatic retry is permitted.");
             }
+        }
+
+        /// <summary>Transfers one pinned archive with known, chunked or zero-length-header measurements.</summary>
+        [TestCase("known")]
+        [TestCase("unknown")]
+        [TestCase("zero")]
+        public async Task ArchiveDownloadReportsBytesAndItsExactCompletedSize(string lengthKind)
+        {
+            string commit = new string('a', 40);
+            byte[] archive = TransferArchive(commit);
+            var observations = new List<UpdateProgress>();
+            using (var handler = new ArchiveHandler(archive, lengthKind == "known" ? archive.Length : lengthKind == "zero" ? 0 : (long?)null))
+            using (var transport = new GitHubDocumentationTransport(handler))
+            using (var download = await transport.DownloadCommitAsync(commit, temporaryRoot, CancellationToken.None, observations.Add))
+            {
+                var transfers = observations.Where(value => value.Download != null).Select(value => value.Download).ToArray();
+                Assert.That(transfers.Length, Is.GreaterThanOrEqualTo(4), "Initial, streamed chunks and completion must be visible.");
+                Assert.That(transfers[0].ReceivedBytes, Is.Zero);
+                Assert.That(transfers.Take(transfers.Length - 1).All(value => !value.Complete), Is.True);
+                Assert.That(transfers.Take(transfers.Length - 1).All(value => value.TotalBytes.HasValue), Is.EqualTo(lengthKind == "known"));
+                Assert.That(transfers.Take(transfers.Length - 1).All(value => value.Fraction.HasValue), Is.EqualTo(lengthKind == "known"));
+                Assert.That(transfers.Select(value => value.ReceivedBytes), Is.Ordered);
+                var completed = transfers.Last();
+                Assert.That(completed.ReceivedBytes, Is.EqualTo(archive.Length));
+                Assert.That(completed.TotalBytes, Is.EqualTo(archive.Length));
+                Assert.That(completed.Complete, Is.True);
+                Assert.That(completed.Fraction, Is.EqualTo(1));
+                Assert.That(observations.Last().Fraction, Is.LessThan(0), "Extraction must not inherit a download percentage.");
+                Assert.That(handler.RequestCount, Is.EqualTo(1), "Do not add HEAD, range probes or a second archive download.");
+                Assert.That(handler.Url, Is.EqualTo(string.Format(DocumentationPackageConstants.ArchiveUrlFormat, commit)));
+                Assert.That(File.Exists(Path.Combine(download.CandidateRoot, "content.bin")), Is.True);
+            }
+        }
+
+        /// <summary>Length mismatches fail before extraction and never report a completed transfer.</summary>
+        [TestCase(-128)]
+        [TestCase(128)]
+        public void IncorrectArchiveLengthFailsWithoutCompletion(int difference)
+        {
+            byte[] archive = TransferArchive(new string('a', 40));
+            var observations = new List<UpdateProgress>();
+            using (var handler = new ArchiveHandler(archive, archive.Length + difference))
+            using (var transport = new GitHubDocumentationTransport(handler))
+            {
+                Assert.ThrowsAsync<InvalidDataException>(async () => await transport.DownloadCommitAsync(
+                    new string('a', 40), temporaryRoot, CancellationToken.None, observations.Add));
+                Assert.That(observations.Any(value => value.Download?.Complete == true), Is.False);
+                Assert.That(observations.Any(value => value.Message.StartsWith("Extracting")), Is.False);
+                Assert.That(Directory.EnumerateFileSystemEntries(Path.Combine(temporaryRoot, "extracted")), Is.Empty);
+                Assert.That(handler.RequestCount, Is.EqualTo(1));
+            }
+        }
+
+        /// <summary>Streaming cancellation stops acquisition without a complete or installed-content claim.</summary>
+        [Test]
+        public void CancelledArchiveTransferRetainsOnlyActualBytes()
+        {
+            var observations = new List<UpdateProgress>();
+            using (var cancellation = new CancellationTokenSource())
+            using (var handler = new ArchiveHandler(TransferArchive(new string('a', 40)), null))
+            using (var transport = new GitHubDocumentationTransport(handler))
+            {
+                Assert.CatchAsync<OperationCanceledException>(async () => await transport.DownloadCommitAsync(
+                    new string('a', 40), temporaryRoot, cancellation.Token, value =>
+                    { observations.Add(value); if (value.Download?.ReceivedBytes > 0) cancellation.Cancel(); }));
+                Assert.That(observations.Any(value => value.Download?.ReceivedBytes > 0), Is.True);
+                Assert.That(observations.Any(value => value.Download?.Complete == true), Is.False);
+                Assert.That(observations.Any(value => value.Message.StartsWith("Extracting")), Is.False);
+                Assert.That(handler.RequestCount, Is.EqualTo(1));
+            }
+        }
+
+        private static byte[] TransferArchive(string commit)
+        {
+            using (var output = new MemoryStream())
+            {
+                using (var archive = new ZipArchive(output, ZipArchiveMode.Create, true))
+                using (var entry = archive.CreateEntry("GeurtsGameForge_Commandments-" + commit + "/content.bin", CompressionLevel.NoCompression).Open())
+                {
+                    var content = new byte[150000]; new Random(12).NextBytes(content); entry.Write(content, 0, content.Length);
+                }
+                return output.ToArray();
+            }
+        }
+
+        private sealed class ArchiveHandler : HttpMessageHandler
+        {
+            private readonly byte[] _archive;
+            private readonly long? _length;
+            internal int RequestCount;
+            internal string Url;
+            internal ArchiveHandler(byte[] archive, long? length) { _archive = archive; _length = length; }
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested(); RequestCount++; Url = request.RequestUri.AbsoluteUri;
+                var content = new ArchiveContent(_archive);
+                if (_length.HasValue) content.Headers.ContentLength = _length.Value;
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+            }
+        }
+
+        private sealed class ArchiveContent : HttpContent
+        {
+            private readonly byte[] _archive;
+            internal ArchiveContent(byte[] archive) { _archive = archive; }
+            protected override bool TryComputeLength(out long length) { length = 0; return false; }
+            protected override Task<Stream> CreateContentReadStreamAsync() => Task.FromResult<Stream>(new MemoryStream(_archive, false));
+            protected override Task SerializeToStreamAsync(Stream stream, TransportContext context) => stream.WriteAsync(_archive, 0, _archive.Length);
         }
 
         private sealed class FixtureHandler : HttpMessageHandler
