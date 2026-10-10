@@ -1,4 +1,4 @@
-// IMPORTANT: Follow the current Commandments Technical and Folder Structure Techniques.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using Geurts.GameForge.God;
 namespace Geurts.GameForge.Examples
