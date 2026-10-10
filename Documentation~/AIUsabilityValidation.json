@@ -2,220 +2,133 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
   "packageVersion": "0.38.1",
-  "sourceFingerprint": "pending",
-  "testedCandidateCommit": "61acd6a43b898cb0f64171c37f92ede25309a81c",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-10T07:03:27.154848+00:00",
-  "publicationReady": false,
-  "passed": 0,
+  "sourceFingerprint": "9c49c320b5a731c9a24c7af2efefc94ac567872195ddcfb90fc8fa5ce4b13faa",
+  "testedCandidateCommit": "a130df7c50e418dcf72b2d5b430f6d5be6e6136e",
+  "recordedUtc": "2026-10-10T16:11:13.993416+00:00",
+  "publicationReady": true,
+  "passed": 29,
   "failed": 0,
-  "skipped": 7,
-  "examplesCompiled": false,
+  "skipped": 0,
+  "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "commandmentsBaseline": "ca220a52b09d2053d88cf1d9e0e5fde26d30c7f8",
-  "scope": "Candidate implementation; exact Git-resolved Unity and Editor capability parity validation pending.",
-  "validationDependencies": {
+  "resultFileSha256": "70725197d5b7f2a262b9030a2b06409958b9e10cc50d73fb4f70d4b4c99c1eca",
+  "scope": "Complete ForgeAutomationTests fixture on the exact Git-resolved final God candidate; required capability metadata, graph defects, read-only Editor action discovery and consent parity across all twelve installed catalogue owners. All installed packages and supported examples compile. The wider combined God suite stalled without a final result; no full God-suite acceptance is claimed.",
+  "dependencies": {
+    "godVersion": "0.38.1",
+    "godCommit": "a130df7c50e418dcf72b2d5b430f6d5be6e6136e",
+    "commandmentsVersion": "0.59.0",
+    "commandmentsFixtureCommit": "c799901d3bd5c62a92f4fa06dd3abfeb43da2789",
     "inputSystem": "1.20.0",
     "ugui": "2.6.0",
     "testFramework": "1.8.0",
-    "odinInspector": "4.0.2.4",
-    "licensedAssetSourceFingerprints": [
-      {
-        "relative": "Sirenix",
-        "files": 99,
-        "fingerprint": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40"
-      },
-      {
-        "relative": "QFSW",
-        "files": 587,
-        "fingerprint": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2"
-      }
-    ]
+    "odinInspector": "4.0.2.4"
   },
-  "gitInstallation": {
-    "resolvedCandidateCommit": "61acd6a43b898cb0f64171c37f92ede25309a81c",
-    "source": "git",
-    "matchingCSharpFiles": 142,
-    "freshSetupAndCandidateUpdates": true,
-    "consumerChanged": false
+  "installedPackages": {
+    "com.geurts.gameforge.angels": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#073efecbfd41a7d19592949a957f9055a8d0d1db",
+      "commit": "073efecbfd41a7d19592949a957f9055a8d0d1db"
+    },
+    "com.geurts.gameforge.audio": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#b12f858bfe0f646525d2a134cc80c989f206c82e",
+      "commit": "b12f858bfe0f646525d2a134cc80c989f206c82e"
+    },
+    "com.geurts.gameforge.bigbang": {
+      "version": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#6e189e792900ac6938a7ae823c274a253f8f5772",
+      "commit": "6e189e792900ac6938a7ae823c274a253f8f5772"
+    },
+    "com.geurts.gameforge.diagnostics": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#bcf0aaa1f18be9539380f44322fd54432904f608",
+      "commit": "bcf0aaa1f18be9539380f44322fd54432904f608"
+    },
+    "com.geurts.gameforge.documentation": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#36c0bd1362e2618c366d07999c3fcb03082c7ddb",
+      "commit": "36c0bd1362e2618c366d07999c3fcb03082c7ddb"
+    },
+    "com.geurts.gameforge.god": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a130df7c50e418dcf72b2d5b430f6d5be6e6136e",
+      "commit": "a130df7c50e418dcf72b2d5b430f6d5be6e6136e"
+    },
+    "com.geurts.gameforge.objectpooling": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#73fdbfd7c37d58c9ae7ca7f5ff7619e998f77079",
+      "commit": "73fdbfd7c37d58c9ae7ca7f5ff7619e998f77079"
+    },
+    "com.geurts.gameforge.saveload": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#c5b070453c8a397470ca6a8923b4afc528b54f0a",
+      "commit": "c5b070453c8a397470ca6a8923b4afc528b54f0a"
+    },
+    "com.geurts.gameforge.sceneloading": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#f725b506badbc6b5cbe627a707171444466870b6",
+      "commit": "f725b506badbc6b5cbe627a707171444466870b6"
+    },
+    "com.geurts.gameforge.settings": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d4500dd2aeecc1ec480187934344f9300cba8e80",
+      "commit": "d4500dd2aeecc1ec480187934344f9300cba8e80"
+    },
+    "com.geurts.gameforge.steam": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#851dfa3b8983e764aac1170ab60a7dc1fde471c4",
+      "commit": "851dfa3b8983e764aac1170ab60a7dc1fde471c4"
+    },
+    "com.geurts.gameforge.userinterface": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#2cd07180c2b383f509c66891d563d0e761a6746a",
+      "commit": "2cd07180c2b383f509c66891d563d0e761a6746a"
+    }
   },
-  "runs": [
-    {
-      "kind": "Editor",
-      "passed": 429,
-      "failed": 0,
-      "skipped": 7,
-      "resultFile": "Documentation~/Validation/DownloadProgress/EditorResults.json",
-      "wholeRunResultFileSha256": "f7771a32b7466b44b8019fb8452f85dfc88ba0858b315033bb429b100e55fdd3"
-    }
-  ],
-  "realAcquisition": "Documentation~/Validation/DownloadProgress/RealAcquisition.json",
-  "conditionalChecks": [
-    {
-      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.FolderGuidancePresentationTests.FreshUpdateGuidanceIsReachableInBothHosts",
-      "result": "Skipped",
-      "reason": "The optional Angels candidate must be installed for this combined presentation check."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
-      "result": "Skipped",
-      "reason": "Run only in the isolated Build Forge validation project."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
-      "result": "Skipped",
-      "reason": "Run only in the isolated Build Forge validation project."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
-      "result": "Skipped",
-      "reason": "Run only in the isolated Build Forge validation project."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole",
-      "result": "Skipped",
-      "reason": "Requires the explicitly prepared isolated bootstrap fixture."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
-      "result": "Skipped",
-      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
-      "result": "Skipped",
-      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
-    }
-  ],
+  "conditionalChecks": [],
+  "liveConsumerSentinels": {
+    "files": 8,
+    "unchanged": true
+  },
+  "windowsPaths": {
+    "projectRoot": "C:/gf/gap/t",
+    "longestGeneratedPath": "C:\\gf\\gap\\t\\Library\\PackageCache\\com.geurts.gameforge.audio@b12f858bfe0f\\Integrations~\\FMOD\\Tools~\\AudioAuthoring\\Templates\\BlankProject\\Metadata\\ParameterPresetFolder\\{400080bc-614a-4ebf-b89c-e38570edfe50}.xml",
+    "length": 210,
+    "preflightReserve": 240
+  },
   "unverified": [
-    "Physical keyboard/mouse input, alternate Editor skin and high-DPI acceptance were not performed. Graphics-backed native API captures were inspected in an isolated batch-mode Editor, without desktop control.",
-    "No new Windows player acceptance is claimed for this Editor UI change. Existing live consumer/package/documentation updates remain manual."
+    "Physical mouse/keyboard, docking, alternate skin and high-DPI acceptance.",
+    "Runtime player/device/network/performance acceptance; this task changes documentation and Editor behavior.",
+    "Paid external audio analysis and live signed-in Codex semantic accuracy; conditional checks are recorded explicitly.",
+    "Wider unchanged God Editor suite: combined run stalled and produced no final result; focused ForgeAutomationTests and compilation passed."
   ],
-  "previousReleaseValidation": {
-    "schemaVersion": "1.0.0",
-    "packageId": "com.geurts.gameforge.god",
-    "unityVersion": "6000.6.3f1",
-    "validationDependencies": {
-      "inputSystem": "1.20.0",
-      "ugui": "2.6.0",
-      "testFramework": "1.8.0",
-      "odinInspector": "4.0.2.4",
-      "quantumConsole": "Existing licensed fixture source; assembly version reports 0.0.0.0",
-      "quantumConsoleAssemblySha256": "59771c0dd6c357111efd18ac55903a93a1e866f789b2342c9c2de75d21d86658"
-    },
-    "unverified": [
-      "Physical keyboard/mouse testing and alternate Unity host skin/high-DPI acceptance were not performed; no desktop control was used.",
-      "Optional external owner UI/configuration actions were not changed or executed; their existing assessments remain scoped.",
-      "Live consumer adoption remains manual."
-    ],
-    "packageVersion": "0.37.4",
-    "sourceFingerprint": "5e9606f43cb310b9235be61eca8e4a57d4b4fbb34c190708a3d14ab813f669d4",
-    "testedCandidateCommit": "988a2e032d300c61b831f1a404a13cba5e62a559",
-    "recordedUtc": "2026-10-09T11:23:57.013072+00:00",
-    "publicationReady": true,
-    "passed": 9,
-    "failed": 0,
-    "skipped": 0,
-    "examplesCompiled": true,
-    "exampleSource": "Tools~/Examples/AutomationExample.cs",
-    "scope": "Nine graphics-backed focused Build Forge window/status and embedded-panel tests pass. Native normal/narrow and embedded ready-state images show the shared green success colour; red and orange states and readiness withdrawal remain verified. Correction only changes readiness/result accents and their legend; no setup or package-operation behavior changes.",
-    "conditionalChecks": [],
-    "runs": [
-      {
-        "kind": "focused",
-        "passed": 9,
-        "failed": 0,
-        "skipped": 0,
-        "resultFileSha256": "638d536d1b19d0a012f72a9468359b07511dd1cee12efe05cb9a92a4961b4ee6",
-        "scope": "BuildForgeWindowTests, BuildForgeStatusTests and BrickPanelTests"
-      }
-    ],
-    "previousReleaseValidation": {
-      "version": "0.37.3",
-      "passed": 390,
-      "failed": 0,
-      "skipped": 11,
-      "dockedLayout": {
-        "unityVersion": "6000.6.3f1",
-        "foundation": "Action required: Local Commandments are unavailable or incompatible: The candidate documentation root is missing: C:\\Users\\david\\Documents\\GitHub\\GeurtsGameForge\\.local\\LoadingProgress\\Project\\GeurtsGameForgeCommandments Open Commandments in God to acquire or repair them. Open Commandments to acquire or repair the local content.",
-        "docked": true,
-        "width": 618.0,
-        "height": 926.0,
-        "backY": 34.0
-      },
-      "scope": "Earlier full-suite and native docked layout evidence; the real docked missing-prerequisite presentation remains red and is not changed by this readiness-colour correction."
-    },
-    "visualEvidence": [
-      {
-        "file": "Documentation~/Validation/BuildForgeSetup/normal-action-required.png",
-        "sha256": "5998d7f43a8d5723451fe2dd9f77c2623d3ba8f3601dd73ce790638cb066fcdd"
-      },
-      {
-        "file": "Documentation~/Validation/BuildForgeSetup/normal-waiting.png",
-        "sha256": "7a79d607d9ebdd98e1749a45b7c8688c378fcab424472f5ce15530b0fa94da2c"
-      },
-      {
-        "file": "Documentation~/Validation/BuildForgeSetup/embedded-ready.png",
-        "sha256": "1ad101fdcee3fb25c8d9a20ab51a0d19c555132b8dc2f0e0c33414ada6dc3583"
-      }
+  "declarationParity": {
+    "installedCataloguePackages": 12,
+    "executesOwnerActions": false,
+    "checks": [
+      "Required metadata",
+      "Unique IDs and feature links",
+      "Planned features advertise no actions",
+      "Exact discovered action IDs",
+      "Confirmation flags"
     ]
   },
-  "visualEvidence": [
+  "versionTransition": {
+    "fromVersion": "0.9.2",
+    "toVersion": "0.9.3",
+    "owner": "com.geurts.gameforge.angels",
+    "baselinePassed": 32,
+    "baselineFailed": 0,
+    "baselineResultSha256": "661cd379a183722d2bcb03bf90e05226637e0aaa5dbca38f45499f1e31ffaa17",
+    "baselineLockSha256": "a24607a67f143684027ebcaedaddd20189c4b7a67bf4b137431eba7b4bea2a9c",
+    "upgradedLockSha256": "f5d1d53405723b7355b291bf774e7819d17b0b2816792f9e8d18ee05b71ef834",
+    "description": "Real Git-resolved published Angels baseline followed by the immutable candidate reference; God final candidate and all twelve catalogue packages compiled. Baseline default/consent and final migration, GUID-preservation and capability checks run only in a disposable project."
+  },
+  "validationRuns": [
     {
-      "file": "Documentation~/Validation/DownloadProgress/dashboard_1000_expanded_known.png",
-      "sha256": "3032f4e9cc599fe1a0081806f58c1805a7d99cec48d2f9d38c85146db5e2fc4a",
-      "width": 1000,
-      "height": 900,
-      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
+      "run": "initial_affected",
+      "resultSha256": "0804bc0754cae6d7a4010be724421e88e15aaf8b693401c49698a37d9dfbc203",
+      "lockSha256": "6708fac14c3472291f4b9964e074d73a5711b7b602a8bc37355f92d4849f869b",
+      "passed": 307,
+      "failed": 1,
+      "skipped": 3
     },
     {
-      "file": "Documentation~/Validation/DownloadProgress/dashboard_560_expanded_known.png",
-      "sha256": "8497a3323001c584d3f1406756a847b9b0b84f20fc69870376ff315c7387a1c1",
-      "width": 560,
-      "height": 900,
-      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
-    },
-    {
-      "file": "Documentation~/Validation/DownloadProgress/dashboard_1000_collapsed_unknown.png",
-      "sha256": "098f8cc86397ac3f39d3d9efaf5e86456f05ba56a23417510855d2ff5f75aed6",
-      "width": 1000,
-      "height": 900,
-      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
-    },
-    {
-      "file": "Documentation~/Validation/DownloadProgress/dashboard_560_collapsed_unknown.png",
-      "sha256": "2b32575ac3ee6bb2f8a044848c0be38995bf667af5b49ddb7159dc6552f306ee",
-      "width": 560,
-      "height": 900,
-      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
-    },
-    {
-      "file": "Documentation~/Validation/DownloadProgress/commandments_1000_standalone_known.png",
-      "sha256": "efa549932f2a20b6eccb33c6cbd407747267a299c32fe1fb3447fbc261213aa7",
-      "width": 1000,
-      "height": 760,
-      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
-    },
-    {
-      "file": "Documentation~/Validation/DownloadProgress/commandments_560_standalone_unknown.png",
-      "sha256": "978478da0e918110ee77fb1dbb1454714dd84ccd01a52af62b487fd0b0ee2562",
-      "width": 560,
-      "height": 760,
-      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
-    },
-    {
-      "file": "Documentation~/Validation/DownloadProgress/commandments_1000_embedded_validation.png",
-      "sha256": "70c9fb150e3a148b3db5f7f606b28dd2cff9624d280c2d070ce4ecb3b73c5f23",
-      "width": 1000,
-      "height": 760,
-      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
-    },
-    {
-      "file": "Documentation~/Validation/DownloadProgress/commandments_560_embedded_failure.png",
-      "sha256": "30642033d029102e6fae9b4de0482f45156f96389d1ea8651d4fa55fea4a648b",
-      "width": 560,
-      "height": 760,
-      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
+      "run": "final",
+      "resultSha256": "70725197d5b7f2a262b9030a2b06409958b9e10cc50d73fb4f70d4b4c99c1eca",
+      "lockSha256": "f5d1d53405723b7355b291bf774e7819d17b0b2816792f9e8d18ee05b71ef834",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
     }
   ]
 }
