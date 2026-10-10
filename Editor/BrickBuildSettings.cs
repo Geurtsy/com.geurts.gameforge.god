@@ -26,12 +26,17 @@ namespace Geurts.GameForge.God.Editor
         public static void WriteDefaults()
         {
             var store = new BrickSettingsStore(Path.Combine(CatalogueService.ProjectRoot, "ProjectSettings/GeurtsGameForge"));
-            if (BrickHost.Current == null) throw new InvalidOperationException("God's registered owner validation is unavailable. Resolve its Editor lifecycle before exporting module defaults.");
             store.RegisterValidation(BrickHost.GodId, BrickSettingsStore.ValidateJson<GodDependencySettings>);
-            foreach (var registration in BrickHost.Current.Registrations)
-                if (registration.Brick is IBrickSettingsValidation validation) store.RegisterValidation(registration.Brick.Id, validation.ValidateSettingsJson);
-            var bundle = new BrickSettingsBundle { bricks = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages()
-                .Where(package => BrickSettingsStore.ValidId(package.name)).Select(package => store.Read(package.name)).ToArray() };
+            var packages = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Where(package => BrickSettingsStore.ValidId(package.name)).ToArray();
+            var installed = packages.Select(package => package.name).ToHashSet(StringComparer.Ordinal);
+            // Batch builds may run before the Editor registry starts. Discover inert validators without starting providers or changing their enabled state.
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies().Where(value => value.GetName().Name.StartsWith("Geurts.GameForge.", StringComparison.Ordinal)))
+                foreach (var type in assembly.GetTypes().Where(value => !value.IsAbstract && typeof(IBrick).IsAssignableFrom(value) && typeof(IBrickSettingsValidation).IsAssignableFrom(value) && value.IsDefined(typeof(BrickAttribute), false)))
+                {
+                    var brick = (IBrick)Activator.CreateInstance(type);
+                    if (installed.Contains(brick.Id)) store.RegisterValidation(brick.Id, ((IBrickSettingsValidation)brick).ValidateSettingsJson);
+                }
+            var bundle = new BrickSettingsBundle { bricks = packages.Select(package => store.Read(package.name)).ToArray() };
             Directory.CreateDirectory(Path.GetDirectoryName(AssetPath));
             File.WriteAllText(AssetPath, JsonUtility.ToJson(bundle, true));
             AssetDatabase.ImportAsset(AssetPath, ImportAssetOptions.ForceSynchronousImport);
