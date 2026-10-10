@@ -664,7 +664,9 @@ namespace Geurts.GameForge.God.Editor
         private void DrawDocumentationContent(BrickEntry entry)
         {
             GUILayout.Space(12);
-            using (new EditorGUILayout.VerticalScope(_card))
+            // Other dashboard rows may request horizontal scrolling; keep this card inside the visible viewport.
+            float cardWidth = Mathf.Max(200, position.width - _frame.padding.horizontal - 18);
+            using (new EditorGUILayout.VerticalScope(_card, GUILayout.Width(cardWidth)))
             {
             var severity = DocumentationBridge.ContentFailed ? FORGE_AUTHORING_SEVERITY.ERROR : FORGE_AUTHORING_SEVERITY.INFORMATION;
             var heading = new GUIContent("Commandments · " + ForgeAuthoringPresentation.SeverityLabel(severity) + " · local integrity not checked", ForgeAuthoringPresentation.Icon(severity));
