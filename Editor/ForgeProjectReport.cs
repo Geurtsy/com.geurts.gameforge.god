@@ -19,6 +19,7 @@ namespace Geurts.GameForge.God.Editor
         public ForgeCapabilityFeature[] features;
         public ForgeCapabilityOperation[] operations;
         public ForgeCapabilityPrerequisite[] prerequisites;
+        public ForgeCapabilityValidation validation;
     }
     /// <summary>Implemented/planned scope and the provider needed to use it.</summary>
     [Serializable]
@@ -34,6 +35,10 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Declared prerequisite; unobservable licensed integrations remain explicitly unknown.</summary>
     [Serializable]
     public sealed class ForgeCapabilityPrerequisite { public string id, kind, minimumVersion, detail; public bool required; }
+
+    /// <summary>Declared validation scope and explicit unverified surfaces, kept separate from live readiness.</summary>
+    [Serializable]
+    public sealed class ForgeCapabilityValidation { public string unityVersion, scope; public string[] unverified; }
 
     /// <summary>Frozen JSON snapshot of local installed evidence. Capture never runs deep checks or owner mutations.</summary>
     public sealed class ForgeProjectReport
@@ -113,14 +118,36 @@ namespace Geurts.GameForge.God.Editor
             return Version.TryParse(match.version, out var actual) && Version.TryParse(prerequisite.minimumVersion, out var minimum) ? actual >= minimum ? "available" : "unavailable" : "not_observed";
         }
         /// <summary>Rejects malformed or mismatched release claims before they can be treated as evidence.</summary>
+        /// <param name="declaration">The parsed local release declaration.</param>
+        /// <param name="packageId">The exact installed owning package identity.</param>
+        /// <param name="packageVersion">The exact installed version whose claims are being checked.</param>
         public static void ValidateDeclaration(ForgeCapabilityDeclaration declaration, string packageId, string packageVersion)
         {
-            if (declaration == null || declaration.schemaVersion != "1.0.0" || declaration.packageId != packageId || declaration.packageVersion != packageVersion || string.IsNullOrWhiteSpace(declaration.maturity) || declaration.features == null || declaration.operations == null || declaration.prerequisites == null)
+            if (declaration == null || declaration.schemaVersion != "1.0.0" || declaration.packageId != packageId || declaration.packageVersion != packageVersion || string.IsNullOrWhiteSpace(declaration.maturity) || declaration.features == null || declaration.operations == null || declaration.prerequisites == null ||
+                declaration.validation == null || string.IsNullOrWhiteSpace(declaration.validation.unityVersion) || string.IsNullOrWhiteSpace(declaration.validation.scope) || declaration.validation.unverified == null || declaration.validation.unverified.Any(string.IsNullOrWhiteSpace))
                 throw new InvalidDataException("Capability schema, package identity or installed version mismatch.");
             bool ValidId(string id) => System.Text.RegularExpressions.Regex.IsMatch(id ?? "", "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$");
-            if (declaration.operations.Any(value => value == null || !ValidId(value.id)) || declaration.operations.GroupBy(value => value.id).Any(group => group.Count() != 1) ||
-                declaration.features.Any(value => value == null || !ValidId(value.id) || value.operations == null || value.validation == null || !new[] { "editor", "runtime", "none" }.Contains(value.provider) || !value.implemented && value.operations.Length > 0 || value.operations.Any(id => !declaration.operations.Any(operation => operation.id == id))) || declaration.features.GroupBy(value => value.id).Any(group => group.Count() != 1) || declaration.prerequisites.Any(value => value == null || string.IsNullOrWhiteSpace(value.id)))
+            bool ValidSource(string source) => System.Text.RegularExpressions.Regex.IsMatch(source ?? "", @"^[A-Za-z0-9_.~/]+\.cs$") && !source.Split('/').Any(part => part == "" || part == "." || part == "..");
+            if (declaration.operations.Any(value => value == null || !ValidId(value.id) || string.IsNullOrWhiteSpace(value.description) || string.IsNullOrWhiteSpace(value.symbol) || !ValidSource(value.source)) || declaration.operations.GroupBy(value => value.id).Any(group => group.Count() != 1) ||
+                declaration.features.Any(value => value == null || !ValidId(value.id) || string.IsNullOrWhiteSpace(value.description) || string.IsNullOrWhiteSpace(value.maturity) || value.operations == null || value.validation == null || value.validation.Length == 0 || value.validation.Any(string.IsNullOrWhiteSpace) || !new[] { "editor", "runtime", "none" }.Contains(value.provider) || !value.implemented && value.operations.Length > 0 || value.operations.Distinct(StringComparer.Ordinal).Count() != value.operations.Length || value.operations.Any(id => !declaration.operations.Any(operation => operation.id == id))) || declaration.features.GroupBy(value => value.id).Any(group => group.Count() != 1) ||
+                declaration.prerequisites.Any(value => value == null || string.IsNullOrWhiteSpace(value.id) || string.IsNullOrWhiteSpace(value.kind) || string.IsNullOrWhiteSpace(value.detail) || value.minimumVersion == null) || declaration.prerequisites.GroupBy(value => value.id).Any(group => group.Count() != 1))
                 throw new InvalidDataException("Capability features, prerequisites or operation references are invalid.");
+        }
+
+        /// <summary>Checks a validated declaration against the owner's discovered Editor actions without inspecting targets or executing actions.</summary>
+        /// <param name="declaration">Release metadata already checked against its installed package identity and version.</param>
+        /// <param name="operations">Actions discovered for that same owning package through ForgeOperations.Discover.</param>
+        public static void ValidateDeclaredOperations(ForgeCapabilityDeclaration declaration, IEnumerable<ForgeOperation> operations)
+        {
+            if (declaration == null) throw new ArgumentNullException(nameof(declaration));
+            ValidateDeclaration(declaration, declaration.packageId, declaration.packageVersion);
+            var actual = (operations ?? throw new ArgumentNullException(nameof(operations))).ToArray();
+            if (actual.Any(value => value == null) || actual.Select(value => value.Id).Distinct(StringComparer.Ordinal).Count() != actual.Length ||
+                !new HashSet<string>(actual.Select(value => value.Id), StringComparer.Ordinal).SetEquals(declaration.operations.Select(value => value.id)))
+                throw new InvalidDataException("Declared and discovered Editor action IDs differ for " + declaration.packageId + ".");
+            foreach (var operation in actual)
+                if (operation.ConfirmationRequired != declaration.operations.Single(value => value.id == operation.Id).confirmationRequired)
+                    throw new InvalidDataException("Declared Editor confirmation differs for " + declaration.packageId + "/" + operation.Id + ".");
         }
         [Serializable] private sealed class ReportData { public string schemaVersion, capturedUtc, scope; public FoundationData foundation; public string[] discoveryIssues; public PackageData[] packages; public OwnerData[] owners; }
         [Serializable] private sealed class FoundationData { public bool ready; public string version, detail; }

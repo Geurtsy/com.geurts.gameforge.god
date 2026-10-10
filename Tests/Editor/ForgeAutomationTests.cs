@@ -120,8 +120,7 @@ namespace Geurts.GameForge.God.Tests
         [Test]
         public void PlannedFeaturesCannotAdvertiseOperations()
         {
-            var declaration = Declaration(); declaration.operations = new[] { new ForgeCapabilityOperation { id = "save_game" } };
-            declaration.features = new[] { new ForgeCapabilityFeature { id = "gameplay_persistence", implemented = false, provider = "runtime", operations = new[] { "save_game" }, validation = new[] { "not_implemented" } } };
+            var declaration = OperationDeclaration(); declaration.features[0].implemented = false;
             Assert.Throws<InvalidDataException>(() => ForgeProjectReport.ValidateDeclaration(declaration, declaration.packageId, declaration.packageVersion));
         }
         /// <summary>Verifies explicit Report Scope And Read Only Source Operation Do Not Mutate Object.</summary>
@@ -158,6 +157,7 @@ namespace Geurts.GameForge.God.Tests
                 var declaration = JsonUtility.FromJson<ForgeCapabilityDeclaration>(File.ReadAllText(Path.Combine(package.resolvedPath, "ForgeCapabilities.json")));
                 ForgeProjectReport.ValidateDeclaration(declaration, package.name, package.version);
                 var actual = ForgeOperations.Discover(package.name);
+                ForgeProjectReport.ValidateDeclaredOperations(declaration, actual);
                 Assert.That(actual.Select(value => value.Id), Is.EquivalentTo(declaration.operations.Select(value => value.id)), package.name);
                 foreach (var operation in actual) Assert.That(operation.ConfirmationRequired, Is.EqualTo(declaration.operations.Single(value => value.id == operation.Id).confirmationRequired), package.name + "/" + operation.Id);
                 var observation = ForgeProjectReport.InspectPackage(package, ForgeOperations.Providers.ToArray(), UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages());
@@ -165,7 +165,52 @@ namespace Geurts.GameForge.God.Tests
                 foreach (var feature in observation.features.Where(value => !value.implemented)) Assert.That(feature.state, Is.EqualTo("planned"));
             }
         }
-        private static ForgeCapabilityDeclaration Declaration() => new ForgeCapabilityDeclaration { schemaVersion = "1.0.0", packageId = BrickHost.GodId, packageVersion = "0.35.0", maturity = "pre_release", operations = Array.Empty<ForgeCapabilityOperation>(), features = Array.Empty<ForgeCapabilityFeature>(), prerequisites = Array.Empty<ForgeCapabilityPrerequisite>() };
+        /// <summary>Rejects duplicate links, unknown actions and incomplete feature metadata instead of publishing ambiguous claims.</summary>
+        /// <param name="failure">The capability graph defect to introduce.</param>
+        [TestCase("duplicate_link"), TestCase("unknown_link"), TestCase("description"), TestCase("maturity"), TestCase("validation"), TestCase("source")]
+        public void MalformedCapabilityGraphsAreRejected(string failure)
+        {
+            var declaration = OperationDeclaration();
+            switch (failure)
+            {
+                case "duplicate_link": declaration.features[0].operations = new[] { "fixture_inspection", "fixture_inspection" }; break;
+                case "unknown_link": declaration.features[0].operations = new[] { "missing_action" }; break;
+                case "description": declaration.features[0].description = ""; break;
+                case "maturity": declaration.features[0].maturity = ""; break;
+                case "validation": declaration.features[0].validation = Array.Empty<string>(); break;
+                case "source": declaration.operations[0].source = "../Provider.cs"; break;
+            }
+            Assert.Throws<InvalidDataException>(() => ForgeProjectReport.ValidateDeclaration(declaration, declaration.packageId, declaration.packageVersion));
+        }
+        /// <summary>Rejects missing/extra/duplicate Editor actions and changed consent, without invoking owner delegates.</summary>
+        /// <param name="failure">The observed Editor interface mismatch.</param>
+        [TestCase("missing"), TestCase("extra"), TestCase("duplicate"), TestCase("consent")]
+        public void EditorActionParityRejectsUnsupportedClaims(string failure)
+        {
+            var declaration = OperationDeclaration();
+            var action = new ForgeOperation("fixture_inspection", "Fixture inspection.", _ => throw new AssertionException("Inspection must not run."), execute: _ => throw new AssertionException("Execution must not run."), confirmationRequired: failure == "consent", mutatesProject: false);
+            var actual = new[] { action };
+            if (failure == "missing") actual = Array.Empty<ForgeOperation>();
+            if (failure == "extra") actual = new[] { action, new ForgeOperation("extra_action", "Extra action.", null, execute: _ => throw new AssertionException("Execution must not run.")) };
+            if (failure == "duplicate") actual = new[] { action, action };
+            Assert.Throws<InvalidDataException>(() => ForgeProjectReport.ValidateDeclaredOperations(declaration, actual));
+        }
+        /// <summary>Matching action metadata passes without performing target inspection or mutation.</summary>
+        [Test]
+        public void EditorActionParityIsReadOnly()
+        {
+            var action = new ForgeOperation("fixture_inspection", "Fixture inspection.", _ => throw new AssertionException("Inspection must not run."), execute: _ => throw new AssertionException("Execution must not run."), mutatesProject: false);
+            Assert.DoesNotThrow(() => ForgeProjectReport.ValidateDeclaredOperations(OperationDeclaration(), new[] { action }));
+            Assert.DoesNotThrow(() => ForgeProjectReport.ValidateDeclaredOperations(Declaration(), Array.Empty<ForgeOperation>()));
+        }
+        private static ForgeCapabilityDeclaration OperationDeclaration()
+        {
+            var declaration = Declaration();
+            declaration.operations = new[] { new ForgeCapabilityOperation { id="fixture_inspection", description="Read-only fixture inspection.", source="Editor/Provider.cs", symbol="Provider" } };
+            declaration.features = new[] { new ForgeCapabilityFeature { id="inspection", description="Read-only fixture inspection.", maturity="pre_release", provider="editor", implemented=true, operations=new[] { "fixture_inspection" }, validation=new[] { "editor_interface_parity" } } };
+            return declaration;
+        }
+        private static ForgeCapabilityDeclaration Declaration() => new ForgeCapabilityDeclaration { schemaVersion = "1.0.0", packageId = BrickHost.GodId, packageVersion = "0.35.0", maturity = "pre_release", operations = Array.Empty<ForgeCapabilityOperation>(), features = Array.Empty<ForgeCapabilityFeature>(), prerequisites = Array.Empty<ForgeCapabilityPrerequisite>(), validation = new ForgeCapabilityValidation { unityVersion="6000.6.3f1", scope="Editor fixture contracts only.", unverified=Array.Empty<string>() } };
         private sealed class FixtureProvider : IForgeAutomationProvider
         {
             public int ContractVersion => 1;

@@ -33,6 +33,8 @@ foreach ($feature in $capability.features) {
     $features[$feature.id] = $true
     Require ($feature.provider -in @('editor','runtime','none') -and -not [string]::IsNullOrWhiteSpace($feature.maturity)) "Invalid feature provider/maturity: $($feature.id)"
     Require ($feature.implemented -or @($feature.operations).Count -eq 0) "Planned feature advertises operations: $($feature.id)"
+    Require (@($feature.operations | Select-Object -Unique).Count -eq @($feature.operations).Count) "Repeated feature operation reference: $($feature.id)"
+    Require (-not [string]::IsNullOrWhiteSpace($feature.description)) "Feature description missing: $($feature.id)"
     foreach ($id in $feature.operations) { Require ($ids.ContainsKey($id)) "Unknown supported operation: $id" }
     Require (@($feature.validation).Count -gt 0) "Feature validation scope missing: $($feature.id)"
 }

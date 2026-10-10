@@ -40,7 +40,9 @@ God keeps the current activity and loading bar pinned above dashboard scrolling.
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.38.0"
+  "packageVersion": "0.38.1"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+Capability validation rejects incomplete fields, duplicate feature/action links and unsafe source declarations. `ForgeProjectReport.ValidateDeclaredOperations` compares a validated release declaration with `ForgeOperations.Discover(ownerPackageId)` without invoking inspection/execution. Missing/extra actions or changed confirmation flags fail. The package's `EveryInstalledDeclarationMatchesRealOwnerOperations` Editor test checks all installed Forge owners, including independent packages with no actions. Run it with the current catalogue owners in an isolated Git-resolved fixture before publication; this does not prove runtime or native readiness.
