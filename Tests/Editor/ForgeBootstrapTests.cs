@@ -53,7 +53,7 @@ namespace Geurts.GameForge.God.Tests
                 EditorSettings.enterPlayModeOptions = options;
                 for (int pass = 0; pass < 2; pass++)
                 {
-                    yield return new EnterPlayMode();
+                    yield return new EnterPlayMode(expectDomainReload: false);
                     double deadline = Time.realtimeSinceStartupAsDouble + 15;
                     while (SceneManager.GetActiveScene().path != expectedInitial && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
                     Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo(expectedInitial));

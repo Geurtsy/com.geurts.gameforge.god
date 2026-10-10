@@ -23,7 +23,7 @@ namespace Geurts.GameForge.God.Tests
             {
                 for (int pass = 0; pass < 2; pass++)
                 {
-                    yield return new EnterPlayMode();
+                    yield return new EnterPlayMode(expectDomainReload: false);
                     Assert.That(BrickHost.Current, Is.Not.Null);
                     Assert.That(BrickHost.Current.Registrations.Count(item => item.Brick.Id == BrickHost.GodId), Is.EqualTo(1));
                     Assert.That(BrickHost.Current.Find(BrickHost.GodId).Status, Is.EqualTo(BRICK_STATUS.RUNNING));
