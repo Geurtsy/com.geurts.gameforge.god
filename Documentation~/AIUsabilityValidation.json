@@ -1,52 +1,61 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.37.5",
-  "sourceFingerprint": "e06bee57c340ef88adc9b06e229568c13ed24f372ac57ead16ddedbf235870e3",
-  "testedCandidateCommit": "3b0149eb344b94ed022d7c13047d94911e140c41",
+  "packageVersion": "0.38.0",
+  "sourceFingerprint": "a975cab358ac1ce422fb3ca7e3a39987e6066ae3815ac39ec1e7444c2c27c6f6",
+  "testedCandidateCommit": "61acd6a43b898cb0f64171c37f92ede25309a81c",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-10T03:43:07.524180+00:00",
+  "recordedUtc": "2026-10-10T07:03:27.154848+00:00",
   "publicationReady": true,
-  "passed": 420,
+  "passed": 429,
   "failed": 0,
-  "skipped": 6,
+  "skipped": 7,
   "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "commandmentsBaseline": {
-    "commit": "58d9fc76391f647f0ba481e426a2099138ab61d3",
-    "version": "0.56.1",
-    "changeFromAudit": "Explicit all-applicable-rules clarification; the eight requirement findings are unchanged."
-  },
-  "scope": "Recheck current module, tools, owners and Unity state after acquisition on both confirmed update paths. Metadata checks compare only external commit state; optional version-display failure does not change availability. Commandments outcomes use optional capture-only ForgeLog with independently visible status.",
+  "commandmentsBaseline": "ca220a52b09d2053d88cf1d9e0e5fde26d30c7f8",
+  "scope": "Show measured archive bytes and a shared progress bar in the compact Commandments card and standalone/embedded reader. Cover known, unknown, zero and invalid lengths, cancellation, retained size through validation/errors, offline opening and existing consent/mutation guards. Keep the compact card and wrapped heading inside the visible normal/narrow viewport. Editor API 1.2 adds an immutable read-only download snapshot.",
   "validationDependencies": {
     "inputSystem": "1.20.0",
     "ugui": "2.6.0",
     "testFramework": "1.8.0",
     "odinInspector": "4.0.2.4",
-    "licensedAssetSourceFingerprints": {
-      "Sirenix": {
+    "licensedAssetSourceFingerprints": [
+      {
+        "relative": "Sirenix",
         "files": 99,
-        "treeSha256": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40",
-        "source": "Copied exactly from existing private isolated fixture C:/gf/ai/t/Assets/Plugins/Sirenix"
+        "fingerprint": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40"
       },
-      "QFSW": {
+      {
+        "relative": "QFSW",
         "files": 587,
-        "treeSha256": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2",
-        "source": "Copied exactly from existing private isolated fixture C:/gf/ai/t/Assets/Plugins/QFSW"
+        "fingerprint": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2"
       }
-    }
+    ]
+  },
+  "gitInstallation": {
+    "resolvedCandidateCommit": "61acd6a43b898cb0f64171c37f92ede25309a81c",
+    "source": "git",
+    "matchingCSharpFiles": 142,
+    "freshSetupAndCandidateUpdates": true,
+    "consumerChanged": false
   },
   "runs": [
     {
       "kind": "Editor",
-      "passed": 420,
+      "passed": 429,
       "failed": 0,
-      "skipped": 6,
-      "resultFile": "Documentation~/Validation/Compliance/EditorResults.json",
-      "wholeRunResultFileSha256": "3c6ee32b2aec999dfa7c2a938c024b87c9c422c022f41dc089fef4f408b89e72"
+      "skipped": 7,
+      "resultFile": "Documentation~/Validation/DownloadProgress/EditorResults.json",
+      "wholeRunResultFileSha256": "f7771a32b7466b44b8019fb8452f85dfc88ba0858b315033bb429b100e55fdd3"
     }
   ],
+  "realAcquisition": "Documentation~/Validation/DownloadProgress/RealAcquisition.json",
   "conditionalChecks": [
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.FolderGuidancePresentationTests.FreshUpdateGuidanceIsReachableInBothHosts",
+      "result": "Skipped",
+      "reason": "The optional Angels candidate must be installed for this combined presentation check."
+    },
     {
       "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
       "result": "Skipped",
@@ -79,10 +88,8 @@
     }
   ],
   "unverified": [
-    "Physical keyboard/mouse and modal-input acceptance, alternate Editor skin and high-DPI acceptance were not performed. Native graphics-backed layout captures were inspected; no desktop control was used.",
-    "FMOD applicability is verified through injected package/vendor observations. Native FMOD playback and vendor runtime persistence were not changed or certified.",
-    "Optional UI Foundations and URP combinations, bootstrap-specific fixtures and real paid Codex requests were outside this correction. Conditional skips are retained with their actual reasons.",
-    "Live consumer adoption remains manual. BigBang dependency compliance remains exempt. This record closes eight demonstrated audit gaps and does not certify every Forge capability."
+    "Physical keyboard/mouse input, alternate Editor skin and high-DPI acceptance were not performed. Graphics-backed native API captures were inspected in an isolated batch-mode Editor, without desktop control.",
+    "No new Windows player acceptance is claimed for this Editor UI change. Existing live consumer/package/documentation updates remain manual."
   ],
   "previousReleaseValidation": {
     "schemaVersion": "1.0.0",
@@ -155,25 +162,60 @@
   },
   "visualEvidence": [
     {
-      "file": "Documentation~/Validation/Compliance/folders_embedded_1000_help.png",
-      "sha256": "a7ff4ee88fa04e34fed39751cfce07061511fb74a41c92164e5fb89185a153b4",
-      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+      "file": "Documentation~/Validation/DownloadProgress/dashboard_1000_expanded_known.png",
+      "sha256": "3032f4e9cc599fe1a0081806f58c1805a7d99cec48d2f9d38c85146db5e2fc4a",
+      "width": 1000,
+      "height": 900,
+      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
     },
     {
-      "file": "Documentation~/Validation/Compliance/folders_embedded_560_help.png",
-      "sha256": "731604c619a579bd945492fb65f6bf775274b59c5f9e800fa92f3a7eae2d719a",
-      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+      "file": "Documentation~/Validation/DownloadProgress/dashboard_560_expanded_known.png",
+      "sha256": "8497a3323001c584d3f1406756a847b9b0b84f20fc69870376ff315c7387a1c1",
+      "width": 560,
+      "height": 900,
+      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
     },
     {
-      "file": "Documentation~/Validation/Compliance/folders_standalone_1000_help.png",
-      "sha256": "4724f5066a526073a86def5b46c8a2e16a888f52718d287d01c7fe03832301c5",
-      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+      "file": "Documentation~/Validation/DownloadProgress/dashboard_1000_collapsed_unknown.png",
+      "sha256": "098f8cc86397ac3f39d3d9efaf5e86456f05ba56a23417510855d2ff5f75aed6",
+      "width": 1000,
+      "height": 900,
+      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
     },
     {
-      "file": "Documentation~/Validation/Compliance/folders_standalone_560_help.png",
-      "sha256": "3af9e1b7e6e7229b938299ca322bae4716fef0253f7c70bc9a8967f53d149a9e",
-      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+      "file": "Documentation~/Validation/DownloadProgress/dashboard_560_collapsed_unknown.png",
+      "sha256": "2b32575ac3ee6bb2f8a044848c0be38995bf667af5b49ddb7159dc6552f306ee",
+      "width": 560,
+      "height": 900,
+      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
+    },
+    {
+      "file": "Documentation~/Validation/DownloadProgress/commandments_1000_standalone_known.png",
+      "sha256": "efa549932f2a20b6eccb33c6cbd407747267a299c32fe1fb3447fbc261213aa7",
+      "width": 1000,
+      "height": 760,
+      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
+    },
+    {
+      "file": "Documentation~/Validation/DownloadProgress/commandments_560_standalone_unknown.png",
+      "sha256": "978478da0e918110ee77fb1dbb1454714dd84ccd01a52af62b487fd0b0ee2562",
+      "width": 560,
+      "height": 760,
+      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
+    },
+    {
+      "file": "Documentation~/Validation/DownloadProgress/commandments_1000_embedded_validation.png",
+      "sha256": "70c9fb150e3a148b3db5f7f606b28dd2cff9624d280c2d070ce4ecb3b73c5f23",
+      "width": 1000,
+      "height": 760,
+      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
+    },
+    {
+      "file": "Documentation~/Validation/DownloadProgress/commandments_560_embedded_failure.png",
+      "sha256": "30642033d029102e6fae9b4de0482f45156f96389d1ea8651d4fa55fea4a648b",
+      "width": 560,
+      "height": 760,
+      "review": "Native Unity dark-skin render inspected for a visible size/bar, full-width wrapped heading, clear stage/error and no overlapping fields."
     }
-  ],
-  "windowsPlayerValidation": "Documentation~/Validation/Compliance/WindowsPlayers.json"
+  ]
 }

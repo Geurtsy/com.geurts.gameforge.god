@@ -1,13 +1,13 @@
 {
   "kind": "Editor",
   "unityVersion": "6000.6.3f1",
-  "testedCandidateCommit": "f850b9aed48f503f21b9c5e15dea867f9248b53b",
-  "runStartUtc": "2026-10-10 06:53:55Z",
-  "runEndUtc": "2026-10-10 06:54:56Z",
+  "testedCandidateCommit": "61acd6a43b898cb0f64171c37f92ede25309a81c",
+  "runStartUtc": "2026-10-10 07:00:27Z",
+  "runEndUtc": "2026-10-10 07:01:27Z",
   "passed": 429,
   "failed": 0,
   "skipped": 7,
-  "wholeRunResultFileSha256": "66ec468afacf44f4d1e8a74667708eb793c42cfc64f4a05e69061b00fcbd07db",
+  "wholeRunResultFileSha256": "f7771a32b7466b44b8019fb8452f85dfc88ba0858b315033bb429b100e55fdd3",
   "cases": [
     {
       "name": "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline",
