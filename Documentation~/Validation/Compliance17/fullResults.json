@@ -1,0 +1,2403 @@
+{
+  "kind": "full",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "392c0b1f6a93a9636ffda4bf41de78f2eef246d7",
+  "startUtc": "2026-10-10 23:10:15Z",
+  "endUtc": "2026-10-10 23:10:54Z",
+  "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+  "passed": 468,
+  "failed": 0,
+  "skipped": 10,
+  "cases": [
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.TransferSizeAndStageRemainVisibleInStandaloneAndEmbeddedViews",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DashboardClickAcceptInstallsOnceAndThenReportsCurrent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"cancel\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"close\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"Return\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"KeypadEnter\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"Escape\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.EmbeddedDashboardClickAcceptInstallsOnceAndThenReportsCurrent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.CancelledPublicUpdateDoesNothing",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.LegacyAutomaticConsentCannotMutateCommandments",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.PublicCheckReusesControllerWithoutAcquisitionOrProjectWrites",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.QueuedUpdateReservesBusyAndRechecksHostBeforeStarting",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationModuleTests.ConflictingWorkBlocksPreferenceChange",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationModuleTests.DisabledModuleDoesNotCheckOrConfirmAnUpdate",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationModuleTests.PreferenceIsProjectSpecificAndEnablingStartsNoWork",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.AbsentCaptureRetainsFailureStatusWithoutFallback",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"success\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"blocked\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"warning\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"failure\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"module\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"module\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"tools\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"tools\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"owner\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"owner\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"package\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"package\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"compilation\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"compilation\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"play\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"play\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"import\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"import\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"build\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"build\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.MetadataComparisonIgnoresLockedAndMissingManagedManifest",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.OptionalVersionDisplayFailureDoesNotInvalidateMatchingCommit",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ReadyManualUpdateIsNotBlockedByItsOwnInstallation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentUpdateAppliesFourTargetsThenSkipsCurrentRevision",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentUpdateWithNoConsentDoesNotReadOrDownload",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.BackslashValidationPathFailsBeforeAnyProjectMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.BareProjectInstallCreatesDocumentationAndEveryDeclaredRoute",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.CommitPreferenceFailureDoesNotFailOrUndoVerifiedContentUpdate",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ConfirmedUpdateReplacesOnlyDocumentationAndDeclaredAiRoutes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ContractAndManifestVersionMismatchFailsBeforeAnyProjectMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.DocumentationUpdatePreservesRootGuidesAndDoesNotCreateThem",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.DocumentationVersionsCanDifferAndMetadataFailureDoesNotInstall",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.FailedAutomaticMetadataNeverAcquiresOrReplacesContent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.GitMetadataFileFailsBeforeAnyProjectMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.InvalidContractFailsBeforeAnyProjectMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.LastSuccessfulCommitSignalIsScopedPerUnityProject",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.LaterValidationListMayReplaceAnInitialReleaseEntry",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ManagedHardLinkCannotRedirectAWriteOutsideTheProject",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.MatchingInstalledCommitNeedsNoArchiveRequest",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.NewerPackageVersionAndAdditionalValidationEntryRemainSupported",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ReadOnlyManagedAiFileIsDirectlyReplacedAfterConfirmation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RemoteAcquisitionFailurePreservesAllManagedTargetsAndInstallSignal",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RemoteConfirmationTargetMismatchFailsBeforeAnyProjectMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RemoteManagedTargetMismatchFailsBeforeAnyProjectMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RenamePreservesLegacyContentAndUserGuide",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RevokingAutomaticConsentDuringDownloadPreservesAllManagedFiles",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.StartupMetadataCheckDoesNotDownloadOrMutateProjectFiles",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.UnknownContractFieldFailsBeforeAnyProjectMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.FolderGuidancePresentationTests.FreshUpdateGuidanceIsReachableInBothHosts",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.ArchiveDownloadReportsBytesAndItsExactCompletedSize(\"known\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.ArchiveDownloadReportsBytesAndItsExactCompletedSize(\"unknown\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.ArchiveDownloadReportsBytesAndItsExactCompletedSize(\"zero\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.CancelledArchiveTransferRetainsOnlyActualBytes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.ExtractCommitArchiveAcceptsGitHubDirectoryEntries",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.ExtractCommitArchiveRejectsTraversalBeforeWritingOutsideExtractionRoot",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.GitReferenceDiscoverySelectsMainRatherThanHeadOrAnotherBranch",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.HttpFailureOrUnexpectedContentCannotYieldACommit(403,\"application/x-git-upload-pack-advertisement\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.HttpFailureOrUnexpectedContentCannotYieldACommit(200,\"text/html\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.IncorrectArchiveLengthFailsWithoutCompletion(-128)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.IncorrectArchiveLengthFailsWithoutCompletion(128)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.InvalidGitAdvertisementsCannotYieldAnInstallCommit(\"truncated\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.InvalidGitAdvertisementsCannotYieldAnInstallCommit(\"trailing\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.InvalidGitAdvertisementsCannotYieldAnInstallCommit(\"duplicate\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.InvalidGitAdvertisementsCannotYieldAnInstallCommit(\"missing\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.InvalidGitAdvertisementsCannotYieldAnInstallCommit(\"zero\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.InvalidGitAdvertisementsCannotYieldAnInstallCommit(\"invalidsha\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.InvalidGitAdvertisementsCannotYieldAnInstallCommit(\"service\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.InvalidGitAdvertisementsCannotYieldAnInstallCommit(\"length\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.InvalidGitAdvertisementsCannotYieldAnInstallCommit(\"capabilities\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.InvalidGitAdvertisementsCannotYieldAnInstallCommit(\"oversized\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.GitHubDocumentationTransportTests.ResolutionUsesOnlyGitDiscoveryAndPropagatesCancellation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesBomAndRejectsTraversalAndOversize",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.IncompatibleApiAndMalformedBootstrapDelegationAreRejected",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.MissingSetupContractIsActionableAndInspectionWritesNothing",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.ActiveLegacyWorkBlocksPackageChangesUntilItFinishes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.AdapterIsReleasedForExistingInstallationsButExcludedFromFreshInstallSelection",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.CatalogueAcceptsIndependentBigBangAndPassiveAdapterButStillRequiresGodForOrdinaryBricks",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.GodOwnsEditorApiWithoutCompanionOrRuntimeDocumentationDependency",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.LocalReaderIsOfflineBoundedAndDoesNotAccessGameDesignOrLegacyContent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.OldImplementationBlocksBothOwnersWithoutBlockingPackageTransition",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.PreferenceIdentitiesAndContentMutationBoundaryAreUnchanged",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.ArchiveMeasurementsRemainSeparateFromUpdateStagesAndResetForNewChecks",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.ArchiveSizeFormattingUsesExactLongCountsAndInvariantUnits",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.ChecksPreserveSelectedRepositoryRevisionAndPackagePath(\"https://github.com/Geurtsy/com.geurts.gameforge.commandments.git\",\"HEAD\",\"\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.ChecksPreserveSelectedRepositoryRevisionAndPackagePath(\"git+https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#main\",\"main\",\"\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.ChecksPreserveSelectedRepositoryRevisionAndPackagePath(\"git@github.com:Other/Fork.git?path=/Packages/docs#preview/ui\",\"preview%2Fui\",\"Packages/docs/\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.ChecksPreserveSelectedRepositoryRevisionAndPackagePath(\"ssh://git@github.com/Other/Fork.git#v0.4.0\",\"v0.4.0\",\"\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.ChecksPreserveSelectedRepositoryRevisionAndPackagePath(\"https://github.com/Other/Fork.git#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.DocumentationExplainsSameVersionRevisionChangesAndMissingRecordsSeparately",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.HttpFailureIsReportedAndCanBeRetried",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.InstalledDocumentationReadsOnlyItsVersionManifest",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.InvalidRemotePackageVersionCannotReportCurrent(\"{\\\"name\\\":\\\"wrong.package\\\",\\\"version\\\":\\\"0.5.0\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.InvalidRemotePackageVersionCannotReportCurrent(\"{\\\"name\\\":\\\"com.geurts.gameforge.god\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.OversizedMetadataIsRejectedBeforeParsing",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.PackageVersionIsFetchedAtResolvedCommitWithCompactMetadata",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.SameVersionDifferentCommitStillOffersAnUpdate",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.UnsupportedChecksNeverSilentlySwitchToTheOfficialSource(\"git+file:///C:/fixture#main\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.UnsupportedChecksNeverSilentlySwitchToTheOfficialSource(\"https://github.com.example.com/Owner/Repo.git\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.UnsupportedChecksNeverSilentlySwitchToTheOfficialSource(\"https://github.com/Owner/Repo.git?path=../../private#main\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Tests.ForgePlatformContractTests.DisconnectedClientDoesNotImplyNativeSessionShutdownOrOverlayReadiness",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Tests.ForgePlatformContractTests.IdentityRetainsUInt64WithoutRoundingAndQualifiesItsProvider",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Tests.ForgePlatformContractTests.NeutralContractsHaveNoSteamworksAssemblyReference",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Tests.ForgeSetupRegistryTests.DuplicateIdentityIsVisibleWithoutBlockingIndependentStep",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Tests.ForgeSetupRegistryTests.InvalidGraphBlocksOnlyAffectedSteps",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Tests.ForgeSetupRegistryTests.PrerequisitesComeBeforeLowOrderDependentAndIndependentOrderIsStable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.BulkDependencyCycleReportsUsefulFailure",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.BulkOperationsOrderGodBeforeConsumer",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.CancelledRemovalDoesNotChangeSettingsOrStartPackageRequest",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.CatalogueDoesNotMakeUnreleasedPackagesInstallable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.CatalogueRejectsDuplicateIdentities",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.DependenciesStartInOrderAndSuspendWithProvider",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.DisableStopsFunctionalityAndPreservesSavedData",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.DuplicateRegistrationDoesNotStartSecondInstance",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.GodCannotBeDisabled",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.NewRegistryRespectsDisabledStateAcrossReload",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.OptionalCapabilityAndEventsDisappearWhenProviderStops",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.PlayerDefaultsRespectSavedEnabledAndDataValues",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.RemovalWithNoSettingsDirectoryIsSuccessful",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.RemovingSettingsDeletesOnlyItsOwnFileAndReinstallUsesDefaults",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.ReplacingImplementationPreservesSettings",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsRejectTraversal(\"../outside\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsRejectTraversal(\"com.geurts.gameforge.../outside\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsRejectTraversal(\"C:/outside\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.StartupFailureCleansResourcesAndCanBeRetried",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.VersionsUseSemanticPrecedence(\"1.0.0-alpha.2\",\"1.0.0-alpha.10\",-1)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.VersionsUseSemanticPrecedence(\"1.0.0-beta\",\"1.0.0\",-1)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.VersionsUseSemanticPrecedence(\"2.0.0\",\"1.9.9\",1)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickBehaviourTests.VersionsUseSemanticPrecedence(\"1.0.0+build1\",\"1.0.0+build2\",0)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.CatalogueIdentityCannotRedirectInstalledPackageToAnotherOpener",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.CompanionMenuSupportsStandaloneAndEmbeddedToolsWithOrWithoutTheLegacyRoute(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.CompanionMenuSupportsStandaloneAndEmbeddedToolsWithOrWithoutTheLegacyRoute(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DiscoveryFailureProvidesInformationInsteadOfHidingTheBrick",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DuplicateCurrentCompanionRoutesKeepInformationAvailableInsteadOfUsingTheLegacyRoute",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DuplicateInventoryRowsProduceOneInstalledMenu",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DuplicateRegistrationsDoNotSelectAnArbitraryOpener",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.GodUsesTheExistingBuildForgeMenu",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InformationWindowUsesTheThemeAndRefreshesRemovalState",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidCurrentCompanionRouteCannotFallBackToAConflictingLegacyOpener",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"InstanceFixture\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"ParameterFixture\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"ReturnFixture\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"GenericFixture\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.KnownMenuValidationIsRecheckedOnEverySelection(\"Tools/Geurts Game Forge/Commandments Companion\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.KnownMenuValidationIsRecheckedOnEverySelection(\"Tools/Geurts Game Forge/Documentation\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.OnlyInstalledBricksAppearIncludingUncataloguedAndUnreleasedPackages",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ProductionTypeCacheDiscoversAnEditorOnlyOpenerWithoutRuntimeRegistration",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.RegisteredOpenerRunsOnlyOnSelectionAndDiscoveryIsCached",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.RemovedPackageCannotInvokeACachedOpener",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ThrowingKnownMenuValidatorProvidesInformation(\"Tools/Geurts Game Forge/Commandments Companion\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ThrowingKnownMenuValidatorProvidesInformation(\"Tools/Geurts Game Forge/Documentation\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ThrowingOpenerShowsItsUnderlyingFailure",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickEditorMenuTests.UnknownOrMissingKnownMenuKeepsInformationAvailable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickPanelTests.InstalledPrimaryWindowsRenderInsideGodIncludingOdin",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickPanelTests.LeavingDocumentationCancelsItsPendingNestedNavigation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickPanelTests.PanelHasPinnedBackAndHidesUpdatesWithoutClosingAStandaloneWindow",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickPanelTests.ResolvingPanelTypeDoesNotInvokeTheOpenerAndRechecksInstallation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickPlayerPreservationTests.CurrentPlayerAssemblyInventoryExcludesTestAndEditorRoots",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickPlayerPreservationTests.RemovedAssemblyCannotRemainAnAutomaticDiscoveryRoot",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickPlayerPreservationTests.RootGenerationIsDeterministicAndDoesNotConstructBricks",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickPlayerPreservationTests.UnattributedAbstractGenericAndUnconstructibleTypesAreExcluded",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.BriefReaderLockAllowsAtomicPromotionAfterRelease",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":true,\\\"json\\\":\\\"{}\\\",\\\"formatVersion\\\":2}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":\\\"false\\\",\\\"json\\\":\\\"{}\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"json\\\":\\\"{}\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"wrong\\\",\\\"enabled\\\":true,\\\"json\\\":\\\"{}\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":true,\\\"json\\\":\\\"{}\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":true,\\\"json\\\":{}}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"not JSON\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":1,}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":1,\\\"count\\\":2}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":\\\"bad\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":1.5}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":2147483648}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":-1}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"flag\\\":\\\"false\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"child\\\":[]}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"children\\\":{}}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"formatVersion\\\":2}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"formatVersion\\\":\\\"1\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.MissingDefaultsAreReadOnlyAndSaveJsonIsStrict",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.OwnerValidationBlocksWritesBeforeFirstTypedLoad",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.RawTypedSaveRemovesOnlyUnderstoodFields",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.UnknownCollectionFieldsBlockUnsafeReplacementAndReorder",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.UnknownSupportedDataSurvivesSaveAndToggle",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeStatusTests.BusyAndChangedInputsWithdrawCachedReadiness",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeStatusTests.FoundationAndBootstrapAreDistinctAndOptionalToolsAreNotCounted",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeStatusTests.ObserversShareOneEvaluationAndFinalDisposalStopsWork",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeTests.FolderCompletionIsReadOnlyAndDetectsLaterRemoval",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"../outside\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets/../outside\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets//Folder\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets/Folder.\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets\\\\Folder\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"C:/outside\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeTests.OldOrIncompleteDocumentationCannotCreateProjectFolders",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeTests.SceneCompletionRejectsMissingDisabledReorderedAndDuplicateEntries",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeTests.SceneOrderingEnablesRequiredScenesAndPreservesOtherEntries",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+      "result": "Skipped",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+      "result": "Skipped",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+      "result": "Skipped",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeWindowTests.OpeningShowsScopedFoundationAndBootstrapWithoutMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeWindowTests.SetupBordersAndInfoBoxesFollowVerifiedStateAtNormalNarrowAndEmbeddedSizes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.CatalogueFailureTests.CompatibilityWarningOffersContinueAndCancelBeforeAnyMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.CatalogueFailureTests.ExplicitValidationLoadDoesNotRedirectLaterRefresh",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.CatalogueFailureTests.LegacyDevelopmentSelectionCannotOverrideTheCatalogue",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.CatalogueFailureTests.LocalLoadNeverContactsNetwork",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.CatalogueFailureTests.MalformedOnlineCatalogueCannotReplaceCache",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.CatalogueFailureTests.OfflineRefreshRetainsUsefulCacheAndRetryCanSucceed",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.CatalogueFailureTests.ValidDocumentationSnapshotReplacesMalformedCacheStatus",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.AcceptsRealStoreLinksAndProductIds(\"89041\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.AcceptsRealStoreLinksAndProductIds(\"https://assetstore.unity.com/packages/tools/utilities/odin-inspector-and-serializer-89041\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.AcceptsRealStoreLinksAndProductIds(\"https://marketplace.unity.com/packages/tools/utilities/odin-inspector-and-serializer-89041?locale=en-US\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.BuiltInsArePresentWithoutCreatingSettings",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.CustomTrackingSurvivesReloadAndUntrackPreservesOtherSettings",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.DocumentationCardSurvivesPartiallyRestoredStyles",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.DownloadedDoesNotMeanInstalledOrPurchased",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.DuplicateEntriesAndRemovalOfRequiredToolsAreRejected",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"https://example.com/tool-89041\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"https://assetstore.unity.com.evil.example/tool-89041\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"file:///89041\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"-1\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"9223372036854775807\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"https://assetstore.unity.com/packages/tools\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.MalformedSettingsAreReportedWithoutOverwritingThem",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.NativePurchaseQueriesIncludeTrackedIdsAndSupportHiddenPurchases",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.NativeUnityAdapterReadsRealInstalledToolsAndRejectsUnverifiedImport",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.OwnershipParserDistinguishesEmptyPurchaseListFromMalformedResponse",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.RealOdinWindowDrawsBothDependencyCardsAtMinimumWidth",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DependencyTests.UnknownFailedAndAbsentOwnershipNeverPermitImport",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DocumentationCardTests.CompactCardDisplaysMeasuredAndUnknownDownloadProgressOutsideItsDetails",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.DocumentationCardTests.ContentUpdateWorksIndependentlyOfPackageUpdateAndExplainsMissingCompanion",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.EditorLayoutTests.ActiveForgeOperationPreventsLayoutLoading",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.EditorLayoutTests.FreshAndPreviouslySavedSettingsDefaultToApplyingLayout",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.EditorLayoutTests.LayoutControlsStayAbovePinnedActivityAtSupportedWidths",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.EditorLayoutTests.ManualLayoutPreservesOpeningStateAndReportsFailure(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.EditorLayoutTests.ManualLayoutPreservesOpeningStateAndReportsFailure(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.EditorLayoutTests.MenuOpeningAppliesOnceAndHonoursOptOut",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.EditorLayoutTests.PackagedLayoutAndUnityLoaderAreAvailable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.AtlasFramesCoverAllTilesInReadingOrder",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.DashboardRecoversTexturesMissingDuringPackageImport",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.DashboardShowsOutlinedIdleAndWorkingAtlasAndReleasesObservers",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.PinnedActivityChangesStagesAndKeepsHistoryAndActionsReachable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.PinnedActivitySurvivesScrollingAndStopsWhenIdle",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.WorkTransitionsControlFrameTimingAndIdleDoesNotRepaint",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.ActionWarningOutranksOlderSuccessAndPendingSetup(\"Update Not Started\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.ActionWarningOutranksOlderSuccessAndPendingSetup(\"Update Check Not Started\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.CompileErrorOutranksPendingSetupButNotAnActiveCheck",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.CompletedCheckSummaryIsStableAndUnexpectedFailureReplacesIt",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.CurrentChecksCatalogueAndDocumentationShowChangingSourceMessages",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.FinalPackageMessageDoesNotWaitForNonexistentNextOperation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.MalformedRunningRecordRemainsInspectable(-1,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.MalformedRunningRecordRemainsInspectable(2,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.MalformedRunningRecordRemainsInspectable(0,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.MetadataWaitReportsReasonWithoutClaimingActiveWork",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.MostRecentCompletedWorkWinsWithoutLosingFailureSeverity",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.SerializedUpdateGroupReportsCurrentPackageAndVersion",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.UnavailableAndCancelledResultsRemainTruthful",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.UnityWorkSupersedesStalePackageSuccess(True,False,\"Compiling Scripts\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.UnityWorkSupersedesStalePackageSuccess(False,True,\"Importing Assets\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ActualOdinHierarchyDrawsBoxedCollapsedGroupsAtNarrowWidth",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ActualToolkitPanelRefreshesClosedHeaderAndDisposesSubscriptions",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ActualUndoAndSelectionChangesRefreshPerObjectResults",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.BootstrapRuleChecksInitialPathOnlyWhenFallbackLoadingApplies",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.DashboardCachesHiddenSettingsAndDisposesReplacedOwnersAndRules",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.HiddenDescendantsAndInactiveScopesReportHighestSeverityBeforeOpening",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.MixedUncheckedUnavailableAndCheckedObjectsNeverInventClean",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.NativeNestedOdinGroupsResolveParentContextAndKeepSiblingFindingsSeparate",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.RepaintReadsReuseResultsAndExplicitDraftCorrectionClearsFinding",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole",
+      "result": "Skipped",
+      "reason": "Requires the explicitly prepared isolated bootstrap fixture."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ScopeRestoresPreviousOwnerAfterExceptionAndDisposedCacheRejectsUse",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.SettingsRegistryNeverInvokesMutatingRuntimeValidationOrInventsClean",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ToolkitCollapsedSectionShowsEvidenceAndCorrectionRetainsOwnedControls",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.TrackedToolDraftUsesTheSameAdmissionRulesWithoutLoggingOrSaving",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.UnexpectedRuleExceptionRetainsIndependentUnavailableStatusOncePerEvaluation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.AuthoringErrorsRetainConfirmedChangesAsPartialAndUnknownVerification",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.CheckedSourceWithUnknownRuleNeverInventsAnIdentifierOrProperty",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.DuplicateOperationDescriptorsAreRejected",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityIsReadOnly",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRejectsUnsupportedClaims(\"missing\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRejectsUnsupportedClaims(\"extra\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRejectsUnsupportedClaims(\"duplicate\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRejectsUnsupportedClaims(\"consent\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRequiresPackageIdentity(null,\"1.0.0\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRequiresPackageIdentity(\"\",\"1.0.0\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRequiresPackageIdentity(\"com.geurts.fixture\",null)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRequiresPackageIdentity(\"com.geurts.fixture\",\"\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.ExactSerializedPathsResolveAndUnknownLabelsRemainUnknown",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.ExplicitReportScopeAndReadOnlySourceOperationDoNotMutateObject",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.FailedInspectionRetainsEarlierEvidenceAndOtherOwnerCanStillRun",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.InputCollectionsAndReturnedIdentityAreFrozen",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.InstalledIdentityAndVersionMustMatchDeclaration(\"com.geurts.gameforge.other\",\"0.35.0\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.InstalledIdentityAndVersionMustMatchDeclaration(\"com.geurts.gameforge.god\",\"0.34.0\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"duplicate_link\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"unknown_link\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"description\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"maturity\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"validation\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"source\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.OmittedAndExplicitlyEmptySelectionsHaveDifferentScope",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.PersistentPrefabComponentKeepsAssetAndGlobalIdentity",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.PlannedFeaturesCannotAdvertiseOperations",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAutomationTests.UnknownOperationDoesNotBecomeSuccess",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+      "result": "Skipped",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+      "result": "Skipped",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.RuntimeHostCreationRejectsEditModeWithoutMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeDestinationComplianceTests.DestinationAdmissionRequiresARealUnoccupiedOwnershipChain",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeDestinationComplianceTests.DestinationIncludesMetadataAndWindowsSegmentRules",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeEditorThemeTests.CollapsedFoldoutReservesWrappedTextHeightWithoutUsingIconDimensions",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeEditorThemeTests.ThemeRestoresSharedStateAfterNestedDrawerThrows",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeEditorThemeTests.ToolkitThemeLoadsOnceAndOnlyOnOwnedSubtree",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.AbsentProviderDoesNotConstructEnvelopesOrGrowPerCallAllocation",
+      "result": "Skipped",
+      "reason": "Run in the God-only fixture."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.AvailableProviderCapturesOnceWithoutUnityOrOrdinaryStackTrace",
+      "result": "Skipped",
+      "reason": "Run in the God-only fixture without an already attached Diagnostics provider."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.ThrowingProviderBecomesUnavailableAndRetainsIndependentFailure",
+      "result": "Skipped",
+      "reason": "Run in the God-only fixture."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.WorkerBurstAndExceptionPreserveOneEnvelopePerAcceptedMessage",
+      "result": "Skipped",
+      "reason": "Run in the God-only fixture."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.CatalogueDownloadMeasuresReceivedBytesOnlyWithAKnownLength",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.ChecksAdvanceAfterEachResultAndResetForAnotherRequest",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.DownloadAndCheckStagesExposeTheirOwnMeasuredTotal",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(0,\"0%\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(0.25f,\"25%\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(0.5f,\"50%\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(0.999f,\"99%\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(1,\"100%\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(2,\"100%\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.PinnedMeasuredBarStaysVisibleWhenDashboardScrollsAtBothSizes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.QueueOnlyAdvancesForVerifiedPackagesAndFailureRetainsPartialProgress",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.ToolkitBarShowsMeasuredFillAndStopsShowingPercentageForUnknownStages",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeProgressTests.UnknownProgressMovesWithoutInventingAPercentageAndIdleHasNoFill",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.GroupRejectsDuplicateIdentityAndRemovalBeforeDispatch",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.GroupRejectsUnverifiedSourcesBeforeDispatch",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.InputSuspensionTests.ConsoleAndSceneLeasesRestoreOnlyAfterLastOwner(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.InputSuspensionTests.ConsoleAndSceneLeasesRestoreOnlyAfterLastOwner(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.InputSuspensionTests.DisabledMapsStayDisabledAndUnrelatedUiStaysEnabled",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.InputSuspensionTests.RefreshAddsNewSceneMapsAndDuplicateMapsDoNotLeakOwnership",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.InputSuspensionTests.SceneEnableAndIndividualActionEnableCannotBypassOutstandingLease",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.InputSuspensionTests.SubsystemResetInvalidatesOldLeasesAndRestoresOriginalState",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.InstalledBrickMenusWindowTests.OnlyInstalledMenusAreVisibleAndOpenAfterGui",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.CatalogueRejectsNonGitSources(\"registry\",\"com.geurts.gameforge.documentation@0.20.0\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.CatalogueRejectsNonGitSources(\"tarball\",\"file:C:/fixture.tgz\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.NonGitInstallationCannotBeReplaced(Local)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.NonGitInstallationCannotBeReplaced(Embedded)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.NonGitInstallationCannotBeReplaced(Registry)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.OlderGitReleaseCannotReplaceNewerInstallation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.StaleAvailableStateCannotEnableDowngrade",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.UnpinnedAndLocalJobsAreRejected(\"file:C:/source\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.UnpinnedAndLocalJobsAreRejected(\"file:C:/fixture.tgz\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.UnpinnedAndLocalJobsAreRejected(\"https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#main\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ModuleToggleTests.AbsentOrUnregisteredModuleHasAnExplanation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ModuleToggleTests.BusyOperationAndCoreCannotBeDisabled",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ModuleToggleTests.CheckboxActionStopsAndResumesWithSettingsRetained",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ModuleToggleTests.FoldedCatalogueAndInstalledMenuBothExposeTheCheckbox",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.NetworkSceneContractTests.ActiveSceneIntentDefaultsToReplacementOnly",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.NetworkSceneContractTests.JoinSnapshotRejectsStaleOrOtherSessionPendingChanges",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.NetworkSceneContractTests.LocalIntentCannotBecomeAnAuthorityTicket",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.NetworkSceneContractTests.NetworkRequestsRejectAmbiguousPaths(\"../Main.unity\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.NetworkSceneContractTests.NetworkRequestsRejectAmbiguousPaths(\"Assets/../Main.unity\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.NetworkSceneContractTests.NetworkRequestsRejectAmbiguousPaths(\"Assets\\\\Main.unity\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.NetworkSceneContractTests.NetworkRequestsRejectAmbiguousPaths(\"Main\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.NetworkSceneContractTests.RequestsDefensivelyCopyScenePathsAndRequireMainMembership",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.OptionalDocumentationTests.GodCatalogueDoesNotAutomaticallySelectDocumentation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.OptionalDocumentationTests.MissingCompanionDoesNotBlockPackageManagerOrPretendToBeWorking",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.OptionalDocumentationTests.OldCompanionKeepsSetupAndExplainsContentUpgrade",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.OptionalDocumentationTests.OldCompanionWindowUsesOnlyTheFixedCurrentAndLegacyMenuRoutes(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.OptionalDocumentationTests.OldCompanionWindowUsesOnlyTheFixedCurrentAndLegacyMenuRoutes(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.OptionalDocumentationTests.PublicApiCallsAndEventsAreForwardedWithoutAnotherUpdater",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.OptionalDocumentationTests.UnavailableOldCompanionWindowReportsItsUpgradeWithoutInvokingOtherMenus",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.PlannedCatalogueTests.BulkChecksSkipPlannedEntries",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.PlannedCatalogueTests.InstalledStateOverridesAnUnreleasedCatalogueEntry",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.PlannedCatalogueTests.PlannedChecksMakeNoRemoteRequestAndClearAnyStaleTarget",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.PlannedCatalogueTests.PublishedPackageRemainsAvailableWhileItsSourceCheckFails",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.PlannedCatalogueTests.UnreleasedEntriesParseAndStayPlannedWithoutInventedReleaseMetadata",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.PlayTransitionTests.RepeatedPlayTransitionsWithoutDomainReloadKeepOneRunningGod",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.SceneStartupCooperationTests.AbsentProviderRetainsLegacyValidation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.SceneStartupCooperationTests.DecliningProviderRetainsLegacyValidation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.SceneStartupCooperationTests.DisabledProviderRetainsLegacyValidation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.SceneStartupCooperationTests.ProviderClaimsBeforeLegacyToggleAndRunsOncePerBootstrap",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.SceneStartupCooperationTests.ThrowingProviderDoesNotStartCompetingLegacyLoad",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.StartupMetadataTests.CatalogueFailureRespectsTheSelectedOption(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.StartupMetadataTests.CatalogueFailureRespectsTheSelectedOption(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.StartupMetadataTests.DisablingPendingCatalogueRefreshPreservesUpdates",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(False,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(False,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(True,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(True,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.StartupMetadataTests.RestoredWindowAndDefaultOpeningDoNotCheckRemotely",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.StartupMetadataTests.SameSessionReloadRetainsOpeningStage",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticCheckRetainsRejectedUpdateUntilExplicitCheck",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticPreferenceDefaultsOffAndPreservesDependencySettings",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticUpdatesNeverAcceptUnverifiedOrWarningSources(VERSION_WARNING)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticUpdatesNeverAcceptUnverifiedOrWarningSources(UNKNOWN)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticUpdatesNeverAcceptUnverifiedOrWarningSources(FAILED)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticUpdatesPreserveLocalSourcesAndLeaveUninstalledBricksAlone",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticUpdatesUseVerifiedJobsWithoutOpeningManualDialog",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.BlockedOrNoLongerEligibleUpdateDoesNotAskOrCreateAJob",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.BusyRefreshAndDeferredCheckCoalesceAndResume",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.CancelledCheckCannotRetainAnUpdateTarget",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.CancellingGodAndDependencyUpdatePreservesPackageFilesAndSettings",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.CardSeparatesActiveQueuedCompletedAndFailedJobsAcrossRecordReload",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.CatalogueOnlyRefreshDoesNotCheckPackagesOrClaimACheckResult",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.CatalogueSourceMustMatchItsDeclaredVersionBeforeInstall",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.CompatibilityTextDoesNotDuplicateTheCardsVersionWarning",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"unverified\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"different target\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"replaced card\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmedOperationRefusalProducesRetryNotice",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.DeferredUpdateRejectsRetiredVerifiedCard",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.DependencySourceRequiringExplicitChoiceIsPreservedAndExplained(Local)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.DependencySourceRequiringExplicitChoiceIsPreservedAndExplained(Embedded)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.DependencySourceRequiringExplicitChoiceIsPreservedAndExplained(Unknown)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.DifferentCatalogueRepositoryDoesNotRedirectAnInstalledPinnedPackage",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.DisposeCancelsWaitingAndSuppressesLateInFlightProgress",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.DisposeDuringPreparingStageDoesNotStartMetadataTransport",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.ExplicitlySelectedInsufficientDependencyIsPreservedAndWarned",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.FailedRecheckClearsPreviousAvailableVersionAndAction",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataBlocksOversizedRootsAndCommandsBeforeWrites",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataCacheIsShortStableAndProjectScoped",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataFetchAndLazyManifestReadStayWithinPathBudget",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataReaderAcceptsSmallResultsAndRejectsOversizedResponses",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataReservesGeneratedPathsAt259CharacterBoundary",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.GitProcessArgumentsRetainSpacesQuotesAndTrailingSlashes(\"release branch\",\"\\\"release branch\\\"\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.GitProcessArgumentsRetainSpacesQuotesAndTrailingSlashes(\"release\\\"name\",\"\\\"release\\\\\\\"name\\\"\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.GitProcessArgumentsRetainSpacesQuotesAndTrailingSlashes(\"folder\\\\\",\"\\\"folder\\\\\\\\\\\"\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.GodOnlyUpdateQueuesVerifiedInsufficientDependencyBeforeGod",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.InstalledBranchIgnoresOlderCatalogueAndStaysConfiguredAfterUpdate(\"\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.InstalledBranchIgnoresOlderCatalogueAndStaysConfiguredAfterUpdate(\"#main\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.InstalledBranchIgnoresOlderCatalogueAndStaysConfiguredAfterUpdate(\"#release/preview\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.LegacyAutomaticConsentIsRetainedButCannotAuthorizeNewTarget",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.LocalUpdateNoticeAndButtonRefreshWhenReleaseBecomesVerified",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.MetadataWaitTimeoutRetainsExplicitWarningAndFreshCheckClearsIt",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.MissingInstalledRevisionIsExplicitlyUnverified",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.MonorepoCheckComparesThePackageFolderInsteadOfUnrelatedRepositoryChanges",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.NewerReleaseIsOrangeAndPinsVerifiedCommit",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.NonHexCommitCannotProduceAnActionableResult",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.OdinWindowCanRepaintEveryStatusAndDefersActionsUntilLayoutEnds",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.OlderPinnedCatalogueIsNeverAnUpdateOrDowngradeAction",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.PostRefreshWaitChecksTheCurrentCard",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.ProgressPublishesCheckingAndVersionStagesBeforeCompletion",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.RealUpdateButtonConfirmsOutsideOdinLayoutAndCancelStartsNoRequest",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.RebuildingUnchangedInventoryKeepsAnActiveCheckAttachedToItsCard",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.RevokedAutomaticConsentNeverQueuesWork(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.RevokedAutomaticConsentNeverQueuesWork(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.SameVersionAndSamePackageTreeIsCurrentDespiteDifferentCommits",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.SameVersionChangedContentsUsesGitHistory(\"ahead\",AVAILABLE,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.SameVersionChangedContentsUsesGitHistory(\"behind\",INSTALLED_NEWER,False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.SameVersionChangedContentsUsesGitHistory(\"diverged\",VERSION_WARNING,True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.SufficientDependencyIsNotAddedToGodOnlyUpdate(\"0.8.0\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.SufficientDependencyIsNotAddedToGodOnlyUpdate(\"0.9.0\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.TooOldDependencyTargetIsNotAutomaticallyQueued",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.UnsupportedPackagesNeverCheckOrEnableReleaseReplacement(Local)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.UnsupportedPackagesNeverCheckOrEnableReleaseReplacement(Embedded)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.UnsupportedPackagesNeverCheckOrEnableReleaseReplacement(Registry)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.UnverifiedDependencyUpdateIsNotQueuedAndHasContinueCancelWarning(UNKNOWN)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.UnverifiedDependencyUpdateIsNotQueuedAndHasContinueCancelWarning(FAILED)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.UnverifiedDependencyUpdateIsNotQueuedAndHasContinueCancelWarning(UP_TO_DATE)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.UnverifiedUpdateExplainsHowToProceed(UNKNOWN,\"Check for Updates\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.UnverifiedUpdateExplainsHowToProceed(CHECKING,\"Wait for the check to finish\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.VersionMismatchAtIdenticalCommitFailsInsteadOfClaimingCurrent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.WaitingSelectedCheckUsesCurrentInventoryAndMergesDuplicates",
+      "result": "Passed",
+      "reason": null
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "wfocus",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "392c0b1f6a93a9636ffda4bf41de78f2eef246d7",
+  "startUtc": "2026-10-10 22:44:29Z",
+  "endUtc": "2026-10-10 22:44:34Z",
+  "wholeRunResultSha256": "8b4de2f6667151c750e1d0aea50428e9aee07da3da5aaf0b7c191dcf4be246d8",
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.RuntimeHostCreationRejectsEditModeWithoutMutation",
+      "result": "Passed",
+      "reason": null
+    }
+  ]
+}
