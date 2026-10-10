@@ -109,6 +109,19 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(_transport.Downloads, Is.EqualTo(1), "A metadata check must never acquire an archive.");
         }
 
+        /// <summary>Keeps matching source commits current when optional remote version text is unavailable.</summary>
+        /// <returns>The task completing the comparison without an archive or managed-target read.</returns>
+        [Test]
+        public async Task OptionalVersionDisplayFailureDoesNotInvalidateMatchingCommit()
+        {
+            _transport.Head = _store.Commit;
+            _transport.VersionFailure = new IOException("version display unavailable");
+            await DocumentationUpdaterController.CheckForUpdatesAsync(false);
+            Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DocumentationAvailability.Current));
+            Assert.That(DocumentationUpdaterController.Status.AvailableVersion, Is.EqualTo("Unavailable"));
+            Assert.That(_transport.Downloads, Is.EqualTo(1));
+        }
+
         /// <summary>Delivers one owned result at the correct severity through an active provider, without Unity fallback or mirroring.</summary>
         /// <param name="outcome">The successful, blocked, preference-warning or failed acquisition result to exercise.</param>
         /// <returns>The task completing the capture and independently visible status assertions.</returns>
@@ -184,6 +197,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             internal string Head = new string('a', 40);
             internal bool DelayDownload;
             internal Exception DownloadFailure;
+            internal Exception VersionFailure;
             internal string WorkingDirectory;
             internal int Downloads;
             internal bool Pending => _download != null;
@@ -196,7 +210,11 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             /// <param name="commit">The resolved source commit.</param>
             /// <param name="token">The caller's cancellation token.</param>
             /// <returns>The valid fixture source version.</returns>
-            public Task<string> ReadVersionAsync(string commit, CancellationToken token) => Task.FromResult("0.11.0");
+            public Task<string> ReadVersionAsync(string commit, CancellationToken token)
+            {
+                if (VersionFailure != null) throw VersionFailure;
+                return Task.FromResult("0.11.0");
+            }
             /// <summary>Stages a valid archive and optionally waits at the asynchronous download boundary.</summary>
             /// <param name="commit">The exact selected source commit.</param>
             /// <param name="workingDirectory">The owned disposable acquisition directory.</param>
