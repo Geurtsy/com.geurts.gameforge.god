@@ -182,6 +182,15 @@ namespace Geurts.GameForge.God.Tests
             }
             Assert.Throws<InvalidDataException>(() => ForgeProjectReport.ValidateDeclaration(declaration, declaration.packageId, declaration.packageVersion));
         }
+        /// <summary>Rejects absent package identity even when the same malformed declaration supplies the parity helper's expected values.</summary>
+        /// <param name="packageId">The release identity to validate.</param>
+        /// <param name="packageVersion">The release version to validate.</param>
+        [TestCase(null, "1.0.0"), TestCase("", "1.0.0"), TestCase("com.geurts.fixture", null), TestCase("com.geurts.fixture", "")]
+        public void EditorActionParityRequiresPackageIdentity(string packageId, string packageVersion)
+        {
+            var declaration = Declaration(); declaration.packageId = packageId; declaration.packageVersion = packageVersion;
+            Assert.Throws<InvalidDataException>(() => ForgeProjectReport.ValidateDeclaredOperations(declaration, Array.Empty<ForgeOperation>()));
+        }
         /// <summary>Rejects missing/extra/duplicate Editor actions and changed consent, without invoking owner delegates.</summary>
         /// <param name="failure">The observed Editor interface mismatch.</param>
         [TestCase("missing"), TestCase("extra"), TestCase("duplicate"), TestCase("consent")]

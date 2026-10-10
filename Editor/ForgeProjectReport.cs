@@ -123,7 +123,7 @@ namespace Geurts.GameForge.God.Editor
         /// <param name="packageVersion">The exact installed version whose claims are being checked.</param>
         public static void ValidateDeclaration(ForgeCapabilityDeclaration declaration, string packageId, string packageVersion)
         {
-            if (declaration == null || declaration.schemaVersion != "1.0.0" || declaration.packageId != packageId || declaration.packageVersion != packageVersion || string.IsNullOrWhiteSpace(declaration.maturity) || declaration.features == null || declaration.operations == null || declaration.prerequisites == null ||
+            if (declaration == null || declaration.schemaVersion != "1.0.0" || string.IsNullOrWhiteSpace(declaration.packageId) || string.IsNullOrWhiteSpace(declaration.packageVersion) || declaration.packageId != packageId || declaration.packageVersion != packageVersion || string.IsNullOrWhiteSpace(declaration.maturity) || declaration.features == null || declaration.operations == null || declaration.prerequisites == null ||
                 declaration.validation == null || string.IsNullOrWhiteSpace(declaration.validation.unityVersion) || string.IsNullOrWhiteSpace(declaration.validation.scope) || declaration.validation.unverified == null || declaration.validation.unverified.Any(string.IsNullOrWhiteSpace))
                 throw new InvalidDataException("Capability schema, package identity or installed version mismatch.");
             bool ValidId(string id) => System.Text.RegularExpressions.Regex.IsMatch(id ?? "", "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$");
