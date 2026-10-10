@@ -1,134 +1,90 @@
 {
-  "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.38.1",
+  "packageVersion": "0.38.2",
+  "sourceFingerprint": "21eed6baa3cadf0c0b91c45ff05cc5df5230e4401c2c8341882e86778b75fe2d",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "9c49c320b5a731c9a24c7af2efefc94ac567872195ddcfb90fc8fa5ce4b13faa",
-  "testedCandidateCommit": "a130df7c50e418dcf72b2d5b430f6d5be6e6136e",
-  "recordedUtc": "2026-10-10T16:11:13.993416+00:00",
-  "publicationReady": true,
-  "passed": 29,
+  "fixture": "C:/gf/ri/gf",
+  "candidateCommit": "15586c5c24f09b7cd1fbcfd7d704580396ec3b62",
+  "sourceKind": "git",
+  "resolvedPackageSource": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#15586c5c24f09b7cd1fbcfd7d704580396ec3b62",
+  "resolvedPackageHash": "15586c5c24f09b7cd1fbcfd7d704580396ec3b62",
+  "testedPackagePins": {
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#15586c5c24f09b7cd1fbcfd7d704580396ec3b62"
+  },
+  "testResults": "god-results.xml",
+  "testResultsSha256": "f029c49472e063bab6abd9cf3cae3f5a30510e01d71081f19e94fd4cf9d31ad5",
+  "passed": 444,
   "failed": 0,
-  "skipped": 0,
-  "examplesCompiled": true,
-  "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "resultFileSha256": "70725197d5b7f2a262b9030a2b06409958b9e10cc50d73fb4f70d4b4c99c1eca",
-  "scope": "Complete ForgeAutomationTests fixture on the exact Git-resolved final God candidate; required capability metadata, graph defects, read-only Editor action discovery and consent parity across all twelve installed catalogue owners. All installed packages and supported examples compile. The wider combined God suite stalled without a final result; no full God-suite acceptance is claimed.",
-  "dependencies": {
-    "godVersion": "0.38.1",
-    "godCommit": "a130df7c50e418dcf72b2d5b430f6d5be6e6136e",
-    "commandmentsVersion": "0.59.0",
-    "commandmentsFixtureCommit": "c799901d3bd5c62a92f4fa06dd3abfeb43da2789",
-    "inputSystem": "1.20.0",
-    "ugui": "2.6.0",
-    "testFramework": "1.8.0",
-    "odinInspector": "4.0.2.4"
-  },
-  "installedPackages": {
-    "com.geurts.gameforge.angels": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#073efecbfd41a7d19592949a957f9055a8d0d1db",
-      "commit": "073efecbfd41a7d19592949a957f9055a8d0d1db"
+  "skipped": 8,
+  "skippedCases": [
+    {
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+      "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation."
     },
-    "com.geurts.gameforge.audio": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#b12f858bfe0f646525d2a134cc80c989f206c82e",
-      "commit": "b12f858bfe0f646525d2a134cc80c989f206c82e"
+    {
+      "test": "Geurts.GameForge.God.Editor.Commandments.Tests.FolderGuidancePresentationTests.FreshUpdateGuidanceIsReachableInBothHosts",
+      "reason": "The optional Angels candidate must be installed for this combined presentation check."
     },
-    "com.geurts.gameforge.bigbang": {
-      "version": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#6e189e792900ac6938a7ae823c274a253f8f5772",
-      "commit": "6e189e792900ac6938a7ae823c274a253f8f5772"
+    {
+      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+      "reason": "Run only in the isolated Build Forge validation project."
     },
-    "com.geurts.gameforge.diagnostics": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#bcf0aaa1f18be9539380f44322fd54432904f608",
-      "commit": "bcf0aaa1f18be9539380f44322fd54432904f608"
+    {
+      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+      "reason": "Run only in the isolated Build Forge validation project."
     },
-    "com.geurts.gameforge.documentation": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#36c0bd1362e2618c366d07999c3fcb03082c7ddb",
-      "commit": "36c0bd1362e2618c366d07999c3fcb03082c7ddb"
+    {
+      "test": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+      "reason": "Run only in the isolated Build Forge validation project."
     },
-    "com.geurts.gameforge.god": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a130df7c50e418dcf72b2d5b430f6d5be6e6136e",
-      "commit": "a130df7c50e418dcf72b2d5b430f6d5be6e6136e"
+    {
+      "test": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole",
+      "reason": "Requires the explicitly prepared isolated bootstrap fixture."
     },
-    "com.geurts.gameforge.objectpooling": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#73fdbfd7c37d58c9ae7ca7f5ff7619e998f77079",
-      "commit": "73fdbfd7c37d58c9ae7ca7f5ff7619e998f77079"
+    {
+      "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
     },
-    "com.geurts.gameforge.saveload": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#c5b070453c8a397470ca6a8923b4afc528b54f0a",
-      "commit": "c5b070453c8a397470ca6a8923b4afc528b54f0a"
-    },
-    "com.geurts.gameforge.sceneloading": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#f725b506badbc6b5cbe627a707171444466870b6",
-      "commit": "f725b506badbc6b5cbe627a707171444466870b6"
-    },
-    "com.geurts.gameforge.settings": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d4500dd2aeecc1ec480187934344f9300cba8e80",
-      "commit": "d4500dd2aeecc1ec480187934344f9300cba8e80"
-    },
-    "com.geurts.gameforge.steam": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#851dfa3b8983e764aac1170ab60a7dc1fde471c4",
-      "commit": "851dfa3b8983e764aac1170ab60a7dc1fde471c4"
-    },
-    "com.geurts.gameforge.userinterface": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#2cd07180c2b383f509c66891d563d0e761a6746a",
-      "commit": "2cd07180c2b383f509c66891d563d0e761a6746a"
+    {
+      "test": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
     }
-  },
-  "conditionalChecks": [],
-  "liveConsumerSentinels": {
-    "files": 8,
-    "unchanged": true
-  },
-  "windowsPaths": {
-    "projectRoot": "C:/gf/gap/t",
-    "longestGeneratedPath": "C:\\gf\\gap\\t\\Library\\PackageCache\\com.geurts.gameforge.audio@b12f858bfe0f\\Integrations~\\FMOD\\Tools~\\AudioAuthoring\\Templates\\BlankProject\\Metadata\\ParameterPresetFolder\\{400080bc-614a-4ebf-b89c-e38570edfe50}.xml",
-    "length": 210,
-    "preflightReserve": 240
-  },
-  "unverified": [
-    "Physical mouse/keyboard, docking, alternate skin and high-DPI acceptance.",
-    "Runtime player/device/network/performance acceptance; this task changes documentation and Editor behavior.",
-    "Paid external audio analysis and live signed-in Codex semantic accuracy; conditional checks are recorded explicitly.",
-    "Wider unchanged God Editor suite: combined run stalled and produced no final result; focused ForgeAutomationTests and compilation passed."
   ],
-  "declarationParity": {
-    "installedCataloguePackages": 12,
-    "executesOwnerActions": false,
-    "checks": [
-      "Required metadata",
-      "Unique IDs and feature links",
-      "Planned features advertise no actions",
-      "Exact discovered action IDs",
-      "Confirmation flags"
-    ]
-  },
-  "versionTransition": {
-    "fromVersion": "0.9.2",
-    "toVersion": "0.9.3",
-    "owner": "com.geurts.gameforge.angels",
-    "baselinePassed": 32,
-    "baselineFailed": 0,
-    "baselineResultSha256": "661cd379a183722d2bcb03bf90e05226637e0aaa5dbca38f45499f1e31ffaa17",
-    "baselineLockSha256": "a24607a67f143684027ebcaedaddd20189c4b7a67bf4b137431eba7b4bea2a9c",
-    "upgradedLockSha256": "f5d1d53405723b7355b291bf774e7819d17b0b2816792f9e8d18ee05b71ef834",
-    "description": "Real Git-resolved published Angels baseline followed by the immutable candidate reference; God final candidate and all twelve catalogue packages compiled. Baseline default/consent and final migration, GUID-preservation and capability checks run only in a disposable project."
-  },
-  "validationRuns": [
+  "examplesCompiled": true,
+  "integrationRecipes": [
     {
-      "run": "initial_affected",
-      "resultSha256": "0804bc0754cae6d7a4010be724421e88e15aaf8b693401c49698a37d9dfbc203",
-      "lockSha256": "6708fac14c3472291f4b9964e074d73a5711b7b602a8bc37355f92d4849f869b",
-      "passed": 307,
-      "failed": 1,
-      "skipped": 3
-    },
-    {
-      "run": "final",
-      "resultSha256": "70725197d5b7f2a262b9030a2b06409958b9e10cc50d73fb4f70d4b4c99c1eca",
-      "lockSha256": "f5d1d53405723b7355b291bf774e7819d17b0b2816792f9e8d18ee05b71ef834",
-      "passed": 35,
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "compiledSourceSha256": "241ffc50ced90fd3c1a6fb8564b38a72e2ce1ceffbb0da0804ec4ee8aca86e9f",
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+      ],
       "failed": 0,
       "skipped": 0
     }
+  ],
+  "publicationReady": true,
+  "combinedFixtureFindings": {
+    "passed": 1545,
+    "failed": 5,
+    "skipped": 21,
+    "reason": "The combined fixture already attaches Diagnostics. These five God capture tests require the God-only configuration; all five passed there without production changes.",
+    "resolvedIn": "god-results.xml",
+    "resolvedCases": [
+      "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.AbsentCaptureRetainsFailureStatusWithoutFallback",
+      "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"success\")",
+      "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"blocked\")",
+      "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"warning\")",
+      "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"failure\")"
+    ],
+    "resolutionResultsSha256": "f029c49472e063bab6abd9cf3cae3f5a30510e01d71081f19e94fd4cf9d31ad5"
+  },
+  "limitations": [
+    "Windows Unity 6000.6.3f1 background Editor checks; no physical-input or visual acceptance.",
+    "Built-in Audio playback state is exercised; listening/device and optional native FMOD acceptance are not claimed.",
+    "Steam local review/save is exercised; Steam client, owned-app/native initialization and customer distribution are not claimed.",
+    "BigBang installation state/consent tests use controlled owner dependencies; no new real download/vendor purchase/self-uninstall acceptance is claimed.",
+    "Live consumer projects, installed packages and Docs/GameDesign remain manual-adoption territory."
   ]
 }
