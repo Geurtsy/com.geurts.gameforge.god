@@ -27,7 +27,7 @@ namespace Geurts.GameForge.God.Tests
         [SetUp] public void Setup() { _root = Path.Combine(Path.GetTempPath(), "ForgeSettingsPreservation_" + Guid.NewGuid().ToString("N")); _store = new BrickSettingsStore(_root); _path = Path.Combine(_root, Id + ".json"); }
         /// <summary>Removes only this test's temporary ownership directory.</summary>
         [TearDown] public void Cleanup() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
-        private void Saved(string payload, string extra = "") { Directory.CreateDirectory(_root); File.WriteAllText(_path, "{\"id\":\"" + Id + "\",\"enabled\":true,\"json\":" + BrickSettingsJson.Quote(payload) + extra + "}"); }
+        private void Saved(string payload, string extra = "") { Directory.CreateDirectory(_root); string document = JsonUtility.ToJson(new BrickSettingsRecord { id = Id, json = payload }); File.WriteAllText(_path, document.Insert(document.Length - 1, extra)); }
 
         /// <summary>Rejects structurally damaged or unsupported saved payloads at every mutation boundary and retains unrelated valid module use.</summary>
         /// <param name="payload">The intentionally incompatible payload written only into the test's owned file.</param>
@@ -91,6 +91,15 @@ namespace Geurts.GameForge.God.Tests
             Saved("{\"count\":-1}"); byte[] before = File.ReadAllBytes(_path);
             _store.RegisterValidation(Id, BrickSettingsStore.ValidateJson<Value>);
             Assert.Throws<InvalidDataException>(() => _store.Read(Id)); Assert.Throws<InvalidDataException>(() => _store.SetEnabled(Id, false)); Assert.Throws<InvalidDataException>(() => _store.SaveJson(Id, "{}")); Assert.That(File.ReadAllBytes(_path), Is.EqualTo(before));
+        }
+
+        /// <summary>Allows a known optional field to be removed while retaining foreign fields and refusing unsafe nested removal.</summary>
+        [Test] public void RawTypedSaveRemovesOnlyUnderstoodFields()
+        {
+            Saved("{\"count\":2,\"futureRoot\":true}"); _store.SaveJson<Value>(Id, "{}");
+            Assert.That(_store.Read(Id).json, Is.EqualTo("{\"futureRoot\":true}"));
+            Saved("{\"child\":{\"known\":1,\"future\":true}}"); byte[] before = File.ReadAllBytes(_path);
+            Assert.Throws<InvalidDataException>(() => _store.SaveJson<Value>(Id, "{}")); Assert.That(File.ReadAllBytes(_path), Is.EqualTo(before));
         }
 
         /// <summary>Reads missing defaults without creating storage and accepts only a complete version-1 object for explicit saves.</summary>

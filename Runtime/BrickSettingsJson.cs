@@ -146,8 +146,13 @@ namespace Geurts.GameForge.God
             {
                 foreach (var pair in existing.Members)
                 {
-                    if (!replacement.Members.TryGetValue(pair.Key, out var next)) replacement.Members.Add(pair.Key, pair.Value);
-                    else replacement.Members[pair.Key] = Merge(pair.Value, next, Fields(type).FirstOrDefault(field => field.Name == pair.Key)?.FieldType);
+                    var field = Fields(type).FirstOrDefault(candidate => candidate.Name == pair.Key);
+                    if (!replacement.Members.TryGetValue(pair.Key, out var next))
+                    {
+                        if (field == null) replacement.Members.Add(pair.Key, pair.Value);
+                        else if (HasUnknown(pair.Value, field.FieldType)) throw new InvalidDataException("Cannot remove a known field containing unrecognized data safely. Use its owning package version.");
+                    }
+                    else replacement.Members[pair.Key] = Merge(pair.Value, next, field?.FieldType);
                 }
             }
             else if (existing.Kind == "array" && replacement.Kind == "array")
@@ -180,7 +185,8 @@ namespace Geurts.GameForge.God
         }
 
         private static Type Element(Type type) => type?.IsArray == true ? type.GetElementType() : type?.IsGenericType == true && type.GetGenericTypeDefinition() == typeof(List<>) ? type.GetGenericArguments()[0] : null;
-        private static IEnumerable<FieldInfo> Fields(Type type) => type == null ? Array.Empty<FieldInfo>() : type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+        private sealed class UnityReferenceShape { public int instanceID; }
+        private static IEnumerable<FieldInfo> Fields(Type type) => type == null ? Array.Empty<FieldInfo>() : (typeof(UnityEngine.Object).IsAssignableFrom(type) ? typeof(UnityReferenceShape) : type).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
             .Where(field => !field.IsStatic && !field.IsNotSerialized && (field.IsPublic || field.IsDefined(typeof(SerializeField), true)));
 
         internal void Validate(Type type, string path = "payload")

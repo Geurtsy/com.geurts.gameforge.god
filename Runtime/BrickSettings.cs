@@ -47,6 +47,8 @@ namespace Geurts.GameForge.God
         public void RegisterValidation(string id, Action<string> validation)
         { PathFor(id); _validations[id] = validation ?? throw new ArgumentNullException(nameof(validation)); }
 
+        internal void RemoveValidation(string id) { _validations.Remove(id); _payloadTypes.Remove(id); }
+
         /// <summary>Checks a typed payload's JSON fields and owner-specific values without applying repairs or starting its owner.</summary>
         /// <param name="json">The complete supported object payload.</param>
         /// <typeparam name="T">The owning serializable payload type with supported constructor defaults.</typeparam>
@@ -131,6 +133,13 @@ namespace Geurts.GameForge.God
             _payloadTypes.TryGetValue(id, out var type);
             SavePayload(id, json, type);
         }
+
+        /// <summary>Saves a raw object against an owner's field schema, allowing known optional fields to be removed while preserving unrecognized data.</summary>
+        /// <param name="id">The exact package identity owning this configuration.</param>
+        /// <param name="json">The complete replacement object with any retained unknown fields.</param>
+        /// <typeparam name="T">The serializable schema defining fields this owner understands.</typeparam>
+        public void SaveJson<T>(string id, string json) where T : new()
+        { _payloadTypes[id] = typeof(T); SavePayload(id, json, typeof(T)); }
 
         private static void ValidateValue(object value)
         {

@@ -40,6 +40,7 @@ namespace Geurts.GameForge.God
             StopDependents(id);
             Stop(item);
             _bricks.Remove(id);
+            Settings.RemoveValidation(id);
             Reconcile();
         }
 
@@ -134,6 +135,7 @@ namespace Geurts.GameForge.God
         public void Dispose()
         {
             foreach (var item in _bricks.Values.ToArray()) { StopDependents(item.Brick.Id); Stop(item); }
+            foreach (string id in _bricks.Keys) Settings.RemoveValidation(id);
             _bricks.Clear(); _capabilities.Clear(); _listeners.Clear(); Changed = null;
         }
 
