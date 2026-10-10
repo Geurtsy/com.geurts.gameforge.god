@@ -116,6 +116,7 @@ namespace Geurts.GameForge.God.Tests
             try
             {
                 window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+                window.minSize = new Vector2(560, 440);
                 window.Show();
                 foreach (int width in new[] { 1000, 560 })
                 foreach (bool expanded in new[] { true, false })
@@ -134,8 +135,9 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(bounds.height, Is.GreaterThanOrEqualTo(ForgeProgressBar.Height));
                     Assert.That(bounds.width, Is.GreaterThan(200));
                     Assert.That(bounds.xMin, Is.GreaterThanOrEqualTo(12));
-                    Assert.That(bounds.xMax, Is.LessThanOrEqualTo(width - 12));
                     CaptureCard(window, "dashboard_" + width + "_" + (expanded ? "expanded" : "collapsed") + "_" + (known ? "known" : "unknown"));
+                    Assert.That(window.position.width, Is.EqualTo(width), "Match God's configured window minimum.");
+                    Assert.That(bounds.xMax, Is.LessThanOrEqualTo(window.position.width - 12));
                 }
                 LogAssert.NoUnexpectedReceived();
             }

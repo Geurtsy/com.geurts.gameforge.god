@@ -80,13 +80,13 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             BrickManagerWindow host = null; CommandmentsWindow standalone = null;
             try
             {
-                host = ScriptableObject.CreateInstance<BrickManagerWindow>(); host.Show();
+                host = ScriptableObject.CreateInstance<BrickManagerWindow>(); host.minSize = new Vector2(560, 440); host.Show();
                 foreach (bool embedded in new[] { false, true })
                 foreach (int width in new[] { 1000, 560 })
                 {
                     EditorWindow view;
                     if (embedded) { host.position = new Rect(40, 40, width, 760); host.OpenCommandmentsPanel(); view = host.EmbeddedWindowForTests; }
-                    else { standalone = ScriptableObject.CreateInstance<CommandmentsWindow>(); standalone.position = new Rect(40, 40, width, 760); standalone.Show(); view = standalone; }
+                    else { standalone = ScriptableObject.CreateInstance<CommandmentsWindow>(); standalone.minSize = new Vector2(540, 560); standalone.position = new Rect(40, 40, width, 760); standalone.Show(); view = standalone; }
                     for (int frame = 0; frame < 12; frame++) { view.Repaint(); yield return null; }
                     status.BeginCheck();
                     foreach (string mode in new[] { "known", "unknown", "validation", "failure" })
