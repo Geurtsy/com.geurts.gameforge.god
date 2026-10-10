@@ -10,21 +10,28 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Editor.Commandments.Tests
 {
+    /// <summary>Verifies project-scoped module preferences, inactive actions and independently visible blocked outcomes.</summary>
     public sealed class DocumentationModuleTests
     {
         private bool _hadPreference, _original;
-        [SetUp] public void SetUp()
+        /// <summary>Retains this disposable project's previous preference and enables the fixture module.</summary>
+        [SetUp]
+        public void SetUp()
         {
             _hadPreference = EditorPrefs.HasKey(DocumentationModule.PreferenceKey);
             _original = DocumentationIntegration.ModuleEnabled;
             DocumentationModule.SetEnabled(true);
         }
-        [TearDown] public void TearDown()
+        /// <summary>Restores only the fixture project's previous module preference.</summary>
+        [TearDown]
+        public void TearDown()
         {
             if (_hadPreference) DocumentationModule.SetEnabled(_original);
             else EditorPrefs.DeleteKey(DocumentationModule.PreferenceKey);
         }
-        [Test] public void PreferenceIsProjectSpecificAndEnablingStartsNoWork()
+        /// <summary>Checks project-specific keys and passive enablement without dispatching content work.</summary>
+        [Test]
+        public void PreferenceIsProjectSpecificAndEnablingStartsNoWork()
         {
             Assert.That(DocumentationModule.KeyForProject("C:/Forge/One"), Is.Not.EqualTo(DocumentationModule.KeyForProject("C:/Forge/Two")));
             DocumentationIntegration.SetModuleEnabled(false);
@@ -34,7 +41,10 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             DocumentationIntegration.SetModuleEnabled(true);
             Assert.That(DocumentationIntegration.IsBusy, Is.False);
         }
-        [Test] public async Task DisabledModuleDoesNotCheckOrConfirmAnUpdate()
+        /// <summary>Verifies a disabled module performs no check, confirmation, download or project write, and emits no Unity fallback.</summary>
+        /// <returns>The task completing the inactive-action checks.</returns>
+        [Test]
+        public async Task DisabledModuleDoesNotCheckOrConfirmAnUpdate()
         {
             var original = DocumentationUpdaterController.Service;
             var transport = new CountingTransport();
@@ -48,8 +58,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 DocumentationIntegration.SetModuleEnabled(false);
                 Assert.Throws<InvalidOperationException>(() => DocumentationIntegration.CheckForUpdatesAsync());
                 await DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(() => true);
-                LogAssert.Expect(LogType.Warning, "[Geurts Commandments Companion] Commandments update could not start: Enable the Commandments Companion module first. Try Update again when Unity is ready.");
                 DocumentationIntegration.UpdateDocumentation();
+                Assert.That(DocumentationUpdaterController.StatusMessage, Does.Contain("Enable the Commandments module"));
+                LogAssert.NoUnexpectedReceived();
                 Assert.That(confirmations + transport.Calls, Is.Zero);
                 Assert.Throws<InvalidOperationException>(() => BuildForgeIntegration.InstallGitIgnore(root));
                 Assert.That(Directory.GetFileSystemEntries(root), Is.Empty);
@@ -61,7 +72,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Directory.Delete(root, true);
             }
         }
-        [Test] public void ConflictingWorkBlocksPreferenceChange()
+        /// <summary>Preserves the module preference while another owner holds an operation guard.</summary>
+        [Test]
+        public void ConflictingWorkBlocksPreferenceChange()
         {
             using (DocumentationIntegration.RegisterOperationGuard(() => "work in progress"))
                 Assert.Throws<InvalidOperationException>(() => DocumentationIntegration.SetModuleEnabled(false));
@@ -70,8 +83,21 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         private sealed class CountingTransport : IDocumentationTransport
         {
             internal int Calls;
+            /// <summary>Counts an unexpected remote-head request without reading managed targets.</summary>
+            /// <param name="token">The caller's cancellation token.</param>
+            /// <returns>The injected valid fixture head.</returns>
             public Task<string> ResolveHeadCommitAsync(CancellationToken token) { Calls++; return Task.FromResult(new string('a', 40)); }
+            /// <summary>Counts an unexpected source-version request.</summary>
+            /// <param name="commit">The resolved source commit.</param>
+            /// <param name="token">The caller's cancellation token.</param>
+            /// <returns>The injected source display version.</returns>
             public Task<string> ReadVersionAsync(string commit, CancellationToken token) { Calls++; return Task.FromResult("0.35.0"); }
+            /// <summary>Rejects any acquisition attempted by the inactive-module fixture.</summary>
+            /// <param name="commit">The selected source commit.</param>
+            /// <param name="directory">The proposed owned acquisition directory.</param>
+            /// <param name="token">The caller's cancellation token.</param>
+            /// <param name="progress">The optional acquisition-phase observer.</param>
+            /// <returns>No archive; this path must remain unreachable while disabled.</returns>
             public Task<DocumentationDownload> DownloadCommitAsync(string commit, string directory, CancellationToken token, Action<UpdateProgress> progress)
             { Calls++; throw new InvalidOperationException("Disabled module must not download."); }
         }

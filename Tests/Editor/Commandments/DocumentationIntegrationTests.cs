@@ -21,6 +21,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         }
 
         /// <summary>Public checks use the existing controller, emit status events and never download content.</summary>
+        /// <returns>The task completing the supported read-only metadata check.</returns>
         [Test] public async Task PublicCheckReusesControllerWithoutAcquisitionOrProjectWrites()
         {
             string root = Path.Combine(Path.GetTempPath(), "GeurtsIntegration" + Guid.NewGuid().ToString("N"));
@@ -37,7 +38,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(transport.MetadataCalls, Is.EqualTo(2));
                 Assert.That(transport.Downloads, Is.Zero);
                 Assert.That(Directory.GetFileSystemEntries(root), Is.Empty);
-                Assert.That(DocumentationIntegration.InstalledVersion, Is.EqualTo("Not installed"));
+                Assert.That(DocumentationIntegration.InstalledVersion, Is.EqualTo("Unknown"), "A metadata check does not inspect installation targets.");
                 Assert.That(DocumentationIntegration.AvailableVersion, Is.EqualTo("0.18.0"));
                 Assert.That(changes, Is.GreaterThan(0));
                 Assert.That(DocumentationIntegration.IsBusy, Is.False);
@@ -84,10 +85,11 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     EditorApplication.delayCall -= DocumentationUpdaterController.BeginConfirmedUpdate;
                     blocked = true;
                     Assert.That(DocumentationIntegration.ActionUnavailableReason, Is.EqualTo("Test host operation is active."));
-                    LogAssert.Expect(LogType.Warning, "[Geurts Commandments Companion] Commandments update could not start: Test host operation is active. Try Update again when Unity is ready.");
                     DocumentationUpdaterController.BeginConfirmedUpdate();
                     Assert.That(DocumentationIntegration.IsBusy, Is.False);
                     Assert.That(DocumentationIntegration.Failed, Is.True);
+                    Assert.That(DocumentationUpdaterController.StatusMessage, Does.Contain("Test host operation is active."));
+                    LogAssert.NoUnexpectedReceived();
                 }
                 finally
                 {
@@ -101,8 +103,21 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         private sealed class CountingTransport : IDocumentationTransport
         {
             internal int MetadataCalls, Downloads;
+            /// <summary>Counts and resolves the injected remote head without reading managed targets.</summary>
+            /// <param name="token">The caller's cancellation token.</param>
+            /// <returns>The injected valid source head.</returns>
             public Task<string> ResolveHeadCommitAsync(CancellationToken token) { MetadataCalls++; return Task.FromResult(new string('a', 40)); }
+            /// <summary>Counts source display metadata requests independently of commit availability.</summary>
+            /// <param name="commit">The resolved source commit.</param>
+            /// <param name="token">The caller's cancellation token.</param>
+            /// <returns>The injected source version.</returns>
             public Task<string> ReadVersionAsync(string commit, CancellationToken token) { MetadataCalls++; return Task.FromResult("0.18.0"); }
+            /// <summary>Rejects acquisition from the read-only or declined-action fixture.</summary>
+            /// <param name="commit">The selected source commit.</param>
+            /// <param name="workingDirectory">The proposed owned staging directory.</param>
+            /// <param name="token">The caller's cancellation token.</param>
+            /// <param name="progress">The optional acquisition-phase observer.</param>
+            /// <returns>No archive; these actions must not acquire content.</returns>
             public Task<DocumentationDownload> DownloadCommitAsync(string commit, string workingDirectory, CancellationToken token, Action<UpdateProgress> progress)
             { Downloads++; throw new InvalidOperationException("This check must not acquire content."); }
         }
