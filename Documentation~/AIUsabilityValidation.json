@@ -1,23 +1,23 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.38.2",
+  "packageVersion": "0.38.3",
   "sourceFingerprint": "759c1de89053e20cd2aee681fd0c69e9649fc4aa50c3b5cf95f1a1674c65b267",
   "testedCandidateCommit": "392c0b1f6a93a9636ffda4bf41de78f2eef246d7",
   "unityVersion": "6000.6.3f1",
   "recordedUtc": "2026-10-10T23:14:12.382771+00:00",
-  "publicationReady": true,
+  "publicationReady": false,
   "passed": 471,
   "failed": 0,
   "skipped": 10,
-  "examplesCompiled": true,
+  "examplesCompiled": false,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
   "commandmentsBaseline": {
     "version": "0.59.0",
     "commit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
     "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git"
   },
-  "scope": "Demonstrated compliance corrections only; source-matched Editor/Play checks and separately scoped native evidence. Counts are actual successful executions across the named runs, including repeated independent/bootstrap checks.",
+  "scope": "Pending fresh validation after preserving upstream integration recipes and selecting unoccupied releases.",
   "findings": [
     {
       "id": "GF-R3-001",

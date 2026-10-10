@@ -2,7 +2,7 @@
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-**Package:** com.geurts.gameforge.god · **Version:** 0.38.2 · **Unity:** 6000.6.3f1
+**Package:** com.geurts.gameforge.god · **Version:** 0.38.3 · **Unity:** 6000.6.3f1
 
 God is the required framework brick. It owns package management, lifecycle, shared runtime contracts, the Commandments Editor service and minimal BigBang bootstrap. Optional peers supply their own capabilities and setup recommendations. God has no dependency on Angels or Diagnostics.
 
@@ -40,7 +40,7 @@ God keeps the current activity and loading bar pinned above dashboard scrolling.
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.38.2"
+  "packageVersion": "0.38.3"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

@@ -1,14 +1,14 @@
 # Changelog
+## 0.38.3 — 2026-10-11
+
+- Protect shared authoring boundaries and damaged/newer settings; preserve supported unknown configuration; add local bootstrap Help and regression coverage.
+- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
+
+
 ## 0.38.2
 
 - Route current installation selection through the Commandments catalogue; retain dependency minimums.
 - Add practical integration setup, lifecycle, failures and cleanup with release-matched source/validation.
-
-
-## 0.38.2 — 2026-10-11
-
-- Protect shared authoring boundaries and damaged/newer settings; preserve supported unknown configuration; add local bootstrap Help and regression coverage.
-- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
 
 
 ## 0.38.0 - 2026-10-10

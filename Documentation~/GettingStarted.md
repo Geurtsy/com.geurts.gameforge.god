@@ -167,7 +167,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.38.2"
+  "packageVersion": "0.38.3"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
