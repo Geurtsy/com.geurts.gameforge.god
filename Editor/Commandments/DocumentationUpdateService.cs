@@ -9,9 +9,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
 {
     internal sealed class DocumentationUpdateService
     {
-        private readonly string projectRoot;
-        private readonly IDocumentationTransport transport;
-        private readonly DocumentationInstaller installer;
+        private readonly string _projectRoot;
+        private readonly IDocumentationTransport _transport;
+        private readonly DocumentationInstaller _installer;
 
         internal DocumentationUpdateService(
             string projectRoot,
@@ -23,37 +23,42 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 throw new ArgumentNullException(nameof(projectRoot));
             }
 
-            this.projectRoot = Path.GetFullPath(projectRoot);
-            this.transport = transport ?? throw new ArgumentNullException(nameof(transport));
-            installer = new DocumentationInstaller(this.projectRoot, installCommitStore);
+            _projectRoot = Path.GetFullPath(projectRoot);
+            _transport = transport ?? throw new ArgumentNullException(nameof(transport));
+            _installer = new DocumentationInstaller(_projectRoot, installCommitStore);
         }
 
         internal async Task<DocumentationCheckResult> CheckForUpdateAsync(
             CancellationToken cancellationToken, Action<UpdateProgress> progress = null)
         {
-            string installedVersion = ReadInstalledVersion();
             progress?.Invoke(new UpdateProgress("Resolving the latest documentation commit on main..."));
-            string remoteCommit = await transport.ResolveHeadCommitAsync(cancellationToken);
+            string remoteCommit = await _transport.ResolveHeadCommitAsync(cancellationToken);
+            if (!System.Text.RegularExpressions.Regex.IsMatch(remoteCommit ?? "", "^[0-9a-fA-F]{40}$"))
+                throw new InvalidDataException("The documentation source did not return a valid main commit.");
+            string installedCommit = _installer.ReadLastSuccessfulCommit();
+            bool sameCommit = string.Equals(remoteCommit, installedCommit, StringComparison.OrdinalIgnoreCase);
             progress?.Invoke(new UpdateProgress("Reading the documentation version at Git commit " + remoteCommit.Substring(0, 8) + "..."));
-            string remoteVersion = await transport.ReadVersionAsync(remoteCommit, cancellationToken);
-            string installedCommit = installer.ReadLastSuccessfulCommit();
-            DocumentationAvailability availability =
-                GitVersionMetadata.IsVersion(installedVersion) &&
-                string.Equals(installedVersion, remoteVersion, StringComparison.Ordinal) &&
-                string.Equals(remoteCommit, installedCommit, StringComparison.OrdinalIgnoreCase)
-                    ? DocumentationAvailability.Current
-                    : DocumentationAvailability.UpdateAvailable;
+            string remoteVersion;
+            try { remoteVersion = await _transport.ReadVersionAsync(remoteCommit, cancellationToken); }
+            catch (Exception error) when (!(error is OperationCanceledException)) { remoteVersion = "Unavailable"; }
+            // Version text is optional display metadata. Checks never open any managed target,
+            // and a display failure cannot invalidate an otherwise verified commit comparison.
+            if (!GitVersionMetadata.IsVersion(remoteVersion)) remoteVersion = "Unavailable";
+            string installedVersion = sameCommit ? remoteVersion : "Unknown";
+            DocumentationAvailability availability = sameCommit
+                ? DocumentationAvailability.Current : DocumentationAvailability.UpdateAvailable;
 
             return new DocumentationCheckResult(availability, remoteCommit, installedCommit, installedVersion, remoteVersion);
         }
 
-        internal string ReadInstalledVersion() => GitVersionMetadata.ReadInstalledDocumentationVersion(projectRoot);
+        // Deliberate local/offline display is separate from remote update checking.
+        internal string ReadInstalledVersion() => GitVersionMetadata.ReadInstalledDocumentationVersion(_projectRoot);
 
         internal async Task<PreparedDocumentationUpdate> PrepareLatestAsync(
             CancellationToken cancellationToken, Action<UpdateProgress> progress = null)
         {
             progress?.Invoke(new UpdateProgress("Resolving the latest documentation revision for installation..."));
-            string commit = await transport.ResolveHeadCommitAsync(cancellationToken);
+            string commit = await _transport.ResolveHeadCommitAsync(cancellationToken);
             string workingDirectory = Path.Combine(
                 Path.GetTempPath(),
                 "GGFDocs-" + Guid.NewGuid().ToString("N"));
@@ -61,7 +66,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             DocumentationDownload download = null;
             try
             {
-                download = await transport.DownloadCommitAsync(
+                download = await _transport.DownloadCommitAsync(
                     commit,
                     workingDirectory,
                     cancellationToken, progress);
@@ -80,7 +85,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         internal DocumentationApplyResult Apply(PreparedDocumentationUpdate prepared)
         {
-            return installer.Apply(prepared);
+            return _installer.Apply(prepared);
         }
     }
 }

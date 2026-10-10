@@ -16,12 +16,16 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
 {
     internal sealed class DocumentationConfirmationTests
     {
-        private const BindingFlags Static = BindingFlags.Static | BindingFlags.NonPublic;
-        private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.NonPublic;
+        private const BindingFlags _static = BindingFlags.Static | BindingFlags.NonPublic;
+        private const BindingFlags _instance = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        /// <summary>Exercises the standalone update control, one cancel-default confirmation and one verified replacement.</summary>
+        /// <returns>The Editor coroutine advancing the isolated native-control check.</returns>
         [UnityTest]
         public IEnumerator DashboardClickAcceptInstallsOnceAndThenReportsCurrent() => ConfirmDashboardUpdate(false);
 
+        /// <summary>Exercises the embedded update control using the same confirmed replacement lifecycle.</summary>
+        /// <returns>The Editor coroutine advancing the isolated native-control check.</returns>
         [UnityTest]
         public IEnumerator EmbeddedDashboardClickAcceptInstallsOnceAndThenReportsCurrent() => ConfirmDashboardUpdate(true);
 
@@ -70,7 +74,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     button = window.rootVisualElement.Q<Button>("commandments_update");
                 }
                 Assert.That(button.worldBound.width, Is.GreaterThan(0), "The documentation update button must be drawn.");
-                LogAssert.Expect(LogType.Log, "[Geurts Commandments Companion] Update completed at commit " + ConfirmationTransport.Commit + ".");
+
                 Click(button);
                 Assert.That(confirmations, Is.Zero, "Opening a modal inside the dashboard draw corrupts Odin's layout stack.");
                 deadline = EditorApplication.timeSinceStartup + 8;
@@ -105,6 +109,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Verifies cancel, close and dismissal keys never authorize replacement.</summary>
+        /// <param name="action">The explicit dismissal input exercised against the real confirmation.</param>
         [TestCase("cancel")]
         [TestCase("close")]
         [TestCase("Return")]
@@ -156,8 +162,21 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             internal int Downloads { get; private set; }
             internal bool OutsideGui { get; private set; }
             internal ConfirmationTransport(string candidate) { _candidate = candidate; }
+            /// <summary>Returns the injected remote head or its configured failure without inspecting project targets.</summary>
+            /// <param name="token">The caller cancellation token for the isolated transport request.</param>
+            /// <returns>The task completing this isolated asynchronous operation.</returns>
             public Task<string> ResolveHeadCommitAsync(CancellationToken token) => Task.FromResult(Commit);
+            /// <summary>Reads display metadata only from the fixture source archive at the requested commit.</summary>
+            /// <param name="commit">The exact source commit selected for this operation.</param>
+            /// <param name="token">The caller cancellation token for the isolated transport request.</param>
+            /// <returns>The task completing this isolated asynchronous operation.</returns>
             public Task<string> ReadVersionAsync(string commit, CancellationToken token) => Task.FromResult("0.11.0");
+            /// <summary>Copies the valid fixture archive into its owned staging directory and invokes the download boundary hook.</summary>
+            /// <param name="commit">The exact source commit selected for this operation.</param>
+            /// <param name="workingDirectory">The owned temporary acquisition directory, outside the managed project targets.</param>
+            /// <param name="token">The caller cancellation token for the isolated transport request.</param>
+            /// <param name="progress">The optional observer for actual acquisition phases.</param>
+            /// <returns>The task completing this isolated asynchronous operation.</returns>
             public Task<DocumentationDownload> DownloadCommitAsync(string commit, string workingDirectory, CancellationToken token,
                 Action<UpdateProgress> progress = null)
             {

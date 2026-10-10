@@ -1,69 +1,80 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.37.5",
   "unityVersion": "6000.6.3f1",
-  "validationDependencies": {
-    "inputSystem": "1.20.0",
-    "ugui": "2.6.0",
-    "testFramework": "1.8.0",
-    "odinInspector": "4.0.2.4",
-    "quantumConsole": "Existing licensed fixture source; assembly version reports 0.0.0.0",
-    "quantumConsoleAssemblySha256": "59771c0dd6c357111efd18ac55903a93a1e866f789b2342c9c2de75d21d86658"
+  "publicationReady": false,
+  "scope": "Recheck current module, tools, owners and Unity state after acquisition on both confirmed update paths. Metadata checks compare only external commit state; optional version-display failure does not change availability. Commandments outcomes use optional capture-only ForgeLog with independently visible status.",
+  "previousReleaseValidation": {
+    "schemaVersion": "1.0.0",
+    "packageId": "com.geurts.gameforge.god",
+    "unityVersion": "6000.6.3f1",
+    "validationDependencies": {
+      "inputSystem": "1.20.0",
+      "ugui": "2.6.0",
+      "testFramework": "1.8.0",
+      "odinInspector": "4.0.2.4",
+      "quantumConsole": "Existing licensed fixture source; assembly version reports 0.0.0.0",
+      "quantumConsoleAssemblySha256": "59771c0dd6c357111efd18ac55903a93a1e866f789b2342c9c2de75d21d86658"
+    },
+    "unverified": [
+      "Physical keyboard/mouse testing and alternate Unity host skin/high-DPI acceptance were not performed; no desktop control was used.",
+      "Optional external owner UI/configuration actions were not changed or executed; their existing assessments remain scoped.",
+      "Live consumer adoption remains manual."
+    ],
+    "packageVersion": "0.37.4",
+    "sourceFingerprint": "5e9606f43cb310b9235be61eca8e4a57d4b4fbb34c190708a3d14ab813f669d4",
+    "testedCandidateCommit": "988a2e032d300c61b831f1a404a13cba5e62a559",
+    "recordedUtc": "2026-10-09T11:23:57.013072+00:00",
+    "publicationReady": true,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "examplesCompiled": true,
+    "exampleSource": "Tools~/Examples/AutomationExample.cs",
+    "scope": "Nine graphics-backed focused Build Forge window/status and embedded-panel tests pass. Native normal/narrow and embedded ready-state images show the shared green success colour; red and orange states and readiness withdrawal remain verified. Correction only changes readiness/result accents and their legend; no setup or package-operation behavior changes.",
+    "conditionalChecks": [],
+    "runs": [
+      {
+        "kind": "focused",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "resultFileSha256": "638d536d1b19d0a012f72a9468359b07511dd1cee12efe05cb9a92a4961b4ee6",
+        "scope": "BuildForgeWindowTests, BuildForgeStatusTests and BrickPanelTests"
+      }
+    ],
+    "previousReleaseValidation": {
+      "version": "0.37.3",
+      "passed": 390,
+      "failed": 0,
+      "skipped": 11,
+      "dockedLayout": {
+        "unityVersion": "6000.6.3f1",
+        "foundation": "Action required: Local Commandments are unavailable or incompatible: The candidate documentation root is missing: C:\\Users\\david\\Documents\\GitHub\\GeurtsGameForge\\.local\\LoadingProgress\\Project\\GeurtsGameForgeCommandments Open Commandments in God to acquire or repair them. Open Commandments to acquire or repair the local content.",
+        "docked": true,
+        "width": 618.0,
+        "height": 926.0,
+        "backY": 34.0
+      },
+      "scope": "Earlier full-suite and native docked layout evidence; the real docked missing-prerequisite presentation remains red and is not changed by this readiness-colour correction."
+    },
+    "visualEvidence": [
+      {
+        "file": "Documentation~/Validation/BuildForgeSetup/normal-action-required.png",
+        "sha256": "5998d7f43a8d5723451fe2dd9f77c2623d3ba8f3601dd73ce790638cb066fcdd"
+      },
+      {
+        "file": "Documentation~/Validation/BuildForgeSetup/normal-waiting.png",
+        "sha256": "7a79d607d9ebdd98e1749a45b7c8688c378fcab424472f5ce15530b0fa94da2c"
+      },
+      {
+        "file": "Documentation~/Validation/BuildForgeSetup/embedded-ready.png",
+        "sha256": "1ad101fdcee3fb25c8d9a20ab51a0d19c555132b8dc2f0e0c33414ada6dc3583"
+      }
+    ]
   },
   "unverified": [
-    "Physical keyboard/mouse testing and alternate Unity host skin/high-DPI acceptance were not performed; no desktop control was used.",
-    "Optional external owner UI/configuration actions were not changed or executed; their existing assessments remain scoped.",
-    "Live consumer adoption remains manual."
-  ],
-  "packageVersion": "0.37.4",
-  "sourceFingerprint": "5e9606f43cb310b9235be61eca8e4a57d4b4fbb34c190708a3d14ab813f669d4",
-  "testedCandidateCommit": "988a2e032d300c61b831f1a404a13cba5e62a559",
-  "recordedUtc": "2026-10-09T11:23:57.013072+00:00",
-  "publicationReady": true,
-  "passed": 9,
-  "failed": 0,
-  "skipped": 0,
-  "examplesCompiled": true,
-  "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Nine graphics-backed focused Build Forge window/status and embedded-panel tests pass. Native normal/narrow and embedded ready-state images show the shared green success colour; red and orange states and readiness withdrawal remain verified. Correction only changes readiness/result accents and their legend; no setup or package-operation behavior changes.",
-  "conditionalChecks": [],
-  "runs": [
-    {
-      "kind": "focused",
-      "passed": 9,
-      "failed": 0,
-      "skipped": 0,
-      "resultFileSha256": "638d536d1b19d0a012f72a9468359b07511dd1cee12efe05cb9a92a4961b4ee6",
-      "scope": "BuildForgeWindowTests, BuildForgeStatusTests and BrickPanelTests"
-    }
-  ],
-  "previousReleaseValidation": {
-    "version": "0.37.3",
-    "passed": 390,
-    "failed": 0,
-    "skipped": 11,
-    "dockedLayout": {
-      "unityVersion": "6000.6.3f1",
-      "foundation": "Action required: Local Commandments are unavailable or incompatible: The candidate documentation root is missing: C:\\Users\\david\\Documents\\GitHub\\GeurtsGameForge\\.local\\LoadingProgress\\Project\\GeurtsGameForgeCommandments Open Commandments in God to acquire or repair them. Open Commandments to acquire or repair the local content.",
-      "docked": true,
-      "width": 618.0,
-      "height": 926.0,
-      "backY": 34.0
-    },
-    "scope": "Earlier full-suite and native docked layout evidence; the real docked missing-prerequisite presentation remains red and is not changed by this readiness-colour correction."
-  },
-  "visualEvidence": [
-    {
-      "file": "Documentation~/Validation/BuildForgeSetup/normal-action-required.png",
-      "sha256": "5998d7f43a8d5723451fe2dd9f77c2623d3ba8f3601dd73ce790638cb066fcdd"
-    },
-    {
-      "file": "Documentation~/Validation/BuildForgeSetup/normal-waiting.png",
-      "sha256": "7a79d607d9ebdd98e1749a45b7c8688c378fcab424472f5ce15530b0fa94da2c"
-    },
-    {
-      "file": "Documentation~/Validation/BuildForgeSetup/embedded-ready.png",
-      "sha256": "1ad101fdcee3fb25c8d9a20ab51a0d19c555132b8dc2f0e0c33414ada6dc3583"
-    }
+    "Current candidate validation is pending. Consumer installation remains manual."
   ]
 }

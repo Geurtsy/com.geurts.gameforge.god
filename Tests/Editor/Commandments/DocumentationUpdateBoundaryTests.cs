@@ -1,0 +1,215 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using UnityEngine.TestTools;
+
+namespace Geurts.GameForge.God.Editor.Commandments.Tests
+{
+    /// <summary>Exercises delayed confirmed replacement, comparison-only checks and optional capture without touching a live project.</summary>
+    internal sealed class DocumentationUpdateBoundaryTests
+    {
+        private string _root, _project, _candidate, _reason;
+        private DocumentationUpdateService _original;
+        private DeferredTransport _transport;
+        private MemoryCommitStore _store;
+
+        /// <summary>Installs valid baseline content in a disposable project and substitutes only the controller's fixture service.</summary>
+        /// <returns>The task completing baseline installation before the check starts.</returns>
+        [SetUp]
+        public async Task SetUp()
+        {
+            _root = Path.Combine(Path.GetTempPath(), "GFUpdate-" + Guid.NewGuid().ToString("N"));
+            _project = Path.Combine(_root, "Project"); _candidate = Path.Combine(_root, "Candidate");
+            Directory.CreateDirectory(Path.Combine(_project, "Assets")); Directory.CreateDirectory(_candidate);
+            DocumentationUpdateServiceTests.CandidateFixture.Write(_candidate, "baseline guidance", "baseline route");
+            _transport = new DeferredTransport(_candidate); _store = new MemoryCommitStore();
+            var service = new DocumentationUpdateService(_project, _transport, _store);
+            using (var prepared = await service.PrepareLatestAsync(CancellationToken.None)) service.Apply(prepared);
+            _original = DocumentationUpdaterController.Service;
+            DocumentationUpdaterController.Service = service;
+            DocumentationUpdaterController.ReadinessForTests = () => _reason;
+            _transport.Head = new string('b', 40);
+        }
+
+        /// <summary>Restores controller ownership and removes only the disposable fixture.</summary>
+        [TearDown]
+        public void TearDown()
+        {
+            DocumentationUpdaterController.Service = _original;
+            DocumentationUpdaterController.ReadinessForTests = null;
+            DocumentationFileOperations.DeleteDirectoryBestEffort(_root);
+        }
+
+        /// <summary>Rechecks each injected readiness dimension after an asynchronous download on both confirmed paths.</summary>
+        /// <param name="state">The owner or Unity condition that becomes unavailable during acquisition.</param>
+        /// <param name="automatic">Whether the existing saved-consent path is selected instead of the confirmed manual path.</param>
+        /// <returns>The task completing the stopped-replacement and preservation assertions.</returns>
+        [TestCase("module", false), TestCase("module", true)]
+        [TestCase("tools", false), TestCase("tools", true)]
+        [TestCase("owner", false), TestCase("owner", true)]
+        [TestCase("package", false), TestCase("package", true)]
+        [TestCase("compilation", false), TestCase("compilation", true)]
+        [TestCase("play", false), TestCase("play", true)]
+        [TestCase("import", false), TestCase("import", true)]
+        [TestCase("build", false), TestCase("build", true)]
+        public async Task ChangedReadinessDuringDownloadPreservesEveryTarget(string state, bool automatic)
+        {
+            var before = Snapshot(); _transport.DelayDownload = true;
+            Task update = automatic ? DocumentationUpdaterController.UpdateAutomaticallyAsync(() => true)
+                : DocumentationUpdaterController.ApplyUpdateAsync(null);
+            Assert.That(_transport.Pending, Is.True);
+            Assert.That(DocumentationUpdaterController.IsInstalling, Is.True);
+            _reason = ReasonFor(state);
+            _transport.ReleaseDownload();
+            await update;
+            Assert.That(Snapshot(), Is.EqualTo(before));
+            Assert.That(_store.Commit, Is.EqualTo(new string('a', 40)));
+            Assert.That(DocumentationUpdaterController.StatusMessage, Does.Contain("stopped before replacement").And.Contain(_reason));
+            Assert.That(DocumentationUpdaterController.IsBusy, Is.False);
+            Assert.That(Directory.Exists(_transport.WorkingDirectory), Is.False, "Owned staging content must be released after stopping.");
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>Permits a normal manual replacement despite the controller's own installation busy flag.</summary>
+        /// <returns>The task completing the successful delayed replacement.</returns>
+        [Test]
+        public async Task ReadyManualUpdateIsNotBlockedByItsOwnInstallation()
+        {
+            _transport.DelayDownload = true;
+            Task update = DocumentationUpdaterController.ApplyUpdateAsync(null);
+            Assert.That(DocumentationUpdaterController.IsBusy, Is.True);
+            _transport.ReleaseDownload(); await update;
+            Assert.That(_store.Commit, Is.EqualTo(_transport.Head));
+            Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DocumentationAvailability.Current));
+            Assert.That(DocumentationUpdaterController.IsBusy, Is.False);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>Checks equal commits while the managed manifest cannot be opened, then while it is missing.</summary>
+        /// <returns>The task completing both read-only metadata comparisons.</returns>
+        [Test]
+        public async Task MetadataComparisonIgnoresLockedAndMissingManagedManifest()
+        {
+            _transport.Head = _store.Commit;
+            string manifest = Path.Combine(_project, DocumentationPackageConstants.ManagedDocumentationDirectory, GitVersionMetadata.ManifestPath);
+            using (var exclusive = new FileStream(manifest, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                await DocumentationUpdaterController.CheckForUpdatesAsync(false);
+                Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DocumentationAvailability.Current));
+            }
+            File.Delete(manifest);
+            await DocumentationUpdaterController.CheckForUpdatesAsync(false);
+            Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DocumentationAvailability.Current));
+            Assert.That(_transport.Downloads, Is.EqualTo(1), "A metadata check must never acquire an archive.");
+        }
+
+        /// <summary>Delivers one owned result at the correct severity through an active provider, without Unity fallback or mirroring.</summary>
+        /// <param name="outcome">The successful, blocked, preference-warning or failed acquisition result to exercise.</param>
+        /// <returns>The task completing the capture and independently visible status assertions.</returns>
+        [TestCase("success"), TestCase("blocked"), TestCase("warning"), TestCase("failure")]
+        public async Task ActiveCaptureReceivesExactlyOneOwnedOutcome(string outcome)
+        {
+            var capture = new RecordingCapture();
+            using (ForgeLog.Attach(capture))
+            {
+                if (outcome == "blocked") _reason = ReasonFor("owner");
+                if (outcome == "warning") _store.WriteFailure = new IOException("preference fixture failure");
+                if (outcome == "failure") _transport.DownloadFailure = new IOException("download fixture failure");
+                await DocumentationUpdaterController.ApplyUpdateAsync(() => true);
+                Assert.That(capture.Messages.Count, Is.EqualTo(1));
+                var message = capture.Messages.Single();
+                Assert.That(message.Topics, Does.Contain("Commandments"));
+                Assert.That(message.Audience, Is.EqualTo(FORGE_AUDIENCE.DEVELOPER));
+                Assert.That(message.Severity, Is.EqualTo(outcome == "success" ? FORGE_SEVERITY.INFO :
+                    outcome == "failure" ? FORGE_SEVERITY.ERROR : FORGE_SEVERITY.WARNING));
+                if (outcome == "failure") Assert.That(message.Details, Does.Contain("download fixture failure"));
+                Assert.That(DocumentationUpdaterController.StatusMessage, Is.Not.Empty);
+            }
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>Keeps a failed operation visible when no capture provider is active, without emitting Unity output.</summary>
+        /// <returns>The task completing the failure and preservation assertions.</returns>
+        [Test]
+        public async Task AbsentCaptureRetainsFailureStatusWithoutFallback()
+        {
+            Assert.That(ForgeLog.CaptureAvailable, Is.False);
+            var before = Snapshot(); _transport.DownloadFailure = new IOException("offline fixture failure");
+            await DocumentationUpdaterController.ApplyUpdateAsync(() => true);
+            Assert.That(DocumentationUpdaterController.Status.Failed, Is.True);
+            Assert.That(DocumentationUpdaterController.StatusMessage, Does.Contain("offline fixture failure"));
+            Assert.That(Snapshot(), Is.EqualTo(before));
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        private static string ReasonFor(string state) => DocumentationUpdaterController.EvaluateReadiness(
+            state != "module", state != "tools", state == "owner" ? "External owner started work." : null,
+            state == "package", state == "compilation", state == "play" || state == "import" || state == "build");
+        private string[] Snapshot() => Directory.GetFiles(_project, "*", SearchOption.AllDirectories).OrderBy(path => path)
+            .Select(path => path.Substring(_project.Length) + ":" + Convert.ToBase64String(File.ReadAllBytes(path)) + ":" + File.GetLastWriteTimeUtc(path).Ticks).ToArray();
+
+        private sealed class MemoryCommitStore : IProjectInstallCommitStore
+        {
+            internal string Commit;
+            internal Exception WriteFailure;
+            /// <summary>Reads only the fixture's external comparison value.</summary>
+            /// <returns>The last verified installed commit, or null before installation.</returns>
+            public string Read() => Commit;
+            /// <summary>Stores the comparison value after verification or simulates a preference failure.</summary>
+            /// <param name="commit">The exact verified installed commit.</param>
+            public void Write(string commit) { if (WriteFailure != null) throw WriteFailure; Commit = commit; }
+        }
+        private sealed class RecordingCapture : IForgeLogCapture
+        {
+            internal readonly List<ForgeLogMessage> Messages = new List<ForgeLogMessage>();
+            public int ContractVersion => 1;
+            /// <summary>Retains each delivered fixture record without re-emitting it to Unity.</summary>
+            /// <param name="message">The single owned record delivered by the shared facade.</param>
+            public void Capture(ForgeLogMessage message) => Messages.Add(message);
+        }
+        private sealed class DeferredTransport : IDocumentationTransport
+        {
+            private readonly string _candidate;
+            private TaskCompletionSource<DocumentationDownload> _download;
+            private DocumentationDownload _staged;
+            internal string Head = new string('a', 40);
+            internal bool DelayDownload;
+            internal Exception DownloadFailure;
+            internal string WorkingDirectory;
+            internal int Downloads;
+            internal bool Pending => _download != null;
+            internal DeferredTransport(string candidate) { _candidate = candidate; }
+            /// <summary>Resolves the injected remote main without reading managed targets.</summary>
+            /// <param name="token">The caller's cancellation token.</param>
+            /// <returns>The injected exact source commit.</returns>
+            public Task<string> ResolveHeadCommitAsync(CancellationToken token) => Task.FromResult(Head);
+            /// <summary>Returns source display metadata without reading the installed manifest.</summary>
+            /// <param name="commit">The resolved source commit.</param>
+            /// <param name="token">The caller's cancellation token.</param>
+            /// <returns>The valid fixture source version.</returns>
+            public Task<string> ReadVersionAsync(string commit, CancellationToken token) => Task.FromResult("0.11.0");
+            /// <summary>Stages a valid archive and optionally waits at the asynchronous download boundary.</summary>
+            /// <param name="commit">The exact selected source commit.</param>
+            /// <param name="workingDirectory">The owned disposable acquisition directory.</param>
+            /// <param name="token">The caller's cancellation token.</param>
+            /// <param name="progress">The optional actual-phase observer.</param>
+            /// <returns>The staged archive, released only when the delayed fixture is resumed.</returns>
+            public Task<DocumentationDownload> DownloadCommitAsync(string commit, string workingDirectory, CancellationToken token, Action<UpdateProgress> progress = null)
+            {
+                Downloads++; if (DownloadFailure != null) throw DownloadFailure;
+                WorkingDirectory = workingDirectory;
+                string candidate = Path.Combine(workingDirectory, "extracted");
+                DocumentationFileOperations.CopyDirectory(_candidate, candidate);
+                _staged = new DocumentationDownload(workingDirectory, candidate);
+                if (!DelayDownload) return Task.FromResult(_staged);
+                _download = new TaskCompletionSource<DocumentationDownload>(); return _download.Task;
+            }
+            internal void ReleaseDownload() { var pending = _download; _download = null; pending.SetResult(_staged); }
+        }
+    }
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.5 - 2026-10-10
+
+Recheck current module, tools, owners and Unity state after acquisition on both confirmed update paths. Metadata checks compare only external commit state; optional version-display failure does not change availability. Commandments outcomes use optional capture-only ForgeLog with independently visible status.
+
 ## [0.37.4] - 2026-10-09
 
 - Correct Build Forge verified-ready borders, information boxes, result accent and legend from yellow to the shared green success accent, matching BigBang. Red action/failure and orange waiting/checking colours remain unchanged.

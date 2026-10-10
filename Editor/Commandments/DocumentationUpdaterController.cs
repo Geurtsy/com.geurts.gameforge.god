@@ -10,13 +10,15 @@ namespace Geurts.GameForge.God.Editor.Commandments
 {
     internal static class DocumentationUpdaterController
     {
-        private static readonly GitHubDocumentationTransport Transport = new GitHubDocumentationTransport();
+        private static readonly GitHubDocumentationTransport _transport = new GitHubDocumentationTransport();
+        private static readonly string[] _logTopics = { "Commandments" };
         internal static DocumentationUpdateService Service { get; set; } = new DocumentationUpdateService(
             DocumentationPackageConstants.GetProjectRootFromAssetsPath(Application.dataPath),
-            Transport);
+            _transport);
 
         private static bool _installing, _updateQueued;
         internal static Func<bool> ConfirmForTests;
+        internal static Func<string> ReadinessForTests;
         internal static UpdateStatus Status { get; } = new UpdateStatus();
 
         internal static event Action Changed;
@@ -28,6 +30,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal static string RemoteCommit => Status.RemoteCommit;
         internal static string InstalledCommit => Status.InstalledCommit;
 
+        static DocumentationUpdaterController() => ForgeLog.RegisterTopics(_logTopics);
+
         internal static async Task CheckForUpdatesAsync(bool showWindowWhenAvailable)
         {
             if (!DocumentationIntegration.ModuleEnabled || IsBusy || PackageOperations.instance.Busy || DocumentationIntegration.ExternalOperationUnavailableReason != null)
@@ -35,7 +39,6 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 return;
             }
 
-            Status.InstalledVersion = Service.ReadInstalledVersion();
             Status.BeginCheck();
             NotifyChanged();
 
@@ -51,6 +54,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             catch (Exception exception)
             {
                 Status.FailCheck("Documentation check failed: " + exception.Message);
+                if (ForgeLog.CaptureAvailable) ForgeLog.Exception(exception, null, _logTopics);
             }
             finally
             {
@@ -89,7 +93,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             await ApplyUpdateAsync(stillAuthorized);
         }
 
-        private static async Task ApplyUpdateAsync(Func<bool> stillAuthorized)
+        internal static async Task ApplyUpdateAsync(Func<bool> stillAuthorized)
         {
             if (stillAuthorized != null && !stillAuthorized()) return;
             if (!CanStartUpdate()) return;
@@ -102,14 +106,19 @@ namespace Geurts.GameForge.God.Editor.Commandments
             try
             {
                 prepared = await Service.PrepareLatestAsync(CancellationToken.None, ReportProgress);
-                ReportProgress(new UpdateProgress("Replacing and verifying the four confirmed managed targets..."));
+                ReportProgress(new UpdateProgress("Checking current readiness before replacing the four confirmed managed targets..."));
                 await Task.Yield();
 
-                // Recheck the host's saved consent and Unity state after the network wait, before the first write.
-                if (stillAuthorized != null && (!stillAuthorized() || DocumentationIntegration.ExternalOperationUnavailableReason != null ||
-                    CommandmentsHost.EditorBusy || EditorUtility.scriptCompilationFailed))
+                // Both confirmed paths recheck current owners and Unity immediately before writes.
+                // The controller's own installation is deliberately excluded from this guard.
+                string reason = ReadinessUnavailableReason();
+                if (reason == null && stillAuthorized != null && !stillAuthorized()) reason = "Automatic update consent was revoked.";
+                if (reason != null)
                 {
-                    Status.Message = "Automatic documentation update stopped before replacement. Reopen God with auto-update enabled to try again.";
+                    Status.Availability = DocumentationAvailability.Unknown;
+                    Status.Failed = true;
+                    Status.Message = "Commandments update stopped before replacement: " + reason + " Use Update again when ready, or deliberately reopen God with automatic updates enabled.";
+                    if (ForgeLog.CaptureAvailable) ForgeLog.Warning(Status.Message, FORGE_AUDIENCE.DEVELOPER, null, _logTopics);
                     return;
                 }
 
@@ -126,11 +135,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
                     : applyResult.Warning;
                 if (applyResult.CommitPersisted)
                 {
-                    Debug.Log("[Geurts Commandments Companion] Update completed at commit " + prepared.Commit + ".");
+                    if (ForgeLog.CaptureAvailable) ForgeLog.Info("Commandments update completed at commit " + prepared.Commit + ".", FORGE_AUDIENCE.DEVELOPER, null, _logTopics);
                 }
                 else
                 {
-                    Debug.LogWarning("[Geurts Commandments Companion] " + applyResult.Warning);
+                    if (ForgeLog.CaptureAvailable) ForgeLog.Warning(applyResult.Warning, FORGE_AUDIENCE.DEVELOPER, null, _logTopics);
                     if (stillAuthorized == null) EditorUtility.DisplayDialog(
                         "Geurts Commandments Updated With Warning",
                         applyResult.Warning + "\n\nThe content update succeeded and will not be undone.",
@@ -143,7 +152,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 Status.Failed = true;
                 Status.InstalledVersion = Service.ReadInstalledVersion();
                 Status.Message = "Update failed: " + exception.Message;
-                Debug.LogError("[Geurts Commandments Companion] " + Status.Message);
+                if (ForgeLog.CaptureAvailable) ForgeLog.Exception(exception, null, _logTopics);
                 if (stillAuthorized == null) EditorUtility.DisplayDialog(
                     "Geurts Commandments Update Failed",
                     Status.Message +
@@ -183,10 +192,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         private static bool CanStartUpdate()
         {
-            string reason = !DocumentationIntegration.ModuleEnabled ? "Enable the Commandments Companion module first." : DocumentationIntegration.ExternalOperationUnavailableReason ?? (!DocumentationDependencies.RequiredToolsAvailable ? "Odin Inspector and Quantum Console are required."
-                : IsBusy || PackageOperations.instance.Busy ? "Another documentation or package operation is still running."
-                : EditorUtility.scriptCompilationFailed ? "Unity has script compilation errors."
-                : CommandmentsHost.EditorBusy ? "Unity is compiling, importing assets, or in Play mode." : null);
+            string reason = ReadinessUnavailableReason() ?? (IsBusy ? "Another documentation operation is still running." : null);
             if (reason == null) return true;
             // Do not replace progress from an active operation, but never silently discard an accepted action.
             string message = "Commandments update could not start: " + reason + " Try Update again when Unity is ready.";
@@ -196,9 +202,22 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 Status.Failed = true;
                 NotifyChanged();
             }
-            Debug.LogWarning("[Geurts Commandments Companion] " + message);
+            if (ForgeLog.CaptureAvailable) ForgeLog.Warning(message, FORGE_AUDIENCE.DEVELOPER, null, _logTopics);
             return false;
         }
+
+        private static string ReadinessUnavailableReason() => ReadinessForTests != null ? ReadinessForTests() :
+            EvaluateReadiness(DocumentationIntegration.ModuleEnabled, DocumentationDependencies.RequiredToolsAvailable,
+                DocumentationIntegration.ExternalOperationUnavailableReason, PackageOperations.instance.Busy,
+                EditorUtility.scriptCompilationFailed, CommandmentsHost.EditorBusy);
+
+        internal static string EvaluateReadiness(bool moduleEnabled, bool toolsAvailable, string externalReason,
+            bool packageBusy, bool compilationFailed, bool editorBusy) =>
+            !moduleEnabled ? "Enable the Commandments module first." : externalReason ??
+            (!toolsAvailable ? "Odin Inspector and Quantum Console are required." :
+             packageBusy ? "Wait for the God package operation to finish." :
+             compilationFailed ? "Unity has script compilation errors." :
+             editorBusy ? "Exit Play Mode and wait for compilation, imports and builds to finish." : null);
 
         private static void NotifyChanged()
         {

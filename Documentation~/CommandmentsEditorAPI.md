@@ -1,4 +1,4 @@
-# Commandments Editor API 0.37.4
+# Commandments Editor API 0.37.5
 God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
 Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
@@ -41,7 +41,15 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.37.4"
+  "packageVersion": "0.37.5"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+## Confirmed update and comparison-only checks
+
+Manual and saved-consent updates recheck the current module, licensed tools, external owners, package operations and Unity compile/import/play/build state after acquisition and immediately before replacement. If availability changes, the operation stops before writing; review the visible reason and start a new explicit action when ready. The updater's own installation flag does not block its accepted replacement.
+
+An explicit metadata check reads remote main and the external last-successfully-installed commit only. It does not open the installed documentation manifest or any AI route. Matching commits mean the source has not advanced; local integrity is unverified. Missing/different recorded commits offer Update. Unavailable remote head remains Unknown. Remote version text is optional display metadata and does not override a valid commit comparison. Deliberate local/offline content reads remain separate APIs.
+
+Update outcomes use the registered Commandments topic through God's capture-only ForgeLog. Absent or failed capture emits no Unity fallback; status and manual warning/failure dialogs remain independently available.
