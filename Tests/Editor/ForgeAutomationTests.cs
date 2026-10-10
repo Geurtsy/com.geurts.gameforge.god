@@ -6,7 +6,9 @@ using System.Linq;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.God.Tests
@@ -18,7 +20,8 @@ namespace Geurts.GameForge.God.Tests
         [Test]
         public void InputCollectionsAndReturnedIdentityAreFrozen()
         {
-            var value = new GameObject("Before");
+            var scene = EditorSceneManager.NewPreviewScene();
+            var value = new GameObject("Before"); SceneManager.MoveGameObjectToScene(value, scene);
             try
             {
                 var targets = new List<Object> { value }; var arguments = new Dictionary<string, string> { { "name", "reviewed" } };
@@ -27,7 +30,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(request.Targets.Count, Is.EqualTo(1)); Assert.That(request.Argument("name"), Is.EqualTo("reviewed"));
                 Assert.That(target.Label, Is.EqualTo("Before")); Assert.That(target.IdentityState, Is.EqualTo("unknown")); Assert.That(target.GlobalObjectId, Is.Empty);
             }
-            finally { Object.DestroyImmediate(value); }
+            finally { Object.DestroyImmediate(value); EditorSceneManager.ClosePreviewScene(scene); }
         }
         /// <summary>Verifies exact Serialized Paths Resolve And Unknown Labels Remain Unknown.</summary>
         [Test]

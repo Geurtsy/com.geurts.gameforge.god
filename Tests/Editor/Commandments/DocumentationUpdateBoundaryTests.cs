@@ -17,12 +17,15 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         private DocumentationUpdateService _original;
         private DeferredTransport _transport;
         private MemoryCommitStore _store;
+        private bool _restoreHost;
 
         /// <summary>Installs valid baseline content in a disposable project and substitutes only the controller's fixture service.</summary>
         /// <returns>The task completing baseline installation before the check starts.</returns>
         [SetUp]
         public async Task SetUp()
         {
+            _restoreHost = BrickHost.Current != null;
+            BrickHost.Shutdown();
             _reason = null;
             _root = Path.Combine(Path.GetTempPath(), "GFUpdate-" + Guid.NewGuid().ToString("N"));
             _project = Path.Combine(_root, "Project"); _candidate = Path.Combine(_root, "Candidate");
@@ -44,6 +47,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             DocumentationUpdaterController.Service = _original;
             DocumentationUpdaterController.ReadinessForTests = null;
             DocumentationFileOperations.DeleteDirectoryBestEffort(_root);
+            if (_restoreHost) BrickHost.Initialize();
         }
 
         /// <summary>Rechecks each injected readiness dimension after an asynchronous download on both confirmed paths.</summary>
