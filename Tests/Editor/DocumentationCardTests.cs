@@ -138,7 +138,7 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(heading, Is.Not.Null);
                     Assert.That(headingLabelWidth, Is.EqualTo(headingBounds.width), "Native foldout text must use its measured width to avoid overlapping fields.");
                     var headingStyle = (GUIStyle)typeof(BrickManagerWindow).GetField("_catalogueFoldout", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(window);
-                    Assert.That(headingBounds.height, Is.GreaterThanOrEqualTo(headingStyle.CalcHeight(heading, headingBounds.width)));
+                    Assert.That(headingBounds.height, Is.GreaterThanOrEqualTo(Mathf.Floor(headingStyle.CalcHeight(heading, headingBounds.width))), "Allow native layout rounding to whole Editor pixels.");
                     Assert.That(bounds.height, Is.GreaterThanOrEqualTo(ForgeProgressBar.Height));
                     Assert.That(bounds.width, Is.GreaterThan(200));
                     Assert.That(bounds.xMin, Is.GreaterThanOrEqualTo(12));
