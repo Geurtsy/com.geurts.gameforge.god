@@ -1,4 +1,9 @@
 # Changelog
+## 0.38.2
+
+- Route current installation selection through the Commandments catalogue; retain dependency minimums.
+- Add practical integration setup, lifecycle, failures and cleanup with release-matched source/validation.
+
 
 ## 0.38.2 — 2026-10-11
 

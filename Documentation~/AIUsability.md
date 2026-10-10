@@ -73,3 +73,5 @@ This release supports God's legacy `{id, enabled, json}` envelope and optional i
 Supported payload: GodDependencySettings: dependencies (validated product identity/name/assembly rows), autoUpdateOnOpen, automaticUpdateTargetConsent, autoRefreshCatalogueOnOpen and applyEditorLayoutOnOpen.
 
 The Editor file is `ProjectSettings/GeurtsGameForge/com.geurts.gameforge.god.json`; distributed-player overrides stay in their separate persistent-data directory. For manual repair, stop the affected module and close Unity, inspect only this owner's file and the fields above, optionally preserve your own copy outside the managed directory, then repair supported values or deliberately remove that exact file to request defaults. Removing it loses only this module's configuration. Reopen Unity and verify the module before enabling/saving. Other module files and gameplay saves are unaffected.
+
+Continue to the [checked practical integration](GameIntegration.md) when implementing game behavior; source inspection alone is not a successful integration.

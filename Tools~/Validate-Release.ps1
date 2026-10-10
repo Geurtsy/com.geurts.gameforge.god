@@ -67,6 +67,8 @@ foreach ($relative in $current) {
     foreach ($id in $expectedDependencies.Keys) { Require ($claims.ContainsKey($id) -and $claims[$id] -eq $expectedDependencies[$id]) "Current guide dependency mismatch: $relative / $id" }
     # Current prose may state dependency minimums, but old introductions and explicitly historical sections retain their original identities.
     $prose = [regex]::Split($text, '(?im)^#{1,6}\s+(?:change\s*log|release history|version history)\b')[0]
+    Require ($prose -notmatch 'https://github\.com/Geurtsy/(?:com\.geurts\.gameforge\.[a-z]+|GeurtsGameForgeBigBang)\.git#v\d+\.\d+\.\d+') "Current installation source must come from the catalogue: $relative"
+    foreach ($claim in [regex]::Matches($prose, '(?m)^\*\*Version:?\*\*\s+(?<version>\d+\.\d+\.\d+)')) { Require ($claim.Groups['version'].Value -eq $package.version) "Stale current release banner: $relative" }
     foreach ($line in $prose -split "`r?`n") {
         if ($line -match '(?i)\b(?:historical|introduced|original|provenance|migration|minimum compatibility profile)\b' -or $line -notmatch '(?i)\b(?:requires?|depend(?:s|ency)?|install|use|manifest|minimum|mandatory)\b') { continue }
         foreach ($id in $expectedDependencies.Keys) {
@@ -103,6 +105,15 @@ foreach ($example in $documents.examples) {
     }
     Require $found "Supported example is absent from current guides: $($example.source)"
 }
+# Practical recipe declarations bind supported source to actual executable owner tests.
+foreach ($recipe in @($documents.integrationRecipes)) {
+    if ($null -eq $recipe) { continue }
+    Require ($recipe.source -in @($documents.examples | ForEach-Object { $_.source })) "Integration recipe is not a declared checked example: $($recipe.source)"
+    Require (Test-Path -LiteralPath (Resolve-Owned $recipe.testSource) -PathType Leaf) "Missing integration test source: $($recipe.testSource)"
+    Require (@($recipe.tests).Count -gt 0) "Integration recipe lacks executable tests: $($recipe.source)"
+    $testSource = [IO.File]::ReadAllText((Resolve-Owned $recipe.testSource))
+    foreach ($testName in $recipe.tests) { Require ($testSource.Contains(($testName -split '\.')[-1])) "Unknown declared integration test: $testName" }
+}
 # Hash exactly the C# implementation, tests and supported examples; evidence/docs-only commits do not invalidate a tested source snapshot.
 $sourceFiles = @(Get-ChildItem -LiteralPath $RepositoryRoot -Recurse -File -Filter '*.cs' | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } | Sort-Object { $_.FullName.Substring($RepositoryRoot.Length).Replace('\','/') })
 $entries = foreach ($file in $sourceFiles) {
@@ -118,6 +129,12 @@ if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
     Require ($evidence.packageVersion -eq $package.version -and $evidence.sourceFingerprint -eq $fingerprint -and $evidence.unityVersion -eq '6000.6.3f1') 'Unity evidence does not match the current source/version.'
     Require ($evidence.failed -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
+    foreach ($recipe in @($documents.integrationRecipes)) {
+        if ($null -eq $recipe) { continue }
+        $record = @($evidence.integrationRecipes | Where-Object { $_.source -eq $recipe.source })
+        Require ($record.Count -eq 1 -and $record[0].compiled -and $record[0].failed -eq 0 -and $record[0].skipped -eq 0) "Integration recipe was not compiled and exercised successfully: $($recipe.source)"
+        foreach ($testName in $recipe.tests) { Require ($testName -in @($record[0].passedTests)) "Integration recipe test was not executed: $testName" }
+    }
     if ($evidence.PSObject.Properties.Name -contains 'publicationReady') { Require ([bool]$evidence.publicationReady) 'Required acceptance is still pending. See the candidate validation record before publishing.' }
 }
 [pscustomobject]@{ Package=$package.name; Version=$package.version; SourceFingerprint=$fingerprint; CurrentGuides=$current.Count; Operations=@($capability.operations).Count; UnityEvidenceRequired=[bool]$RequireUnityEvidence } | ConvertTo-Json -Compress

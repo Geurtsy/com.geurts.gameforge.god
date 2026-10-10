@@ -13,7 +13,8 @@
     "Documentation~/ObjectPoolingContracts.md",
     "Documentation~/SettingsAuthoring.md",
     "README.md",
-    "Documentation~/PlatformContracts.md"
+    "Documentation~/PlatformContracts.md",
+    "Documentation~/GameIntegration.md"
   ],
   "historicalDocuments": [
     "Documentation~/AIUsabilityImplementationPlan.md",
@@ -39,6 +40,19 @@
     {
       "source": "Tools~/Examples/AutomationExample.cs",
       "symbol": "ForgeAutomationExample"
+    },
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "symbol": "GameCapabilityConnection"
+    }
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "tests": [
+        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+      ]
     }
   ]
 }
