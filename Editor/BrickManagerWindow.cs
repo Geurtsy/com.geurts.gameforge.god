@@ -667,7 +667,9 @@ namespace Geurts.GameForge.God.Editor
             using (new EditorGUILayout.VerticalScope(_card))
             {
             var severity = DocumentationBridge.ContentFailed ? FORGE_AUTHORING_SEVERITY.ERROR : FORGE_AUTHORING_SEVERITY.INFORMATION;
-            _showDocumentationDetails = EditorGUILayout.Foldout(_showDocumentationDetails, new GUIContent("Commandments · " + ForgeAuthoringPresentation.SeverityLabel(severity) + " · local integrity not checked", ForgeAuthoringPresentation.Icon(severity)), true, _theme.Foldout);
+            var heading = new GUIContent("Commandments · " + ForgeAuthoringPresentation.SeverityLabel(severity) + " · local integrity not checked", ForgeAuthoringPresentation.Icon(severity));
+            var headingRect = GUILayoutUtility.GetRect(heading, _catalogueFoldout, GUILayout.ExpandWidth(true));
+            _showDocumentationDetails = EditorGUI.Foldout(headingRect, _showDocumentationDetails, heading, true, _catalogueFoldout);
             if (_showDocumentationDetails)
             {
             GUILayout.Label("Commandments tools are included in God. Content updates remain a separate, explicitly confirmed action.", _body);
@@ -694,7 +696,10 @@ namespace Geurts.GameForge.God.Editor
                 ForgeProgressBar.Draw(rect, fraction, stage, contentBusy,
                     DocumentationBridge.ContentFailed ? _red : _accent, _small);
                 if (Event.current.type == EventType.Repaint)
-                    DocumentationProgressDrawnForTests?.Invoke(download, fraction, contentBusy, rect);
+                {
+                    Vector2 offset = GUIUtility.GUIToScreenPoint(Vector2.zero) - position.position;
+                    DocumentationProgressDrawnForTests?.Invoke(download, fraction, contentBusy, new Rect(rect.position + offset, rect.size));
+                }
                 GUILayout.Space(8);
             }
             string unavailable = _controller.Busy ? "Wait for the current catalogue, package or Unity operation to finish." :
