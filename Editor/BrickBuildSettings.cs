@@ -26,6 +26,10 @@ namespace Geurts.GameForge.God.Editor
         public static void WriteDefaults()
         {
             var store = new BrickSettingsStore(Path.Combine(CatalogueService.ProjectRoot, "ProjectSettings/GeurtsGameForge"));
+            if (BrickHost.Current == null) throw new InvalidOperationException("God's registered owner validation is unavailable. Resolve its Editor lifecycle before exporting module defaults.");
+            store.RegisterValidation(BrickHost.GodId, BrickSettingsStore.ValidateJson<GodDependencySettings>);
+            foreach (var registration in BrickHost.Current.Registrations)
+                if (registration.Brick is IBrickSettingsValidation validation) store.RegisterValidation(registration.Brick.Id, validation.ValidateSettingsJson);
             var bundle = new BrickSettingsBundle { bricks = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages()
                 .Where(package => BrickSettingsStore.ValidId(package.name)).Select(package => store.Read(package.name)).ToArray() };
             Directory.CreateDirectory(Path.GetDirectoryName(AssetPath));

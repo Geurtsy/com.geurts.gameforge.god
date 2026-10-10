@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
@@ -29,6 +30,7 @@ namespace Geurts.GameForge.God.Editor
                 if (string.IsNullOrWhiteSpace(assetPath) || !(assetPath.StartsWith("Assets/", StringComparison.Ordinal) || folderOnly && assetPath == "Assets") || assetPath.Contains("\\")) return "Choose a project-owned path below Assets using forward slashes.";
                 string[] parts = assetPath.Split('/');
                 if (parts.Any(part => string.IsNullOrWhiteSpace(part) || part == "." || part == ".." || part.EndsWith(".", StringComparison.Ordinal) || part.EndsWith(" ", StringComparison.Ordinal) || part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)) return "Use ordinary nonempty path segments without traversal or invalid Windows names.";
+                if (parts.Any(part => Regex.IsMatch(part, @"^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", RegexOptions.IgnoreCase))) return "Choose ordinary asset/folder names instead of reserved Windows device names.";
                 string project = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
                 string full = Path.GetFullPath(Path.Combine(project, assetPath));
                 if (!full.StartsWith(Path.GetFullPath(Application.dataPath) + Path.DirectorySeparatorChar, StringComparison.Ordinal) && !(folderOnly && full == Path.GetFullPath(Application.dataPath))) return "The resolved asset destination is outside Assets.";

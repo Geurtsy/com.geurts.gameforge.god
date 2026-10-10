@@ -42,6 +42,14 @@ namespace Geurts.GameForge.God
         void Save();
     }
 
+    /// <summary>Optional owning configuration admission contract, available even while the module is disabled.</summary>
+    public interface IBrickSettingsValidation
+    {
+        /// <summary>Rejects unsupported saved payloads without starting services, repairing fields or writing files.</summary>
+        /// <param name="json">The complete supported object payload from this owner's settings envelope.</param>
+        void ValidateSettingsJson(string json);
+    }
+
     /// <summary>Optional shared logging contract. God remains fully functional when no Diagnostics provider is installed.</summary>
     public interface IGameForgeLogSink
     {

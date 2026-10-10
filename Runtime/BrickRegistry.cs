@@ -26,6 +26,7 @@ namespace Geurts.GameForge.God
         {
             if (brick == null || !BrickSettingsStore.ValidId(brick.Id)) throw new ArgumentException("Invalid brick identity.");
             if (_bricks.ContainsKey(brick.Id)) return false;
+            if (brick is IBrickSettingsValidation validation) Settings.RegisterValidation(brick.Id, validation.ValidateSettingsJson);
             _bricks.Add(brick.Id, new BrickRegistration { Brick = brick, Status = BRICK_STATUS.WAITING_FOR_DEPENDENCY });
             Reconcile();
             return true;

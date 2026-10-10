@@ -85,6 +85,14 @@ namespace Geurts.GameForge.God.Tests
             value = _store.Load<Value>(Id); value.children.Clear(); Assert.Throws<InvalidDataException>(() => _store.Save(Id, value)); Assert.That(File.ReadAllBytes(_path), Is.EqualTo(before));
         }
 
+        /// <summary>Checks an installed owner's saved values before any first load, including disabled-state toggles and raw payload writes.</summary>
+        [Test] public void OwnerValidationBlocksWritesBeforeFirstTypedLoad()
+        {
+            Saved("{\"count\":-1}"); byte[] before = File.ReadAllBytes(_path);
+            _store.RegisterValidation(Id, BrickSettingsStore.ValidateJson<Value>);
+            Assert.Throws<InvalidDataException>(() => _store.Read(Id)); Assert.Throws<InvalidDataException>(() => _store.SetEnabled(Id, false)); Assert.Throws<InvalidDataException>(() => _store.SaveJson(Id, "{}")); Assert.That(File.ReadAllBytes(_path), Is.EqualTo(before));
+        }
+
         /// <summary>Reads missing defaults without creating storage and accepts only a complete version-1 object for explicit saves.</summary>
         [Test] public void MissingDefaultsAreReadOnlyAndSaveJsonIsStrict()
         {

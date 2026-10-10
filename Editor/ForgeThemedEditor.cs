@@ -14,6 +14,8 @@ namespace Geurts.GameForge.God.Editor
         private bool _helpExpanded;
         /// <summary>Local purpose, prerequisites, no-code usage, settings, examples, troubleshooting and extension guidance supplied by the owning inspector.</summary>
         protected virtual string Help => null;
+        /// <summary>Whether the owning source fields may be edited; local Help and inspection remain available.</summary>
+        protected virtual bool AllowEditing => true;
 
         /// <summary>Override with all selected objects' shared rule results, independently of group/tab expansion.</summary>
         protected virtual IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
@@ -39,7 +41,7 @@ namespace Geurts.GameForge.God.Editor
                     if (_helpExpanded) { GUILayout.Label(Help, _theme.Body); GUILayout.Space(8); }
                 }
                 EditorGUI.BeginChangeCheck();
-                try { base.OnInspectorGUI(); }
+                try { using (new EditorGUI.DisabledScope(!AllowEditing)) base.OnInspectorGUI(); }
                 finally
                 {
                     if (EditorGUI.EndChangeCheck()) _validation.Invalidate();

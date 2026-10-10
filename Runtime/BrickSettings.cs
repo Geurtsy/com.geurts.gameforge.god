@@ -26,6 +26,7 @@ namespace Geurts.GameForge.God
         private readonly string _root;
         private readonly BrickSettingsBundle _defaults;
         private readonly Dictionary<string, Type> _payloadTypes = new Dictionary<string, Type>(StringComparer.Ordinal);
+        private readonly Dictionary<string, Action<string>> _validations = new Dictionary<string, Action<string>>(StringComparer.Ordinal);
         public string Root => _root;
 
         /// <summary>Creates a store in the supplied ownership directory, without writing any files.</summary>
@@ -40,6 +41,21 @@ namespace Geurts.GameForge.God
         /// <returns>True when the supplied value meets the shared predicate; otherwise false.</returns>
         public static bool ValidId(string id) => id != null && Regex.IsMatch(id, @"^com\.geurts\.gameforge\.[a-z0-9][a-z0-9.-]*$") && !id.Contains("..");
 
+        /// <summary>Registers the installed owner's pure payload admission check without reading or writing configuration.</summary>
+        /// <param name="id">The exact package identity owning this validation.</param>
+        /// <param name="validation">A read-only check that throws an actionable error for unsupported saved values.</param>
+        public void RegisterValidation(string id, Action<string> validation)
+        { PathFor(id); _validations[id] = validation ?? throw new ArgumentNullException(nameof(validation)); }
+
+        /// <summary>Checks a typed payload's JSON fields and owner-specific values without applying repairs or starting its owner.</summary>
+        /// <param name="json">The complete supported object payload.</param>
+        /// <typeparam name="T">The owning serializable payload type with supported constructor defaults.</typeparam>
+        public static void ValidateJson<T>(string json) where T : new()
+        { BrickSettingsJson.Object(json).Validate(typeof(T)); var value = new T(); JsonUtility.FromJsonOverwrite(json, value); ValidateValue(value); }
+
+        private BrickSettingsRecord Checked(BrickSettingsRecord record)
+        { if (_validations.TryGetValue(record.id, out var validation)) validation(record.json); return record; }
+
         /// <summary>Reads saved data, or fresh defaults when no saved file exists. Malformed saved data is reported.</summary>
         /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
         /// <returns>The BrickSettingsRecord result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
@@ -49,14 +65,14 @@ namespace Geurts.GameForge.God
             try
             {
                 if (Directory.Exists(path)) throw new InvalidDataException("The settings file path is occupied by a directory.");
-                if (File.Exists(path)) return Record(id, BrickSettingsJson.Object(ReadFile(path)));
+                if (File.Exists(path)) return Checked(Record(id, BrickSettingsJson.Object(ReadFile(path))));
                 foreach (var record in _defaults.bricks)
                     if (record.id == id)
                     {
                         BrickSettingsJson.Object(record.json);
-                        return new BrickSettingsRecord { id = id, enabled = record.enabled, json = record.json };
+                        return Checked(new BrickSettingsRecord { id = id, enabled = record.enabled, json = record.json });
                     }
-                return new BrickSettingsRecord { id = id };
+                return Checked(new BrickSettingsRecord { id = id });
             }
             catch (Exception error) { throw Failure(path, error); }
         }
@@ -141,6 +157,7 @@ namespace Geurts.GameForge.God
                 var record = Read(id);
                 var oldPayload = BrickSettingsJson.Object(record.json); ValidatePayload(oldPayload, type);
                 var newPayload = BrickSettingsJson.Object(json); ValidatePayload(newPayload, type);
+                if (_validations.TryGetValue(id, out var validation)) validation(json);
                 string expectedJson = record.json;
                 record.json = BrickSettingsJson.Merge(oldPayload, newPayload, type).Render();
                 WriteJsonAtomically(record, expectedJson, record.enabled);
