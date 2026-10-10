@@ -120,8 +120,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             var observations = new List<UpdateProgress>();
             using (var handler = new ArchiveHandler(archive, lengthKind == "known" ? archive.Length : lengthKind == "zero" ? 0 : (long?)null))
             using (var transport = new GitHubDocumentationTransport(handler))
-            using (var download = await transport.DownloadCommitAsync(commit, temporaryRoot, CancellationToken.None, observations.Add))
             {
+                var download = await transport.DownloadCommitAsync(commit, temporaryRoot, CancellationToken.None, observations.Add);
                 var transfers = observations.Where(value => value.Download != null).Select(value => value.Download).ToArray();
                 Assert.That(transfers.Length, Is.GreaterThanOrEqualTo(4), "Initial, streamed chunks and completion must be visible.");
                 Assert.That(transfers[0].ReceivedBytes, Is.Zero);
