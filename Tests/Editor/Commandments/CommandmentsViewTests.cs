@@ -86,8 +86,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 {
                     EditorWindow view;
                     if (embedded) { host.position = new Rect(40, 40, width, 760); host.OpenCommandmentsPanel(); view = host.EmbeddedWindowForTests; }
-                    else { standalone = ScriptableObject.CreateInstance<CommandmentsWindow>(); standalone.minSize = new Vector2(540, 560); standalone.position = new Rect(40, 40, width, 760); standalone.Show(); view = standalone; }
+                    else { standalone = ScriptableObject.CreateInstance<CommandmentsWindow>(); standalone.minSize = new Vector2(540, 560); standalone.Show(); standalone.position = new Rect(40, 40, width, 760); view = standalone; }
                     for (int frame = 0; frame < 12; frame++) { view.Repaint(); yield return null; }
+                    Assert.That((embedded ? host : view).position.width, Is.EqualTo(width), "Verify the actual capture width after native window restoration.");
                     status.BeginCheck();
                     foreach (string mode in new[] { "known", "unknown", "validation", "failure" })
                     {
