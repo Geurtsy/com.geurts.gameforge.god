@@ -12,9 +12,9 @@ namespace Geurts.GameForge.God
     [DefaultExecutionOrder(-10000)]
     public sealed class DeveloperConsoleBridge : MonoBehaviour
     {
-        [Required, ForgeSection("Developer console"), BoxGroup("Developer console/Values", false), SerializeField]
+        [Tooltip("Serialized console used by Developer Console Bridge. Retain existing authored identities when changing related settings.")] [Required, ForgeSection("Developer console"), BoxGroup("Developer console/Values", false), SerializeField]
         private QuantumConsole _console;
-        [ForgeSection("Gameplay input"), BoxGroup("Gameplay input/Values", false), SerializeField]
+        [Tooltip("Serialized gameplay input used by Developer Console Bridge. Retain existing authored identities when changing related settings.")] [ForgeSection("Gameplay input"), BoxGroup("Gameplay input/Values", false), SerializeField]
         private InputActionAsset[] _gameplayInput = Array.Empty<InputActionAsset>();
         private static Func<QuantumConsole> _provider;
         /// <summary>Legacy accessor delegates to the available Diagnostics presentation owner, otherwise returns null.</summary>
@@ -26,8 +26,11 @@ namespace Geurts.GameForge.God
         /// <summary>Reports lifecycle/configuration changes without supplying any console implementation.</summary>
         public static event Action BindingsChanged;
         /// <summary>Assigns the legacy reference; an installed Diagnostics owner can rebind explicitly.</summary>
+        /// <param name="console">Caller-supplied QuantumConsole input selecting the console for this operation.</param>
         public void Configure(QuantumConsole console) { _console = console; BindingsChanged?.Invoke(); }
         /// <summary>Registers one optional presentation accessor. Dispose before its Diagnostics owner stops.</summary>
+        /// <param name="provider">Caller-supplied Func&lt;QuantumConsole&gt; input selecting the provider for this operation.</param>
+        /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IDisposable RegisterPresentation(Func<QuantumConsole> provider)
         {
             if (provider == null || _provider != null) throw new InvalidOperationException("A console presentation provider is already registered or null.");

@@ -25,6 +25,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         }
         /// <summary>Verifies compatible Local Foundation Does Not Require Copilot Routes Guide Or Game Design.</summary>
         [TearDown] public void Cleanup() { if (_root != null && Directory.Exists(_root)) Directory.Delete(_root, true); }
+        /// <summary>Asserts compatible Local Foundation Does Not Require Copilot Routes Guide Or Game Design using isolated fixture state.</summary>
         [Test] public void CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign()
         {
             var result = CommandmentsIntegration.InspectLocalFoundationAt(_root);

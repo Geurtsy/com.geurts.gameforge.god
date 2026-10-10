@@ -7,8 +7,11 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Play Transition behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class PlayTransitionTests
     {
+        /// <summary>Asserts repeated Play Transitions Without Domain Reload Keep One Running God using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator RepeatedPlayTransitionsWithoutDomainReloadKeepOneRunningGod()
         {

@@ -10,9 +10,11 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Forge Activity Animation behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeActivityAnimationTests
     {
         /// <summary>The real dashboard keeps activity readable and animated while its content scrolls.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator PinnedActivitySurvivesScrollingAndStopsWhenIdle()
         {
@@ -77,6 +79,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Changing stages, long retained history and deferred actions stay usable above the dashboard.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator PinnedActivityChangesStagesAndKeepsHistoryAndActionsReachable()
         {
@@ -215,6 +218,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>The renamed real dashboard uses the idle image, advances the working atlas and stops after work ends.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator DashboardShowsOutlinedIdleAndWorkingAtlasAndReleasesObservers()
         {
@@ -264,6 +268,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>An already-open dashboard recovers missing imported images without owning their lifetime.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator DashboardRecoversTexturesMissingDuringPackageImport()
         {

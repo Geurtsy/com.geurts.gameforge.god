@@ -22,7 +22,7 @@ namespace Geurts.GameForge.God.Editor
     [Serializable]
     public sealed class ForgeTarget
     {
-        [SerializeField] private string label, path, globalObjectId, propertyPath, identityState, propertyState;
+        [Tooltip("Serialized label, path, global object id, property path, identity state, property state used by Forge Target. Retain existing authored identities when changing related settings.")] [SerializeField] private string label, path, globalObjectId, propertyPath, identityState, propertyState;
         public string Label => label;
         public string Path => path;
         public string GlobalObjectId => globalObjectId;
@@ -31,6 +31,9 @@ namespace Geurts.GameForge.God.Editor
         public string PropertyState => propertyState;
         private ForgeTarget() { }
         /// <summary>Captures a persistent identity only for a saved asset/scene; validates a supplied serialized path.</summary>
+        /// <param name="value">The Object value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <param name="serializedPropertyPath">Caller-supplied string input selecting the serialized property path for this operation.</param>
+        /// <returns>The ForgeTarget result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeTarget Capture(Object value, string serializedPropertyPath = null)
         {
             var target = new ForgeTarget { label = value ? value.name : "Missing object", path = "", globalObjectId = "", propertyPath = "", identityState = "unknown", propertyState = "unknown" };
@@ -51,6 +54,8 @@ namespace Geurts.GameForge.God.Editor
             return target;
         }
         /// <summary>Identifies an explicit regular file destination without pretending it is a Unity object.</summary>
+        /// <param name="filePath">Caller-supplied string input selecting the file path for this operation.</param>
+        /// <returns>The ForgeTarget result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeTarget File(string filePath) => new ForgeTarget { label = System.IO.Path.GetFileName(filePath ?? ""), path = filePath ?? "", globalObjectId = "", propertyPath = "", identityState = string.IsNullOrEmpty(filePath) ? "unknown" : "file_path", propertyState = "not_applicable" };
     }
 
@@ -74,10 +79,17 @@ namespace Geurts.GameForge.God.Editor
             Payload = payload;
         }
         /// <summary>Returns an explicit argument or the caller's documented default.</summary>
+        /// <param name="name">Caller-supplied string input selecting the name for this operation.</param>
+        /// <param name="fallback">Caller-supplied string input selecting the fallback for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string Argument(string name, string fallback = "") => Arguments.TryGetValue(name, out string value) ? value : fallback;
         /// <summary>Requires exactly one live target of the requested owner type.</summary>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
+        /// <returns>The T result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public T RequireTarget<T>() where T : Object => Targets.Count == 1 && Targets[0] is T value && value ? value : throw new ArgumentException("Select exactly one " + typeof(T).Name + ".");
         /// <summary>Requires the owner's documented typed draft/review payload; no implicit draft is created.</summary>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
+        /// <returns>The T result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public T RequirePayload<T>() where T : class => Payload as T ?? throw new ArgumentException("Supply an explicit " + typeof(T).Name + " payload.");
     }
 
@@ -85,24 +97,32 @@ namespace Geurts.GameForge.God.Editor
     [Serializable]
     public sealed class ForgeOperationResult
     {
-        [SerializeField] private string ownerPackageId, operationId, detail;
-        [SerializeField] private string status, verification;
-        [SerializeField] private ForgeTarget[] targets;
-        private readonly ReadOnlyCollection<ForgeAuthoringFinding> findings;
+        [Tooltip("Serialized owner package id, operation id, detail used by Forge Operation Result. Retain existing authored identities when changing related settings.")] [SerializeField] private string ownerPackageId, operationId, detail;
+        [Tooltip("Serialized status, verification used by Forge Operation Result. Retain existing authored identities when changing related settings.")] [SerializeField] private string status, verification;
+        [Tooltip("Serialized targets used by Forge Operation Result. Retain existing authored identities when changing related settings.")] [SerializeField] private ForgeTarget[] targets;
+        private readonly ReadOnlyCollection<ForgeAuthoringFinding> _findings;
         public string OwnerPackageId => ownerPackageId;
         public string OperationId => operationId;
         public string Detail => detail;
         public FORGE_OPERATION_STATUS Status => (FORGE_OPERATION_STATUS)Enum.Parse(typeof(FORGE_OPERATION_STATUS), status, true);
         public FORGE_VERIFICATION Verification => (FORGE_VERIFICATION)Enum.Parse(typeof(FORGE_VERIFICATION), verification, true);
         public IReadOnlyList<ForgeTarget> Targets => Array.AsReadOnly(targets);
-        public IReadOnlyList<ForgeAuthoringFinding> Findings => findings;
+        public IReadOnlyList<ForgeAuthoringFinding> Findings => _findings;
         /// <summary>Freezes an owner outcome, actual target identities and findings with an independent verification state.</summary>
         public ForgeOperationResult(string owner, string operation, FORGE_OPERATION_STATUS outcome, string message, IEnumerable<ForgeTarget> actualTargets = null, FORGE_VERIFICATION checkedState = FORGE_VERIFICATION.UNKNOWN, IEnumerable<ForgeAuthoringFinding> findings = null)
-        { ownerPackageId = owner ?? ""; operationId = operation ?? ""; status = outcome.ToString().ToLowerInvariant(); detail = message ?? ""; targets = (actualTargets ?? Array.Empty<ForgeTarget>()).ToArray(); verification = checkedState.ToString().ToLowerInvariant(); this.findings = Array.AsReadOnly((findings ?? Array.Empty<ForgeAuthoringFinding>()).ToArray()); }
+        { ownerPackageId = owner ?? ""; operationId = operation ?? ""; status = outcome.ToString().ToLowerInvariant(); detail = message ?? ""; targets = (actualTargets ?? Array.Empty<ForgeTarget>()).ToArray(); verification = checkedState.ToString().ToLowerInvariant(); this._findings = Array.AsReadOnly((findings ?? Array.Empty<ForgeAuthoringFinding>()).ToArray()); }
         /// <summary>Builds an outcome for the explicitly requested targets.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="status">Caller-supplied FORGE_OPERATION_STATUS input selecting the status for this operation.</param>
+        /// <param name="detail">Caller-supplied string input selecting the detail for this operation.</param>
+        /// <param name="verification">Caller-supplied FORGE_VERIFICATION input selecting the verification for this operation.</param>
+        /// <returns>The ForgeOperationResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeOperationResult For(ForgeOperationRequest request, FORGE_OPERATION_STATUS status, string detail, FORGE_VERIFICATION verification = FORGE_VERIFICATION.UNKNOWN) =>
             new ForgeOperationResult(request.OwnerPackageId, request.OperationId, status, detail, request.Targets.Select(value => ForgeTarget.Capture(value)), verification);
         /// <summary>Preserves owner-reported changes when authoring returned both changes and errors.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="result">Caller-supplied ForgeAuthoringResult input selecting the result for this operation.</param>
+        /// <returns>The ForgeOperationResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeOperationResult FromAuthoring(ForgeOperationRequest request, ForgeAuthoringResult result)
         {
             if (result == null) return For(request, FORGE_OPERATION_STATUS.FAILED, "The owner returned no authoring result.");
@@ -113,8 +133,9 @@ namespace Geurts.GameForge.God.Editor
                 string.Join("\n", result.Issues.Select(issue => issue.ToString())), actual.Select(value => ForgeTarget.Capture(value)), FORGE_VERIFICATION.UNKNOWN, result.Issues.Select(issue => ForgeAuthoringFinding.FromIssue("Authoring", issue.Code, issue)));
         }
         /// <summary>Serializes this frozen outcome with the versioned contract wrapper.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string ToJson() => JsonUtility.ToJson(new OperationJson { schemaVersion = ForgeOperations.ApiVersion, result = this,
-            findings = findings.Select(value => new ForgeProjectReport.FindingData { ownerPackageId = string.IsNullOrEmpty(value.OwnerPackageId) ? ownerPackageId : value.OwnerPackageId, ruleId = value.RuleId, ruleState = string.IsNullOrEmpty(value.RuleId) ? "unknown" : "resolved", section = value.Section, field = value.Field, message = value.Message, remedy = value.Remedy, severity = value.Severity.ToString(), target = value.Target }).ToArray() }, true);
+            findings = _findings.Select(value => new ForgeProjectReport.FindingData { ownerPackageId = string.IsNullOrEmpty(value.OwnerPackageId) ? ownerPackageId : value.OwnerPackageId, ruleId = value.RuleId, ruleState = string.IsNullOrEmpty(value.RuleId) ? "unknown" : "resolved", section = value.Section, field = value.Field, message = value.Message, remedy = value.Remedy, severity = value.Severity.ToString(), target = value.Target }).ToArray() }, true);
         [Serializable] private sealed class OperationJson { public string schemaVersion; public ForgeOperationResult result; public ForgeProjectReport.FindingData[] findings; }
     }
 
@@ -142,8 +163,11 @@ namespace Geurts.GameForge.God.Editor
         int ContractVersion { get; }
         string OwnerPackageId { get; }
         /// <summary>Describes supported owner operations without inspecting or changing project content.</summary>
+        /// <returns>The IEnumerable&lt;ForgeOperation&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         IEnumerable<ForgeOperation> Operations();
         /// <summary>Null targets means owned project assets and loaded scenes; explicit targets mean only that selection.</summary>
+        /// <param name="targets">Caller-supplied IEnumerable&lt;Object&gt; input selecting the targets for this operation.</param>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets);
     }
 
@@ -151,6 +175,9 @@ namespace Geurts.GameForge.God.Editor
     public static class ForgeAutomationUtility
     {
         /// <summary>Reads assets of an owner type and loaded scene objects. Unopened scenes are outside this scope.</summary>
+        /// <param name="selection">Caller-supplied IEnumerable&lt;Object&gt; input selecting the selection for this operation.</param>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
+        /// <returns>The IEnumerable&lt;T&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IEnumerable<T> Targets<T>(IEnumerable<Object> selection) where T : Object
         {
             if (selection != null) return selection.OfType<T>().Where(value => value).Distinct().ToArray();
@@ -162,12 +189,19 @@ namespace Geurts.GameForge.God.Editor
             return assets.Concat(loaded).Distinct().ToArray();
         }
         /// <summary>Read-only operation inspection without invoking its mutation callback.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="detail">Caller-supplied string input selecting the detail for this operation.</param>
+        /// <returns>The ForgeOperationResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeOperationResult Available(ForgeOperationRequest request, string detail) => ForgeOperationResult.For(request, FORGE_OPERATION_STATUS.SUCCEEDED, detail, FORGE_VERIFICATION.NOT_APPLICABLE);
         /// <summary>Wraps an owner mutation; exceptions remain unknown about rollback.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="action">Caller-supplied Func&lt;Object[]&gt; input selecting the action for this operation.</param>
+        /// <param name="verify">Caller-supplied Func&lt;bool&gt; input selecting the verify for this operation.</param>
+        /// <returns>The ForgeOperationResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeOperationResult Author(ForgeOperationRequest request, Func<Object[]> action, Func<bool> verify = null)
         {
-            var issue = ForgeSettingsAuthoring.MutationIssue();
-            if (issue != null) return ForgeOperationResult.For(request, FORGE_OPERATION_STATUS.BLOCKED, issue.ToString());
+            string issue = ForgeEditorOperations.MutationReason(request.OwnerPackageId);
+            if (issue != null) return ForgeOperationResult.For(request, FORGE_OPERATION_STATUS.BLOCKED, issue);
             var changed = action() ?? Array.Empty<Object>();
             return new ForgeOperationResult(request.OwnerPackageId, request.OperationId, FORGE_OPERATION_STATUS.SUCCEEDED, "Owner operation completed. Unsaved assets/scenes retain the owner's normal save behavior.", changed.Select(value => ForgeTarget.Capture(value)), verify != null && verify() ? FORGE_VERIFICATION.VERIFIED : FORGE_VERIFICATION.UNKNOWN);
         }
@@ -177,16 +211,16 @@ namespace Geurts.GameForge.God.Editor
     public static class ForgeOperations
     {
         public const string ApiVersion = "1.0.0";
-        private static readonly List<IForgeAutomationProvider> providers = new List<IForgeAutomationProvider>();
-        private static readonly List<string> issues = new List<string>();
-        private static bool discovered;
-        static ForgeOperations() { Events.registeredPackages += _ => discovered = false; }
-        public static IReadOnlyList<string> Issues { get { Ensure(); return issues.AsReadOnly(); } }
-        internal static IReadOnlyList<IForgeAutomationProvider> Providers { get { Ensure(); return providers.AsReadOnly(); } }
+        private static readonly List<IForgeAutomationProvider> _providers = new List<IForgeAutomationProvider>();
+        private static readonly List<string> _issues = new List<string>();
+        private static bool _discovered;
+        static ForgeOperations() { Events.registeredPackages += _ => _discovered = false; }
+        public static IReadOnlyList<string> Issues { get { Ensure(); return _issues.AsReadOnly(); } }
+        internal static IReadOnlyList<IForgeAutomationProvider> Providers { get { Ensure(); return _providers.AsReadOnly(); } }
         /// <summary>Refreshes local provider metadata only; does not inspect or mutate project content.</summary>
         public static void Refresh()
         {
-            providers.Clear(); issues.Clear(); discovered = true;
+            _providers.Clear(); _issues.Clear(); _discovered = true;
             var candidates = new List<IForgeAutomationProvider>();
             var failedOwners = new HashSet<string>(StringComparer.Ordinal);
             foreach (Type type in TypeCache.GetTypesDerivedFrom<IForgeAutomationProvider>().OrderBy(value => value.FullName, StringComparer.Ordinal))
@@ -199,12 +233,12 @@ namespace Geurts.GameForge.God.Editor
                     if (provider.ContractVersion != 1 || provider.OwnerPackageId != package.name) throw new InvalidOperationException("Provider contract or package identity mismatch.");
                     Validate(provider); candidates.Add(provider);
                 }
-                catch (Exception error) { failedOwners.Add(package.name); issues.Add(type.FullName + ": " + error.GetBaseException().Message); }
+                catch (Exception error) { failedOwners.Add(package.name); _issues.Add(type.FullName + ": " + error.GetBaseException().Message); }
             }
             foreach (var group in candidates.GroupBy(value => value.OwnerPackageId))
-                if (group.Count() == 1 && !failedOwners.Contains(group.Key)) providers.Add(group.Single()); else issues.Add(group.Key + ": duplicate or invalid providers; all contributions for this owner are unavailable.");
+                if (group.Count() == 1 && !failedOwners.Contains(group.Key)) _providers.Add(group.Single()); else _issues.Add(group.Key + ": duplicate or invalid providers; all contributions for this owner are unavailable.");
         }
-        private static void Ensure() { if (!discovered) Refresh(); }
+        private static void Ensure() { if (!_discovered) Refresh(); }
         internal static void Validate(IForgeAutomationProvider provider)
         {
             var operations = (provider.Operations() ?? Array.Empty<ForgeOperation>()).ToArray();
@@ -212,13 +246,21 @@ namespace Geurts.GameForge.God.Editor
                 throw new InvalidOperationException("Invalid or duplicate supported operation descriptor.");
         }
         /// <summary>Returns operation metadata from one actual installed owner, or an empty list.</summary>
+        /// <param name="ownerPackageId">Exact package identity of the owner supplying the requested operation.</param>
+        /// <returns>The IReadOnlyList&lt;ForgeOperation&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<ForgeOperation> Discover(string ownerPackageId)
-        { Ensure(); var provider = providers.SingleOrDefault(value => value.OwnerPackageId == ownerPackageId); return Array.AsReadOnly((provider?.Operations() ?? Array.Empty<ForgeOperation>()).ToArray()); }
+        { Ensure(); var provider = _providers.SingleOrDefault(value => value.OwnerPackageId == ownerPackageId); return Array.AsReadOnly((provider?.Operations() ?? Array.Empty<ForgeOperation>()).ToArray()); }
         /// <summary>Inspects explicit inputs without calling the execution callback.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <returns>The ForgeOperationResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeOperationResult Inspect(ForgeOperationRequest request) => Dispatch(request, false);
         /// <summary>Executes only an explicitly requested supported owner operation, including its normal confirmations.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <returns>The ForgeOperationResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeOperationResult Execute(ForgeOperationRequest request) => Dispatch(request, true);
         /// <summary>Awaits synchronous or asynchronous owner work on the caller's Unity synchronization context.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static async Task<ForgeOperationResult> ExecuteAsync(ForgeOperationRequest request)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
@@ -240,7 +282,7 @@ namespace Geurts.GameForge.God.Editor
         private static ForgeOperationResult Gate(ForgeOperationRequest request, ForgeOperation operation)
         {
             if (!operation.MutatesProject) return null;
-            string reason = ForgeEditorOperations.UnavailableReason;
+            string reason = ForgeEditorOperations.MutationReason(request.OwnerPackageId);
             if (reason != null) return ForgeOperationResult.For(request, FORGE_OPERATION_STATUS.BLOCKED, reason);
             var owner = BrickHost.Current?.Find(request.OwnerPackageId);
             if (owner == null || owner.Status != BRICK_STATUS.RUNNING) return ForgeOperationResult.For(request, FORGE_OPERATION_STATUS.BLOCKED, "The installed owner is not observed running. Enable it through God and resolve its reported lifecycle state.");

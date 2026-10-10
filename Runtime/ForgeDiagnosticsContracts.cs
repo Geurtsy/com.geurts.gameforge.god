@@ -18,6 +18,7 @@ namespace Geurts.GameForge.God
         bool HasHostAuthority { get; }
         int PingMilliseconds { get; }
     }
+    /// <summary>Game-owned cheat provenance captured for a gameplay session save; it does not implement gameplay persistence.</summary>
     [Serializable]
     public sealed class ForgeGameplaySaveFlags { public string SessionId; public bool CheatsEnabled; }
     public interface IForgeGameplaySession
@@ -25,13 +26,35 @@ namespace Geurts.GameForge.God
         bool Active { get; }
         bool CheatsEnabled { get; }
         bool TestingOverride { get; }
+        /// <summary>Begins an explicit game-owned gameplay session and resets its session-scoped cheat provenance.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <param name="policy">Caller-supplied FORGE_CHEAT_POLICY input selecting the policy for this operation.</param>
+        /// <param name="multiplayer">Caller-supplied bool input selecting the multiplayer for this operation.</param>
+        /// <param name="enableCheats">Caller-supplied bool input selecting the enable cheats for this operation.</param>
         void Begin(string id, FORGE_CHEAT_POLICY policy, bool multiplayer = false, bool enableCheats = false);
+        /// <summary>Ends the current game-owned session and clears its active authority state.</summary>
         void End();
+        /// <summary>Changes the session's explicit cheat preference while retaining gameplay and host authority checks.</summary>
         void EnableCheats();
+        /// <summary>Checks current session and host authority immediately before a classified cheat mutation.</summary>
         void RequireCheat();
+        /// <summary>Reviews whether a gameplay-session transition is allowed without committing that transition.</summary>
+        /// <param name="destination">Caller-supplied string input selecting the destination for this operation.</param>
+        /// <param name="noCheats">Caller-supplied bool input selecting the no cheats for this operation.</param>
+        /// <param name="reason">Actionable explanation returned to the caller when the requested capability cannot proceed.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         bool TryEnter(string destination, bool noCheats, out string reason);
+        /// <summary>Commits the previously accepted gameplay entry and its session provenance through the shared game-owned contract.</summary>
+        /// <param name="destination">Caller-supplied string input selecting the destination for this operation.</param>
+        /// <param name="noCheats">Caller-supplied bool input selecting the no cheats for this operation.</param>
         void CommitEntry(string destination, bool noCheats);
+        /// <summary>Captures gameplay cheat provenance for a save record; this contract does not write gameplay saves.</summary>
+        /// <returns>The ForgeGameplaySaveFlags result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         ForgeGameplaySaveFlags CaptureSave();
+        /// <summary>Restores the explicitly supplied game-owned cheat provenance through the current session policy.</summary>
+        /// <param name="flags">Caller-supplied ForgeGameplaySaveFlags input selecting the flags for this operation.</param>
+        /// <param name="policy">Caller-supplied FORGE_CHEAT_POLICY input selecting the policy for this operation.</param>
+        /// <param name="multiplayer">Caller-supplied bool input selecting the multiplayer for this operation.</param>
         void Restore(ForgeGameplaySaveFlags flags, FORGE_CHEAT_POLICY policy, bool multiplayer = false);
     }
 
@@ -55,7 +78,10 @@ namespace Geurts.GameForge.God
     }
 
     /// <summary>Optional capture-only service. Implementations must not emit the received message to Unity again.</summary>
-    public interface IForgeLogCapture { int ContractVersion { get; } void Capture(ForgeLogMessage message); }
+    public interface IForgeLogCapture { int ContractVersion { get; }
+    /// <summary>Captures a detached snapshot of this provider's current state for its owning inspection or save boundary.</summary>
+    /// <param name="message">Caller-supplied ForgeLogMessage input selecting the message for this operation.</param>
+    void Capture(ForgeLogMessage message); }
 
     /// <summary>The same logging entry point works with and without Diagnostics installed, enabled or initialized.</summary>
     public static class ForgeLog
@@ -75,16 +101,19 @@ namespace Geurts.GameForge.God
         public static string[] Topics { get { lock (_gate) return _topics.OrderBy(x => x).ToArray(); } }
 
         /// <summary>Registers game-defined topics before their first use; repeated registrations share one identity.</summary>
+        /// <param name="topics">Caller-supplied string[] input selecting the topics for this operation.</param>
         public static void RegisterTopics(params string[] topics)
         {
             lock (_gate) foreach (var topic in topics ?? Array.Empty<string>())
             {
                 if (string.IsNullOrWhiteSpace(topic) || topic.Length > 64 || topic.Any(char.IsControl))
-                    throw new ArgumentException("Topics must contain 1–64 readable characters.");
+                    throw new ArgumentException("Topics must contain 1â€“64 readable characters.");
                 _topics.Add(topic.Trim());
             }
         }
         /// <summary>Attaches one compatible provider and returns its exact ownership token.</summary>
+        /// <param name="capture">Caller-supplied IForgeLogCapture input selecting the capture for this operation.</param>
+        /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IDisposable Attach(IForgeLogCapture capture)
         {
             if (capture == null || capture.ContractVersion != 1) throw new ArgumentException("Incompatible logging provider.");
@@ -97,12 +126,27 @@ namespace Geurts.GameForge.God
             return new ForgeRegistration(() => { lock (_gate) if (ReferenceEquals(_capture, capture)) Volatile.Write(ref _capture, null); });
         }
         /// <summary>Captures information through available Diagnostics. Otherwise this is a no-op.</summary>
+        /// <param name="message">Caller-supplied string input selecting the message for this operation.</param>
+        /// <param name="audience">Caller-supplied FORGE_AUDIENCE input selecting the audience for this operation.</param>
+        /// <param name="context">Owning lifecycle or contextual evidence supplied by the caller; unrelated ownership is preserved.</param>
+        /// <param name="topics">Caller-supplied string[] input selecting the topics for this operation.</param>
         public static void Info(string message, FORGE_AUDIENCE audience = FORGE_AUDIENCE.DEVELOPER, UnityEngine.Object context = null, params string[] topics) => Write(message, FORGE_SEVERITY.INFO, audience, context, null, topics);
         /// <summary>Captures a warning through available Diagnostics. Otherwise this is a no-op.</summary>
+        /// <param name="message">Caller-supplied string input selecting the message for this operation.</param>
+        /// <param name="audience">Caller-supplied FORGE_AUDIENCE input selecting the audience for this operation.</param>
+        /// <param name="context">Owning lifecycle or contextual evidence supplied by the caller; unrelated ownership is preserved.</param>
+        /// <param name="topics">Caller-supplied string[] input selecting the topics for this operation.</param>
         public static void Warning(string message, FORGE_AUDIENCE audience = FORGE_AUDIENCE.DEVELOPER, UnityEngine.Object context = null, params string[] topics) => Write(message, FORGE_SEVERITY.WARNING, audience, context, null, topics);
         /// <summary>Captures an error through available Diagnostics. Otherwise this is a no-op.</summary>
+        /// <param name="message">Caller-supplied string input selecting the message for this operation.</param>
+        /// <param name="audience">Caller-supplied FORGE_AUDIENCE input selecting the audience for this operation.</param>
+        /// <param name="context">Owning lifecycle or contextual evidence supplied by the caller; unrelated ownership is preserved.</param>
+        /// <param name="topics">Caller-supplied string[] input selecting the topics for this operation.</param>
         public static void Error(string message, FORGE_AUDIENCE audience = FORGE_AUDIENCE.DEVELOPER, UnityEngine.Object context = null, params string[] topics) => Write(message, FORGE_SEVERITY.ERROR, audience, context, null, topics);
         /// <summary>Preserves exception details and context only when a Diagnostics provider is available.</summary>
+        /// <param name="error">Caller-supplied Exception input selecting the error for this operation.</param>
+        /// <param name="context">Owning lifecycle or contextual evidence supplied by the caller; unrelated ownership is preserved.</param>
+        /// <param name="topics">Caller-supplied string[] input selecting the topics for this operation.</param>
         public static void Exception(Exception error, UnityEngine.Object context = null, params string[] topics) => Write(error?.Message, FORGE_SEVERITY.ERROR, FORGE_AUDIENCE.DEVELOPER, context, error, topics);
         private static void Write(string message, FORGE_SEVERITY severity, FORGE_AUDIENCE audience, UnityEngine.Object context, Exception exception, string[] topics)
         {
@@ -117,6 +161,7 @@ namespace Geurts.GameForge.God
             finally { _forwarding = false; }
         }
         /// <summary>Used by supported external adapters; captured messages are not re-emitted to Unity.</summary>
+        /// <param name="message">Caller-supplied ForgeLogMessage input selecting the message for this operation.</param>
         public static void CaptureExternal(ForgeLogMessage message)
         {
             var capture = Volatile.Read(ref _capture);
@@ -136,6 +181,8 @@ namespace Geurts.GameForge.God
             }
         }
         /// <summary>Explicit response adapter for deferred command work. Capture audience at invocation; check cheat/authority again before any deferred mutation.</summary>
+        /// <param name="message">Caller-supplied string input selecting the message for this operation.</param>
+        /// <param name="invocationAudience">Caller-supplied FORGE_AUDIENCE input selecting the invocation audience for this operation.</param>
         public static void CommandResponse(string message, FORGE_AUDIENCE invocationAudience)
         {
             if (!CaptureAvailable || _forwarding) return;
@@ -153,6 +200,7 @@ namespace Geurts.GameForge.God
         public ForgeCommandAttribute(FORGE_AUDIENCE audience) { Audience = audience; }
     }
 
+    /// <summary>A named health-check result with availability, detail and contextual evidence kept separate from execution.</summary>
     public sealed class ForgeCheckResult
     {
         public string Id, Details, NextStep;
@@ -161,12 +209,14 @@ namespace Geurts.GameForge.God
         public ForgeCheckResult(string id, FORGE_CHECK_STATUS status, string details, string nextStep = "")
         { Id = id; Status = status; Details = details; NextStep = nextStep; }
     }
+    /// <summary>A registered health-check descriptor whose explicit callback evaluates the owning service.</summary>
     public sealed class ForgeHealthCheck
     {
         public string Owner, Id, Description;
         public bool Deep, ChangesGameplay;
         public Func<ForgeCheckResult> Run;
     }
+    /// <summary>A detached inspection entry exposing an owner&apos;s current state without starting its functionality.</summary>
     public sealed class ForgeInspection
     {
         public string Owner, Id, Label;
@@ -181,6 +231,8 @@ namespace Geurts.GameForge.God
         private static object _commandPolicy;
         public static bool CommandPolicyAvailable => Volatile.Read(ref _commandPolicy) != null;
         /// <summary>Claims explicit command-policy ownership independently of logging capture. Dispose before the provider stops enforcing commands.</summary>
+        /// <param name="owner">Caller-supplied object input selecting the owner for this operation.</param>
+        /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IDisposable RegisterCommandPolicy(object owner)
         {
             if (owner == null || Interlocked.CompareExchange(ref _commandPolicy, owner, null) != null) throw new InvalidOperationException("A command policy is already registered or null.");
@@ -190,24 +242,31 @@ namespace Geurts.GameForge.God
         public static IReadOnlyList<ForgeHealthCheck> Checks => _checks.ToArray();
         public static IReadOnlyList<ForgeInspection> Values => _values.ToArray();
         /// <summary>Registers a health check without running it. Call on the main thread and dispose when the owner stops.</summary>
+        /// <param name="check">Caller-supplied ForgeHealthCheck input selecting the check for this operation.</param>
+        /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IDisposable Register(ForgeHealthCheck check)
         {
             if (check == null || check.Run == null || string.IsNullOrWhiteSpace(check.Id) || _checks.Any(x => x.Owner == check.Owner && x.Id == check.Id)) throw new ArgumentException("Invalid or duplicate health check.");
             _checks.Add(check); return new ForgeRegistration(() => _checks.Remove(check));
         }
         /// <summary>Registers a read-only value without polling until a consumer requests it.</summary>
+        /// <param name="value">The ForgeInspection value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IDisposable Register(ForgeInspection value)
         {
             if (value == null || value.Read == null || string.IsNullOrWhiteSpace(value.Id) || _values.Any(x => x.Owner == value.Owner && x.Id == value.Id)) throw new ArgumentException("Invalid or duplicate inspection value.");
             _values.Add(value); return new ForgeRegistration(() => _values.Remove(value));
         }
         /// <summary>Connects the selected game networking integration, without installing a networking framework.</summary>
+        /// <param name="network">Caller-supplied IForgeNetworkContext input selecting the network for this operation.</param>
+        /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IDisposable RegisterNetwork(IForgeNetworkContext network)
         {
             if (network == null || Network != null) throw new InvalidOperationException("A network metrics/authority provider is already registered or null.");
             Network = network; return new ForgeRegistration(() => { if (ReferenceEquals(Network, network)) Network = null; });
         }
     }
+    /// <summary>A disposable registration whose lifetime controls removal of an owned shared contribution.</summary>
     public sealed class ForgeRegistration : IDisposable
     {
         private Action _release;

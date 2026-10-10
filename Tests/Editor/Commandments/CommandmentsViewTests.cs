@@ -16,6 +16,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
     /// <summary>Verifies offline Commandments views, their reachable controls and truthful transfer presentation.</summary>
     public sealed class CommandmentsViewTests
     {
+        /// <summary>Asserts embedded View Retains Versions And Actions At Normal And Narrow Widths And Opens Offline using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline()
         {
             var original = DocumentationUpdaterController.Service;
@@ -71,6 +73,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         }
 
         /// <summary>Standalone and embedded views keep sizes visible and remove percentages for validation at both widths.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator TransferSizeAndStageRemainVisibleInStandaloneAndEmbeddedViews()
         {

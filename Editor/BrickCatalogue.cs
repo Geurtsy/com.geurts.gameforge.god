@@ -8,6 +8,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.God.Editor
 {
+    /// <summary>Serialized catalogue envelope describing released and planned Forge owners and their exact installation metadata.</summary>
     [Serializable]
     public sealed class BrickCatalogue
     {
@@ -16,6 +17,8 @@ namespace Geurts.GameForge.God.Editor
         public CatalogueEntry[] bricks = Array.Empty<CatalogueEntry>();
 
         /// <summary>Parses bounded, data-only catalogue content and rejects invalid identities and sources.</summary>
+        /// <param name="json">Caller-supplied string input selecting the json for this operation.</param>
+        /// <returns>The BrickCatalogue result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static BrickCatalogue Parse(string json)
         {
             if (string.IsNullOrWhiteSpace(json) || json.Length > 262144) throw new InvalidDataException("Catalogue is empty or exceeds 256 KiB.");
@@ -52,6 +55,7 @@ namespace Geurts.GameForge.God.Editor
         }
     }
 
+    /// <summary>One catalogue owner with its published identity, version, Git source, Unity compatibility and prerequisite declarations.</summary>
     [Serializable]
     public sealed class CatalogueEntry
     {
@@ -70,6 +74,7 @@ namespace Geurts.GameForge.God.Editor
         public string[] requiredTools = Array.Empty<string>();
         public CatalogueDependency[] dependencies = Array.Empty<CatalogueDependency>();
     }
+    /// <summary>One required Forge provider identity and minimum compatible version in a catalogue entry.</summary>
     [Serializable]
     public sealed class CatalogueDependency { public string id; public string minimumVersion; }
 
@@ -79,6 +84,9 @@ namespace Geurts.GameForge.God.Editor
         private int[] _parts;
         private string[] _pre;
         /// <summary>Parses an exact semantic version, without accepting Unity patch suffixes as package versions.</summary>
+        /// <param name="text">Caller-supplied string input selecting the text for this operation.</param>
+        /// <param name="value">The SemanticVersion value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool TryParse(string text, out SemanticVersion value)
         {
             value = null;
@@ -90,6 +98,8 @@ namespace Geurts.GameForge.God.Editor
             return true;
         }
         /// <summary>Compares release precedence; build metadata does not affect ordering.</summary>
+        /// <param name="other">Caller-supplied SemanticVersion input selecting the other for this operation.</param>
+        /// <returns>The int result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public int CompareTo(SemanticVersion other)
         {
             for (int i = 0; i < 3; i++) if (_parts[i] != other._parts[i]) return _parts[i].CompareTo(other._parts[i]);

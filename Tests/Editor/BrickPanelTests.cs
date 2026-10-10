@@ -12,6 +12,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Brick Panel behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class BrickPanelTests
     {
         private const string Id = "com.geurts.gameforge.paneltest";
@@ -24,10 +25,12 @@ namespace Geurts.GameForge.God.Tests
         }
         [BrickEditorMenu(Id, PanelType = typeof(PanelFixture))]
         private static void OpenFixture() { _opened++; }
+        /// <summary>Exercises Panel Fixture behavior with isolated inputs and owned fixture cleanup.</summary>
         public sealed class PanelFixture : EditorWindow
         {
             internal int Disables;
             private void OnDisable() { Disables++; }
+            /// <summary>Constructs this owner&apos;s Editor controls and binds their supported explicit actions and current status.</summary>
             public void CreateGUI()
             {
                 rootVisualElement.Add(new Label("Actual brick tools") { name = "fixture_tools" });
@@ -39,6 +42,7 @@ namespace Geurts.GameForge.God.Tests
                 rootVisualElement.Add(scroll);
             }
         }
+        /// <summary>Asserts resolving Panel Type Does Not Invoke The Opener And Rechecks Installation using isolated fixture state.</summary>
         [Test] public void ResolvingPanelTypeDoesNotInvokeTheOpenerAndRechecksInstallation()
         {
             _opened = 0;
@@ -51,6 +55,8 @@ namespace Geurts.GameForge.God.Tests
             packages = Array.Empty<UnityEditor.PackageManager.PackageInfo>();
             Assert.That(menus.PanelType(entry, out reason), Is.Null); Assert.That(reason, Does.Contain("no longer installed"));
         }
+        /// <summary>Asserts panel Has Pinned Back And Hides Updates Without Closing A Standalone Window using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator PanelHasPinnedBackAndHidesUpdatesWithoutClosingAStandaloneWindow()
         {
             var standalone = ScriptableObject.CreateInstance<PanelFixture>(); standalone.Show();
@@ -86,6 +92,8 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { god.Close(); standalone.Close(); }
         }
+        /// <summary>Asserts installed Primary Windows Render Inside God Including Odin using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator InstalledPrimaryWindowsRenderInsideGodIncludingOdin()
         {
             var god = ScriptableObject.CreateInstance<BrickManagerWindow>(); god.Show();
@@ -162,6 +170,8 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Asserts leaving Documentation Cancels Its Pending Nested Navigation using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator LeavingDocumentationCancelsItsPendingNestedNavigation()
         {
             var god = ScriptableObject.CreateInstance<BrickManagerWindow>(); god.Show();

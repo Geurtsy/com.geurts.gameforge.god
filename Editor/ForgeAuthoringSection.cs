@@ -60,6 +60,7 @@ namespace Geurts.GameForge.God.Editor
                     if (ForgeAuthoringSummary.Includes(_section, finding.Section)) _findings.Add(ForgeAuthoringPresentation.Callout(result.Owner + (finding.Field.Length > 0 ? " / " + finding.Field : ""), finding.Message, finding.Severity));
             }
         }
+        /// <summary>Releases this owner&apos;s subscriptions, views and disposable resources; repeated cleanup retains unrelated state.</summary>
         public void Dispose()
         {
             if (_disposed) return; _disposed = true; StopListening();

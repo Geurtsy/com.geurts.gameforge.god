@@ -1,0 +1,96 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.IO;
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Geurts.GameForge.God.Tests
+{
+    /// <summary>Exercises damaged, newer and partially recognized configuration through the real store while preserving isolated file bytes.</summary>
+    public sealed class BrickSettingsPreservationTests
+    {
+        private string _root, _path;
+        private BrickSettingsStore _store;
+        private const string Id = "com.geurts.gameforge.settingsfixture";
+        [Serializable] private sealed class Value : IValidatedBrickSettings
+        {
+            public int count = 2;
+            public bool flag;
+            public Child child = new Child();
+            public List<Child> children = new List<Child>();
+            public string ValidateSettings() => count < 0 ? "count cannot be negative." : null;
+        }
+        [Serializable] private sealed class Child { public int known = 1; }
+
+        /// <summary>Creates an independent settings directory without changing the project store.</summary>
+        [SetUp] public void Setup() { _root = Path.Combine(Path.GetTempPath(), "ForgeSettingsPreservation_" + Guid.NewGuid().ToString("N")); _store = new BrickSettingsStore(_root); _path = Path.Combine(_root, Id + ".json"); }
+        /// <summary>Removes only this test's temporary ownership directory.</summary>
+        [TearDown] public void Cleanup() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+        private void Saved(string payload, string extra = "") { Directory.CreateDirectory(_root); File.WriteAllText(_path, "{\"id\":\"" + Id + "\",\"enabled\":true,\"json\":" + BrickSettingsJson.Quote(payload) + extra + "}"); }
+
+        /// <summary>Rejects structurally damaged or unsupported saved payloads at every mutation boundary and retains unrelated valid module use.</summary>
+        /// <param name="payload">The intentionally incompatible payload written only into the test's owned file.</param>
+        [TestCase("not JSON")]
+        [TestCase("{\"count\":")]
+        [TestCase("{\"count\":1,}")]
+        [TestCase("{\"count\":1,\"count\":2}")]
+        [TestCase("{\"count\":\"bad\"}")]
+        [TestCase("{\"count\":1.5}")]
+        [TestCase("{\"count\":2147483648}")]
+        [TestCase("{\"count\":-1}")]
+        [TestCase("{\"flag\":\"false\"}")]
+        [TestCase("{\"child\":[]}")]
+        [TestCase("{\"children\":{}}")]
+        [TestCase("{\"formatVersion\":2}")]
+        [TestCase("{\"formatVersion\":\"1\"}")]
+        public void InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(string payload)
+        {
+            Saved(payload); byte[] before = File.ReadAllBytes(_path);
+            var error = Assert.Throws<InvalidDataException>(() => _store.Load<Value>(Id)); Assert.That(error.Message, Does.Contain(_path));
+            Assert.Throws<InvalidDataException>(() => _store.Save(Id, new Value()));
+            Assert.Throws<InvalidDataException>(() => _store.SaveJson(Id, "{}"));
+            Assert.Throws<InvalidDataException>(() => _store.SetEnabled(Id, false));
+            Assert.That(File.ReadAllBytes(_path), Is.EqualTo(before));
+            const string other = "com.geurts.gameforge.otherfixture"; _store.Save(other, new Value { count = 8 }); Assert.That(_store.Load<Value>(other).count, Is.EqualTo(8));
+        }
+
+        /// <summary>Rejects incompatible envelope versions, member types and ambiguous duplicate identities before writes.</summary>
+        /// <param name="document">The intentionally invalid envelope, with the test package identity substituted for OWNER.</param>
+        [TestCase("{\"id\":\"OWNER\",\"enabled\":true,\"json\":\"{}\",\"formatVersion\":2}")]
+        [TestCase("{\"id\":\"OWNER\",\"enabled\":\"false\",\"json\":\"{}\"}")]
+        [TestCase("{\"id\":\"OWNER\",\"json\":\"{}\"}")]
+        [TestCase("{\"id\":\"wrong\",\"enabled\":true,\"json\":\"{}\"}")]
+        [TestCase("{\"id\":\"OWNER\",\"id\":\"OWNER\",\"enabled\":true,\"json\":\"{}\"}")]
+        [TestCase("{\"id\":\"OWNER\",\"enabled\":true,\"json\":{}}")]
+        public void InvalidEnvelopeCannotBeReplacedWithDefaults(string document)
+        {
+            Directory.CreateDirectory(_root); File.WriteAllText(_path, document.Replace("OWNER", Id)); byte[] before = File.ReadAllBytes(_path);
+            Assert.Throws<InvalidDataException>(() => _store.Read(Id)); Assert.Throws<InvalidDataException>(() => _store.Save(Id, new Value())); Assert.That(File.ReadAllBytes(_path), Is.EqualTo(before));
+        }
+
+        /// <summary>Retains unrecognized envelope and nested payload data through a supported typed write and an enabled-state change.</summary>
+        [Test] public void UnknownSupportedDataSurvivesSaveAndToggle()
+        {
+            Saved("{\"count\":2,\"child\":{\"known\":1,\"future\":{\"token\":\"retained\"}},\"futureRoot\":[1,2]}", ",\"futureEnvelope\":{\"opaque\":true}");
+            var value = _store.Load<Value>(Id); value.count = 9; _store.Save(Id, value); _store.SetEnabled(Id, false);
+            var saved = _store.Read(Id); Assert.That(saved.enabled, Is.False); Assert.That(saved.json, Does.Contain("\"futureRoot\":[1,2]")); Assert.That(saved.json, Does.Contain("\"future\":{\"token\":\"retained\"}")); Assert.That(File.ReadAllText(_path), Does.Contain("\"futureEnvelope\":{\"opaque\":true}")); Assert.That(_store.Load<Value>(Id).count, Is.EqualTo(9));
+        }
+
+        /// <summary>Blocks collection edits that would drop or attach unknown element fields to a different authored entry.</summary>
+        [Test] public void UnknownCollectionFieldsBlockUnsafeReplacementAndReorder()
+        {
+            Saved("{\"children\":[{\"known\":1,\"future\":true},{\"known\":2}]}"); byte[] before = File.ReadAllBytes(_path);
+            var value = _store.Load<Value>(Id); value.children.Reverse(); Assert.Throws<InvalidDataException>(() => _store.Save(Id, value)); Assert.That(File.ReadAllBytes(_path), Is.EqualTo(before));
+            value = _store.Load<Value>(Id); value.children.Clear(); Assert.Throws<InvalidDataException>(() => _store.Save(Id, value)); Assert.That(File.ReadAllBytes(_path), Is.EqualTo(before));
+        }
+
+        /// <summary>Reads missing defaults without creating storage and accepts only a complete version-1 object for explicit saves.</summary>
+        [Test] public void MissingDefaultsAreReadOnlyAndSaveJsonIsStrict()
+        {
+            Assert.That(_store.Load<Value>(Id).count, Is.EqualTo(2)); Assert.That(Directory.Exists(_root), Is.False);
+            Assert.Throws<InvalidDataException>(() => _store.SaveJson(Id, "{garbage")); Assert.That(Directory.Exists(_root), Is.False);
+            _store.SaveJson(Id, "{\"formatVersion\":1,\"count\":4}"); Assert.That(_store.Load<Value>(Id).count, Is.EqualTo(4));
+        }
+    }
+}

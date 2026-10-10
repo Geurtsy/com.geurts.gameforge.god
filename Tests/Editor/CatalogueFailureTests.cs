@@ -11,15 +11,21 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Catalogue Failure behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class CatalogueFailureTests
     {
         private string _root;
         private string _development;
         private const string Good = "{\"schemaVersion\":1,\"bricks\":[]}";
+        /// <summary>Runs the explicitly selected wait for editor workflow through its owning service.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnitySetUp] public IEnumerator WaitForEditor() => EditorTestReadiness.WaitForIdle();
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp] public void SetUp() { _root = Path.Combine(Path.GetTempPath(), "GeurtsCatalogueTests-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(_root); _development = SessionState.GetString("GeurtsGod.DevelopmentCatalogue", ""); SessionState.EraseString("GeurtsGod.DevelopmentCatalogue"); }
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown] public void TearDown() { SessionState.SetString("GeurtsGod.DevelopmentCatalogue", _development); Directory.Delete(_root, true); }
 
+        /// <summary>Asserts local Load Never Contacts Network using isolated fixture state.</summary>
         [Test] public void LocalLoadNeverContactsNetwork()
         {
             var cache = Path.Combine(_root, "cache.json"); File.WriteAllText(cache, Good);
@@ -29,6 +35,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>A previous Developer Mode selection cannot divert normal loading or explicit refresh after upgrading.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task LegacyDevelopmentSelectionCannotOverrideTheCatalogue()
         {
             string cache = Path.Combine(_root, "cache.json"), legacy = Path.Combine(_root, "legacy.json");
@@ -51,6 +58,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(File.ReadAllText(legacy), Is.EqualTo("invalid catalogue that must never be loaded"));
         }
 
+        /// <summary>Asserts offline Refresh Retains Useful Cache And Retry Can Succeed using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task OfflineRefreshRetainsUsefulCacheAndRetryCanSucceed()
         {
             var cache = Path.Combine(_root, "cache.json"); File.WriteAllText(cache, Good);
@@ -62,6 +71,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Existing validation callers can load fixtures without creating a persistent catalogue override.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task ExplicitValidationLoadDoesNotRedirectLaterRefresh()
         {
             string cache = Path.Combine(_root, "cache.json"), fixture = Path.Combine(_root, "fixture.json");
@@ -79,6 +89,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(service.Failed, Is.False, "Refresh must use the standard remote even after a fixture was removed.");
         }
 
+        /// <summary>Asserts malformed Online Catalogue Cannot Replace Cache using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task MalformedOnlineCatalogueCannotReplaceCache()
         {
             var cache = Path.Combine(_root, "cache.json"); File.WriteAllText(cache, Good);
@@ -86,6 +98,7 @@ namespace Geurts.GameForge.God.Tests
             service.LoadLocal(); await service.Refresh(); Assert.That(service.Failed, Is.True); Assert.That(File.ReadAllText(cache), Is.EqualTo(Good));
         }
 
+        /// <summary>Asserts valid Documentation Snapshot Replaces Malformed Cache Status using isolated fixture state.</summary>
         [Test] public void ValidDocumentationSnapshotReplacesMalformedCacheStatus()
         {
             string cache = Path.Combine(_root, "cache.json"), local = Path.Combine(_root, "local.json");
@@ -96,6 +109,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(service.Message, Does.Contain("Local catalogue loaded"));
         }
 
+        /// <summary>Asserts compatibility Warning Offers Continue And Cancel Before Any Mutation using isolated fixture state.</summary>
         [Test] public void CompatibilityWarningOffersContinueAndCancelBeforeAnyMutation()
         {
             var controller = new BrickManagerController();

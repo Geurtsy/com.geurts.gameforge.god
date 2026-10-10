@@ -85,7 +85,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(focusedCancel, Is.True);
                 Assert.That(transport.Downloads, Is.EqualTo(1), DocumentationUpdaterController.StatusMessage);
                 Assert.That(confirmedOutsideGui, Is.True, "The accepted update must run after the modal event loop and GUI callback.");
-                Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DocumentationAvailability.Current));
+                Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.CURRENT));
                 Assert.That(File.ReadAllText(Path.Combine(project, "GeurtsGameForgeCommandments", "Guide.md")), Is.EqualTo("confirmed documentation"));
                 foreach (ManagedAiRoute route in DocumentationPackageConstants.ExpectedManagedAiRoutes)
                     Assert.That(File.ReadAllText(Path.Combine(project, route.Destination)),
@@ -93,7 +93,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(new ProjectInstallCommitStore(project).Read(), Is.EqualTo(ConfirmationTransport.Commit));
                 Task refresh = DocumentationUpdaterController.CheckForUpdatesAsync(false);
                 while (!refresh.IsCompleted) yield return null;
-                Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DocumentationAvailability.Current));
+                Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.CURRENT));
                 Assert.That(DocumentationUpdaterController.Status.InstalledVersion, Is.EqualTo("0.11.0"));
                 Assert.That(DocumentationUpdaterController.Status.AvailableVersion, Is.EqualTo("0.11.0"));
                 Assert.That(transport.Downloads, Is.EqualTo(1));

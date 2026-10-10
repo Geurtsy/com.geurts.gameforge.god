@@ -45,8 +45,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             // and a display failure cannot invalidate an otherwise verified commit comparison.
             if (!GitVersionMetadata.IsVersion(remoteVersion)) remoteVersion = "Unavailable";
             string installedVersion = sameCommit ? remoteVersion : "Unknown";
-            DocumentationAvailability availability = sameCommit
-                ? DocumentationAvailability.Current : DocumentationAvailability.UpdateAvailable;
+            DOCUMENTATION_AVAILABILITY availability = sameCommit
+                ? DOCUMENTATION_AVAILABILITY.CURRENT : DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE;
 
             return new DocumentationCheckResult(availability, remoteCommit, installedCommit, installedVersion, remoteVersion);
         }

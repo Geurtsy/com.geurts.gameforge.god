@@ -16,12 +16,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         private sealed class Parser
         {
-            private readonly string json;
-            private int position;
+            private readonly string _json;
+            private int _position;
 
             internal Parser(string json)
             {
-                this.json = json ?? throw new ArgumentNullException(nameof(json));
+                this._json = json ?? throw new ArgumentNullException(nameof(json));
             }
 
             internal void ValidateContract()
@@ -37,7 +37,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
                     ["routeMappings"] = () => ReadArray(ReadRouteMapping)
                 });
                 SkipWhitespace();
-                if (position != json.Length)
+                if (_position != _json.Length)
                 {
                     Fail("Unexpected content follows the root object.");
                 }
@@ -170,9 +170,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 SkipWhitespace();
                 ExpectRaw('"');
                 StringBuilder result = new StringBuilder();
-                while (position < json.Length)
+                while (_position < _json.Length)
                 {
-                    char character = json[position++];
+                    char character = _json[_position++];
                     if (character == '"')
                     {
                         return result.ToString();
@@ -189,12 +189,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
                         continue;
                     }
 
-                    if (position >= json.Length)
+                    if (_position >= _json.Length)
                     {
                         Fail("A JSON string ends with an incomplete escape.");
                     }
 
-                    char escaped = json[position++];
+                    char escaped = _json[_position++];
                     switch (escaped)
                     {
                         case '"': result.Append('"'); break;
@@ -216,7 +216,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
             private char ReadUnicodeEscape()
             {
-                if (position + 4 > json.Length)
+                if (_position + 4 > _json.Length)
                 {
                     Fail("A JSON Unicode escape is incomplete.");
                 }
@@ -224,7 +224,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 int value = 0;
                 for (int index = 0; index < 4; index++)
                 {
-                    char character = json[position++];
+                    char character = _json[_position++];
                     int digit;
                     if (character >= '0' && character <= '9') digit = character - '0';
                     else if (character >= 'a' && character <= 'f') digit = character - 'a' + 10;
@@ -249,31 +249,31 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
             private void ExpectRaw(char expected)
             {
-                if (position >= json.Length || json[position] != expected)
+                if (_position >= _json.Length || _json[_position] != expected)
                 {
                     Fail("Expected '" + expected + "'.");
                 }
 
-                position++;
+                _position++;
             }
 
             private bool TryConsume(char expected)
             {
                 SkipWhitespace();
-                if (position >= json.Length || json[position] != expected)
+                if (_position >= _json.Length || _json[_position] != expected)
                 {
                     return false;
                 }
 
-                position++;
+                _position++;
                 return true;
             }
 
             private void SkipWhitespace()
             {
-                while (position < json.Length && char.IsWhiteSpace(json[position]))
+                while (_position < _json.Length && char.IsWhiteSpace(_json[_position]))
                 {
-                    position++;
+                    _position++;
                 }
             }
 
@@ -281,7 +281,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             {
                 throw new InvalidDataException(
                     "The documentation companion contract is not valid schema 2.0.0 JSON at character " +
-                    position + ": " + message);
+                    _position + ": " + message);
             }
         }
     }

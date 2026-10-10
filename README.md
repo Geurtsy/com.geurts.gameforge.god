@@ -40,7 +40,7 @@ God keeps the current activity and loading bar pinned above dashboard scrolling.
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.38.1"
+  "packageVersion": "0.38.2"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

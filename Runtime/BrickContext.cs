@@ -14,6 +14,8 @@ namespace Geurts.GameForge.God
         internal BrickContext(BrickRegistry registry, string owner) { _registry = registry; Owner = owner; }
 
         /// <summary>Publishes a shared contract implementation for optional consumers.</summary>
+        /// <param name="capability">Caller-supplied T input selecting the capability for this operation.</param>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
         public void Provide<T>(T capability) where T : class
         {
             _registry.Provide(Owner, capability);
@@ -21,15 +23,23 @@ namespace Geurts.GameForge.God
         }
 
         /// <summary>Finds an optional capability without requiring its provider package.</summary>
+        /// <param name="capability">Caller-supplied T input selecting the capability for this operation.</param>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool TryGet<T>(out T capability) where T : class => _registry.TryGet(out capability);
 
         /// <summary>Subscribes until this brick stops.</summary>
+        /// <param name="listener">Caller-supplied Action&lt;T&gt; input selecting the listener for this operation.</param>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
         public void Subscribe<T>(Action<T> listener) { _cleanup.Add(_registry.Subscribe(listener)); }
 
         /// <summary>Publishes an event through God's shared contracts.</summary>
+        /// <param name="message">Caller-supplied T input selecting the message for this operation.</param>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
         public void Publish<T>(T message) { _registry.Publish(message); }
 
         /// <summary>Releases an owned registration automatically when the brick stops.</summary>
+        /// <param name="registration">Caller-supplied IDisposable input selecting the registration for this operation.</param>
         public void Own(IDisposable registration) { if (registration == null) throw new ArgumentNullException(nameof(registration)); _cleanup.Add(registration.Dispose); }
 
         /// <summary>Releases registered capabilities and subscriptions.</summary>

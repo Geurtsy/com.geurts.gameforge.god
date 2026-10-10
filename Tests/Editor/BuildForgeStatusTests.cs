@@ -5,11 +5,13 @@ using NUnit.Framework;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Build Forge Status behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class BuildForgeStatusTests
     {
         private Func<BuildForgeStepStatus[]> _evaluate;
         private Func<CommandmentsReadiness> _foundation;
         private Func<string> _waiting;
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp] public void Setup()
         {
             Assert.That(BuildForgeStatus.ObserverCount, Is.Zero);
@@ -18,11 +20,13 @@ namespace Geurts.GameForge.God.Tests
             BuildForgeStatus.EvaluateFoundationForTests = () => new CommandmentsReadiness(true, "0.45.0", "Local content ready");
             BuildForgeStatus.EvaluateForTests = () => new[] { new BuildForgeStepStatus("BigBang bootstrap", true, "Saved bootstrap ready") };
         }
+        /// <summary>Restores the fixture's prior state and disposes only resources created by this test.</summary>
         [TearDown] public void Teardown()
         {
             BuildForgeStatus.EvaluateForTests = _evaluate; BuildForgeStatus.EvaluateFoundationForTests = _foundation; BuildForgeStatus.WaitingReasonForTests = _waiting;
             Assert.That(BuildForgeStatus.ObserverCount, Is.Zero, "Closed observers must release monitoring.");
         }
+        /// <summary>Asserts foundation And Bootstrap Are Distinct And Optional Tools Are Not Counted using isolated fixture state.</summary>
         [Test] public void FoundationAndBootstrapAreDistinctAndOptionalToolsAreNotCounted()
         {
             bool content = false;
@@ -35,6 +39,7 @@ namespace Geurts.GameForge.God.Tests
                 BuildForgeStatus.Tick(); Assert.That(BuildForgeStatus.IsComplete, Is.True);
             }
         }
+        /// <summary>Asserts observers Share One Evaluation And Final Disposal Stops Work using isolated fixture state.</summary>
         [Test] public void ObserversShareOneEvaluationAndFinalDisposalStopsWork()
         {
             int calls = 0, notifications = 0;
@@ -48,6 +53,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { first.Dispose(); second.Dispose(); }
         }
+        /// <summary>Asserts busy And Changed Inputs Withdraw Cached Readiness using isolated fixture state.</summary>
         [Test] public void BusyAndChangedInputsWithdrawCachedReadiness()
         {
             string waiting = null; bool complete = true;

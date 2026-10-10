@@ -137,15 +137,19 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Refreshes catalogue data and checks every card after an explicit request or opted-in opening.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task RefreshAndCheck() => RequestMetadata(true, true, Array.Empty<string>());
 
         /// <summary>Refreshes catalogue data alone without checking package sources or installing anything.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task RefreshCatalogue() => RequestMetadata(true, false, Array.Empty<string>(), check: false);
 
         // Package registration notifications refresh verification without dismissing an earlier rejected user action.
         internal Task CheckAfterPackageChange() => RequestMetadata(false, true, Array.Empty<string>(), false);
 
         /// <summary>Serializes individual or bulk metadata checks, including God's source.</summary>
+        /// <param name="entries">Caller-supplied IEnumerable&lt;BrickEntry&gt; input selecting the entries for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task Check(IEnumerable<BrickEntry> entries)
         {
             if (_disposed) return Task.CompletedTask;
@@ -317,6 +321,8 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Builds and confirms an install/update group, including missing mandatory catalogue dependencies.</summary>
+        /// <param name="selected">Caller-supplied IEnumerable&lt;BrickEntry&gt; input selecting the selected for this operation.</param>
+        /// <param name="updating">Caller-supplied bool input selecting the updating for this operation.</param>
         public void InstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating) => TryInstallOrUpdate(selected, updating, null);
 
         internal bool UpdateAutomatically(Func<bool> stillAuthorized)
@@ -460,6 +466,7 @@ namespace Geurts.GameForge.God.Editor
             " Update this dependency first. Continuing can leave compilation errors; choose Cancel to resolve it before proceeding.";
 
         /// <summary>Requires confirmation naming both the package and its settings before removing either.</summary>
+        /// <param name="entry">Caller-supplied BrickEntry input selecting the entry for this operation.</param>
         public void Remove(BrickEntry entry)
         {
             if (_disposed || Busy || EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -474,6 +481,8 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Stops or starts a registered brick without uninstalling it.</summary>
+        /// <param name="entry">Caller-supplied BrickEntry input selecting the entry for this operation.</param>
+        /// <param name="enabled">Requested enabled preference; provider startup and cleanup retain the owning lifecycle checks.</param>
         public void Toggle(BrickEntry entry, bool enabled)
         {
             try
@@ -512,6 +521,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Returns a plain-language explanation for required tools that Unity cannot resolve from package.json.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string ToolProblem()
         {
             bool odin = AppDomain.CurrentDomain.GetAssemblies().Any(assembly => assembly.GetName().Name == "Sirenix.OdinInspector.Editor");
@@ -549,6 +559,9 @@ namespace Geurts.GameForge.God.Editor
                 assembly.GetType(typeName, false) != null);
 
         /// <summary>Explains version concerns without treating compatibility alone as an automatic block.</summary>
+        /// <param name="entry">Caller-supplied BrickEntry input selecting the entry for this operation.</param>
+        /// <param name="includeUpdateWarning">Caller-supplied bool input selecting the include update warning for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string Compatibility(BrickEntry entry, bool includeUpdateWarning = true)
             => Compatibility(entry, includeUpdateWarning, null);
 

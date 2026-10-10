@@ -16,6 +16,7 @@ namespace Geurts.GameForge.God.Editor
         private const string AssetPath = "Assets/_Generated/GeurtsGameForge/Resources/GeurtsBrickDefaults.json";
 
         /// <summary>Writes only God's generated resource immediately before the build.</summary>
+        /// <param name="report">Caller-supplied BuildReport input selecting the report for this operation.</param>
         public void OnPreprocessBuild(BuildReport report)
         {
             WriteDefaults();
@@ -33,6 +34,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Removes the generated build resource after the player has consumed it.</summary>
+        /// <param name="report">Caller-supplied BuildReport input selecting the report for this operation.</param>
         public void OnPostprocessBuild(BuildReport report) { AssetDatabase.DeleteAsset(AssetPath); }
     }
 }

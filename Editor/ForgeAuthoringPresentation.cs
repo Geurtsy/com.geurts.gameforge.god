@@ -13,6 +13,9 @@ namespace Geurts.GameForge.God.Editor
         [ThreadStatic] private static ForgeAuthoringValidation _current;
         public static ForgeAuthoringValidation Current => _current;
         /// <summary>Binds an owning inspector/property tree to its cached findings for this draw only.</summary>
+        /// <param name="validation">Caller-supplied ForgeAuthoringValidation input selecting the validation for this operation.</param>
+        /// <param name="theme">Caller-supplied ForgeEditorTheme input selecting the theme for this operation.</param>
+        /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IDisposable Scope(ForgeAuthoringValidation validation, ForgeEditorTheme theme = null) => new ValidationScope(validation, theme);
         private sealed class ValidationScope : IDisposable
         {
@@ -22,6 +25,9 @@ namespace Geurts.GameForge.God.Editor
             public ValidationScope(ForgeAuthoringValidation current, ForgeEditorTheme theme) { _previous = _current; _previousTheme = ForgeSectionTheme.Current; current?.Refresh(); _current = current; ForgeSectionTheme.Current = theme; }
             public void Dispose() { if (_disposed) return; _disposed = true; _current = _previous; ForgeSectionTheme.Current = _previousTheme; }
         }
+        /// <summary>Resolves the selected asset icon for Editor presentation without changing the asset.</summary>
+        /// <param name="severity">Caller-supplied FORGE_AUTHORING_SEVERITY input selecting the severity for this operation.</param>
+        /// <returns>The Texture result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static Texture Icon(FORGE_AUTHORING_SEVERITY severity) => EditorGUIUtility.IconContent(severity == FORGE_AUTHORING_SEVERITY.ERROR ? "console.erroricon.sml" : severity == FORGE_AUTHORING_SEVERITY.WARNING ? "console.warnicon.sml" : "console.infoicon.sml").image;
 
         /// <summary>Creates an owned foldout style with reserved arrow/icon space and height determined by wrapped text.</summary>
@@ -68,8 +74,15 @@ namespace Geurts.GameForge.God.Editor
                 GUI.DrawTexture(new Rect(rect.x + 16, rect.y + 3, 16, 16), heading.image, ScaleMode.ScaleToFit);
             return result;
         }
+        /// <summary>Selects the shared authoring accent colour for the current validation state.</summary>
+        /// <param name="severity">Caller-supplied FORGE_AUTHORING_SEVERITY input selecting the severity for this operation.</param>
+        /// <returns>The Color result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static Color Accent(FORGE_AUTHORING_SEVERITY severity) => severity == FORGE_AUTHORING_SEVERITY.ERROR ? ForgeEditorTheme.Error : severity == FORGE_AUTHORING_SEVERITY.WARNING ? ForgeEditorTheme.Warning : ForgeEditorTheme.Muted;
         /// <summary>Header combines explicit evidence/severity text with a distinct icon, including when collapsed or inactive.</summary>
+        /// <param name="title">Caller-supplied string input selecting the title for this operation.</param>
+        /// <param name="validation">Caller-supplied ForgeAuthoringValidation input selecting the validation for this operation.</param>
+        /// <param name="section">Caller-supplied string input selecting the section for this operation.</param>
+        /// <returns>The GUIContent result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static GUIContent Header(string title, ForgeAuthoringValidation validation, string section = null)
         {
             var summary = validation?.Summary(section);
@@ -77,6 +90,9 @@ namespace Geurts.GameForge.God.Editor
             return new GUIContent(text, Icon(summary?.Severity ?? FORGE_AUTHORING_SEVERITY.INFORMATION));
         }
         /// <summary>Renders actionable per-object findings. Section filtering includes descendants without consulting control expansion.</summary>
+        /// <param name="theme">Caller-supplied ForgeEditorTheme input selecting the theme for this operation.</param>
+        /// <param name="validation">Caller-supplied ForgeAuthoringValidation input selecting the validation for this operation.</param>
+        /// <param name="section">Caller-supplied string input selecting the section for this operation.</param>
         public static void DrawFindings(ForgeEditorTheme theme, ForgeAuthoringValidation validation, string section = null)
         {
             if (validation == null) { theme.Notice("Not checked", "No shared authoring rules are registered for this scope.", ForgeEditorTheme.Muted); return; }
@@ -92,14 +108,24 @@ namespace Geurts.GameForge.God.Editor
                 }
             }
         }
+        /// <summary>Returns the human-readable label for a structured finding severity.</summary>
+        /// <param name="severity">Caller-supplied FORGE_AUTHORING_SEVERITY input selecting the severity for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string SeverityLabel(FORGE_AUTHORING_SEVERITY severity) => severity == FORGE_AUTHORING_SEVERITY.ERROR ? "Error" : severity == FORGE_AUTHORING_SEVERITY.WARNING ? "Warning" : "Information";
         /// <summary>Retains existing severity labels while giving ordinary legacy notices an explicit readable level.</summary>
+        /// <param name="title">Caller-supplied string input selecting the title for this operation.</param>
+        /// <param name="severity">Caller-supplied FORGE_AUTHORING_SEVERITY input selecting the severity for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string NoticeTitle(string title, FORGE_AUTHORING_SEVERITY severity)
         {
             string level = SeverityLabel(severity); title = title ?? "";
             return title.StartsWith(level, StringComparison.Ordinal) ? title : level + " · " + title;
         }
         /// <summary>Creates a native Toolkit callout using the canonical theme and severity icon; caller owns refresh and navigation.</summary>
+        /// <param name="title">Caller-supplied string input selecting the title for this operation.</param>
+        /// <param name="message">Caller-supplied string input selecting the message for this operation.</param>
+        /// <param name="severity">Caller-supplied FORGE_AUTHORING_SEVERITY input selecting the severity for this operation.</param>
+        /// <returns>The VisualElement result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static VisualElement Callout(string title, string message, FORGE_AUTHORING_SEVERITY severity)
         {
             var card = new VisualElement(); card.AddToClassList("forge-card");
@@ -115,6 +141,8 @@ namespace Geurts.GameForge.God.Editor
     {
         private GUIStyle _header;
         /// <summary>Resolves nested object groups against their actual parent sections, without treating value-field attributes as extra groups.</summary>
+        /// <param name="property">Caller-supplied InspectorProperty input selecting the property for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string SectionPath(InspectorProperty property)
         {
             if (property == null) throw new ArgumentNullException(nameof(property));

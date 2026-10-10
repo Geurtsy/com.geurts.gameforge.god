@@ -163,11 +163,13 @@ namespace Geurts.GameForge.God
         /// <param name="success">True only after local setup succeeds; false reports a failure.</param>
         /// <param name="reason">Non-sensitive failure description, or empty for success.</param>
         /// <param name="cancellationToken">Cancels reporting without pretending other work was cancelled.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         Task ReportReadyAsync(ForgeSceneTicket ticket, bool success, string reason, CancellationToken cancellationToken);
 
         /// <summary>Waits for authority's readiness barrier before local reveal. Player failures/disconnects cannot silently count as ready.</summary>
         /// <param name="ticket">Exact shared operation to await.</param>
         /// <param name="cancellationToken">Cancels the local wait; adapter owns distributed timeout/failure policy.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         Task WaitForPlayersReadyAsync(ForgeSceneTicket ticket, CancellationToken cancellationToken);
 
         /// <summary>Gets a coherent authority snapshot and registers the joining player with any current readiness barrier.</summary>
@@ -180,6 +182,7 @@ namespace Geurts.GameForge.God
         /// <param name="success">True after committed state or its pending change completed local setup and the applicable barrier.</param>
         /// <param name="reason">Non-sensitive failure explanation, or empty on success.</param>
         /// <param name="cancellationToken">Cancels admission/reporting; the adapter owns player membership cleanup.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         Task ReportSnapshotReadyAsync(ForgeSceneSessionSnapshot snapshot, bool success, string reason, CancellationToken cancellationToken);
     }
 }

@@ -20,6 +20,9 @@ namespace Geurts.GameForge.God.Editor
         [Serializable] private sealed class Comparison { public string status; }
 
         /// <summary>Checks one brick. Unknown, unreachable and development sources never become 'up to date'.</summary>
+        /// <param name="entry">Caller-supplied BrickEntry input selecting the entry for this operation.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static Task Check(BrickEntry entry, CancellationToken cancellation = default)
             => CheckConfigured(entry, null, cancellation);
 

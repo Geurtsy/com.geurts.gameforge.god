@@ -15,14 +15,17 @@ using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Forge Bootstrap behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeBootstrapTests
     {
         /// <summary>Exercises God's generated bootstrap independently of the optional scene-startup provider twice without domain reload, including an already loaded target.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest, Category("BuildForgeIntegration")]
         public IEnumerator BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay()
             => VerifyBootstrap(EnterPlayModeOptions.DisableDomainReload);
 
         /// <summary>Existing scene objects reconnect their service and input listeners when neither domain nor scene reload runs.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest, Category("BuildForgeIntegration")]
         public IEnumerator BootstrapRetainsServicesWhenBothReloadsAreDisabled()
             => VerifyBootstrap(EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload);

@@ -11,8 +11,11 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Editor Layout behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class EditorLayoutTests
     {
+        /// <summary>Asserts menu Opening Applies Once And Honours Opt Out using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator MenuOpeningAppliesOnceAndHonoursOptOut()
         {
@@ -41,6 +44,8 @@ namespace Geurts.GameForge.God.Tests
                 SessionState.SetString("GeurtsGameForge.God.OpenSession", session);
             }
         }
+        /// <summary>Asserts layout Controls Stay Above Pinned Activity At Supported Widths using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator LayoutControlsStayAbovePinnedActivityAtSupportedWidths()
         {
@@ -65,6 +70,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { window.Close(); }
         }
+        /// <summary>Asserts fresh And Previously Saved Settings Default To Applying Layout using isolated fixture state.</summary>
         [Test]
         public void FreshAndPreviouslySavedSettingsDefaultToApplyingLayout()
         {
@@ -90,6 +96,7 @@ namespace Geurts.GameForge.God.Tests
             finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
         }
 
+        /// <summary>Asserts packaged Layout And Unity Loader Are Available using isolated fixture state.</summary>
         [Test]
         public void PackagedLayoutAndUnityLoaderAreAvailable()
         {
@@ -102,6 +109,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(layout, Does.Contain("SceneView"));
         }
 
+        /// <summary>Asserts manual Layout Preserves Opening State And Reports Failure using isolated fixture state.</summary>
+        /// <param name="fail">Caller-supplied bool input selecting the fail for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void ManualLayoutPreservesOpeningStateAndReportsFailure(bool fail)
@@ -126,6 +135,7 @@ namespace Geurts.GameForge.God.Tests
             finally { UnityEngine.Object.DestroyImmediate(window); }
         }
 
+        /// <summary>Asserts active Forge Operation Prevents Layout Loading using isolated fixture state.</summary>
         [Test]
         public void ActiveForgeOperationPreventsLayoutLoading()
         {

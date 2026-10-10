@@ -17,11 +17,12 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Update Status behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class UpdateStatusTests
     {
         private const string Id = "com.geurts.gameforge.documentation";
         private const string Url = "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git";
-        private static readonly string Old = new string('a', 40), New = new string('b', 40), Tree = new string('c', 40), OtherTree = new string('d', 40);
+        private static readonly string _old = new string('a', 40), _new = new string('b', 40), _tree = new string('c', 40), _otherTree = new string('d', 40);
 
         internal static PackageInfo Package(string version, string hash, string source = Url, PackageSource kind = PackageSource.Git)
         {
@@ -37,9 +38,9 @@ namespace Geurts.GameForge.God.Tests
         private static BrickEntry Entry(string version = "0.5.2", string hash = null, string source = Url)
             => new BrickEntry
             {
-                Installed = Package(version, hash ?? New, source),
+                Installed = Package(version, hash ?? _new, source),
                 Catalogue = new CatalogueEntry { id = Id, name = "Geurts Game Forge Commandments", description = "Test documentation", website = Url,
-                    released = true, sourceKind = "git", version = "0.5.1", source = Url + "#" + Old }
+                    released = true, sourceKind = "git", version = "0.5.1", source = Url + "#" + _old }
             };
         private static Func<string, CancellationToken, string, Task<string>> Remote(string version = "0.5.2", string commit = null,
             bool identicalTrees = true, string comparison = "ahead", List<string> requests = null)
@@ -48,18 +49,21 @@ namespace Geurts.GameForge.God.Tests
                 token.ThrowIfCancellationRequested();
                 requests?.Add(url);
                 if (url.Contains("/git/commits/"))
-                    return Task.FromResult("{\"tree\":{\"sha\":\"" + (identicalTrees || url.EndsWith(Old) ? Tree : OtherTree) + "\"}}");
+                    return Task.FromResult("{\"tree\":{\"sha\":\"" + (identicalTrees || url.EndsWith(_old) ? _tree : _otherTree) + "\"}}");
                 if (url.Contains("/compare/")) return Task.FromResult("{\"status\":\"" + comparison + "\"}");
                 if (url.Contains("/commits/"))
                 {
                     Assert.That(accept, Is.EqualTo("application/vnd.github.sha"));
-                    return Task.FromResult(commit ?? New);
+                    return Task.FromResult(commit ?? _new);
                 }
                 if (url.EndsWith("/package.json"))
                     return Task.FromResult("{\"name\":\"" + Id + "\",\"version\":\"" + version + "\"}");
                 throw new IOException("Unexpected URL " + url);
             };
 
+        /// <summary>Asserts installed Branch Ignores Older Catalogue And Stays Configured After Update using isolated fixture state.</summary>
+        /// <param name="suffix">Caller-supplied string input selecting the suffix for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TestCase("")]
         [TestCase("#main")]
         [TestCase("#release/preview")]
@@ -71,57 +75,70 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UP_TO_DATE));
             Assert.That(entry.AvailableVersion, Is.EqualTo("0.5.2"));
             Assert.That(entry.CanUpdate, Is.False);
-            Assert.That(entry.TargetSource, Is.EqualTo(Url + "#" + New));
-            Assert.That(requests.Any(url => url.Contains(Old)), Is.False);
+            Assert.That(entry.TargetSource, Is.EqualTo(Url + "#" + _new));
+            Assert.That(requests.Any(url => url.Contains(_old)), Is.False);
             Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("No update is needed"));
         }
 
+        /// <summary>Asserts older Pinned Catalogue Is Never An Update Or Downgrade Action using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task OlderPinnedCatalogueIsNeverAnUpdateOrDowngradeAction()
         {
-            var entry = Entry(source: Url + "#" + New);
-            await UpdateChecker.Check(entry, Remote("0.5.1", Old));
+            var entry = Entry(source: Url + "#" + _new);
+            await UpdateChecker.Check(entry, Remote("0.5.1", _old));
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.INSTALLED_NEWER));
             Assert.That(entry.CanUpdate, Is.False);
             Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.GREEN));
             Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("newer"));
         }
 
+        /// <summary>Asserts newer Release Is Orange And Pins Verified Commit using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task NewerReleaseIsOrangeAndPinsVerifiedCommit()
         {
-            var entry = Entry("0.5.1", Old, Url + "#main");
+            var entry = Entry("0.5.1", _old, Url + "#main");
             await UpdateChecker.Check(entry, Remote());
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.AVAILABLE));
-            Assert.That(entry.TargetSource, Is.EqualTo(Url + "#" + New));
-            Assert.That(entry.TargetCommit, Is.EqualTo(New));
+            Assert.That(entry.TargetSource, Is.EqualTo(Url + "#" + _new));
+            Assert.That(entry.TargetCommit, Is.EqualTo(_new));
             Assert.That(entry.CanUpdate, Is.True);
             Assert.That(BrickCardStatus.Read(entry, new OperationRecord()).Tone, Is.EqualTo(CARD_TONE.ORANGE));
             Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Is.Null);
         }
 
+        /// <summary>Asserts same Version And Same Package Tree Is Current Despite Different Commits using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task SameVersionAndSamePackageTreeIsCurrentDespiteDifferentCommits()
         {
-            var entry = Entry(hash: Old);
+            var entry = Entry(hash: _old);
             await UpdateChecker.Check(entry, Remote());
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UP_TO_DATE));
             Assert.That(entry.CanUpdate, Is.False);
             Assert.That(entry.CheckMessage, Does.Contain("contents and version match"));
         }
 
+        /// <summary>Asserts same Version Changed Contents Uses Git History using isolated fixture state.</summary>
+        /// <param name="history">Caller-supplied string input selecting the history for this operation.</param>
+        /// <param name="expected">Caller-supplied UPDATE_STATE input selecting the expected for this operation.</param>
+        /// <param name="actionable">Caller-supplied bool input selecting the actionable for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TestCase("ahead", UPDATE_STATE.AVAILABLE, true)]
         [TestCase("behind", UPDATE_STATE.INSTALLED_NEWER, false)]
         [TestCase("diverged", UPDATE_STATE.VERSION_WARNING, true)]
         public async Task SameVersionChangedContentsUsesGitHistory(string history, UPDATE_STATE expected, bool actionable)
         {
-            var entry = Entry(hash: Old);
+            var entry = Entry(hash: _old);
             await UpdateChecker.Check(entry, Remote(identicalTrees: false, comparison: history));
             Assert.That(entry.UpdateState, Is.EqualTo(expected));
             Assert.That(entry.CanUpdate, Is.EqualTo(actionable));
             Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry) == null, Is.EqualTo(actionable));
         }
 
+        /// <summary>Asserts failed Recheck Clears Previous Available Version And Action using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task FailedRecheckClearsPreviousAvailableVersionAndAction()
         {
-            var entry = Entry("0.5.1", Old);
+            var entry = Entry("0.5.1", _old);
             await UpdateChecker.Check(entry, Remote());
             await UpdateChecker.Check(entry, (url, token, accept) => Task.FromException<string>(new IOException("Offline")));
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.FAILED));
@@ -132,9 +149,11 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(reason, Does.Contain(entry.CheckMessage).And.Contain("Offline").And.Contain("Retry update check"));
         }
 
+        /// <summary>Asserts cancelled Check Cannot Retain An Update Target using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task CancelledCheckCannotRetainAnUpdateTarget()
         {
-            var entry = Entry("0.5.1", Old);
+            var entry = Entry("0.5.1", _old);
             await UpdateChecker.Check(entry, Remote(), cancellation: new CancellationToken(true));
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UNKNOWN));
             Assert.That(entry.TargetSource, Is.Null); Assert.That(entry.AvailableVersion, Is.Null);
@@ -142,6 +161,8 @@ namespace Geurts.GameForge.God.Tests
                 Does.Contain(entry.CheckMessage).And.Contain("Check for Updates"));
         }
 
+        /// <summary>Asserts catalogue Source Must Match Its Declared Version Before Install using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task CatalogueSourceMustMatchItsDeclaredVersionBeforeInstall()
         {
             var entry = Entry(); entry.Installed = null;
@@ -151,6 +172,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.IsInstallable, Is.False);
         }
 
+        /// <summary>Asserts non Hex Commit Cannot Produce An Actionable Result using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task NonHexCommitCannotProduceAnActionableResult()
         {
             var entry = Entry();
@@ -159,10 +182,12 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.TargetSource, Is.Null);
         }
 
+        /// <summary>Asserts monorepo Check Compares The Package Folder Instead Of Unrelated Repository Changes using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task MonorepoCheckComparesThePackageFolderInsteadOfUnrelatedRepositoryChanges()
         {
             string source = "https://github.com/Geurtsy/GeurtsGameForge.git?path=/Packages/com.geurts.gameforge.documentation#main";
-            var entry = Entry(hash: Old, source: source);
+            var entry = Entry(hash: _old, source: source);
             var metadata = Remote(identicalTrees: false);
             var requests = new List<string>();
             await UpdateChecker.Check(entry, (url, token, accept) =>
@@ -170,7 +195,7 @@ namespace Geurts.GameForge.God.Tests
                 requests.Add(url);
                 if (url.Contains("/git/trees/"))
                 {
-                    string child = url.EndsWith(Tree) || url.EndsWith(OtherTree) ? "Packages" : Id;
+                    string child = url.EndsWith(_tree) || url.EndsWith(_otherTree) ? "Packages" : Id;
                     string tree = child == "Packages" ? new string('e', 40) : new string('f', 40);
                     return Task.FromResult("{\"tree\":[{\"path\":\"" + child + "\",\"type\":\"tree\",\"sha\":\"" + tree + "\"}]}");
                 }
@@ -178,9 +203,11 @@ namespace Geurts.GameForge.God.Tests
             });
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.UP_TO_DATE));
             Assert.That(requests.Any(url => url.EndsWith("/Packages/" + Id + "/package.json")), Is.True);
-            Assert.That(entry.TargetSource, Is.EqualTo(source.Replace("#main", "#" + New)));
+            Assert.That(entry.TargetSource, Is.EqualTo(source.Replace("#main", "#" + _new)));
         }
 
+        /// <summary>Asserts missing Installed Revision Is Explicitly Unverified using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task MissingInstalledRevisionIsExplicitlyUnverified()
         {
             var entry = Entry(); entry.Installed = Package("0.5.2", null);
@@ -189,6 +216,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.CheckMessage, Does.Contain("did not report"));
         }
 
+        /// <summary>Asserts rebuilding Unchanged Inventory Keeps An Active Check Attached To Its Card using isolated fixture state.</summary>
         [Test] public void RebuildingUnchangedInventoryKeepsAnActiveCheckAttachedToItsCard()
         {
             using (var fixture = new MetadataFixture())
@@ -205,6 +233,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Read-only requests survive a busy Editor without multiplying remote catalogue or package checks.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task BusyRefreshAndDeferredCheckCoalesceAndResume()
         {
             using (var fixture = new MetadataFixture())
@@ -229,6 +258,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Import starting during download must not drop the check or verify a replaced card object.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task PostRefreshWaitChecksTheCurrentCard()
         {
             using (var fixture = new MetadataFixture())
@@ -251,6 +281,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Explicit card requests retain IDs, rather than old mutable card references, while waiting.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task WaitingSelectedCheckUsesCurrentInventoryAndMergesDuplicates()
         {
             using (var fixture = new MetadataFixture())
@@ -272,6 +303,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>A bounded wait ends as a warning, not an invented metadata failure or a successful catalogue-only result.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task MetadataWaitTimeoutRetainsExplicitWarningAndFreshCheckClearsIt()
         {
             using (var fixture = new MetadataFixture())
@@ -292,6 +324,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Closing a controller cancels queued reads and cannot publish progress into a reopened window.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task DisposeCancelsWaitingAndSuppressesLateInFlightProgress()
         {
             using (var fixture = new MetadataFixture())
@@ -351,8 +384,8 @@ namespace Geurts.GameForge.God.Tests
             using (var fixture = new MetadataFixture())
             {
                 var retired = fixture.Controller.Entries.Single();
-                retired.UpdateState = UPDATE_STATE.AVAILABLE; retired.TargetSource = Url + "#" + New;
-                retired.TargetCommit = New; retired.AvailableVersion = "0.5.2";
+                retired.UpdateState = UPDATE_STATE.AVAILABLE; retired.TargetSource = Url + "#" + _new;
+                retired.TargetCommit = _new; retired.AvailableVersion = "0.5.2";
                 var current = Entry(); current.UpdateState = UPDATE_STATE.UP_TO_DATE;
                 fixture.Controller.Entries.Clear(); fixture.Controller.Entries.Add(current);
                 int confirmations = 0, dispatches = 0;
@@ -365,6 +398,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>The accepted dialog cannot authorize a different target or an obsolete card after a reentrant refresh.</summary>
+        /// <param name="change">Caller-supplied string input selecting the change for this operation.</param>
         [TestCase("unverified")]
         [TestCase("different target")]
         [TestCase("replaced card")]
@@ -373,8 +407,8 @@ namespace Geurts.GameForge.God.Tests
             using (var fixture = new MetadataFixture())
             {
                 var entry = fixture.Controller.Entries.Single();
-                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.TargetSource = Url + "#" + New;
-                entry.TargetCommit = New; entry.AvailableVersion = "0.5.2";
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.TargetSource = Url + "#" + _new;
+                entry.TargetCommit = _new; entry.AvailableVersion = "0.5.2";
                 int confirmations = 0, dispatches = 0;
                 fixture.Controller.BeginForTests = (jobs, confirmed) => { dispatches++; return true; };
                 fixture.Controller.Confirm = (title, message, yes, no) =>
@@ -398,14 +432,14 @@ namespace Geurts.GameForge.God.Tests
             using (var fixture = new MetadataFixture())
             {
                 var entry = fixture.Controller.Entries.Single();
-                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.TargetSource = Url + "#" + New;
-                entry.TargetCommit = New; entry.AvailableVersion = "0.5.2";
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.TargetSource = Url + "#" + _new;
+                entry.TargetCommit = _new; entry.AvailableVersion = "0.5.2";
                 int attempts = 0;
                 fixture.Controller.Confirm = (title, message, yes, no) => true;
                 fixture.Controller.BeginForTests = (jobs, confirmed) =>
                 {
                     attempts++; Assert.That(confirmed, Is.True);
-                    Assert.That(jobs.Single().source, Is.EqualTo(Url + "#" + New));
+                    Assert.That(jobs.Single().source, Is.EqualTo(Url + "#" + _new));
                     return false;
                 };
                 fixture.Controller.InstallOrUpdate(new[] { entry }, true);
@@ -415,6 +449,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Closing from a preparation notification cancels before any package transport is invoked.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task DisposeDuringPreparingStageDoesNotStartMetadataTransport()
         {
             using (var fixture = new MetadataFixture())
@@ -427,6 +462,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>A package-triggered recheck must not erase a rejected user action; an explicit retry clears it.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task AutomaticCheckRetainsRejectedUpdateUntilExplicitCheck()
         {
             using (var fixture = new MetadataFixture())
@@ -448,6 +484,8 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Asserts automatic Updates Use Verified Jobs Without Opening Manual Dialog using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task AutomaticUpdatesUseVerifiedJobsWithoutOpeningManualDialog()
         {
             using (var fixture = new MetadataFixture())
@@ -455,18 +493,21 @@ namespace Geurts.GameForge.God.Tests
                 await fixture.Controller.Check(fixture.Controller.Entries);
                 var entry = fixture.Controller.Entries.Single();
                 entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2";
-                entry.TargetSource = Url + "#" + New; entry.TargetCommit = New;
+                entry.TargetSource = Url + "#" + _new; entry.TargetCommit = _new;
                 fixture.Controller.Confirm = (a, b, c, d) => throw new Exception("Automatic opt-in must not open the manual dialog.");
                 PackageJob[] jobs = null;
                 fixture.Controller.BeginForTests = (selected, confirmed) => { Assert.That(confirmed, Is.True); jobs = selected.ToArray(); return true; };
                 Assert.That(fixture.Controller.UpdateAutomatically(() => true), Is.True);
                 Assert.That(jobs.Length, Is.EqualTo(1));
-                Assert.That(jobs[0].commit, Is.EqualTo(New));
+                Assert.That(jobs[0].commit, Is.EqualTo(_new));
                 Assert.That(jobs[0].updating, Is.True);
-                Assert.That(jobs[0].source, Is.EqualTo(Url + "#" + New));
+                Assert.That(jobs[0].source, Is.EqualTo(Url + "#" + _new));
             }
         }
 
+        /// <summary>Asserts revoked Automatic Consent Never Queues Work using isolated fixture state.</summary>
+        /// <param name="revokeDuringPlanning">Caller-supplied bool input selecting the revoke during planning for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TestCase(false)] [TestCase(true)]
         public async Task RevokedAutomaticConsentNeverQueuesWork(bool revokeDuringPlanning)
         {
@@ -474,7 +515,7 @@ namespace Geurts.GameForge.God.Tests
             {
                 await fixture.Controller.Check(fixture.Controller.Entries);
                 var entry = fixture.Controller.Entries.Single();
-                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2"; entry.TargetSource = Url + "#" + New;
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2"; entry.TargetSource = Url + "#" + _new;
                 int calls = 0, starts = 0;
                 fixture.Controller.BeginForTests = (jobs, confirmed) => { starts++; return true; };
                 Assert.That(fixture.Controller.UpdateAutomatically(() => revokeDuringPlanning && ++calls == 1), Is.False);
@@ -482,6 +523,9 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Asserts automatic Updates Never Accept Unverified Or Warning Sources using isolated fixture state.</summary>
+        /// <param name="state">Caller-supplied UPDATE_STATE input selecting the state for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TestCase(UPDATE_STATE.VERSION_WARNING)] [TestCase(UPDATE_STATE.UNKNOWN)] [TestCase(UPDATE_STATE.FAILED)]
         public async Task AutomaticUpdatesNeverAcceptUnverifiedOrWarningSources(UPDATE_STATE state)
         {
@@ -489,21 +533,23 @@ namespace Geurts.GameForge.God.Tests
             {
                 await fixture.Controller.Check(fixture.Controller.Entries);
                 var entry = fixture.Controller.Entries.Single();
-                entry.UpdateState = state; entry.AvailableVersion = "0.5.2"; entry.TargetSource = Url + "#" + New;
+                entry.UpdateState = state; entry.AvailableVersion = "0.5.2"; entry.TargetSource = Url + "#" + _new;
                 fixture.Controller.BeginForTests = (jobs, confirmed) => throw new Exception("No request is allowed.");
                 fixture.Controller.Confirm = (a,b,c,d) => throw new Exception("No automatic warning confirmation is allowed.");
                 Assert.That(fixture.Controller.UpdateAutomatically(() => true), Is.False);
             }
         }
 
+        /// <summary>Asserts automatic Updates Preserve Local Sources And Leave Uninstalled Bricks Alone using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task AutomaticUpdatesPreserveLocalSourcesAndLeaveUninstalledBricksAlone()
         {
             using (var fixture = new MetadataFixture())
             {
                 await fixture.Controller.Check(fixture.Controller.Entries);
                 var entry = fixture.Controller.Entries.Single();
-                entry.Installed = Package("0.5.1", Old, "file:test", PackageSource.Local);
-                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2"; entry.TargetSource = Url + "#" + New;
+                entry.Installed = Package("0.5.1", _old, "file:test", PackageSource.Local);
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2"; entry.TargetSource = Url + "#" + _new;
                 fixture.Controller.BeginForTests = (jobs, confirmed) => throw new Exception("Local sources must be preserved.");
                 Assert.That(fixture.Controller.UpdateAutomatically(() => true), Is.False);
                 entry.Installed = null;
@@ -512,6 +558,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Refreshing catalogue data alone must not imply that installed-package availability was checked.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task CatalogueOnlyRefreshDoesNotCheckPackagesOrClaimACheckResult()
         {
             using (var fixture = new MetadataFixture())
@@ -542,6 +589,7 @@ namespace Geurts.GameForge.God.Tests
             finally { if (Directory.Exists(path)) Directory.Delete(path, true); }
         }
 
+        /// <summary>Asserts automatic Preference Defaults Off And Preserves Dependency Settings using isolated fixture state.</summary>
         [Test] public void AutomaticPreferenceDefaultsOffAndPreservesDependencySettings()
         {
             string path = Path.Combine(Path.GetTempPath(), "GeurtsAutoSettings-" + Guid.NewGuid().ToString("N"));
@@ -586,7 +634,7 @@ namespace Geurts.GameForge.God.Tests
                 string cache = Path.Combine(_path, "catalogue.json"); File.WriteAllText(cache, Json);
                 var catalogue = new CatalogueService(cache, Path.Combine(_path, "absent.json"), (url, token) =>
                 { Reads++; return Read != null ? Read(token) : Task.FromResult(Json); });
-                Controller = new BrickManagerController(catalogue, () => new[] { Package("0.5.1", Old) });
+                Controller = new BrickManagerController(catalogue, () => new[] { Package("0.5.1", _old) });
                 Controller.ExternalBusyReasonForTests = () => null;
                 Controller.CheckForTests = (entry, changed, token) =>
                 {
@@ -600,14 +648,19 @@ namespace Geurts.GameForge.God.Tests
             public void Dispose() { Controller.Dispose(); Directory.Delete(_path, true); }
         }
 
+        /// <summary>Asserts version Mismatch At Identical Commit Fails Instead Of Claiming Current using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task VersionMismatchAtIdenticalCommitFailsInsteadOfClaimingCurrent()
         {
-            var entry = Entry("0.5.1", New);
+            var entry = Entry("0.5.1", _new);
             await UpdateChecker.Check(entry, Remote());
             Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.FAILED));
             Assert.That(entry.CheckMessage, Does.Contain("same Git commit"));
         }
 
+        /// <summary>Asserts unsupported Packages Never Check Or Enable Release Replacement using isolated fixture state.</summary>
+        /// <param name="source">Caller-supplied PackageSource input selecting the source for this operation.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [TestCase(PackageSource.Local)] [TestCase(PackageSource.Embedded)] [TestCase(PackageSource.Registry)]
         public async Task UnsupportedPackagesNeverCheckOrEnableReleaseReplacement(PackageSource source)
         {
@@ -620,6 +673,8 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Unknown and active checks explain the next step before an update can be selected.</summary>
+        /// <param name="state">Caller-supplied UPDATE_STATE input selecting the state for this operation.</param>
+        /// <param name="guidance">Caller-supplied string input selecting the guidance for this operation.</param>
         [TestCase(UPDATE_STATE.UNKNOWN, "Check for Updates")]
         [TestCase(UPDATE_STATE.CHECKING, "Wait for the check to finish")]
         public void UnverifiedUpdateExplainsHowToProceed(UPDATE_STATE state, string guidance)
@@ -629,6 +684,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.CanUpdate, Is.False);
         }
 
+        /// <summary>Asserts progress Publishes Checking And Version Stages Before Completion using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task ProgressPublishesCheckingAndVersionStagesBeforeCompletion()
         {
             var entry = Entry(); var stages = new List<string>();
@@ -638,17 +695,18 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(check.IsCompleted, Is.False);
             var status = BrickCardStatus.Read(entry, new OperationRecord());
             Assert.That(status.Busy, Is.True); Assert.That(status.Progress, Is.LessThan(0)); Assert.That(status.Tone, Is.EqualTo(CARD_TONE.BLUE));
-            source.SetResult(New); await check;
+            source.SetResult(_new); await check;
             Assert.That(stages.Any(text => text.Contains("Resolving Git")), Is.True);
             Assert.That(stages.Any(text => text.Contains("Reading package version")), Is.True);
             Assert.That(entry.LastChecked, Is.Not.Null);
         }
 
+        /// <summary>Asserts different Catalogue Repository Does Not Redirect An Installed Pinned Package using isolated fixture state.</summary>
         [Test] public void DifferentCatalogueRepositoryDoesNotRedirectAnInstalledPinnedPackage()
         {
-            var entry = Entry(source: Url + "#" + New);
-            entry.Catalogue.source = "https://github.com/Geurtsy/unrelated.git#" + Old;
-            Assert.That(UpdateChecker.SelectSource(entry, out bool catalogue), Is.EqualTo(Url + "#" + New));
+            var entry = Entry(source: Url + "#" + _new);
+            entry.Catalogue.source = "https://github.com/Geurtsy/unrelated.git#" + _old;
+            Assert.That(UpdateChecker.SelectSource(entry, out bool catalogue), Is.EqualTo(Url + "#" + _new));
             Assert.That(catalogue, Is.False);
         }
 
@@ -663,12 +721,13 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(warnings, Is.Empty);
             Assert.That(ordered.Select(entry => entry.Id), Is.EqualTo(new[] { Id, BrickHost.GodId }));
             Assert.That(selected[Id], Is.SameAs(documentation));
-            Assert.That(documentation.TargetSource, Is.EqualTo(Url + "#" + New));
+            Assert.That(documentation.TargetSource, Is.EqualTo(Url + "#" + _new));
             Assert.That(documentation.Installed.version, Is.EqualTo("0.7.0"), "Planning must not alter installed package metadata.");
             Assert.That(BrickManagerController.Compatibility(god, true, ordered), Does.Not.Contain("requires at least"));
         }
 
         /// <summary>Existing providers that already satisfy the consumer are not unnecessarily updated.</summary>
+        /// <param name="installedVersion">Caller-supplied string input selecting the installed version for this operation.</param>
         [TestCase("0.8.0")]
         [TestCase("0.9.0")]
         public void SufficientDependencyIsNotAddedToGodOnlyUpdate(string installedVersion)
@@ -681,6 +740,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Dependency expansion never implicitly replaces local, embedded or unsupported installed sources.</summary>
+        /// <param name="source">Caller-supplied PackageSource input selecting the source for this operation.</param>
         [TestCase(PackageSource.Local)]
         [TestCase(PackageSource.Embedded)]
         [TestCase(PackageSource.Unknown)]
@@ -696,6 +756,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>An unavailable or unchecked target remains an explicit compatibility decision rather than an automatic install.</summary>
+        /// <param name="state">Caller-supplied UPDATE_STATE input selecting the state for this operation.</param>
         [TestCase(UPDATE_STATE.UNKNOWN)]
         [TestCase(UPDATE_STATE.FAILED)]
         [TestCase(UPDATE_STATE.UP_TO_DATE)]
@@ -770,33 +831,38 @@ namespace Geurts.GameForge.God.Tests
 
         private static BrickEntry DocumentationUpdate(string installedVersion = "0.7.0", PackageSource kind = PackageSource.Git)
         {
-            var entry = Entry(installedVersion, Old, Url + "#" + Old);
-            entry.Installed = Package(installedVersion, Old, Url + "#" + Old, kind);
+            var entry = Entry(installedVersion, _old, Url + "#" + _old);
+            entry.Installed = Package(installedVersion, _old, Url + "#" + _old, kind);
             entry.Catalogue.version = entry.AvailableVersion = "0.8.0";
-            entry.Catalogue.source = entry.TargetSource = Url + "#" + New;
-            entry.TargetCommit = New; entry.UpdateState = UPDATE_STATE.AVAILABLE;
+            entry.Catalogue.source = entry.TargetSource = Url + "#" + _new;
+            entry.TargetCommit = _new; entry.UpdateState = UPDATE_STATE.AVAILABLE;
             return entry;
         }
 
         private static BrickEntry GodUpdate()
         {
             const string source = "https://github.com/Geurtsy/GeurtsGameForge.git?path=/Packages/com.geurts.gameforge.god";
-            var installed = Package("0.5.0", Old, source + "#" + Old);
+            var installed = Package("0.5.0", _old, source + "#" + _old);
             Set(installed, "m_Name", BrickHost.GodId); Set(installed, "m_DisplayName", "Geurts Game Forge God");
-            Set(installed, "m_PackageId", BrickHost.GodId + "@" + source + "#" + Old);
-            return new BrickEntry { Installed = installed, AvailableVersion = "0.6.2", TargetSource = source + "#" + New,
-                TargetCommit = New, UpdateState = UPDATE_STATE.AVAILABLE,
+            Set(installed, "m_PackageId", BrickHost.GodId + "@" + source + "#" + _old);
+            return new BrickEntry { Installed = installed, AvailableVersion = "0.6.2", TargetSource = source + "#" + _new,
+                TargetCommit = _new, UpdateState = UPDATE_STATE.AVAILABLE,
                 Catalogue = new CatalogueEntry { id = BrickHost.GodId, name = "Geurts Game Forge God", version = "0.6.2", released = true,
-                    sourceKind = "git", source = source + "#" + New,
+                    sourceKind = "git", source = source + "#" + _new,
                     dependencies = new[] { new CatalogueDependency { id = Id, minimumVersion = "0.8.0" } } } };
         }
 
+        /// <summary>Asserts git Process Arguments Retain Spaces Quotes And Trailing Slashes using isolated fixture state.</summary>
+        /// <param name="value">The string value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <param name="expected">Caller-supplied string input selecting the expected for this operation.</param>
         [TestCase("release branch", "\"release branch\"")]
         [TestCase("release\"name", "\"release\\\"name\"")]
         [TestCase("folder\\", "\"folder\\\\\"")]
         public void GitProcessArgumentsRetainSpacesQuotesAndTrailingSlashes(string value, string expected)
         { Assert.That(GitCredentialMetadata.Quote(value), Is.EqualTo(expected)); }
 
+        /// <summary>Asserts git Metadata Reader Accepts Small Results And Rejects Oversized Responses using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task GitMetadataReaderAcceptsSmallResultsAndRejectsOversizedResponses()
         {
             using (var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes("package metadata")))
@@ -807,6 +873,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.ThrowsAsync<IOException>(() => GitCredentialMetadata.ReadBounded(reader));
         }
 
+        /// <summary>Asserts card Separates Active Queued Completed And Failed Jobs Across Record Reload using isolated fixture state.</summary>
         [Test] public void CardSeparatesActiveQueuedCompletedAndFailedJobsAcrossRecordReload()
         {
             var entry = Entry();
@@ -826,6 +893,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(status.Message, Does.Contain("completed successfully"));
         }
 
+        /// <summary>Asserts compatibility Text Does Not Duplicate The Cards Version Warning using isolated fixture state.</summary>
         [Test] public void CompatibilityTextDoesNotDuplicateTheCardsVersionWarning()
         {
             var entry = Entry(); entry.UpdateState = UPDATE_STATE.VERSION_WARNING; entry.CheckMessage = "Review Git history.";
@@ -833,6 +901,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(BrickManagerController.Compatibility(entry, false), Does.Not.Contain(entry.CheckMessage));
         }
 
+        /// <summary>Asserts odin Window Can Repaint Every Status And Defers Actions Until Layout Ends using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator OdinWindowCanRepaintEveryStatusAndDefersActionsUntilLayoutEnds()
         {
             var window = EditorWindow.GetWindow<BrickManagerWindow>();
@@ -860,6 +930,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>The real card explains a disabled local update and removes that notice when release updates become available.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator LocalUpdateNoticeAndButtonRefreshWhenReleaseBecomesVerified()
         {
             var previousWindow = EditorWindow.focusedWindow;
@@ -877,7 +948,7 @@ namespace Geurts.GameForge.God.Tests
                 controller.Entries.Clear();
                 var entry = Entry(); entry.Installed = Package("0.5.2", null, "file:test", PackageSource.Local);
                 entry.UpdateState = UPDATE_STATE.LOCAL_DEVELOPMENT; entry.AvailableVersion = "0.5.1";
-                entry.TargetSource = Url + "#" + Old; entry.TargetCommit = Old;
+                entry.TargetSource = Url + "#" + _old; entry.TargetCommit = _old;
                 controller.Entries.Add(entry);
                 Assert.That(entry.CanUpdate, Is.False);
                 Set(window, "_expandedCatalogueEntries", new List<string> { entry.Id });
@@ -893,7 +964,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(noticeDrawn, Is.True, "The local brick's update notice must be drawn.");
                 Assert.That(buttonEnabled, Is.EqualTo(false));
                 Assert.That(notice, Does.Contain("Only Git"));
-                entry.TargetSource = Url + "#" + Old;
+                entry.TargetSource = Url + "#" + _old;
 
                 buttonEnabled = null; noticeDrawn = false;
                 deadline = EditorApplication.timeSinceStartup + 5;
@@ -913,6 +984,7 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Asserts git Metadata Cache Is Short Stable And Project Scoped using isolated fixture state.</summary>
         [Test] public void GitMetadataCacheIsShortStableAndProjectScoped()
         {
             string root = Path.GetTempPath();
@@ -926,6 +998,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.Throws<ArgumentException>(() => GitCredentialMetadata.CacheDirectory(project, "Geurtsy/fixture", "relative"));
         }
 
+        /// <summary>Asserts git Metadata Reserves Generated Paths At259 Character Boundary using isolated fixture state.</summary>
         [Test] public void GitMetadataReservesGeneratedPathsAt259CharacterBoundary()
         {
             string root = Path.GetPathRoot(Path.GetTempPath());
@@ -940,6 +1013,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(Directory.Exists(rejected), Is.False);
         }
 
+        /// <summary>Asserts git Metadata Blocks Oversized Roots And Commands Before Writes using isolated fixture state.</summary>
         [Test] public void GitMetadataBlocksOversizedRootsAndCommandsBeforeWrites()
         {
             string root = Path.GetPathRoot(Path.GetTempPath());
@@ -956,6 +1030,8 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Asserts git Metadata Fetch And Lazy Manifest Read Stay Within Path Budget using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task GitMetadataFetchAndLazyManifestReadStayWithinPathBudget()
         {
             string root = Path.Combine(Path.GetTempPath(), "g" + Guid.NewGuid().ToString("N").Substring(0, 6));
@@ -1004,6 +1080,8 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Asserts real Update Button Confirms Outside Odin Layout And Cancel Starts No Request using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator RealUpdateButtonConfirmsOutsideOdinLayoutAndCancelStartsNoRequest()
         {
             var window = EditorWindow.GetWindow<BrickManagerWindow>();
@@ -1014,9 +1092,9 @@ namespace Geurts.GameForge.God.Tests
                 // Keep this catalogue interaction visible independently of the dependency section's height.
                 typeof(BrickManagerWindow).GetField("_expandedDependencies", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, false);
                 controller.Entries.Clear();
-                var entry = Entry("0.5.1", Old);
+                var entry = Entry("0.5.1", _old);
                 entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2";
-                entry.TargetSource = Url + "#main"; entry.TargetCommit = New;
+                entry.TargetSource = Url + "#main"; entry.TargetCommit = _new;
                 controller.Entries.Add(entry);
                 Set(window, "_expandedCatalogueEntries", new List<string> { entry.Id });
                 bool asked = false; Rect button = default;

@@ -16,17 +16,21 @@ using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Build Forge Untitled Scene behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class BuildForgeUntitledSceneTests
     {
         /// <summary>Builds both scenes and reruns while a fresh 2D scene stays untitled and clean.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest, Category("BuildForgeIntegration")]
         public IEnumerator FreshUntitledSceneRemainsOpenAndUnsaved() => BuildWithUntitledScene(false, EditorBehaviorMode.Mode2D);
 
         /// <summary>Preserves authored objects and unsaved edits in an untitled scene during setup and reruns.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest, Category("BuildForgeIntegration")]
         public IEnumerator EditedUntitledSceneRetainsItsContentsAndDirtyState() => BuildWithUntitledScene(true, EditorBehaviorMode.Mode2D);
 
         /// <summary>Uses the 3D development template while leaving the untitled scene untouched.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest, Category("BuildForgeIntegration")]
         public IEnumerator UntitledSceneSupportsThreeDimensionalProjects() => BuildWithUntitledScene(false, EditorBehaviorMode.Mode3D);
 

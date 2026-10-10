@@ -15,8 +15,12 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Forge Progress behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeProgressTests
     {
+        /// <summary>Asserts measured Fill And Percentage Use The Same Fraction using isolated fixture state.</summary>
+        /// <param name="fraction">Caller-supplied float input selecting the fraction for this operation.</param>
+        /// <param name="percentage">Caller-supplied string input selecting the percentage for this operation.</param>
         [TestCase(0, "0%")]
         [TestCase(.25f, "25%")]
         [TestCase(.5f, "50%")]
@@ -32,6 +36,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(ForgeProgressBar.Percentage(fraction, true), Is.EqualTo(percentage));
         }
 
+        /// <summary>Asserts unknown Progress Moves Without Inventing A Percentage And Idle Has No Fill using isolated fixture state.</summary>
         [Test] public void UnknownProgressMovesWithoutInventingAPercentageAndIdleHasNoFill()
         {
             foreach (float? fraction in new float?[] { null, -1, float.NaN, float.PositiveInfinity })
@@ -43,6 +48,7 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Asserts queue Only Advances For Verified Packages And Failure Retains Partial Progress using isolated fixture state.</summary>
         [Test] public void QueueOnlyAdvancesForVerifiedPackagesAndFailureRetainsPartialProgress()
         {
             var record = new OperationRecord { state = OPERATION_STATE.RUNNING, jobs = new List<PackageJob> { new PackageJob(), new PackageJob(), new PackageJob(), new PackageJob() } };
@@ -59,6 +65,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(ForgeActivityStatus.Read(state).Progress, Is.Null, "Compilation must not inherit a completed package percentage.");
         }
 
+        /// <summary>Asserts download And Check Stages Expose Their Own Measured Total using isolated fixture state.</summary>
         [Test] public void DownloadAndCheckStagesExposeTheirOwnMeasuredTotal()
         {
             var state = new ForgeActivitySnapshot { DocumentationBusy = true, DocumentationProgress = .375f };
@@ -72,6 +79,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(ForgeActivityStatus.Read(state).Progress, Is.EqualTo(.5f));
         }
 
+        /// <summary>Asserts catalogue Download Measures Received Bytes Only With A Known Length using isolated fixture state.</summary>
         [Test] public void CatalogueDownloadMeasuresReceivedBytesOnlyWithAKnownLength()
         {
             float? observed = null;
@@ -87,6 +95,8 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Asserts checks Advance After Each Result And Reset For Another Request using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task ChecksAdvanceAfterEachResultAndResetForAnotherRequest()
         {
             string path = Path.Combine(Path.GetTempPath(), "forge_progress_" + Guid.NewGuid().ToString("N"));
@@ -111,6 +121,8 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Asserts pinned Measured Bar Stays Visible When Dashboard Scrolls At Both Sizes using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator PinnedMeasuredBarStaysVisibleWhenDashboardScrollsAtBothSizes()
         {
             var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
@@ -140,6 +152,8 @@ namespace Geurts.GameForge.God.Tests
             finally { if (window) window.Close(); }
         }
 
+        /// <summary>Asserts toolkit Bar Shows Measured Fill And Stops Showing Percentage For Unknown Stages using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ToolkitBarShowsMeasuredFillAndStopsShowingPercentageForUnknownStages()
         {
             var window = ScriptableObject.CreateInstance<ProgressTestWindow>();

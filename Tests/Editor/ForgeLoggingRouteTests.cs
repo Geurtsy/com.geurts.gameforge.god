@@ -7,6 +7,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Forge Logging Route behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeLoggingRouteTests
     {
         private sealed class Provider : IForgeLogCapture
@@ -16,6 +17,7 @@ namespace Geurts.GameForge.God.Tests
             public bool Throw, Reenter;
             public void Capture(ForgeLogMessage message) { if (Throw) throw new InvalidOperationException("Provider fault"); if (Reenter) ForgeLog.Warning("recursive"); Records.Enqueue(message); }
         }
+        /// <summary>Asserts available Provider Captures Once Without Unity Or Ordinary Stack Trace using isolated fixture state.</summary>
         [Test] public void AvailableProviderCapturesOnceWithoutUnityOrOrdinaryStackTrace()
         {
             if (ForgeLog.CaptureAvailable) Assert.Ignore("Run in the God-only fixture without an already attached Diagnostics provider.");
@@ -32,12 +34,14 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { Application.logMessageReceivedThreaded -= observe; }
         }
+        /// <summary>Asserts throwing Provider Becomes Unavailable And Retains Independent Failure using isolated fixture state.</summary>
         [Test] public void ThrowingProviderBecomesUnavailableAndRetainsIndependentFailure()
         {
             if (ForgeLog.CaptureAvailable) Assert.Ignore("Run in the God-only fixture.");
             using (ForgeLog.Attach(new Provider { Throw = true })) { ForgeLog.Warning("failure"); Assert.That(ForgeLog.CaptureAvailable, Is.False); Assert.That(ForgeLog.CaptureFailure, Does.Contain("Provider fault")); }
             var next = new Provider(); using (ForgeLog.Attach(next)) { Assert.That(ForgeLog.CaptureFailure, Is.Null); ForgeLog.Info("new provider"); Assert.That(next.Records.Count, Is.EqualTo(1)); }
         }
+        /// <summary>Asserts worker Burst And Exception Preserve One Envelope Per Accepted Message using isolated fixture state.</summary>
         [Test] public void WorkerBurstAndExceptionPreserveOneEnvelopePerAcceptedMessage()
         {
             if (ForgeLog.CaptureAvailable) Assert.Ignore("Run in the God-only fixture.");
@@ -50,6 +54,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(details, Is.True);
             }
         }
+        /// <summary>Asserts absent Provider Does Not Construct Envelopes Or Grow Per Call Allocation using isolated fixture state.</summary>
         [Test] public void AbsentProviderDoesNotConstructEnvelopesOrGrowPerCallAllocation()
         {
             if (ForgeLog.CaptureAvailable) Assert.Ignore("Run in the God-only fixture.");

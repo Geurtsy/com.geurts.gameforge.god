@@ -195,7 +195,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
 
             DocumentationCheckResult result = await _service.CheckForUpdateAsync(CancellationToken.None);
 
-            Assert.That(result.Availability, Is.EqualTo(DocumentationAvailability.UpdateAvailable));
+            Assert.That(result.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE));
             Assert.That(_transport.ResolveCalls, Is.EqualTo(1));
             Assert.That(_transport.DownloadCalls, Is.EqualTo(0));
             Assert.That(File.ReadAllText(existing), Is.EqualTo("existing docs"));
@@ -221,7 +221,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
 
             DocumentationCheckResult result = await _service.CheckForUpdateAsync(CancellationToken.None);
 
-            Assert.That(result.Availability, Is.EqualTo(DocumentationAvailability.Current));
+            Assert.That(result.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.CURRENT));
             Assert.That(result.InstalledVersion, Is.EqualTo("0.11.0"));
             Assert.That(result.AvailableVersion, Is.EqualTo("0.11.0"));
             Assert.That(_transport.VersionCommit, Is.EqualTo(result.RemoteCommit));
@@ -241,17 +241,17 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 GitVersionMetadata.ManifestPath);
             File.WriteAllText(manifest, "# Manifest\n**Version:** 0.10.0\n");
             Assert.That((await _service.CheckForUpdateAsync(CancellationToken.None)).Availability,
-                Is.EqualTo(DocumentationAvailability.Current), "Local manifest drift is outside a metadata check.");
+                Is.EqualTo(DOCUMENTATION_AVAILABILITY.CURRENT), "Local manifest drift is outside a metadata check.");
             _transport.HeadCommit = Commit('b');
             _transport.ResetCounts();
             DocumentationCheckResult result = await _service.CheckForUpdateAsync(CancellationToken.None);
             Assert.That(result.InstalledVersion, Is.EqualTo("Unknown"));
             Assert.That(result.AvailableVersion, Is.EqualTo("0.11.0"));
-            Assert.That(result.Availability, Is.EqualTo(DocumentationAvailability.UpdateAvailable));
+            Assert.That(result.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE));
             Assert.That(_transport.VersionCommit, Is.EqualTo(Commit('b')));
             _transport.VersionFailure = new IOException("offline version metadata");
             DocumentationCheckResult displayFailure = await _service.CheckForUpdateAsync(CancellationToken.None);
-            Assert.That(displayFailure.Availability, Is.EqualTo(DocumentationAvailability.UpdateAvailable));
+            Assert.That(displayFailure.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE));
             Assert.That(displayFailure.AvailableVersion, Is.EqualTo("Unavailable"));
             Assert.That(_transport.DownloadCalls, Is.Zero);
             Assert.That(ReadInstalledCommit(), Is.EqualTo(Commit('a')));
@@ -272,7 +272,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             try
             {
                 DocumentationCheckResult result = await otherService.CheckForUpdateAsync(CancellationToken.None);
-                Assert.That(result.Availability, Is.EqualTo(DocumentationAvailability.UpdateAvailable));
+                Assert.That(result.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE));
                 Assert.That(result.InstalledCommit, Is.Null);
                 Assert.That(otherTransport.DownloadCalls, Is.EqualTo(0));
             }

@@ -10,6 +10,7 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Whether a brick is planned, published, or installed in this Unity project.</summary>
     public enum PACKAGE_STATE { PLANNED, AVAILABLE, INSTALLED }
 
+    /// <summary>Combined installed, registered and catalogued owner state used by God&apos;s Editor presentation.</summary>
     public sealed class BrickEntry
     {
         public CatalogueEntry Catalogue;
@@ -41,6 +42,9 @@ namespace Geurts.GameForge.God.Editor
     public static class BrickInventory
     {
         /// <summary>Includes installed Geurts packages even when they are absent from the catalogue.</summary>
+        /// <param name="catalogue">Caller-supplied BrickCatalogue input selecting the catalogue for this operation.</param>
+        /// <param name="installed">Caller-supplied IEnumerable&lt;PackageInfo&gt; input selecting the installed for this operation.</param>
+        /// <returns>The List&lt;BrickEntry&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static List<BrickEntry> Merge(BrickCatalogue catalogue, IEnumerable<PackageInfo> installed)
         {
             var entries = catalogue.bricks.ToDictionary(item => item.id, item => new BrickEntry { Catalogue = item });
@@ -54,11 +58,16 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Reports every installed direct dependent, including non-Geurts packages.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <param name="installed">Caller-supplied IEnumerable&lt;PackageInfo&gt; input selecting the installed for this operation.</param>
+        /// <returns>The string[] result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string[] Dependents(string id, IEnumerable<PackageInfo> installed) => installed
             .Where(package => package.name != id && package.dependencies.Any(dependency => dependency.name == id))
             .Select(package => package.displayName).ToArray();
 
         /// <summary>Orders a user-approved operation set by mandatory dependencies and rejects cycles.</summary>
+        /// <param name="entries">Caller-supplied IEnumerable&lt;BrickEntry&gt; input selecting the entries for this operation.</param>
+        /// <returns>The List&lt;BrickEntry&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static List<BrickEntry> Order(IEnumerable<BrickEntry> entries)
         {
             var remaining = entries.ToDictionary(item => item.Id);

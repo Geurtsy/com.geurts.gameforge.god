@@ -17,6 +17,7 @@ namespace Geurts.GameForge.God.Tests
     public sealed class DocumentationCardTests
     {
         /// <summary>Guidance remains independently updatable for current or local packages, while an absent companion explains installation.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ContentUpdateWorksIndependentlyOfPackageUpdateAndExplainsMissingCompanion()
         {
@@ -106,6 +107,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Measures the compact card's real bar and ensures collapsed details retain the download size and progress.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator CompactCardDisplaysMeasuredAndUnknownDownloadProgressOutsideItsDetails()
         {

@@ -18,6 +18,8 @@ namespace Geurts.GameForge.God
             command.MethodData == typeof(BrickHost).GetMethod("ListBricks", BindingFlags.Static | BindingFlags.NonPublic) &&
             command.MethodData.GetCustomAttribute<ForgeCommandAttribute>()?.Cheat == false);
         /// <summary>Permits the verified zero-argument God inventory only when the optional policy provider is unavailable.</summary>
+        /// <param name="text">Caller-supplied string input selecting the text for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string Process(string text)
         {
             if (ForgeDiagnostics.CommandPolicyAvailable) return text;
@@ -25,6 +27,9 @@ namespace Geurts.GameForge.God
             throw new InvalidOperationException("Diagnostics is not running. Only the read-only GeurtsGameForge.ListBricks command is available. Enable Diagnostics for classified commands and session-safe gameplay operations.");
         }
         /// <summary>Shows only the verified read-only fallback command while Diagnostics is unavailable.</summary>
+        /// <param name="suggestion">Caller-supplied IQcSuggestion input selecting the suggestion for this operation.</param>
+        /// <param name="context">Owning lifecycle or contextual evidence supplied by the caller; unrelated ownership is preserved.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool IsSuggestionPermitted(IQcSuggestion suggestion, SuggestionContext context) =>
             ForgeDiagnostics.CommandPolicyAvailable || (suggestion.PrimarySignature == AllowedName && Verified());
     }

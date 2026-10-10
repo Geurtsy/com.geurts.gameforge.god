@@ -12,12 +12,14 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Startup Metadata behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class StartupMetadataTests
     {
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         private const string SessionKey = "GeurtsGameForge.God.OpenSession";
 
         /// <summary>Restored windows and package registration stay offline, even with saved automatic consent.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator RestoredWindowAndDefaultOpeningDoNotCheckRemotely()
         {
@@ -100,6 +102,8 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Every combination controls only its own work, and a completed opening is not repeated.</summary>
+        /// <param name="update">Caller-supplied bool input selecting the update for this operation.</param>
+        /// <param name="refresh">Caller-supplied bool input selecting the refresh for this operation.</param>
         [TestCase(false, false)] [TestCase(false, true)] [TestCase(true, false)] [TestCase(true, true)]
         public void OpeningOptionsAreIndependent(bool update, bool refresh)
         {
@@ -119,6 +123,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>A failed selected refresh stops the combined run; an old failure does not block an independent checked update.</summary>
+        /// <param name="refresh">Caller-supplied bool input selecting the refresh for this operation.</param>
         [TestCase(false)] [TestCase(true)]
         public void CatalogueFailureRespectsTheSelectedOption(bool refresh)
         {

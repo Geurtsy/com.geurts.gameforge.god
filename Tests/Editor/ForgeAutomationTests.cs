@@ -110,6 +110,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(finding.ruleState, Is.EqualTo("unknown")); Assert.That(finding.target.PropertyState, Is.EqualTo("unknown")); Assert.That(finding.ownerPackageId, Is.EqualTo(BrickHost.GodId));
         }
         /// <summary>Verifies installed Identity And Version Must Match Declaration.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <param name="version">Caller-supplied string input selecting the version for this operation.</param>
         [TestCase("com.geurts.gameforge.other", "0.35.0")]
         [TestCase("com.geurts.gameforge.god", "0.34.0")]
         public void InstalledIdentityAndVersionMustMatchDeclaration(string id, string version)

@@ -25,7 +25,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         internal static bool IsInstalling => _installing;
         internal static bool IsBusy => _installing || _updateQueued || Status.IsChecking;
-        internal static DocumentationAvailability Availability => Status.Availability;
+        internal static DOCUMENTATION_AVAILABILITY Availability => Status.Availability;
         internal static string StatusMessage => Status.Message;
         internal static string RemoteCommit => Status.RemoteCommit;
         internal static string InstalledCommit => Status.InstalledCommit;
@@ -61,7 +61,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 NotifyChanged();
             }
 
-            if (showWindowWhenAvailable && Availability == DocumentationAvailability.UpdateAvailable)
+            if (showWindowWhenAvailable && Availability == DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE)
             {
                 CommandmentsWindow.ShowWindow();
             }
@@ -89,7 +89,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         {
             if (!DocumentationIntegration.ModuleEnabled || !stillAuthorized() || !CanStartUpdate()) return;
             await CheckForUpdatesAsync(false);
-            if (!stillAuthorized() || Status.Failed || Availability != DocumentationAvailability.UpdateAvailable) return;
+            if (!stillAuthorized() || Status.Failed || Availability != DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE) return;
             await ApplyUpdateAsync(stillAuthorized);
         }
 
@@ -116,7 +116,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 if (reason == null && stillAuthorized != null && !stillAuthorized()) reason = "Automatic update consent was revoked.";
                 if (reason != null)
                 {
-                    Status.Availability = DocumentationAvailability.Unknown;
+                    Status.Availability = DOCUMENTATION_AVAILABILITY.UNKNOWN;
                     Status.Failed = true;
                     Status.Message = "Commandments update stopped before replacement: " + reason + " Use Update again when ready, or deliberately reopen God with automatic updates enabled.";
                     if (ForgeLog.CaptureAvailable) ForgeLog.Warning(Status.Message, FORGE_AUDIENCE.DEVELOPER, null, _logTopics);
@@ -125,8 +125,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
                 DocumentationApplyResult applyResult = Service.Apply(prepared);
                 Status.Availability = applyResult.CommitPersisted
-                    ? DocumentationAvailability.Current
-                    : DocumentationAvailability.Unknown;
+                    ? DOCUMENTATION_AVAILABILITY.CURRENT
+                    : DOCUMENTATION_AVAILABILITY.UNKNOWN;
                 Status.RemoteCommit = prepared.Commit;
                 Status.InstalledCommit = applyResult.CommitPersisted ? prepared.Commit : null;
                 Status.InstalledVersion = prepared.Contract.PackageVersion;
@@ -149,7 +149,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
             catch (Exception exception)
             {
-                Status.Availability = DocumentationAvailability.Unknown;
+                Status.Availability = DOCUMENTATION_AVAILABILITY.UNKNOWN;
                 Status.Failed = true;
                 Status.InstalledVersion = Service.ReadInstalledVersion();
                 Status.Message = "Update failed: " + exception.Message;
@@ -177,7 +177,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         internal static string BuildCheckMessage(DocumentationCheckResult result)
         {
-            if (result.Availability == DocumentationAvailability.Current)
+            if (result.Availability == DOCUMENTATION_AVAILABILITY.CURRENT)
                 return "Up to date with the checked Git revision. Local file contents have not been verified.";
             if (result.InstalledVersion == "Not installed")
                 return "Documentation is not installed. Use Update to install the available Git version.";

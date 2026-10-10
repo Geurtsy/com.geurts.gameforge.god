@@ -2,10 +2,12 @@
 using System;
 using System.IO;
 using System.Text.RegularExpressions;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Geurts.GameForge.God
 {
+    /// <summary>Compatible per-package settings envelope retaining the package identity, enabled preference and object payload string.</summary>
     [Serializable]
     public sealed class BrickSettingsRecord
     {
@@ -14,6 +16,7 @@ namespace Geurts.GameForge.God
         public string json = "{}";
     }
 
+    /// <summary>Build-exported project defaults supplied to the runtime per-package settings store.</summary>
     [Serializable]
     public sealed class BrickSettingsBundle { public BrickSettingsRecord[] bricks = Array.Empty<BrickSettingsRecord>(); }
 
@@ -22,6 +25,7 @@ namespace Geurts.GameForge.God
     {
         private readonly string _root;
         private readonly BrickSettingsBundle _defaults;
+        private readonly Dictionary<string, Type> _payloadTypes = new Dictionary<string, Type>(StringComparer.Ordinal);
         public string Root => _root;
 
         /// <summary>Creates a store in the supplied ownership directory, without writing any files.</summary>
@@ -32,61 +36,140 @@ namespace Geurts.GameForge.God
         }
 
         /// <summary>Validates a package identifier before it is used as a file name.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <returns>True when the supplied value meets the shared predicate; otherwise false.</returns>
         public static bool ValidId(string id) => id != null && Regex.IsMatch(id, @"^com\.geurts\.gameforge\.[a-z0-9][a-z0-9.-]*$") && !id.Contains("..");
 
         /// <summary>Reads saved data, or fresh defaults when no saved file exists. Malformed saved data is reported.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <returns>The BrickSettingsRecord result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public BrickSettingsRecord Read(string id)
         {
             string path = PathFor(id);
-            if (File.Exists(path))
+            try
             {
-                var record = JsonUtility.FromJson<BrickSettingsRecord>(File.ReadAllText(path));
-                if (record == null || record.id != id || record.json == null)
-                    throw new InvalidDataException("Saved settings are malformed for " + id + ". Inspect " + path);
-                return record;
+                if (Directory.Exists(path)) throw new InvalidDataException("The settings file path is occupied by a directory.");
+                if (File.Exists(path)) return Record(id, BrickSettingsJson.Object(ReadFile(path)));
+                foreach (var record in _defaults.bricks)
+                    if (record.id == id)
+                    {
+                        BrickSettingsJson.Object(record.json);
+                        return new BrickSettingsRecord { id = id, enabled = record.enabled, json = record.json };
+                    }
+                return new BrickSettingsRecord { id = id };
             }
-            foreach (var record in _defaults.bricks)
-                if (record.id == id) return new BrickSettingsRecord { id = id, enabled = record.enabled, json = record.json };
-            return new BrickSettingsRecord { id = id };
+            catch (Exception error) { throw Failure(path, error); }
         }
 
+        private static string ReadFile(string path)
+        {
+            if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new InvalidDataException("The settings file exceeds the supported 4 MiB limit.");
+            return File.ReadAllText(path, new System.Text.UTF8Encoding(false, true));
+        }
+
+        private static BrickSettingsRecord Record(string id, BrickSettingsJson document)
+        {
+            if (!document.Members.TryGetValue("id", out var identity) || identity.Kind != "string" || identity.Text != id)
+                throw new InvalidDataException("The saved package identity is missing or does not match " + id + ".");
+            if (!document.Members.TryGetValue("enabled", out var enabled) || enabled.Kind != "bool") throw new InvalidDataException("An explicit boolean enabled preference is required.");
+            if (!document.Members.TryGetValue("json", out var payload) || payload.Kind != "string") throw new InvalidDataException("The json field must contain an object payload as a string.");
+            BrickSettingsJson.Object(payload.Text);
+            return new BrickSettingsRecord { id = id, enabled = enabled.Raw == "true", json = payload.Text };
+        }
+
+        private static InvalidDataException Failure(string path, Exception error) => new InvalidDataException("Settings were retained unchanged. Inspect " + path + ": " + error.Message, error);
+
         /// <summary>Loads the brick's data while retaining constructor defaults for a fresh installation.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
+        /// <returns>The T result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public T Load<T>(string id) where T : new()
         {
-            var value = new T();
-            JsonUtility.FromJsonOverwrite(Read(id).json, value);
-            return value;
+            _payloadTypes[id] = typeof(T);
+            try
+            {
+                string json = Read(id).json;
+                BrickSettingsJson.Object(json).Validate(typeof(T));
+                var value = new T(); JsonUtility.FromJsonOverwrite(json, value);
+                ValidateValue(value); return value;
+            }
+            catch (Exception error) { throw Failure(PathFor(id), error); }
         }
 
         /// <summary>Persists only this brick's data, preserving its enabled flag.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <param name="value">The T value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
         public void Save<T>(string id, T value)
         {
-            var record = Read(id);
-            record.json = JsonUtility.ToJson(value);
-            Write(record);
+            _payloadTypes[id] = typeof(T);
+            if (value == null) throw new ArgumentNullException(nameof(value));
+            SavePayload(id, JsonUtility.ToJson(value), typeof(T));
         }
 
         /// <summary>Persists a caller-validated JSON object payload, retaining a freshly read enabled flag.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <param name="json">Caller-supplied string input selecting the json for this operation.</param>
         public void SaveJson(string id, string json)
         {
-            if (string.IsNullOrWhiteSpace(json) || !json.TrimStart().StartsWith("{", StringComparison.Ordinal))
-                throw new ArgumentException("A validated JSON object payload is required.", nameof(json));
-            var record = Read(id);
-            record.json = json;
-            WriteJsonAtomically(record);
+            _payloadTypes.TryGetValue(id, out var type);
+            SavePayload(id, json, type);
         }
 
-        private void WriteJsonAtomically(BrickSettingsRecord record)
+        private static void ValidateValue(object value)
+        {
+            if (value is IValidatedBrickSettings validated)
+            {
+                string reason = validated.ValidateSettings();
+                if (!string.IsNullOrEmpty(reason)) throw new InvalidDataException(reason);
+            }
+        }
+
+        private void ValidatePayload(BrickSettingsJson payload, Type type)
+        {
+            payload.Validate(type);
+            if (type != null && typeof(IValidatedBrickSettings).IsAssignableFrom(type))
+            {
+                object value = Activator.CreateInstance(type); JsonUtility.FromJsonOverwrite(payload.Render(), value); ValidateValue(value);
+            }
+        }
+
+        private void SavePayload(string id, string json, Type type)
+        {
+            try
+            {
+                var record = Read(id);
+                var oldPayload = BrickSettingsJson.Object(record.json); ValidatePayload(oldPayload, type);
+                var newPayload = BrickSettingsJson.Object(json); ValidatePayload(newPayload, type);
+                string expectedJson = record.json;
+                record.json = BrickSettingsJson.Merge(oldPayload, newPayload, type).Render();
+                WriteJsonAtomically(record, expectedJson, record.enabled);
+            }
+            catch (Exception error) { throw Failure(PathFor(id), error); }
+        }
+
+        private void WriteJsonAtomically(BrickSettingsRecord record, string expectedJson, bool expectedEnabled)
         {
             string path = PathFor(record.id);
-            Directory.CreateDirectory(_root);
+            string original = File.Exists(path) ? ReadFile(path) : null;
+            var document = original == null ? BrickSettingsJson.Object(JsonUtility.ToJson(record)) : BrickSettingsJson.Object(original);
+            if (original != null)
+            {
+                var current = Record(record.id, document);
+                if (current.json != expectedJson || current.enabled != expectedEnabled) throw new IOException("The saved configuration changed after it was read. Reload and review the current values.");
+            }
+            document.Members["enabled"] = BrickSettingsJson.Scalar(record.enabled ? "true" : "false");
+            document.Members["json"] = BrickSettingsJson.Scalar(BrickSettingsJson.Quote(record.json));
+            BrickSettingsJson.Object(record.json);
+            Directory.CreateDirectory(_root); PathFor(record.id);
             string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                byte[] bytes = new System.Text.UTF8Encoding(false).GetBytes(JsonUtility.ToJson(record, true));
+                byte[] bytes = new System.Text.UTF8Encoding(false).GetBytes(document.Render());
                 using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 { stream.Write(bytes, 0, bytes.Length); stream.Flush(true); }
                 PathFor(record.id);
+                if ((File.Exists(path) ? ReadFile(path) : null) != original) throw new IOException("The settings file changed while saving. Reload and review the current values.");
                 if (File.Exists(path)) File.Replace(temporary, path, null);
                 else File.Move(temporary, path);
             }
@@ -94,20 +177,26 @@ namespace Geurts.GameForge.God
         }
 
         /// <summary>Persists the enabled state; God is always enabled.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <param name="enabled">Requested enabled preference; provider startup and cleanup retain the owning lifecycle checks.</param>
         public void SetEnabled(string id, bool enabled)
         {
             if (id == BrickHost.GodId && !enabled) throw new InvalidOperationException("Geurts Game Forge God is always enabled.");
             var record = Read(id);
+            _payloadTypes.TryGetValue(id, out var type); ValidatePayload(BrickSettingsJson.Object(record.json), type);
+            bool previous = record.enabled;
             record.enabled = enabled;
-            Write(record);
+            try { WriteJsonAtomically(record, record.json, previous); } catch (Exception error) { throw Failure(PathFor(id), error); }
         }
 
         /// <summary>Deletes exactly this package's settings after a successful, confirmed removal.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
         public void Delete(string id) { string path = PathFor(id); if (File.Exists(path)) File.Delete(path); }
 
         private string PathFor(string id)
         {
             if (!ValidId(id)) throw new ArgumentException("Invalid Geurts package identity.", nameof(id));
+            if (File.Exists(_root)) throw new IOException("The settings ownership directory is occupied by a file: " + _root);
             // Reject symlink/junction ownership directories, including an existing ancestor.
             for (var directory = new DirectoryInfo(_root); directory != null; directory = directory.Parent)
                 if (directory.Exists && (directory.Attributes & FileAttributes.ReparsePoint) != 0)
@@ -118,11 +207,5 @@ namespace Geurts.GameForge.God
             return path;
         }
 
-        private void Write(BrickSettingsRecord record)
-        {
-            string path = PathFor(record.id);
-            Directory.CreateDirectory(_root);
-            File.WriteAllText(path, JsonUtility.ToJson(record, true));
-        }
     }
 }

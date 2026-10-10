@@ -36,13 +36,26 @@ namespace Geurts.GameForge.God.Editor
     }
 
     [Serializable]
-    internal sealed class GodDependencySettings
+    internal sealed class GodDependencySettings : IValidatedBrickSettings
     {
         public List<AssetDependency> dependencies = new List<AssetDependency>();
         public bool autoUpdateOnOpen;
         public string automaticUpdateTargetConsent;
         public bool autoRefreshCatalogueOnOpen;
         public bool applyEditorLayoutOnOpen = true;
+        /// <summary>Checks saved dependency rows without acquiring libraries or changing project settings.</summary>
+        /// <returns>An invalid row reason, or null for supported dependency metadata.</returns>
+        public string ValidateSettings()
+        {
+            if (dependencies == null) return "God's dependency collection cannot be null.";
+            foreach (var row in dependencies)
+            {
+                if (row == null) return "God's dependency list contains an empty entry.";
+                try { AssetDependency.Create(row.name, row.productId.ToString(), row.assemblyName); }
+                catch (ArgumentException error) { return error.Message; }
+            }
+            return null;
+        }
     }
 
     /// <summary>Extensible project-owned tracking; removing a row never removes licensed assets.</summary>

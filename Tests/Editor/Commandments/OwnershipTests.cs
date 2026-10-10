@@ -20,6 +20,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(CommandmentsIntegration.ApiVersion, Is.EqualTo("1.2.0"));
         }
 
+        /// <summary>Asserts old Implementation Blocks Both Owners Without Blocking Package Transition using isolated fixture state.</summary>
         [Test] public void OldImplementationBlocksBothOwnersWithoutBlockingPackageTransition()
         {
             var old = CommandmentsHost.LegacyForTests;
@@ -36,6 +37,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             finally { CommandmentsHost.LegacyForTests = old; }
         }
 
+        /// <summary>Asserts active Legacy Work Blocks Package Changes Until It Finishes using isolated fixture state.</summary>
         [Test] public void ActiveLegacyWorkBlocksPackageChangesUntilItFinishes()
         {
             var old = CommandmentsHost.LegacyForTests;
@@ -48,6 +50,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             finally { CommandmentsHost.LegacyForTests = old; }
         }
 
+        /// <summary>Asserts adapter Is Released For Existing Installations But Excluded From Fresh Install Selection using isolated fixture state.</summary>
         [Test] public void AdapterIsReleasedForExistingInstallationsButExcludedFromFreshInstallSelection()
         {
             var adapter = new BrickEntry
@@ -62,6 +65,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(adapter.CanUpdate, Is.True, "Compatibility-only must not strand an existing installation.");
         }
 
+        /// <summary>Asserts catalogue Accepts Independent Big Bang And Passive Adapter But Still Requires God For Ordinary Bricks using isolated fixture state.</summary>
         [Test] public void CatalogueAcceptsIndependentBigBangAndPassiveAdapterButStillRequiresGodForOrdinaryBricks()
         {
             const string json = "{\"schemaVersion\":1,\"bricks\":[{\"id\":\"com.geurts.gameforge.bigbang\",\"name\":\"Geurts Game Forge BigBang\",\"description\":\"Initial installer\",\"website\":\"https://github.com/Geurtsy/GeurtsGameForgeBigBang\",\"dependencies\":[]},{\"id\":\"com.geurts.gameforge.documentation\",\"name\":\"Geurts Game Forge Commandments Compatibility\",\"description\":\"Passive adapter\",\"website\":\"https://github.com/Geurtsy/com.geurts.gameforge.commandments\",\"compatibilityOnly\":true,\"dependencies\":[]}]}";
@@ -69,6 +73,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.Throws<InvalidDataException>(() => BrickCatalogue.Parse(json.Replace("com.geurts.gameforge.bigbang", "com.geurts.gameforge.ordinary")));
         }
 
+        /// <summary>Asserts local Reader Is Offline Bounded And Does Not Access Game Design Or Legacy Content using isolated fixture state.</summary>
         [Test] public void LocalReaderIsOfflineBoundedAndDoesNotAccessGameDesignOrLegacyContent()
         {
             string root = Path.Combine(Path.GetTempPath(), "GeurtsReader-" + Guid.NewGuid().ToString("N"));
@@ -86,6 +91,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             finally { DocumentationFileOperations.DeleteDirectoryBestEffort(root); }
         }
 
+        /// <summary>Asserts preference Identities And Content Mutation Boundary Are Unchanged using isolated fixture state.</summary>
         [Test] public void PreferenceIdentitiesAndContentMutationBoundaryAreUnchanged()
         {
             Assert.That(DocumentationModule.KeyForProject("C:/Forge/Test"), Is.EqualTo("GeurtsGameForge.Documentation.ModuleEnabled.C:\\FORGE\\TEST"));

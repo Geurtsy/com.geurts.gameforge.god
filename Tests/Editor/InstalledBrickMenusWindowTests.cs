@@ -11,11 +11,15 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Installed Brick Menus Window behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class InstalledBrickMenusWindowTests
     {
+        /// <summary>Runs the explicitly selected wait for editor workflow through its owning service.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnitySetUp] public IEnumerator WaitForEditor() => EditorTestReadiness.WaitForIdle();
 
         /// <summary>The real dashboard hides absent packages, wraps long names, defers opening and removes stale rows.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator OnlyInstalledMenusAreVisibleAndOpenAfterGui()
         {

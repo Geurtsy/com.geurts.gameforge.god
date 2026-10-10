@@ -15,6 +15,7 @@ namespace Geurts.GameForge.God
         string Version { get; }
         string[] Dependencies { get; }
         /// <summary>Starts functionality and acquires owned resources.</summary>
+        /// <param name="context">Owning lifecycle or contextual evidence supplied by the caller; unrelated ownership is preserved.</param>
         void Start(BrickContext context);
         /// <summary>Stops functionality and releases all acquired resources. Must tolerate a partial Start.</summary>
         void Stop();
@@ -44,6 +45,9 @@ namespace Geurts.GameForge.God
     /// <summary>Optional shared logging contract. God remains fully functional when no Diagnostics provider is installed.</summary>
     public interface IGameForgeLogSink
     {
+        /// <summary>Writes the explicitly selected owned value through this implementation&apos;s validation and storage boundary.</summary>
+        /// <param name="message">Caller-supplied string input selecting the message for this operation.</param>
+        /// <param name="severity">Caller-supplied GameForgeLogSeverity input selecting the severity for this operation.</param>
         void Write(string message, GameForgeLogSeverity severity);
     }
 

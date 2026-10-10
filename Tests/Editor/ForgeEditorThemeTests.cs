@@ -10,6 +10,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Forge Editor Theme behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeEditorThemeTests
     {
         private sealed class FoldoutLayoutWindow : EditorWindow
@@ -49,6 +50,8 @@ namespace Geurts.GameForge.God.Tests
             private void OnDisable() { if (_largeIcon) DestroyImmediate(_largeIcon); }
         }
 
+        /// <summary>Asserts collapsed Foldout Reserves Wrapped Text Height Without Using Icon Dimensions using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator CollapsedFoldoutReservesWrappedTextHeightWithoutUsingIconDimensions()
         {
@@ -101,6 +104,8 @@ namespace Geurts.GameForge.God.Tests
             private void OnDisable() { _theme?.Dispose(); _theme = null; }
         }
 
+        /// <summary>Asserts theme Restores Shared State After Nested Drawer Throws using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ThemeRestoresSharedStateAfterNestedDrawerThrows()
         {
@@ -116,6 +121,7 @@ namespace Geurts.GameForge.God.Tests
             finally { window.Close(); }
         }
 
+        /// <summary>Asserts toolkit Theme Loads Once And Only On Owned Subtree using isolated fixture state.</summary>
         [Test]
         public void ToolkitThemeLoadsOnceAndOnlyOnOwnedSubtree()
         {

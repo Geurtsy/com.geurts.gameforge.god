@@ -81,7 +81,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
     internal sealed class PreparedDocumentationUpdate : IDisposable
     {
-        private bool disposed;
+        private bool _disposed;
 
         internal PreparedDocumentationUpdate(
             string commit,
@@ -99,12 +99,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         public void Dispose()
         {
-            if (disposed)
+            if (_disposed)
             {
                 return;
             }
 
-            disposed = true;
+            _disposed = true;
             DocumentationFileOperations.DeleteDirectoryBestEffort(Download.WorkingDirectory);
         }
     }
@@ -121,18 +121,18 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal string Warning { get; }
     }
 
-    internal enum DocumentationAvailability
+    internal enum DOCUMENTATION_AVAILABILITY
     {
-        Unknown,
-        NotInstalled,
-        Current,
-        UpdateAvailable
+        UNKNOWN,
+        NOT_INSTALLED,
+        CURRENT,
+        UPDATE_AVAILABLE
     }
 
     internal sealed class DocumentationCheckResult
     {
         internal DocumentationCheckResult(
-            DocumentationAvailability availability,
+            DOCUMENTATION_AVAILABILITY availability,
             string remoteCommit,
             string installedCommit, string installedVersion, string availableVersion)
         {
@@ -143,7 +143,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             AvailableVersion = availableVersion;
         }
 
-        internal DocumentationAvailability Availability { get; }
+        internal DOCUMENTATION_AVAILABILITY Availability { get; }
         internal string RemoteCommit { get; }
         internal string InstalledCommit { get; }
         internal string InstalledVersion { get; }

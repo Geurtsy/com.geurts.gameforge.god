@@ -13,6 +13,7 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Brick Editor Menu behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class BrickEditorMenuTests
     {
         private const string Id = "com.geurts.gameforge.menutest";
@@ -24,8 +25,10 @@ namespace Geurts.GameForge.God.Tests
         private string _fallback;
         private BrickEntry _shown;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp] public void SetUp() { _opened = _uniqueOpened = 0; _valid = false; _fallback = null; _shown = null; _installed = new[] { Package(Id) }; }
 
+        /// <summary>Asserts only Installed Bricks Appear Including Uncatalogued And Unreleased Packages using isolated fixture state.</summary>
         [Test] public void OnlyInstalledBricksAppearIncludingUncataloguedAndUnreleasedPackages()
         {
             var catalogue = new BrickCatalogue { schemaVersion = 1, bricks = new[]
@@ -41,12 +44,14 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(BrickHost.Current?.Find(Id), Is.Null, "Menu availability must not require runtime registration or an enabled lifecycle.");
         }
 
+        /// <summary>Asserts duplicate Inventory Rows Produce One Installed Menu using isolated fixture state.</summary>
         [Test] public void DuplicateInventoryRowsProduceOneInstalledMenu()
         {
             var entry = Entry();
             Assert.That(BrickEditorMenus.Installed(new[] { entry, entry }), Has.Length.EqualTo(1));
         }
 
+        /// <summary>Asserts registered Opener Runs Only On Selection And Discovery Is Cached using isolated fixture state.</summary>
         [Test] public void RegisteredOpenerRunsOnlyOnSelectionAndDiscoveryIsCached()
         {
             int scans = 0;
@@ -60,6 +65,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_fallback, Is.Null);
         }
 
+        /// <summary>Asserts production Type Cache Discovers An Editor Only Opener Without Runtime Registration using isolated fixture state.</summary>
         [Test] public void ProductionTypeCacheDiscoversAnEditorOnlyOpenerWithoutRuntimeRegistration()
         {
             _installed = new[] { Package(UniqueId) };
@@ -69,6 +75,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_fallback, Is.Null);
         }
 
+        /// <summary>Asserts god Uses The Existing Build Forge Menu using isolated fixture state.</summary>
         [Test] public void GodUsesTheExistingBuildForgeMenu()
         {
             var method = typeof(BuildForgeSetup).GetMethod(nameof(BuildForgeSetup.ShowBuildForge), BindingFlags.Public | BindingFlags.Static);
@@ -79,6 +86,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_opened, Is.Zero, "Reading a route must not open tools or run setup.");
         }
 
+        /// <summary>Asserts unknown Or Missing Known Menu Keeps Information Available using isolated fixture state.</summary>
         [Test] public void UnknownOrMissingKnownMenuKeepsInformationAvailable()
         {
             var menus = Service(() => Array.Empty<MethodInfo>());
@@ -91,6 +99,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Both companion menu routes recheck their validator before each deliberate opening.</summary>
+        /// <param name="path">Explicit destination or lookup path interpreted by this owner&apos;s documented asset or filesystem contract.</param>
         [TestCase("Tools/Geurts Game Forge/Commandments Companion")]
         [TestCase("Tools/Geurts Game Forge/Documentation")]
         public void KnownMenuValidationIsRecheckedOnEverySelection(string path)
@@ -108,6 +117,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>A failing validator on either companion route reports the underlying error without opening tools.</summary>
+        /// <param name="path">Explicit destination or lookup path interpreted by this owner&apos;s documented asset or filesystem contract.</param>
         [TestCase("Tools/Geurts Game Forge/Commandments Companion")]
         [TestCase("Tools/Geurts Game Forge/Documentation")]
         public void ThrowingKnownMenuValidatorProvidesInformation(string path)
@@ -122,6 +132,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>The current companion route resolves an embedded view without opening it and takes precedence over a legacy alias.</summary>
+        /// <param name="includeLegacy">Caller-supplied bool input selecting the include legacy for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void CompanionMenuSupportsStandaloneAndEmbeddedToolsWithOrWithoutTheLegacyRoute(bool includeLegacy)
@@ -175,6 +186,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_uniqueOpened, Is.Zero);
         }
 
+        /// <summary>Asserts duplicate Registrations Do Not Select An Arbitrary Opener using isolated fixture state.</summary>
         [Test] public void DuplicateRegistrationsDoNotSelectAnArbitraryOpener()
         {
             var menus = Service(() => new[] { Method(nameof(OpenFixture)), Method(nameof(DuplicateFixture)) });
@@ -183,6 +195,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_opened, Is.Zero);
         }
 
+        /// <summary>Asserts invalid Registration Explains The Contract Without Invoking It using isolated fixture state.</summary>
+        /// <param name="method">Caller-supplied string input selecting the method for this operation.</param>
         [TestCase(nameof(InstanceFixture))]
         [TestCase(nameof(ParameterFixture))]
         [TestCase(nameof(ReturnFixture))]
@@ -195,6 +209,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_opened, Is.Zero);
         }
 
+        /// <summary>Asserts throwing Opener Shows Its Underlying Failure using isolated fixture state.</summary>
         [Test] public void ThrowingOpenerShowsItsUnderlyingFailure()
         {
             var menus = Service(() => new[] { Method(nameof(ThrowFixture)) });
@@ -203,6 +218,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_shown.Installed.name, Is.EqualTo(Id));
         }
 
+        /// <summary>Asserts removed Package Cannot Invoke A Cached Opener using isolated fixture state.</summary>
         [Test] public void RemovedPackageCannotInvokeACachedOpener()
         {
             var stale = Entry();
@@ -214,6 +230,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_opened, Is.Zero);
         }
 
+        /// <summary>Asserts catalogue Identity Cannot Redirect Installed Package To Another Opener using isolated fixture state.</summary>
         [Test] public void CatalogueIdentityCannotRedirectInstalledPackageToAnotherOpener()
         {
             var entry = Entry();
@@ -224,6 +241,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_uniqueOpened, Is.Zero);
         }
 
+        /// <summary>Asserts discovery Failure Provides Information Instead Of Hiding The Brick using isolated fixture state.</summary>
         [Test] public void DiscoveryFailureProvidesInformationInsteadOfHidingTheBrick()
         {
             var menus = Service(() => throw new InvalidOperationException("discovery fixture"));
@@ -232,6 +250,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_fallback, Does.Contain("discovery fixture"));
         }
 
+        /// <summary>Asserts information Window Uses The Theme And Refreshes Removal State using isolated fixture state.</summary>
         [Test] public void InformationWindowUsesTheThemeAndRefreshesRemovalState()
         {
             var window = ScriptableObject.CreateInstance<BrickInformationWindow>();

@@ -47,6 +47,8 @@ namespace Geurts.GameForge.God.Editor
         public string Json { get; }
         private ForgeProjectReport(ReportData data) { Json = JsonUtility.ToJson(data, true); }
         /// <summary>Inspects owned project assets and loaded scenes, or only explicitly supplied targets. Unopened scenes, runtime behavior and GDD are outside this report.</summary>
+        /// <param name="targets">Caller-supplied IEnumerable&lt;Object&gt; input selecting the targets for this operation.</param>
+        /// <returns>The ForgeProjectReport result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeProjectReport Capture(IEnumerable<Object> targets = null)
         {
             var selection = targets?.ToArray();

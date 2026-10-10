@@ -56,6 +56,7 @@ namespace Geurts.GameForge.God.Editor
         /// <param name="minimumSize">The window's smallest supported content size, in Editor points.</param>
         /// <param name="title">Optional title for a newly created window.</param>
         /// <returns>The existing or newly opened window.</returns>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
         public static T OpenWindow<T>(Vector2 minimumSize, string title = null) where T : EditorWindow
         {
             bool alreadyOpen = EditorWindow.HasOpenInstances<T>();
@@ -68,6 +69,8 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Fits the canonical initial size for a newly created modal utility; existing windows should keep their position.</summary>
+        /// <param name="window">Caller-supplied EditorWindow input selecting the window for this operation.</param>
+        /// <param name="minimumSize">Caller-supplied Vector2 input selecting the minimum size for this operation.</param>
         public static void SetInitialSize(EditorWindow window, Vector2 minimumSize)
         {
             if (window == null) throw new ArgumentNullException(nameof(window));

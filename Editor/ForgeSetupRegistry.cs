@@ -45,14 +45,20 @@ namespace Geurts.GameForge.God.Editor
     {
         string OwnerPackageId { get; }
         int ContractVersion { get; }
+        /// <summary>Describes this owner's current setup steps without executing their actions.</summary>
+        /// <returns>The IEnumerable&lt;ForgeSetupStep&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         IEnumerable<ForgeSetupStep> GetSteps();
     }
 
     /// <summary>Supported optional console owner used only by deprecated God entry points.</summary>
     public interface IForgeConsoleSetup
     {
+        /// <summary>Inspects the supplied configuration through the owner&apos;s shared rules without committing authoring changes.</summary>
+        /// <param name="console">Caller-supplied QFSW.QC.QuantumConsole input selecting the console for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         string InspectConfiguration(QFSW.QC.QuantumConsole console);
         bool Busy { get; }
+        /// <summary>Opens the existing owner tool through its registered route without installing or enabling a package.</summary>
         void OpenOwner();
     }
 
@@ -60,12 +66,34 @@ namespace Geurts.GameForge.God.Editor
     public interface IForgeProjectTools
     {
         bool Busy { get; }
+        /// <summary>Reads the selected Git-ignore template without writing project files.</summary>
+        /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
+        /// <returns>The byte[] result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         byte[] LoadGitIgnore(string projectRoot);
+        /// <summary>Reads the selected agent-guide template without changing project instructions.</summary>
+        /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
+        /// <returns>The byte[] result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         byte[] LoadCodexGuide(string projectRoot);
+        /// <summary>Inspects whether the project has the expected Git-ignore policy without installing it.</summary>
+        /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         bool IsGitIgnoreInstalled(string projectRoot);
+        /// <summary>Inspects whether the project has the expected agent guide without writing instructions.</summary>
+        /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
+        /// <param name="target">Caller-supplied string input selecting the target for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         bool IsCodexGuideInstalled(string projectRoot, string target);
+        /// <summary>Explicitly installs the reviewed project Git-ignore policy through the owning guarded action.</summary>
+        /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         bool InstallGitIgnore(string projectRoot);
+        /// <summary>Explicitly installs the reviewed project agent guide through the owning guarded action.</summary>
+        /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
+        /// <param name="target">Caller-supplied string input selecting the target for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         bool InstallCodexGuide(string projectRoot, string target);
+        /// <summary>Creates only the reviewed first-party project folders through the shared setup guard.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         string CreateFolders();
     }
 
@@ -79,6 +107,9 @@ namespace Geurts.GameForge.God.Editor
         public static IReadOnlyList<string> Issues => _issues.AsReadOnly();
 
         /// <summary>Returns the already-discovered single owner, discovering local package code on first explicit use.</summary>
+        /// <param name="packageId">Caller-supplied string input selecting the package id for this operation.</param>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
+        /// <returns>The T result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static T FindOwner<T>(string packageId) where T : class
         {
             EnsureDiscovered();
@@ -106,6 +137,7 @@ namespace Geurts.GameForge.God.Editor
         private static void EnsureDiscovered() { if (!_discovered) Refresh(); }
 
         /// <summary>Collects and validates the installed recommendation graph. Invalid contributions remain visible as issues.</summary>
+        /// <returns>The IReadOnlyList&lt;ForgeSetupStep&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<ForgeSetupStep> ReadSteps()
         {
             EnsureDiscovered();
@@ -145,6 +177,10 @@ namespace Geurts.GameForge.God.Editor
         private static void AddIssue(string issue) { if (!_issues.Contains(issue)) _issues.Add(issue); }
 
         /// <summary>Assesses one step with graph, foundation and owner lifecycle gates before asking the owning provider.</summary>
+        /// <param name="step">Caller-supplied ForgeSetupStep input selecting the step for this operation.</param>
+        /// <param name="steps">Caller-supplied IReadOnlyList&lt;ForgeSetupStep&gt; input selecting the steps for this operation.</param>
+        /// <param name="foundation">Caller-supplied CommandmentsReadiness input selecting the foundation for this operation.</param>
+        /// <returns>The ForgeSetupAssessment result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeSetupAssessment Inspect(ForgeSetupStep step, IReadOnlyList<ForgeSetupStep> steps, CommandmentsReadiness foundation)
         {
             if (InvalidStepIds(steps).Contains(step.Id)) return new ForgeSetupAssessment(FORGE_SETUP_STATUS.BLOCKED,

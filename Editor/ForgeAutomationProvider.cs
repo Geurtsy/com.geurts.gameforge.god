@@ -13,10 +13,13 @@ namespace Geurts.GameForge.God.Editor
         public int ContractVersion => 1;
         public abstract string OwnerPackageId { get; }
         /// <summary>Collects this owner's actual source-rule results without applying changes.</summary>
+        /// <param name="targets">Caller-supplied IEnumerable&lt;Object&gt; input selecting the targets for this operation.</param>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public abstract IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets);
         /// <summary>Enumerates the supported owner mutations, retaining their existing preflight and review.</summary>
         protected virtual IEnumerable<ForgeOperation> Actions() => Array.Empty<ForgeOperation>();
         /// <summary>Declares read-only source inspection and owner-specific explicit actions.</summary>
+        /// <returns>The IEnumerable&lt;ForgeOperation&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IEnumerable<ForgeOperation> Operations()
         {
             yield return new ForgeOperation("inspect_sources", "Inspect owned source rules; unopened scenes and runtime behavior remain unverified.", InspectSources, InspectSources, mutatesProject: false);
@@ -40,6 +43,8 @@ namespace Geurts.GameForge.God.Editor
     {
         public override string OwnerPackageId => BrickHost.GodId;
         /// <summary>Runs bootstrap source rules for saved assets and loaded scenes, or selected objects.</summary>
+        /// <param name="targets">Caller-supplied IEnumerable&lt;Object&gt; input selecting the targets for this operation.</param>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public override IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
         {
             foreach (var value in ForgeAutomationUtility.Targets<ForgeBootstrap>(targets)) yield return Owned(GodAuthoringRules.Bootstrap(value));

@@ -14,7 +14,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
     internal sealed class ProjectInstallCommitStore : IProjectInstallCommitStore
     {
-        private readonly string key;
+        private readonly string _key;
 
         internal ProjectInstallCommitStore(string projectRoot)
         {
@@ -30,13 +30,13 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 normalizedRoot = normalizedRoot.ToUpperInvariant();
             }
 
-            key = DocumentationPackageConstants.LegacyPreferenceIdentity + ".commandments.last-successful-commit." +
+            _key = DocumentationPackageConstants.LegacyPreferenceIdentity + ".commandments.last-successful-commit." +
                   ComputeSha256(normalizedRoot);
         }
 
         public string Read()
         {
-            string value = EditorPrefs.GetString(key, string.Empty);
+            string value = EditorPrefs.GetString(_key, string.Empty);
             return IsCommit(value) ? value.ToLowerInvariant() : null;
         }
 
@@ -48,8 +48,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
 
             string normalizedCommit = commit.ToLowerInvariant();
-            EditorPrefs.SetString(key, normalizedCommit);
-            string persisted = EditorPrefs.GetString(key, string.Empty);
+            EditorPrefs.SetString(_key, normalizedCommit);
+            string persisted = EditorPrefs.GetString(_key, string.Empty);
             if (!string.Equals(persisted, normalizedCommit, StringComparison.Ordinal))
             {
                 throw new IOException("The per-project commit signal did not persist.");
@@ -58,7 +58,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         internal void ClearForTests()
         {
-            EditorPrefs.DeleteKey(key);
+            EditorPrefs.DeleteKey(_key);
         }
 
         private static string ComputeSha256(string value)

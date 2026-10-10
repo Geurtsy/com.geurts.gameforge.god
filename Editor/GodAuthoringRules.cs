@@ -12,6 +12,8 @@ namespace Geurts.GameForge.God.Editor
     public static class GodAuthoringRules
     {
         /// <summary>Checks the saved initial-scene reference on the selected bootstrap without editing scenes or build configuration.</summary>
+        /// <param name="bootstrap">Caller-supplied ForgeBootstrap input selecting the bootstrap for this operation.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult Bootstrap(ForgeBootstrap bootstrap)
         {
             if (!bootstrap) return new ForgeAuthoringObjectResult("Missing bootstrap", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The selected bootstrap no longer exists.");
@@ -31,9 +33,13 @@ namespace Geurts.GameForge.God.Editor
             return ForgeAuthoringObjectResult.Checked(bootstrap, findings.Select(finding => finding.ForObject(bootstrap, "_initialScenePath")).ToArray());
         }
         /// <summary>Returns the same supported vendor-configuration error to inline and explicit project health checks.</summary>
+        /// <param name="console">Caller-supplied QuantumConsole input selecting the console for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string ConsoleConfiguration(QuantumConsole console) => ForgeSetupRegistry.FindOwner<IForgeConsoleSetup>("com.geurts.gameforge.diagnostics")?.InspectConfiguration(console) ??
             (console ? "Diagnostics owns these legacy console references. Install Diagnostics to validate and configure them." : "Assign the retained legacy console reference or use Diagnostics console setup.");
         /// <summary>Checks existing console and gameplay-input references without installing or rewiring a console.</summary>
+        /// <param name="bridge">Caller-supplied DeveloperConsoleBridge input selecting the bridge for this operation.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult ConsoleBridge(DeveloperConsoleBridge bridge)
         {
             if (!bridge) return new ForgeAuthoringObjectResult("Missing console bridge", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The selected bridge no longer exists.");

@@ -7,8 +7,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
 {
     internal sealed class DocumentationInstaller
     {
-        private readonly string projectRoot;
-        private readonly IProjectInstallCommitStore installCommitStore;
+        private readonly string _projectRoot;
+        private readonly IProjectInstallCommitStore _installCommitStore;
 
         internal DocumentationInstaller(
             string projectRoot,
@@ -19,13 +19,13 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 throw new ArgumentNullException(nameof(projectRoot));
             }
 
-            this.projectRoot = Path.GetFullPath(projectRoot);
-            if (!Directory.Exists(this.projectRoot))
+            this._projectRoot = Path.GetFullPath(projectRoot);
+            if (!Directory.Exists(this._projectRoot))
             {
-                throw new DirectoryNotFoundException("The Unity project root does not exist: " + this.projectRoot);
+                throw new DirectoryNotFoundException("The Unity project root does not exist: " + this._projectRoot);
             }
 
-            this.installCommitStore = installCommitStore ?? new ProjectInstallCommitStore(this.projectRoot);
+            this._installCommitStore = installCommitStore ?? new ProjectInstallCommitStore(this._projectRoot);
         }
 
         internal DocumentationApplyResult Apply(PreparedDocumentationUpdate prepared)
@@ -41,7 +41,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             PreflightTargets(currentContract);
 
             string documentationTarget = DocumentationFileOperations.GetSafeFullPath(
-                projectRoot,
+                _projectRoot,
                 currentContract.ManagedDocumentationDestination);
             if (Directory.Exists(documentationTarget))
             {
@@ -56,7 +56,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             foreach (ManagedAiRoute route in currentContract.ManagedAiRoutes)
             {
                 string source = DocumentationFileOperations.GetSafeFullPath(documentationTarget, route.Source);
-                string destination = DocumentationFileOperations.GetSafeFullPath(projectRoot, route.Destination);
+                string destination = DocumentationFileOperations.GetSafeFullPath(_projectRoot, route.Destination);
                 string parent = Path.GetDirectoryName(destination);
                 if (!string.IsNullOrEmpty(parent))
                 {
@@ -71,7 +71,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             VerifyInstalledTargets(documentationTarget, currentContract);
             try
             {
-                installCommitStore.Write(prepared.Commit);
+                _installCommitStore.Write(prepared.Commit);
                 return new DocumentationApplyResult(true, null);
             }
             catch (Exception exception)
@@ -85,20 +85,20 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         internal string ReadLastSuccessfulCommit()
         {
-            return installCommitStore.Read();
+            return _installCommitStore.Read();
         }
 
         private void PreflightTargets(DocumentationCompanionContract contract)
         {
             DocumentationFileOperations.EnsureManagedTargetIsRegular(
-                projectRoot,
+                _projectRoot,
                 contract.ManagedDocumentationDestination,
                 true);
 
             foreach (ManagedAiRoute route in contract.ManagedAiRoutes)
             {
                 DocumentationFileOperations.EnsureManagedTargetIsRegular(
-                    projectRoot,
+                    _projectRoot,
                     route.Destination,
                     false);
             }
@@ -115,7 +115,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             foreach (ManagedAiRoute route in installedContract.ManagedAiRoutes)
             {
                 string source = DocumentationFileOperations.GetSafeFullPath(documentationTarget, route.Source);
-                string destination = DocumentationFileOperations.GetSafeFullPath(projectRoot, route.Destination);
+                string destination = DocumentationFileOperations.GetSafeFullPath(_projectRoot, route.Destination);
                 if (!DocumentationFileOperations.FilesEqual(source, destination))
                 {
                     throw new IOException("A managed AI route did not verify after replacement: " + route.Destination);

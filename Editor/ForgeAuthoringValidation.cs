@@ -30,11 +30,27 @@ namespace Geurts.GameForge.God.Editor
             string ruleId, string ownerPackageId, ForgeTarget target, string remedy)
         { Section = section ?? ""; Field = field ?? ""; Message = message ?? throw new ArgumentNullException(nameof(message)); Severity = severity; RuleId = ruleId ?? ""; OwnerPackageId = ownerPackageId ?? ""; Target = target ?? ForgeTarget.Capture(null); Remedy = remedy ?? ""; }
         /// <summary>Creates owner-defined machine evidence without changing the legacy constructor signature.</summary>
+        /// <param name="section">Caller-supplied string input selecting the section for this operation.</param>
+        /// <param name="field">Caller-supplied string input selecting the field for this operation.</param>
+        /// <param name="message">Caller-supplied string input selecting the message for this operation.</param>
+        /// <param name="severity">Caller-supplied FORGE_AUTHORING_SEVERITY input selecting the severity for this operation.</param>
+        /// <param name="ruleId">Caller-supplied string input selecting the rule id for this operation.</param>
+        /// <param name="ownerPackageId">Exact package identity of the owner supplying the requested operation.</param>
+        /// <param name="target">Caller-supplied ForgeTarget input selecting the target for this operation.</param>
+        /// <param name="remedy">Caller-supplied string input selecting the remedy for this operation.</param>
+        /// <returns>The ForgeAuthoringFinding result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringFinding Detailed(string section, string field, string message, FORGE_AUTHORING_SEVERITY severity = FORGE_AUTHORING_SEVERITY.ERROR,
             string ruleId = "", string ownerPackageId = "", ForgeTarget target = null, string remedy = "") => new ForgeAuthoringFinding(section, field, message, severity, ruleId, ownerPackageId, target, remedy);
         /// <summary>Resolves a known owner's actual object and optional serialized property, keeping other metadata frozen.</summary>
+        /// <param name="owner">Caller-supplied Object input selecting the owner for this operation.</param>
+        /// <param name="serializedPropertyPath">Caller-supplied string input selecting the serialized property path for this operation.</param>
+        /// <returns>The ForgeAuthoringFinding result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAuthoringFinding ForObject(Object owner, string serializedPropertyPath = null) => new ForgeAuthoringFinding(Section, Field, Message, Severity, RuleId, OwnerPackageId, ForgeTarget.Capture(owner, serializedPropertyPath), Remedy);
         /// <summary>Adapts existing public authoring issues without recreating their domain rules or changing their severity.</summary>
+        /// <param name="section">Caller-supplied string input selecting the section for this operation.</param>
+        /// <param name="field">Caller-supplied string input selecting the field for this operation.</param>
+        /// <param name="issue">Caller-supplied ForgeAuthoringIssue input selecting the issue for this operation.</param>
+        /// <returns>The ForgeAuthoringFinding result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringFinding FromIssue(string section, string field, ForgeAuthoringIssue issue)
         {
             if (issue == null) throw new ArgumentNullException(nameof(issue));
@@ -58,6 +74,9 @@ namespace Geurts.GameForge.God.Editor
         public ForgeAuthoringObjectResult(string owner, FORGE_AUTHORING_STATE state, IEnumerable<ForgeAuthoringFinding> findings, string detail, ForgeTarget target, string ownerPackageId)
         { Owner = owner ?? "Selection"; State = state; Detail = detail ?? ""; Findings = Array.AsReadOnly((findings ?? Array.Empty<ForgeAuthoringFinding>()).ToArray()); Target = target ?? ForgeTarget.Capture(null); OwnerPackageId = ownerPackageId ?? ""; }
         /// <summary>Captures the selected Unity object and fills unresolved finding targets while retaining explicit unknown property identity.</summary>
+        /// <param name="owner">Caller-supplied Object input selecting the owner for this operation.</param>
+        /// <param name="findings">Caller-supplied ForgeAuthoringFinding[] input selecting the findings for this operation.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult Checked(Object owner, params ForgeAuthoringFinding[] findings) => owner
             ? new ForgeAuthoringObjectResult(owner.name + " [" + owner.GetEntityId() + "]", FORGE_AUTHORING_STATE.CHECKED, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(owner) : finding), "", ForgeTarget.Capture(owner), "")
             : new ForgeAuthoringObjectResult("Missing object", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The object no longer exists.");
@@ -142,6 +161,8 @@ namespace Geurts.GameForge.God.Editor
             }
         }
         /// <summary>Refreshes invalidated source results and returns the summary for the requested section.</summary>
+        /// <param name="section">Caller-supplied string input selecting the section for this operation.</param>
+        /// <returns>The ForgeAuthoringSummary result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAuthoringSummary Summary(string section = null) { Refresh(); return new ForgeAuthoringSummary(_results, section); }
         /// <summary>Releases cached validation results and observers when the owning Editor surface closes.</summary>
         public void Dispose()

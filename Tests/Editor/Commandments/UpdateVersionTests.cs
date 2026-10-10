@@ -85,11 +85,11 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             status.FailCheck("Offline");
             Assert.That(status.AvailableVersion, Is.EqualTo("Unavailable"));
             Assert.That(status.InstalledVersion, Is.EqualTo("0.4.0"));
-            Assert.That(status.Availability, Is.EqualTo(DocumentationAvailability.Unknown));
+            Assert.That(status.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.UNKNOWN));
             Assert.That(status.IsChecking, Is.False);
             status.BeginCheck();
             status.CompleteCheck("0.4.0", new string('a', 40), true);
-            Assert.That(status.Availability, Is.EqualTo(DocumentationAvailability.Current));
+            Assert.That(status.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.CURRENT));
             Assert.That(status.Failed, Is.False);
         }
 
@@ -99,18 +99,18 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             var status = new UpdateStatus { InstalledVersion = "0.5.0", InstalledCommit = new string('a', 40) };
             status.BeginCheck();
             status.CompleteCheck("0.5.0", new string('b', 40), true);
-            Assert.That(status.Availability, Is.EqualTo(DocumentationAvailability.UpdateAvailable));
+            Assert.That(status.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE));
             status.CompleteCheck("0.5.0", new string('a', 40), false);
-            Assert.That(status.Availability, Is.EqualTo(DocumentationAvailability.Unknown), "Local installs cannot claim Git equality.");
+            Assert.That(status.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.UNKNOWN), "Local installs cannot claim Git equality.");
         }
 
         [Test]
         public void DocumentationExplainsSameVersionRevisionChangesAndMissingRecordsSeparately()
         {
-            var changed = new DocumentationCheckResult(DocumentationAvailability.UpdateAvailable,
+            var changed = new DocumentationCheckResult(DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE,
                 new string('b', 40), new string('a', 40), "0.11.0", "0.11.0");
             Assert.That(DocumentationUpdaterController.BuildCheckMessage(changed), Does.Contain("same version number (0.11.0)"));
-            var unrecorded = new DocumentationCheckResult(DocumentationAvailability.UpdateAvailable,
+            var unrecorded = new DocumentationCheckResult(DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE,
                 new string('b', 40), null, "0.11.0", "0.11.0");
             Assert.That(DocumentationUpdaterController.BuildCheckMessage(unrecorded), Does.Contain("cannot be verified"));
             Assert.That(DocumentationUpdaterController.BuildCheckMessage(unrecorded), Does.Not.Contain("different revision"));

@@ -55,6 +55,8 @@ namespace Geurts.GameForge.God
     {
         FORGE_AUDIO_STATE State { get; }
         /// <summary>Requests an ordinal sound ID; acceptance does not promise audibility.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         ForgeAudioResult PlayOneShot(ForgeAudioRequest request);
     }
 
@@ -62,16 +64,28 @@ namespace Geurts.GameForge.God
     public interface IForgeAudioPreferences
     {
         /// <summary>Reads the effective normalized volume for a valid category.</summary>
+        /// <param name="category">Caller-supplied FORGE_AUDIO_CATEGORY input selecting the category for this operation.</param>
+        /// <returns>The float result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         float GetVolume(FORGE_AUDIO_CATEGORY category);
         /// <summary>Reads mute independently of the retained volume preference.</summary>
+        /// <param name="category">Caller-supplied FORGE_AUDIO_CATEGORY input selecting the category for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         bool GetMuted(FORGE_AUDIO_CATEGORY category);
         /// <summary>Accepts a finite value from zero to one and schedules player persistence.</summary>
+        /// <param name="category">Caller-supplied FORGE_AUDIO_CATEGORY input selecting the category for this operation.</param>
+        /// <param name="volume">Caller-supplied float input selecting the volume for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         ForgeAudioResult SetVolume(FORGE_AUDIO_CATEGORY category, float volume);
         /// <summary>Updates mute without replacing the retained volume preference.</summary>
+        /// <param name="category">Caller-supplied FORGE_AUDIO_CATEGORY input selecting the category for this operation.</param>
+        /// <param name="muted">Caller-supplied bool input selecting the muted for this operation.</param>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         ForgeAudioResult SetMuted(FORGE_AUDIO_CATEGORY category, bool muted);
         /// <summary>Removes only Audio player overrides and restores current project defaults.</summary>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         ForgeAudioResult ResetPreferences();
         /// <summary>Attempts pending persistence; failure leaves the current in-memory mix intact.</summary>
+        /// <returns>The ForgeAudioResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         ForgeAudioResult Flush();
         FORGE_AUDIO_SAVE_STATE SaveState { get; }
         event Action<FORGE_AUDIO_CATEGORY> Changed;

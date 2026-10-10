@@ -9,6 +9,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Optional Documentation behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class OptionalDocumentationTests
     {
         private Func<string, Type> _previousResolver;
@@ -77,6 +78,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Legacy API companions try only the current fixed menu followed by the fixed legacy fallback when needed.</summary>
+        /// <param name="currentAvailable">Caller-supplied bool input selecting the current available for this operation.</param>
         [TestCase(true)]
         [TestCase(false)]
         public void OldCompanionWindowUsesOnlyTheFixedCurrentAndLegacyMenuRoutes(bool currentAvailable)
@@ -106,6 +108,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>The bridge forwards content checks, updates and events to one public API and retains useful underlying errors.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task PublicApiCallsAndEventsAreForwardedWithoutAnotherUpdater()
         {
             FakeContent.Checks = FakeContent.Updates = FakeContent.Opens = 0;

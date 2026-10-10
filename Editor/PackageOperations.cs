@@ -12,6 +12,7 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 namespace Geurts.GameForge.God.Editor
 {
     public enum OPERATION_STATE { READY, RUNNING, SUCCEEDED, FAILED, CANCELLED }
+    /// <summary>One explicit package operation with its verified owner, version, source and removal intent.</summary>
     [Serializable]
     public sealed class PackageJob
     {
@@ -19,6 +20,7 @@ namespace Geurts.GameForge.God.Editor
         public bool remove;
         public bool updating;
     }
+    /// <summary>Persisted progress and outcome metadata for God&apos;s owned package-operation queue.</summary>
     [Serializable]
     public sealed class OperationRecord
     {
@@ -58,6 +60,9 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Starts an explicitly confirmed operation group. Cancellation never calls Unity or writes settings.</summary>
+        /// <param name="jobs">Caller-supplied IEnumerable&lt;PackageJob&gt; input selecting the jobs for this operation.</param>
+        /// <param name="confirmed">Caller-supplied bool input selecting the confirmed for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Begin(IEnumerable<PackageJob> jobs, bool confirmed)
         {
             if (Busy) return false;
@@ -80,6 +85,9 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Resolves explicitly confirmed related Git installs together before script import. Reuses this queue's validation, status and restart verification.</summary>
+        /// <param name="jobs">Caller-supplied IEnumerable&lt;PackageJob&gt; input selecting the jobs for this operation.</param>
+        /// <param name="confirmed">Caller-supplied bool input selecting the confirmed for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool BeginTogether(IEnumerable<PackageJob> jobs, bool confirmed)
         {
             if (Busy) return false;
@@ -101,6 +109,8 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Retries the failed item and remaining group after the user reconfirms it.</summary>
+        /// <param name="confirmed">Caller-supplied bool input selecting the confirmed for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Retry(bool confirmed)
         {
             if (Record.state != OPERATION_STATE.FAILED) return false;
@@ -122,6 +132,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Checks actual installed dependents and Unity's package-source removal restrictions.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
         public static void ValidateRemoval(string id)
         {
             var all = PackageInfo.GetAllRegisteredPackages();

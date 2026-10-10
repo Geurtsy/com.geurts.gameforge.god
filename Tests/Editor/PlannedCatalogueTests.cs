@@ -7,6 +7,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Planned Catalogue behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class PlannedCatalogueTests
     {
         internal static BrickEntry Planned() => new BrickEntry
@@ -20,6 +21,7 @@ namespace Geurts.GameForge.God.Tests
             }
         };
 
+        /// <summary>Asserts unreleased Entries Parse And Stay Planned Without Invented Release Metadata using isolated fixture state.</summary>
         [Test] public void UnreleasedEntriesParseAndStayPlannedWithoutInventedReleaseMetadata()
         {
             var entry = Planned();
@@ -32,6 +34,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(status.Busy, Is.False); Assert.That(status.Progress, Is.Zero);
         }
 
+        /// <summary>Asserts planned Checks Make No Remote Request And Clear Any Stale Target using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task PlannedChecksMakeNoRemoteRequestAndClearAnyStaleTarget()
         {
             var entry = Planned();
@@ -42,6 +46,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.LastChecked, Is.Null); Assert.That(entry.IsInstallable, Is.False);
         }
 
+        /// <summary>Asserts bulk Checks Skip Planned Entries using isolated fixture state.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task BulkChecksSkipPlannedEntries()
         {
             var controller = new BrickManagerController();
@@ -52,6 +58,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.IsInstallable, Is.False); Assert.That(entry.CanUpdate, Is.False);
         }
 
+        /// <summary>Asserts installed State Overrides An Unreleased Catalogue Entry using isolated fixture state.</summary>
         [Test] public void InstalledStateOverridesAnUnreleasedCatalogueEntry()
         {
             var entry = Planned(); entry.Installed = UpdateStatusTests.Package("0.5.2", new string('a', 40));
@@ -61,6 +68,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(entry.PackageState, Is.EqualTo(PACKAGE_STATE.INSTALLED));
         }
 
+        /// <summary>Asserts published Package Remains Available While Its Source Check Fails using isolated fixture state.</summary>
         [Test] public void PublishedPackageRemainsAvailableWhileItsSourceCheckFails()
         {
             var entry = Planned(); entry.Catalogue.released = true; entry.UpdateState = UPDATE_STATE.FAILED;

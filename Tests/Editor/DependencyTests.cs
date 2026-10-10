@@ -13,23 +13,29 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Dependency behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class DependencyTests
     {
         private string _root;
         private DependencyList _list;
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp] public void SetUp()
         {
             _root = Path.Combine(Path.GetTempPath(), "GeurtsDependencies-" + Guid.NewGuid().ToString("N"));
             _list = new DependencyList(new BrickSettingsStore(_root));
         }
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown] public void TearDown() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
 
+        /// <summary>Asserts built Ins Are Present Without Creating Settings using isolated fixture state.</summary>
         [Test] public void BuiltInsArePresentWithoutCreatingSettings()
         {
             Assert.That(_list.Read().Select(item => item.productId), Is.EquivalentTo(new long[] { 89041, 211046 }));
             Assert.That(_list.Read().All(item => item.Required), Is.True);
             Assert.That(Directory.Exists(_root), Is.False);
         }
+        /// <summary>Asserts accepts Real Store Links And Product Ids using isolated fixture state.</summary>
+        /// <param name="source">Caller-supplied string input selecting the source for this operation.</param>
         [TestCase("89041")]
         [TestCase("https://assetstore.unity.com/packages/tools/utilities/odin-inspector-and-serializer-89041")]
         [TestCase("https://marketplace.unity.com/packages/tools/utilities/odin-inspector-and-serializer-89041?locale=en-US")]
@@ -39,6 +45,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(dependency.productId, Is.EqualTo(89041)); Assert.That(dependency.name, Is.EqualTo("Odin"));
             Assert.That(dependency.assemblyName, Is.EqualTo("Sirenix.OdinInspector.Editor"));
         }
+        /// <summary>Asserts invalid Sources Cannot Enter The List using isolated fixture state.</summary>
+        /// <param name="source">Caller-supplied string input selecting the source for this operation.</param>
         [TestCase("https://example.com/tool-89041")]
         [TestCase("https://assetstore.unity.com.evil.example/tool-89041")]
         [TestCase("file:///89041")]
@@ -47,6 +55,7 @@ namespace Geurts.GameForge.God.Tests
         [TestCase("https://assetstore.unity.com/packages/tools")]
         public void InvalidSourcesCannotEnterTheList(string source) => Assert.Throws<ArgumentException>(() => AssetDependency.Create("Tool", source, ""));
 
+        /// <summary>Asserts custom Tracking Survives Reload And Untrack Preserves Other Settings using isolated fixture state.</summary>
         [Test] public void CustomTrackingSurvivesReloadAndUntrackPreservesOtherSettings()
         {
             var store = new BrickSettingsStore(_root);
@@ -62,18 +71,25 @@ namespace Geurts.GameForge.God.Tests
         }
         [Serializable] private sealed class Value { public string text; }
 
+        /// <summary>Asserts duplicate Entries And Removal Of Required Tools Are Rejected using isolated fixture state.</summary>
         [Test] public void DuplicateEntriesAndRemovalOfRequiredToolsAreRejected()
         {
             Assert.Throws<ArgumentException>(() => _list.Add(AssetDependency.Create("Duplicate", "89041", "")));
             Assert.Throws<InvalidOperationException>(() => _list.Remove(211046));
             Assert.That(_list.Read().Length, Is.EqualTo(2)); Assert.That(Directory.Exists(_root), Is.False);
         }
+        /// <summary>Asserts malformed Settings Are Reported Without Overwriting Them using isolated fixture state.</summary>
         [Test] public void MalformedSettingsAreReportedWithoutOverwritingThem()
         {
-            var store = new BrickSettingsStore(_root); store.Save(BrickHost.GodId, new GodDependencySettings { dependencies = new List<AssetDependency> { null } });
-            string path = Path.Combine(_root, BrickHost.GodId + ".json"), original = File.ReadAllText(path);
+            var store = new BrickSettingsStore(_root); Assert.Throws<InvalidDataException>(() => store.Save(BrickHost.GodId, new GodDependencySettings { dependencies = new List<AssetDependency> { null } }));
+            Assert.That(Directory.Exists(_root), Is.False);
+            Directory.CreateDirectory(_root);
+            string path = Path.Combine(_root, BrickHost.GodId + ".json");
+            File.WriteAllText(path, JsonUtility.ToJson(new BrickSettingsRecord { id = BrickHost.GodId, json = "{\"dependencies\":[null]}" }));
+            string original = File.ReadAllText(path);
             Assert.Throws<InvalidDataException>(() => _list.Read()); Assert.That(File.ReadAllText(path), Is.EqualTo(original));
         }
+        /// <summary>Asserts downloaded Does Not Mean Installed Or Purchased using isolated fixture state.</summary>
         [Test] public void DownloadedDoesNotMeanInstalledOrPurchased()
         {
             var status = new DependencyStatus { Downloaded = true, DownloadedVersion = "2.6.7" };
@@ -82,6 +98,7 @@ namespace Geurts.GameForge.God.Tests
             status.Downloaded = false; Assert.That(status.CanImport, Is.False);
             status.ImportedAssets = true; Assert.That(status.Installation, Does.Contain("assembly missing"));
         }
+        /// <summary>Asserts unknown Failed And Absent Ownership Never Permit Import using isolated fixture state.</summary>
         [Test] public void UnknownFailedAndAbsentOwnershipNeverPermitImport()
         {
             foreach (ASSET_OWNERSHIP ownership in Enum.GetValues(typeof(ASSET_OWNERSHIP)))
@@ -93,6 +110,7 @@ namespace Geurts.GameForge.God.Tests
         }
         private sealed class Purchases { public object[] list; }
         private sealed class Purchase { public long productId; }
+        /// <summary>Asserts ownership Parser Distinguishes Empty Purchase List From Malformed Response using isolated fixture state.</summary>
         [Test] public void OwnershipParserDistinguishesEmptyPurchaseListFromMalformedResponse()
         {
             Assert.That(UnityAssetStoreBridge.PurchasedIds(new Purchases { list = Array.Empty<object>() }), Is.Empty);
@@ -101,6 +119,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.Throws<InvalidDataException>(() => UnityAssetStoreBridge.PurchasedIds(new Purchases()));
             Assert.Throws<InvalidDataException>(() => UnityAssetStoreBridge.PurchasedIds(new Purchases { list = new object[] { new object() } }));
         }
+        /// <summary>Asserts native Unity Adapter Reads Real Installed Tools And Rejects Unverified Import using isolated fixture state.</summary>
         [Test] public void NativeUnityAdapterReadsRealInstalledToolsAndRejectsUnverifiedImport()
         {
             using (var bridge = new UnityAssetStoreBridge())
@@ -116,6 +135,7 @@ namespace Geurts.GameForge.God.Tests
                 }
             }
         }
+        /// <summary>Asserts native Purchase Queries Include Tracked Ids And Support Hidden Purchases using isolated fixture state.</summary>
         [Test] public void NativePurchaseQueriesIncludeTrackedIdsAndSupportHiddenPurchases()
         {
             using (var bridge = new UnityAssetStoreBridge())
@@ -127,6 +147,8 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(query.ToString(), Does.Contain("hidden").IgnoreCase);
             }
         }
+        /// <summary>Asserts real Odin Window Draws Both Dependency Cards At Minimum Width using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator RealOdinWindowDrawsBothDependencyCardsAtMinimumWidth()
         {
             var window = EditorWindow.GetWindow<BrickManagerWindow>(); window.position = new Rect(40, 40, 560, 900); window.Show();
@@ -143,6 +165,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Exercises a restored window with an incomplete style cache, including newly added styles.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator DocumentationCardSurvivesPartiallyRestoredStyles()
         {
             var window = EditorWindow.GetWindow<BrickManagerWindow>();

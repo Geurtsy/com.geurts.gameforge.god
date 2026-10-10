@@ -8,6 +8,7 @@ using UnityEditor;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Build Forge behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class BuildForgeTests
     {
         /// <summary>Repairs required build entries without changing unrelated scene state.</summary>
@@ -69,6 +70,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Rejects paths that could target another location or alias an existing directory.</summary>
+        /// <param name="path">Explicit destination or lookup path interpreted by this owner&apos;s documented asset or filesystem contract.</param>
         [TestCase("../outside")]
         [TestCase("Assets/../outside")]
         [TestCase("Assets//Folder")]

@@ -11,19 +11,19 @@ namespace Geurts.GameForge.God.Editor.Commandments
     internal static class CommandmentsHost
     {
         internal const string TransitionMessage = "Commandments tools are now included in God. Update the installed Companion to compatibility adapter 0.15.0 or newer, or remove it through Unity Package Manager after migrating any custom Editor references. Content updates are paused until this transition is complete; existing files and consent are retained.";
-        private static readonly HashSet<string> Imports = new HashSet<string>();
-        private static readonly Type Legacy = Type.GetType("Geurts.GameForge.Documentation.DocumentationIntegration, Geurts.GameForge.Documentation.Editor", false);
-        private static readonly IDisposable LegacyGuard;
+        private static readonly HashSet<string> _imports = new HashSet<string>();
+        private static readonly Type _legacy = Type.GetType("Geurts.GameForge.Documentation.DocumentationIntegration, Geurts.GameForge.Documentation.Editor", false);
+        private static readonly IDisposable _legacyGuard;
         internal static Func<Type> LegacyForTests;
         internal static event Action Changed;
-        internal static bool Importing => Imports.Count != 0;
+        internal static bool Importing => _imports.Count != 0;
         internal static bool EditorBusy => EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating || BuildPipeline.isBuildingPlayer || Importing;
-        internal static bool LegacyOwnerPresent => IsLegacyOwner(LegacyForTests != null ? LegacyForTests() : Legacy);
+        internal static bool LegacyOwnerPresent => IsLegacyOwner(LegacyForTests != null ? LegacyForTests() : _legacy);
         internal static bool LegacyBusy
         {
             get
             {
-                Type type = LegacyForTests != null ? LegacyForTests() : Legacy;
+                Type type = LegacyForTests != null ? LegacyForTests() : _legacy;
                 return IsLegacyOwner(type) && type.GetProperty("IsBusy", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is bool busy && busy;
             }
         }
@@ -37,10 +37,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
         {
             // Older supported Companions honor this guard from every content/setup action.
             // New God blocks too: never race two implementations during the transition.
-            if (IsLegacyOwner(Legacy))
+            if (IsLegacyOwner(_legacy))
             {
-                var register = Legacy.GetMethod("RegisterOperationGuard", BindingFlags.Public | BindingFlags.Static);
-                if (register != null) LegacyGuard = (IDisposable)register.Invoke(null, new object[] { (Func<string>)(() => TransitionMessage) });
+                var register = _legacy.GetMethod("RegisterOperationGuard", BindingFlags.Public | BindingFlags.Static);
+                if (register != null) _legacyGuard = (IDisposable)register.Invoke(null, new object[] { (Func<string>)(() => TransitionMessage) });
             }
             AssetDatabase.importPackageStarted += Started;
             AssetDatabase.importPackageCompleted += Finished;
@@ -48,12 +48,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
             AssetDatabase.importPackageFailed += Failed;
             AssemblyReloadEvents.beforeAssemblyReload += Dispose;
         }
-        private static void Started(string name) { Imports.Add(name); Changed?.Invoke(); }
-        private static void Finished(string name) { Imports.Remove(name); Changed?.Invoke(); }
+        private static void Started(string name) { _imports.Add(name); Changed?.Invoke(); }
+        private static void Finished(string name) { _imports.Remove(name); Changed?.Invoke(); }
         private static void Failed(string name, string error) => Finished(name);
         private static void Dispose()
         {
-            LegacyGuard?.Dispose();
+            _legacyGuard?.Dispose();
             AssetDatabase.importPackageStarted -= Started;
             AssetDatabase.importPackageCompleted -= Finished;
             AssetDatabase.importPackageCancelled -= Finished;

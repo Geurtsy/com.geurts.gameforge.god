@@ -44,6 +44,8 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Refreshes the authoritative catalogue while retaining the last useful data on any failure.</summary>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public async Task Refresh(CancellationToken cancellation = default)
         {
             if (Busy) return;

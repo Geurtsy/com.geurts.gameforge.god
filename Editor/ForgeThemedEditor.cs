@@ -11,6 +11,9 @@ namespace Geurts.GameForge.God.Editor
     {
         private ForgeEditorTheme _theme;
         private ForgeAuthoringValidation _validation;
+        private bool _helpExpanded;
+        /// <summary>Local purpose, prerequisites, no-code usage, settings, examples, troubleshooting and extension guidance supplied by the owning inspector.</summary>
+        protected virtual string Help => null;
 
         /// <summary>Override with all selected objects' shared rule results, independently of group/tab expansion.</summary>
         protected virtual IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
@@ -30,6 +33,11 @@ namespace Geurts.GameForge.God.Editor
             {
                 GUILayout.Label("GEURTS  /  GAME FORGE", _theme.Eyebrow);
                 GUILayout.Label(ForgeAuthoringPresentation.Header("Selection", _validation), _theme.Small);
+                if (!string.IsNullOrWhiteSpace(Help))
+                {
+                    _helpExpanded = EditorGUILayout.Foldout(_helpExpanded, "Help", true, _theme.Foldout);
+                    if (_helpExpanded) { GUILayout.Label(Help, _theme.Body); GUILayout.Space(8); }
+                }
                 EditorGUI.BeginChangeCheck();
                 try { base.OnInspectorGUI(); }
                 finally
@@ -50,6 +58,7 @@ namespace Geurts.GameForge.God.Editor
     [CustomEditor(typeof(ForgeBootstrap)), CanEditMultipleObjects]
     internal sealed class ForgeBootstrapEditor : ForgeThemedEditor
     {
+        protected override string Help => "Purpose: retain shared services in the ordinary SCN_BigBang scene and load the initial content scene additively.\n\nPrerequisites and setup: install God and its supported licensed libraries, validate local Commandments, then use Build Forge → Create project setup. Keep SCN_BigBang first in the Windows Build Profile and the selected content scene enabled.\n\nSettings and example: Load On Start controls automatic startup; Initial Scene Path selects the content scene. For example, retain SCN_BigBang and load SCN_DevPlayground. Save scene edits explicitly.\n\nProblems: an empty, self-referencing or disabled initial scene fails with Startup Failure and the authoring findings above. Keep one unambiguous loaded bootstrap.\n\nExtensions: InitialScenePath and LoadOnStart expose authored values; RequireOwnershipScene and CreateRuntimeHost let providers use the same retained scene. The creating owner must destroy its hosts when stopped.";
         protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return GodAuthoringRules.Bootstrap((ForgeBootstrap)item); }
     }
 

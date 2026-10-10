@@ -15,10 +15,12 @@ using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Input Suspension behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class InputSuspensionTests
     {
         private readonly List<IDisposable> _owned = new List<IDisposable>();
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown]
         public void TearDown()
         {
@@ -26,6 +28,8 @@ namespace Geurts.GameForge.God.Tests
             _owned.Clear();
         }
 
+        /// <summary>Asserts console And Scene Leases Restore Only After Last Owner using isolated fixture state.</summary>
+        /// <param name="consoleClosesFirst">Caller-supplied bool input selecting the console closes first for this operation.</param>
         [TestCase(true)]
         [TestCase(false)]
         public void ConsoleAndSceneLeasesRestoreOnlyAfterLastOwner(bool consoleClosesFirst)
@@ -40,6 +44,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(map.enabled, Is.True);
         }
 
+        /// <summary>Asserts disabled Maps Stay Disabled And Unrelated Ui Stays Enabled using isolated fixture state.</summary>
         [Test]
         public void DisabledMapsStayDisabledAndUnrelatedUiStaysEnabled()
         {
@@ -54,6 +59,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(ui.enabled, Is.True);
         }
 
+        /// <summary>Asserts scene Enable And Individual Action Enable Cannot Bypass Outstanding Lease using isolated fixture state.</summary>
         [Test]
         public void SceneEnableAndIndividualActionEnableCannotBypassOutstandingLease()
         {
@@ -67,6 +73,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(map.enabled, Is.True);
         }
 
+        /// <summary>Asserts refresh Adds New Scene Maps And Duplicate Maps Do Not Leak Ownership using isolated fixture state.</summary>
         [Test]
         public void RefreshAddsNewSceneMapsAndDuplicateMapsDoNotLeakOwnership()
         {
@@ -83,6 +90,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(arriving.enabled, Is.True);
         }
 
+        /// <summary>Asserts subsystem Reset Invalidates Old Leases And Restores Original State using isolated fixture state.</summary>
         [Test]
         public void SubsystemResetInvalidatesOldLeasesAndRestoresOriginalState()
         {
@@ -108,6 +116,7 @@ namespace Geurts.GameForge.God.Tests
         private T Own<T>(T item) where T : IDisposable { _owned.Add(item); return item; }
     }
 
+    /// <summary>Exercises Scene Startup Cooperation behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class SceneStartupCooperationTests
     {
         private BrickRegistry _previous;
@@ -116,6 +125,7 @@ namespace Geurts.GameForge.God.Tests
         private string _settingsRoot;
         private ConcurrentQueue<(LogType type, string text)> _nativeLogs;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -130,6 +140,7 @@ namespace Geurts.GameForge.God.Tests
             Application.logMessageReceivedThreaded += ObserveNativeLog;
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown]
         public void TearDown()
         {
@@ -143,6 +154,7 @@ namespace Geurts.GameForge.God.Tests
         private void ObserveNativeLog(string text, string stack, LogType type) => _nativeLogs.Enqueue((type, text));
         private void AssertNativeLog(LogType type, string text) => Assert.That(_nativeLogs.Count(entry => entry.type == type && entry.text.Contains(text)), Is.EqualTo(1), "The actual native logging callback must receive this startup finding exactly once.");
 
+        /// <summary>Asserts provider Claims Before Legacy Toggle And Runs Once Per Bootstrap using isolated fixture state.</summary>
         [Test]
         public void ProviderClaimsBeforeLegacyToggleAndRunsOncePerBootstrap()
         {
@@ -155,10 +167,12 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Checks fallback validation and its actual Unity log after a native frame without an optional provider.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator AbsentProviderRetainsLegacyValidation() => CheckLegacyValidation(false);
 
         /// <summary>A disabled provider leaves fallback validation available and never receives startup work.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator DisabledProviderRetainsLegacyValidation() => CheckLegacyValidation(true);
 
@@ -180,6 +194,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>A declining optional provider still emits actionable legacy validation.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator DecliningProviderRetainsLegacyValidation()
         {
@@ -193,6 +208,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>A failing optional provider reports both failure and exception without starting another native load.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ThrowingProviderDoesNotStartCompetingLegacyLoad()
         {
@@ -231,11 +247,13 @@ namespace Geurts.GameForge.God.Tests
         }
     }
 
+    /// <summary>Exercises Network Scene Contract behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class NetworkSceneContractTests
     {
         private const string Main = "Assets/_Project/Scenes/Gameplay/Main.unity";
         private const string Additional = "Assets/_Project/Scenes/Gameplay/Additional.unity";
 
+        /// <summary>Asserts requests Defensively Copy Scene Paths And Require Main Membership using isolated fixture state.</summary>
         [Test]
         public void RequestsDefensivelyCopyScenePathsAndRequireMainMembership()
         {
@@ -248,6 +266,8 @@ namespace Geurts.GameForge.God.Tests
             Assert.Throws<ArgumentException>(() => new ForgeSceneRequest(FORGE_SCENE_OPERATION.ADD, FORGE_SCENE_INTENT.LOCAL, new[] { Main, Main }, Main));
         }
 
+        /// <summary>Asserts network Requests Reject Ambiguous Paths using isolated fixture state.</summary>
+        /// <param name="path">Explicit destination or lookup path interpreted by this owner&apos;s documented asset or filesystem contract.</param>
         [TestCase("../Main.unity")]
         [TestCase("Assets/../Main.unity")]
         [TestCase("Assets\\Main.unity")]
@@ -257,6 +277,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.Throws<ArgumentException>(() => new ForgeSceneRequest(FORGE_SCENE_OPERATION.ADD, FORGE_SCENE_INTENT.SHARED, new[] { path }, path));
         }
 
+        /// <summary>Asserts local Intent Cannot Become An Authority Ticket using isolated fixture state.</summary>
         [Test]
         public void LocalIntentCannotBecomeAnAuthorityTicket()
         {
@@ -274,6 +295,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.Throws<ArgumentException>(() => new ForgeSceneRequest(FORGE_SCENE_OPERATION.REMOVE, FORGE_SCENE_INTENT.SHARED, new[] { Main }, Main, true));
         }
 
+        /// <summary>Asserts join Snapshot Rejects Stale Or Other Session Pending Changes using isolated fixture state.</summary>
         [Test]
         public void JoinSnapshotRejectsStaleOrOtherSessionPendingChanges()
         {

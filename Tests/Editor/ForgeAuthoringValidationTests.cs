@@ -18,8 +18,10 @@ using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Forge Authoring Validation behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeAuthoringValidationTests
     {
+        /// <summary>Asserts bootstrap Rule Checks Initial Path Only When Fallback Loading Applies using isolated fixture state.</summary>
         [Test]
         public void BootstrapRuleChecksInitialPathOnlyWhenFallbackLoadingApplies()
         {
@@ -34,6 +36,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { Object.DestroyImmediate(owner); }
         }
+        /// <summary>Asserts saved Project Health Accepts Bootstrap Without Optional Console using isolated fixture state.</summary>
         [Test]
         public void SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole()
         {
@@ -58,6 +61,7 @@ namespace Geurts.GameForge.God.Tests
             [ForgeSection("Collection", false), BoxGroup("Collection/Values", false)] public List<NestedSettings> Collection = new List<NestedSettings> { new NestedSettings(), new NestedSettings() };
             [ForgeSection("Explicit", false), ForgeSection("Explicit/Advanced", false), BoxGroup("Explicit/Advanced/Values", false)] public int Explicit;
         }
+        /// <summary>Asserts native Nested Odin Groups Resolve Parent Context And Keep Sibling Findings Separate using isolated fixture state.</summary>
         [Test]
         public void NativeNestedOdinGroupsResolveParentContextAndKeepSiblingFindingsSeparate()
         {
@@ -87,6 +91,7 @@ namespace Geurts.GameForge.God.Tests
             finally { Object.DestroyImmediate(draft); }
         }
         private sealed class SettingsDraft { public int Value = -1; }
+        /// <summary>Asserts tracked Tool Draft Uses The Same Admission Rules Without Logging Or Saving using isolated fixture state.</summary>
         [Test]
         public void TrackedToolDraftUsesTheSameAdmissionRulesWithoutLoggingOrSaving()
         {
@@ -100,10 +105,11 @@ namespace Geurts.GameForge.God.Tests
         private sealed class SettingsBrick : IBrick, IBrickSettingsEditor
         {
             public SettingsDraft Draft = new SettingsDraft(); public object Settings => Draft;
-            public string Id => "com.geurts.gameforge.settings_fixture";
+            public string Id => "com.geurts.gameforge.settingsfixture";
             public string DisplayName => "Settings fixture"; public string Version => "1.0.0"; public string[] Dependencies => Array.Empty<string>();
             public void Start(BrickContext context) { } public void Stop() { } public void Save() { throw new InvalidOperationException("Read-only checks must not save."); }
         }
+        /// <summary>Asserts dashboard Caches Hidden Settings And Disposes Replaced Owners And Rules using isolated fixture state.</summary>
         [Test]
         public void DashboardCachesHiddenSettingsAndDisposesReplacedOwnersAndRules()
         {
@@ -127,6 +133,7 @@ namespace Geurts.GameForge.God.Tests
             finally { rule?.Dispose(); Object.DestroyImmediate(window); }
             Assert.Throws<ObjectDisposedException>(() => active.Refresh());
         }
+        /// <summary>Asserts settings Registry Never Invokes Mutating Runtime Validation Or Invents Clean using isolated fixture state.</summary>
         [Test]
         public void SettingsRegistryNeverInvokesMutatingRuntimeValidationOrInventsClean()
         {
@@ -155,6 +162,7 @@ namespace Geurts.GameForge.God.Tests
         private static ForgeAuthoringObjectResult Validate(Draft draft) => ForgeAuthoringObjectResult.Checked(draft,
             draft.Capacity < 0 ? new[] { new ForgeAuthoringFinding("First", "Capacity", "Use a nonnegative capacity.") } : Array.Empty<ForgeAuthoringFinding>());
 
+        /// <summary>Asserts hidden Descendants And Inactive Scopes Report Highest Severity Before Opening using isolated fixture state.</summary>
         [Test]
         public void HiddenDescendantsAndInactiveScopesReportHighestSeverityBeforeOpening()
         {
@@ -172,6 +180,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.ERROR), Is.Not.EqualTo(ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.WARNING)));
             }
         }
+        /// <summary>Asserts mixed Unchecked Unavailable And Checked Objects Never Invent Clean using isolated fixture state.</summary>
         [Test]
         public void MixedUncheckedUnavailableAndCheckedObjectsNeverInventClean()
         {
@@ -187,6 +196,7 @@ namespace Geurts.GameForge.God.Tests
             using (var empty = new ForgeAuthoringValidation(() => Array.Empty<ForgeAuthoringObjectResult>())) Assert.That(empty.Summary().Clean, Is.False);
             Assert.That(ForgeAuthoringObjectResult.Checked(null).State, Is.EqualTo(FORGE_AUTHORING_STATE.UNAVAILABLE));
         }
+        /// <summary>Asserts toolkit Collapsed Section Shows Evidence And Correction Retains Owned Controls using isolated fixture state.</summary>
         [Test]
         public void ToolkitCollapsedSectionShowsEvidenceAndCorrectionRetainsOwnedControls()
         {
@@ -202,6 +212,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(section.Root.value, Is.False, "Refreshing findings never opens the user's section.");
             }
         }
+        /// <summary>Asserts repaint Reads Reuse Results And Explicit Draft Correction Clears Finding using isolated fixture state.</summary>
         [Test]
         public void RepaintReadsReuseResultsAndExplicitDraftCorrectionClearsFinding()
         {
@@ -219,6 +230,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { Object.DestroyImmediate(draft); }
         }
+        /// <summary>Asserts unexpected Rule Exception Retains Independent Unavailable Status Once Per Evaluation using isolated fixture state.</summary>
         [Test]
         public void UnexpectedRuleExceptionRetainsIndependentUnavailableStatusOncePerEvaluation()
         {
@@ -231,6 +243,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(evaluations, Is.EqualTo(1));
             }
         }
+        /// <summary>Asserts scope Restores Previous Owner After Exception And Disposed Cache Rejects Use using isolated fixture state.</summary>
         [Test]
         public void ScopeRestoresPreviousOwnerAfterExceptionAndDisposedCacheRejectsUse()
         {
@@ -248,6 +261,8 @@ namespace Geurts.GameForge.God.Tests
             finally { inner.Dispose(); outer.Dispose(); }
             outer.Invalidate(); Assert.Throws<ObjectDisposedException>(() => outer.Refresh());
         }
+        /// <summary>Asserts actual Undo And Selection Changes Refresh Per Object Results using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ActualUndoAndSelectionChangesRefreshPerObjectResults()
         {
@@ -279,6 +294,8 @@ namespace Geurts.GameForge.God.Tests
             }
             private void OnDisable() { _tree?.Dispose(); _cache?.Dispose(); _theme?.Dispose(); }
         }
+        /// <summary>Asserts actual Odin Hierarchy Draws Boxed Collapsed Groups At Narrow Width using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ActualOdinHierarchyDrawsBoxedCollapsedGroupsAtNarrowWidth()
         {
@@ -300,6 +317,8 @@ namespace Geurts.GameForge.God.Tests
             }
             private void OnDisable() { Section?.Dispose(); Cache?.Dispose(); }
         }
+        /// <summary>Asserts actual Toolkit Panel Refreshes Closed Header And Disposes Subscriptions using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ActualToolkitPanelRefreshesClosedHeaderAndDisposesSubscriptions()
         {

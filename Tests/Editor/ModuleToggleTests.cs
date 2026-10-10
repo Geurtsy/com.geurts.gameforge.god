@@ -11,6 +11,7 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Module Toggle behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ModuleToggleTests
     {
         private string _root;
@@ -18,6 +19,7 @@ namespace Geurts.GameForge.God.Tests
         private BrickManagerController _controller;
         private Module _module;
         private BrickEntry _entry;
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp] public void SetUp()
         {
             _root = Path.Combine(Path.GetTempPath(), "GeurtsModuleToggle-" + Guid.NewGuid().ToString("N"));
@@ -29,6 +31,7 @@ namespace Geurts.GameForge.God.Tests
             _controller.ExternalBusyReasonForTests = () => null;
             _entry = Entry(_module.Id);
         }
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown] public void TearDown()
         {
             _controller.Dispose(); _registry.Dispose();
@@ -53,6 +56,7 @@ namespace Geurts.GameForge.God.Tests
             Installed = UpdateStatusTests.Package("1.0.0", new string('a', 40)),
             Catalogue = new CatalogueEntry { id = id, name = "Test module", released = true, version = "1.0.0" }
         };
+        /// <summary>Asserts checkbox Action Stops And Resumes With Settings Retained using isolated fixture state.</summary>
         [Test] public void CheckboxActionStopsAndResumesWithSettingsRetained()
         {
             _registry.Settings.SaveJson(_module.Id, "{\"value\":42}");
@@ -66,6 +70,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_registry.Settings.Read(_module.Id).json, Is.EqualTo("{\"value\":42}"));
             Assert.That(_controller.ActionNoticeHeading, Is.EqualTo("Module enabled"));
         }
+        /// <summary>Asserts busy Operation And Core Cannot Be Disabled using isolated fixture state.</summary>
         [Test] public void BusyOperationAndCoreCannotBeDisabled()
         {
             _controller.ExternalBusyReasonForTests = () => "in progress";
@@ -77,12 +82,15 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_registry.Settings.Read(BrickHost.GodId).enabled, Is.True);
             Assert.That(_controller.ActionNoticeMessage, Does.Contain("God stays on"));
         }
+        /// <summary>Asserts absent Or Unregistered Module Has An Explanation using isolated fixture state.</summary>
         [Test] public void AbsentOrUnregisteredModuleHasAnExplanation()
         {
             var absent = Entry(_module.Id); absent.Installed = null;
             Assert.That(_controller.ModuleToggleUnavailableReason(absent), Does.Contain("Install"));
             Assert.That(_controller.ModuleToggleUnavailableReason(Entry("com.geurts.gameforge.unknown")), Does.Contain("No module lifecycle"));
         }
+        /// <summary>Asserts folded Catalogue And Installed Menu Both Expose The Checkbox using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator FoldedCatalogueAndInstalledMenuBothExposeTheCheckbox()
         {
             var window = ScriptableObject.CreateInstance<BrickManagerWindow>();

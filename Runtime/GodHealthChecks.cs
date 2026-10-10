@@ -12,6 +12,7 @@ namespace Geurts.GameForge.God
         /// <summary>God's optional Editor assembly contributes project-asset checks during the same lifecycle.</summary>
         public static event Action<BrickContext> RegisterEditorChecks;
         /// <summary>Publishes on-demand checks scoped to God's lifecycle.</summary>
+        /// <param name="context">Owning lifecycle or contextual evidence supplied by the caller; unrelated ownership is preserved.</param>
         public static void Register(BrickContext context)
         {
             RegisterEditorChecks?.Invoke(context);

@@ -26,7 +26,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
     internal sealed class UpdateStatus
     {
-        internal DocumentationAvailability Availability { get; set; }
+        internal DOCUMENTATION_AVAILABILITY Availability { get; set; }
         internal string InstalledVersion { get; set; } = "Unknown";
         internal string AvailableVersion { get; set; } = "Not checked";
         internal string InstalledCommit { get; set; }
@@ -52,7 +52,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             IsChecking = true;
             ClearDownload();
             Failed = false;
-            Availability = DocumentationAvailability.Unknown;
+            Availability = DOCUMENTATION_AVAILABILITY.UNKNOWN;
             AvailableVersion = "Checking...";
             RemoteCommit = null;
             Message = "Connecting to Git and resolving the selected revision...";
@@ -64,7 +64,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             AvailableVersion = version;
             RemoteCommit = commit;
             Availability = Compare(InstalledCommit, commit, canCompare);
-            Message = Availability == DocumentationAvailability.Current
+            Message = Availability == DOCUMENTATION_AVAILABILITY.CURRENT
                 ? "Up to date with the checked Git revision."
                 : canCompare
                     ? "Update available. Git differs from the installed revision, or no successful install is recorded."
@@ -76,18 +76,18 @@ namespace Geurts.GameForge.God.Editor.Commandments
         {
             AvailableVersion = "Unavailable";
             RemoteCommit = null;
-            Availability = DocumentationAvailability.Unknown;
+            Availability = DOCUMENTATION_AVAILABILITY.UNKNOWN;
             Failed = true;
             Message = message + " Use Check for updates to retry.";
             FinishCheck();
         }
 
-        internal static DocumentationAvailability Compare(string installed, string remote, bool canCompare)
+        internal static DOCUMENTATION_AVAILABILITY Compare(string installed, string remote, bool canCompare)
         {
             if (!canCompare || string.IsNullOrEmpty(remote))
-                return DocumentationAvailability.Unknown;
+                return DOCUMENTATION_AVAILABILITY.UNKNOWN;
             return string.Equals(installed, remote, StringComparison.OrdinalIgnoreCase)
-                ? DocumentationAvailability.Current : DocumentationAvailability.UpdateAvailable;
+                ? DOCUMENTATION_AVAILABILITY.CURRENT : DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE;
         }
 
         private void FinishCheck()

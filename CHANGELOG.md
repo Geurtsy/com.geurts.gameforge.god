@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.2 — 2026-10-11
+
+- Protect shared authoring boundaries and damaged/newer settings; preserve supported unknown configuration; add local bootstrap Help and regression coverage.
+- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
+
+
 ## 0.38.0 - 2026-10-10
 
 Show archive download sizes and the shared progress bar in God's compact Commandments card and its standalone/embedded view. Known response lengths supply a measured percentage; chunked transfers show bytes received and activity until the exact completed archive size is known. Retain size through extraction, validation and the final outcome without treating transfer completion as update success. API 1.2 adds the read-only DownloadProgress snapshot. Existing consent, source selection, managed targets and offline opening behavior remain unchanged.

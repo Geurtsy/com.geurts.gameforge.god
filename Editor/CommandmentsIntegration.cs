@@ -88,6 +88,9 @@ namespace Geurts.GameForge.God.Editor
         /// <returns>A caller-owned byte array preserving encoding, BOM and newlines.</returns>
         public static byte[] ReadLocalBytes(string relativePath) => ReadLocalBytesAt(CatalogueService.ProjectRoot, relativePath);
         /// <summary>Reads one exact local Commandments file from an explicitly selected project root; no other project content is read.</summary>
+        /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
+        /// <param name="relativePath">Caller-supplied string input selecting the relative path for this operation.</param>
+        /// <returns>The byte[] result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static byte[] ReadLocalBytes(string projectRoot, string relativePath) => ReadLocalBytesAt(projectRoot, relativePath);
         internal static byte[] ReadLocalBytesAt(string project, string relativePath)
         {

@@ -21,6 +21,8 @@ namespace Geurts.GameForge.God.Editor
             owner.OpenOwner();
         }
         /// <summary>Allows the Diagnostics installer to preserve existing explicit setup extensions.</summary>
+        /// <param name="console">Caller-supplied QuantumConsole input selecting the console for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool ApplyLegacyExtensions(QuantumConsole console)
         {
             bool changed = false;

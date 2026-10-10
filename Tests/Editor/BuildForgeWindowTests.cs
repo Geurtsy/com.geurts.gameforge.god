@@ -11,8 +11,11 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Build Forge Window behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class BuildForgeWindowTests
     {
+        /// <summary>Asserts setup Borders And Info Boxes Follow Verified State At Normal Narrow And Embedded Sizes using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator SetupBordersAndInfoBoxesFollowVerifiedStateAtNormalNarrowAndEmbeddedSizes()
         {
             Assert.That(BuildForgeStatus.ObserverCount, Is.Zero);
@@ -92,6 +95,8 @@ namespace Geurts.GameForge.God.Tests
             if (!verified) Assert.That(root.Q<Button>("step-action-0").enabledSelf, Is.False);
         }
 
+        /// <summary>Asserts opening Shows Scoped Foundation And Bootstrap Without Mutation using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator OpeningShowsScopedFoundationAndBootstrapWithoutMutation()
         {
             string root = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));

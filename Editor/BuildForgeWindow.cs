@@ -46,6 +46,7 @@ namespace Geurts.GameForge.God.Editor
         private void OnFocus() => RequestRefresh();
         private void RequestRefresh() => BuildForgeStatus.RequestRefresh();
         private void RefreshOwners() { ForgeSetupRegistry.Refresh(); RequestRefresh(); }
+        /// <summary>Constructs this owner&apos;s Editor controls and binds their supported explicit actions and current status.</summary>
         public void CreateGUI()
         {
             rootVisualElement.Clear();

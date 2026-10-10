@@ -6,6 +6,8 @@ using UnityEngine;
 public static class ForgeAutomationExample
 {
     /// <summary>Returns exact owner source findings for one explicit object, without executing mutations.</summary>
+    /// <param name="selected">Caller-supplied Object input selecting the selected for this operation.</param>
+    /// <returns>The ForgeOperationResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
     public static ForgeOperationResult Inspect(Object selected)
     {
         var request = new ForgeOperationRequest("com.geurts.gameforge.god", "inspect_sources", new[] { selected });

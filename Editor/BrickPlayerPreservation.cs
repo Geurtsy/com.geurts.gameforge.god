@@ -18,6 +18,9 @@ namespace Geurts.GameForge.God.Editor
         public int callbackOrder => 0;
 
         /// <summary>Generates build-only linker input beneath Library from the current player assembly inventory. No authored asset or consumer package changes.</summary>
+        /// <param name="report">Caller-supplied BuildReport input selecting the report for this operation.</param>
+        /// <param name="data">Caller-supplied UnityLinkerBuildPipelineData input selecting the data for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string GenerateAdditionalLinkXmlFile(BuildReport report, UnityLinkerBuildPipelineData data)
         {
             string xml = BuildXml(TypeCache.GetTypesWithAttribute<BrickAttribute>(),
@@ -29,6 +32,9 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Pure deterministic root generation. Only concrete attributed IBrick types with public default constructors in current player assemblies apply.</summary>
+        /// <param name="types">Caller-supplied IEnumerable&lt;Type&gt; input selecting the types for this operation.</param>
+        /// <param name="playerAssemblies">Caller-supplied IEnumerable&lt;string&gt; input selecting the player assemblies for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string BuildXml(IEnumerable<Type> types, IEnumerable<string> playerAssemblies)
         {
             if (types == null) throw new ArgumentNullException(nameof(types));

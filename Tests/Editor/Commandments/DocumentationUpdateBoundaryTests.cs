@@ -86,7 +86,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(DocumentationUpdaterController.IsBusy, Is.True);
             _transport.ReleaseDownload(); await update;
             Assert.That(_store.Commit, Is.EqualTo(_transport.Head));
-            Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DocumentationAvailability.Current));
+            Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.CURRENT));
             Assert.That(DocumentationUpdaterController.IsBusy, Is.False);
             LogAssert.NoUnexpectedReceived();
         }
@@ -101,11 +101,11 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             using (var exclusive = new FileStream(manifest, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
             {
                 await DocumentationUpdaterController.CheckForUpdatesAsync(false);
-                Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DocumentationAvailability.Current));
+                Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.CURRENT));
             }
             File.Delete(manifest);
             await DocumentationUpdaterController.CheckForUpdatesAsync(false);
-            Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DocumentationAvailability.Current));
+            Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.CURRENT));
             Assert.That(_transport.Downloads, Is.EqualTo(1), "A metadata check must never acquire an archive.");
         }
 
@@ -117,7 +117,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             _transport.Head = _store.Commit;
             _transport.VersionFailure = new IOException("version display unavailable");
             await DocumentationUpdaterController.CheckForUpdatesAsync(false);
-            Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DocumentationAvailability.Current));
+            Assert.That(DocumentationUpdaterController.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.CURRENT));
             Assert.That(DocumentationUpdaterController.Status.AvailableVersion, Is.EqualTo("Unavailable"));
             Assert.That(_transport.Downloads, Is.EqualTo(1));
         }

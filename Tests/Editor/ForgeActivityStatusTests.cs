@@ -7,9 +7,13 @@ using UnityEngine;
 
 namespace Geurts.GameForge.God.Tests
 {
+    /// <summary>Exercises Forge Activity Status behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeActivityStatusTests
     {
         /// <summary>Post-install Unity work must supersede a retained package success and keep activity running.</summary>
+        /// <param name="compiling">Caller-supplied bool input selecting the compiling for this operation.</param>
+        /// <param name="importing">Caller-supplied bool input selecting the importing for this operation.</param>
+        /// <param name="heading">Caller-supplied string input selecting the heading for this operation.</param>
         [TestCase(true, false, "Compiling Scripts")]
         [TestCase(false, true, "Importing Assets")]
         public void UnityWorkSupersedesStalePackageSuccess(bool compiling, bool importing, string heading)
@@ -111,6 +115,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>A rejected click remains visible after unrelated work ends, without changing the verified check result.</summary>
+        /// <param name="heading">Caller-supplied string input selecting the heading for this operation.</param>
         [TestCase("Update Not Started")]
         [TestCase("Update Check Not Started")]
         public void ActionWarningOutranksOlderSuccessAndPendingSetup(string heading)
@@ -153,6 +158,8 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Malformed retained activity must produce a visible error instead of breaking the dashboard draw loop.</summary>
+        /// <param name="index">Caller-supplied int input selecting the index for this operation.</param>
+        /// <param name="missingJobs">Caller-supplied bool input selecting the missing jobs for this operation.</param>
         [TestCase(-1, false)]
         [TestCase(2, false)]
         [TestCase(0, true)]
@@ -179,6 +186,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Unrelated controller notices cannot change the retained check result used by activity presentation.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test]
         public async Task CompletedCheckSummaryIsStableAndUnexpectedFailureReplacesIt()
         {

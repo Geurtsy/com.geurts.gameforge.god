@@ -20,6 +20,8 @@ namespace Geurts.GameForge.God
         public BrickRegistry(BrickSettingsStore settings) { Settings = settings; }
 
         /// <summary>Registers one implementation per identity. Duplicate registration leaves the existing instance intact.</summary>
+        /// <param name="brick">Caller-supplied IBrick input selecting the brick for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Register(IBrick brick)
         {
             if (brick == null || !BrickSettingsStore.ValidId(brick.Id)) throw new ArgumentException("Invalid brick identity.");
@@ -30,6 +32,7 @@ namespace Geurts.GameForge.God
         }
 
         /// <summary>Stops and unregisters a brick and suspends consumers that require it.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
         public void Unregister(string id)
         {
             if (!_bricks.TryGetValue(id, out var item)) return;
@@ -40,9 +43,13 @@ namespace Geurts.GameForge.God
         }
 
         /// <summary>Returns registration state when the package has supplied an implementation.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <returns>The BrickRegistration result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public BrickRegistration Find(string id) => _bricks.TryGetValue(id, out var item) ? item : null;
 
         /// <summary>Persists a toggle and performs real startup or shutdown with dependency coordination.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <param name="enabled">Requested enabled preference; provider startup and cleanup retain the owning lifecycle checks.</param>
         public void SetEnabled(string id, bool enabled)
         {
             Settings.SetEnabled(id, enabled);
@@ -50,6 +57,7 @@ namespace Geurts.GameForge.God
         }
 
         /// <summary>Retries failed startup explicitly after the underlying issue has been corrected.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
         public void Retry(string id)
         {
             if (_bricks.TryGetValue(id, out var item) && item.Status == BRICK_STATUS.FAILED)
@@ -140,11 +148,15 @@ namespace Geurts.GameForge.God
             { _capabilities.Remove(typeof(T)); Publish(new CapabilityChanged(typeof(T), false)); }
         }
         /// <summary>Resolves an optional running provider without a package reference.</summary>
+        /// <param name="value">The T value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool TryGet<T>(out T value) where T : class
         { value = _capabilities.TryGetValue(typeof(T), out var entry) ? entry.value as T : null; return value != null; }
         /// <summary>Observes shared events until the caller releases the returned unsubscribe action.</summary>
         /// <param name="listener">Main-thread event consumer.</param>
         /// <returns>An idempotent unsubscribe action owned by the caller.</returns>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
         public Action Subscribe<T>(Action<T> listener)
         {
             if (!_listeners.TryGetValue(typeof(T), out var list)) _listeners.Add(typeof(T), list = new List<Delegate>());
