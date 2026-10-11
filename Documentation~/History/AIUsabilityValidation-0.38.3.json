@@ -1,0 +1,315 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.38.3",
+  "sourceFingerprint": "09deca6b87c88a449c61d2432197162370432f4810314d493a51adfa77b2856b",
+  "testedCandidateCommit": "98052ff61d7bb7bcee0406e95be1b558e4365f0d",
+  "unityVersion": "6000.6.3f1",
+  "recordedUtc": "2026-10-11T00:24:28.605804+00:00",
+  "publicationReady": true,
+  "passed": 472,
+  "failed": 0,
+  "skipped": 10,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "commandmentsBaseline": {
+    "version": "0.59.1",
+    "commit": "1501f4644f1d750c7dd8ce7422163de648ee4d7d",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
+    "originalAuditVersion": "0.59.0",
+    "originalAuditCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+    "changeReview": "Reviewed the complete upstream delta. Brick Contract 1.22.1 adds catalogue-only installation routing and release-matched practical recipes. Published upstream recipes and executable tests were preserved, declared, compiled and re-exercised in this combined delivery; the original seventeen findings and corrections remain applicable. Other selected subject rules are unchanged."
+  },
+  "scope": "Demonstrated compliance corrections only; source-matched Editor/Play checks and separately scoped native evidence. Counts are actual successful executions across the named runs, including repeated independent/bootstrap checks.",
+  "findings": [
+    {
+      "id": "GF-R3-001",
+      "title": "Authoring entry points omit required foundation and operation safeguards",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsForgeSetupTechnique.md",
+          "section": "Separate readiness and ownership; Public Editor and provider contract",
+          "version": "1.8.2",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsForgeSetupTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-003",
+      "title": "Major component inspectors lack local labelled collapsible Help",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Major Component Help",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        },
+        {
+          "file": "GeurtsTechniques/GeurtsEditorAppearanceTechnique.md",
+          "section": "6.1 Component Help sections",
+          "version": "0.1.6",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsEditorAppearanceTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-006",
+      "title": "Public classes still lack meaningful XML descriptions",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Public Classes",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-007",
+      "title": "Public methods have incomplete XML summaries and parameter/return contracts",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Public Methods",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-008",
+      "title": "Some serialized fields lack required tooltips",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Variables",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-009",
+      "title": "Private field and internal enum conventions remain inconsistent",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Variables",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        },
+        {
+          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
+          "section": "Enums",
+          "version": "0.1.1",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-011",
+      "title": "Settings writes do not protect damaged payloads or unsupported fields",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsBrickContract.md",
+          "section": "Damaged or incompatible module settings",
+          "version": "1.22.0",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsBrickContract.md"
+        },
+        {
+          "file": "GeurtsTechniques/GeurtsTechnicalTechnique.md",
+          "section": "Codex compatibility; Verification and completion",
+          "version": "0.20.2",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsTechnicalTechnique.md"
+        }
+      ]
+    },
+    {
+      "id": "GF-R3-017",
+      "title": "Current AI guides identify older releases as this release",
+      "requirementReferences": [
+        {
+          "file": "GeurtsTechniques/GeurtsBrickContract.md",
+          "section": "Release capabilities and supported automation",
+          "version": "1.22.0",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsBrickContract.md"
+        },
+        {
+          "file": "GeurtsTechniques/GeurtsTechnicalTechnique.md",
+          "section": "Codex compatibility",
+          "version": "0.20.2",
+          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsTechnicalTechnique.md"
+        }
+      ]
+    }
+  ],
+  "validationDependencies": {
+    "unmodifiedLicensedAssets": {
+      "Sirenix": {
+        "files": 99,
+        "treeSha256": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40",
+        "unmodifiedVendorSourceVerified": true
+      },
+      "QFSW": {
+        "files": 587,
+        "treeSha256": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2",
+        "unmodifiedVendorSourceVerified": true
+      }
+    },
+    "allOwnerGitSourcesAndExamplesVerified": true
+  },
+  "runs": [
+    {
+      "kind": "full",
+      "passed": 469,
+      "failed": 0,
+      "skipped": 10,
+      "wholeRunResultSha256": "b93de884c9d244b97b39ff0dfea134ef7cb3b1b168ca7910d8f7ff8bcebeba69",
+      "resultFile": "Documentation~/Validation/Compliance17/fullResults.json"
+    },
+    {
+      "kind": "wfocus",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "wholeRunResultSha256": "b71fa642011058c86935b29ee0a02e22a7328693af410e440c5a77c9f8dca0f0",
+      "resultFile": "Documentation~/Validation/Compliance17/wfocusResults.json"
+    }
+  ],
+  "conditionalChecks": [
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+      "result": "Skipped",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+      "result": "Skipped",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+      "result": "Skipped",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.SavedProjectHealthAcceptsBootstrapWithoutOptionalConsole",
+      "result": "Skipped",
+      "reason": "Requires the explicitly prepared isolated bootstrap fixture."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+      "result": "Skipped",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+      "result": "Skipped",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.AbsentProviderDoesNotConstructEnvelopesOrGrowPerCallAllocation",
+      "result": "Skipped",
+      "reason": "Run in the God-only fixture."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.AvailableProviderCapturesOnceWithoutUnityOrOrdinaryStackTrace",
+      "result": "Skipped",
+      "reason": "Run in the God-only fixture without an already attached Diagnostics provider."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.ThrowingProviderBecomesUnavailableAndRetainsIndependentFailure",
+      "result": "Skipped",
+      "reason": "Run in the God-only fixture."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeLoggingRouteTests.WorkerBurstAndExceptionPreserveOneEnvelopePerAcceptedMessage",
+      "result": "Skipped",
+      "reason": "Run in the God-only fixture."
+    }
+  ],
+  "unverified": [
+    "Physical keyboard/mouse, alternate skin, high-DPI and device acceptance were not performed. Native dark-skin Inspector captures are scoped to the recorded panels and widths.",
+    "Windows batch players validate APIs, persistence and ordinary bootstrap ownership. They do not certify visual console layout, physical input, audible output, native Steam sessions or every product capability.",
+    "FMOD has separately recorded real licensed compilation and native NOSOUND_NRT checks. Audible/device acceptance and unchanged vendor RuntimeManager behavior remain outside this correction.",
+    "Real paid model naming accuracy was not tested. Synthetic audio/filtering and controlled late/cancelled request tests do not certify semantic naming accuracy.",
+    "BigBang remains exempt from dependency compliance and dependency-driven changes. Consumer installation is manual; unfinished SaveLoad and Steam features were not implemented."
+  ],
+  "historicalEvidence": "Earlier evidence remains under Documentation~/History and is not used as validation for this release.",
+  "bigBangDependencyExempt": false,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+      ],
+      "testedCandidateCommit": "98052ff61d7bb7bcee0406e95be1b558e4365f0d",
+      "scope": "Copied declared source and tests exactly into the isolated real-dependency Editor fixture; complete declared workflows passed. Native, interactive and device limits remain separate."
+    }
+  ],
+  "windowsPlayerValidation": "Documentation~/Validation/Compliance17/WindowsPlayers.json",
+  "visualEvidence": [
+    {
+      "file": "Documentation~/Validation/Compliance17/bootstrap_360_collapsed.png",
+      "sha256": "84f891e5d5685cd5b8720b67763d11913216cf2c61537246582d93dde482eec4",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/bootstrap_360_expanded.png",
+      "sha256": "dfc85cc6f5a3282d4fbb52d80be2babded1904a51ba7ecd17bb7bb3db5136d68",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/bootstrap_650_collapsed.png",
+      "sha256": "db09030f247c0c85220617b04448079cc5fcd2059f357c3c15f55531b4f2be1a",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/bootstrap_650_expanded.png",
+      "sha256": "776efb2cd9fcdade9301351dd72c200dcec4473d95ca48d67c474357d03b549d",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/bootstrap_multi_360_collapsed.png",
+      "sha256": "2bc4922e4be915da3a0264910d7d0f2995ac58a4ce85dc177a47fc1ba6434b07",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/bootstrap_multi_360_expanded.png",
+      "sha256": "1b662bffea07236bf2056e76bbc041eedf9240419f3e89b028d1031a4e34ebf8",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/bootstrap_multi_650_collapsed.png",
+      "sha256": "0d3f7175e029d5f32f1391b8c71c60230af6ba3fa37d65a29afe72270b71b0f4",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance17/bootstrap_multi_650_expanded.png",
+      "sha256": "a5c2939f855c85d5fa2eb8b3df30d2ef0295d0fef2cef8d1153be524638efb3e",
+      "review": "Real native dark-skin collapsed/expanded Inspector rendering at the named actual width; representative captures inspected for wrapped Help, spacing, scroll access and field separation. Authored values unchanged across all 20 captures. No physical input or alternate DPI acceptance."
+    }
+  ],
+  "ordinalSourceTreeSha256": "b8e7d53def6b7f973160f16813e208778a838db9da1b500ddfe8347d7a85d6e8",
+  "sourceFingerprintAlgorithm": "The owning Validate-Release.ps1 algorithm; independent ordinal source hashes additionally match the Git-resolved fixture byte for byte after newline normalization."
+}

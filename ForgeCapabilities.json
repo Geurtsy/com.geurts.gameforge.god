@@ -128,10 +128,11 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "scope": "471 final God Editor tests and 1 literal integration recipe test; seven named conditional skips. Shared theme reviewed in native SaveLoad and Commandments panels. See source-matched AIUsabilityValidation.json.",
     "unverified": [
-      "Interactive desktop and physical input acceptance.",
-      "Declared runtime features have not been exercised by merely capturing a report."
+      "Physical hardware keyboard/mouse and gamepad acceptance. Desktop input here was injected through the Windows automation API.",
+      "IL2CPP, non-Windows platforms, cloud/account/Steam storage and concrete multiplayer transports were not exercised by this delivery.",
+      "Docking and full interaction at 150% scale are not certified; the scale check is native rendering evidence."
     ]
   }
 }
