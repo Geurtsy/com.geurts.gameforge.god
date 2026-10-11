@@ -100,7 +100,7 @@
     },
     {
       "operations": [],
-      "description": "Vendor-neutral cached platform status, identity and overlay observations; no vendor dependency.",
+      "description": "Vendor-neutral cached status/identity/overlay plus optional achievement/stat and bounded cloud-data contracts; no vendor dependency or provider implementation.",
       "implemented": true,
       "provider": "runtime",
       "validation": [

@@ -8,7 +8,17 @@ Install a compatible optional platform provider manually to use its services. Wi
 
 Use `BrickContext.TryGet<IForgePlatformStatus>` and `IForgePlatformIdentity`, subscribe to `CapabilityChanged` for arrival/removal, and subscribe to `ForgePlatformStatusChanged` or `ForgePlatformOverlayChanged` for observations. Keep consumer registrations owned by the context. Reads never acquire a platform session. Identity identifiers are provider-qualified opaque strings; they do not authenticate a server request.
 
-Overlay notifications do not impose pause, audio, menu or input policy. Explicit consumers may acquire their own `ForgeInputSuspension` lease for selected gameplay maps and must release only that lease. No achievements, cloud, networking or commerce contracts are introduced.
+Overlay notifications do not impose pause, audio, menu or input policy. Explicit consumers may acquire their own `ForgeInputSuspension` lease for selected gameplay maps and must release only that lease.
+
+## Optional achievements and cloud storage
+
+God 0.39.0 adds `IForgeAchievements` and `IForgeCloudStorage` as optional shared contracts. God has no implementation, Steam SDK dependency, automatic synchronization or account requirement. Use `BrickContext.TryGet` and context-owned `CapabilityChanged` subscriptions to borrow a provider while it is available; a game without that provider continues locally.
+
+Achievement and typed stat setters return `LOCAL_CHANGE` when a provider accepts its cache mutation. A separate explicit `CommitAsync` can return `SUCCEEDED` only when the provider observes its storage acknowledgement. Unknown writes retain `MayHaveCommitted`; cancellation or timeout cannot imply that native side effects were undone. Published API names and stat types remain provider-owned.
+
+Cloud reads carry defensive byte copies and a provider/account/file-qualified `ForgeCloudRevision` with timestamp, length and actual content checksum. `WriteAsync` defaults to create-only. An explicit replacement requires the reviewed current cache revision; a provider must reject changed content, another account or a mismatched scope. This is a cache review, not a cross-device atomic transaction. Provider cache write acknowledgement uses `LOCAL_CHANGE`; server synchronization requires separate evidence.
+
+Call these APIs explicitly on the owning Unity main thread. Local Save and Load remains its own storage owner. God settings are configuration and are never game save data. Games choose their data schema, restore validation, conflict UI and account policy; the optional cloud contract does not scan local files, apply gameplay, merge accounts or upload settings.
 
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
