@@ -136,7 +136,7 @@ namespace Geurts.GameForge.God.Editor
             IncludeLabelStyles(SirenixGUIStyles.Label, SirenixGUIStyles.BoldLabel, SirenixGUIStyles.BoxHeaderStyle, SirenixGUIStyles.Foldout);
             IncludeButtonStyles(SirenixGUIStyles.Button, SirenixGUIStyles.ButtonLeft, SirenixGUIStyles.ButtonMid, SirenixGUIStyles.ButtonRight);
             IncludePanelStyles(SirenixGUIStyles.BoxContainer, SirenixGUIStyles.ToolbarBackground,
-                SirenixGUIStyles.ListItem, SirenixGUIStyles.ListItemEven, SirenixGUIStyles.ListItemOdd);
+                SirenixGUIStyles.ListItem);
 #endif
         }
 
