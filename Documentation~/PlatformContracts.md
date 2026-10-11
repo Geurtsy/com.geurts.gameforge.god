@@ -21,7 +21,7 @@ Overlay notifications do not impose pause, audio, menu or input policy. Explicit
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.38.3"
+  "packageVersion": "0.38.4"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

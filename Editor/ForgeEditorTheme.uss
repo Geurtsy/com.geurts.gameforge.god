@@ -79,6 +79,27 @@
     border-color: #2B433F;
 }
 .geurts-forge .unity-base-field__input { color: #DEECE7; }
+.geurts-forge .unity-object-field__input { background-color: #172425; border-color: #2B433F; }
+.geurts-forge .unity-object-field-display__label { color: #DEECE7; }
+/* Native tabs keep readable Forge surfaces in both Unity host skins. */
+.geurts-forge .unity-tab__header {
+    background-color: #172425;
+    color: #DEECE7;
+    border-color: #2B433F;
+    border-width: 1px;
+    min-height: 32px;
+}
+.geurts-forge .unity-tab__header-label { color: #DEECE7; }
+.geurts-forge .unity-tab__header:checked { background-color: #1F412E; }
+.geurts-forge .unity-tab__header:checked .unity-tab__header-label { color: #6EF29D; }
+.geurts-forge .unity-tab__header:checked > .unity-tab__header-underline { background-color: #6EF29D; }
+.geurts-forge .unity-tab__header:focus { border-color: #6EF29D; border-width: 2px; }
+.geurts-forge .unity-tab__header:hover { border-color: #6EF29D; }
+/* Opt-in row rhythm reuses the canonical layout for dense authoring tools. */
+.geurts-forge.forge-spacious .forge-card { margin-bottom: 16px; }
+.geurts-forge.forge-spacious .unity-base-field,
+.geurts-forge.forge-spacious .unity-foldout__content > .unity-label,
+.geurts-forge.forge-spacious .unity-foldout__content > .unity-button { margin-bottom: 8px; }
 .geurts-forge .unity-toggle__label { color: #DEECE7; white-space: normal; }
 .geurts-forge .unity-toggle:disabled { opacity: 1; }
 .geurts-forge .unity-toggle:disabled .unity-toggle__label { color: #8FA8A1; opacity: 1; }

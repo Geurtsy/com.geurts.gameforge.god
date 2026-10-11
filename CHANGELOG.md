@@ -1,4 +1,9 @@
 # Changelog
+
+## 0.38.4 — 2026-10-11
+
+Keep native UI Toolkit tab headers and object fields readable in Unity's light host skin. Add opt-in spacious authoring spacing using the existing canonical palette and scope. Desktop validation accompanies Save and Load 0.4.0.
+
 ## 0.38.3 — 2026-10-11
 
 - Protect shared authoring boundaries and damaged/newer settings; preserve supported unknown configuration; add local bootstrap Help and regression coverage.
