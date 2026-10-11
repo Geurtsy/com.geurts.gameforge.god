@@ -42,7 +42,7 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.38.4"
+  "packageVersion": "0.39.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

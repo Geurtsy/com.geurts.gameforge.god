@@ -21,7 +21,7 @@ God-only, Settings-only and UI-only fixtures compiled in Unity 6000.6.3f1. Share
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.38.4"
+  "packageVersion": "0.39.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

@@ -21,7 +21,7 @@ See the owning packages' validation records for exact Git revisions, automated E
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.38.4"
+  "packageVersion": "0.39.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
