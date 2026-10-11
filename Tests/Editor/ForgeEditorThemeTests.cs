@@ -75,13 +75,14 @@ namespace Geurts.GameForge.God.Tests
 
         private sealed class ScopeWindow : EditorWindow
         {
-            internal bool Drawn, NestedPreserved, SkinRestored, LabelRestored, ButtonRestored, BorderRestored;
+            internal bool Drawn, NestedPreserved, SkinRestored, LabelRestored, ButtonRestored, BorderRestored, PanelRestored;
             private ForgeEditorTheme _theme;
             private void OnGUI()
             {
                 _theme = _theme ?? new ForgeEditorTheme();
                 var skin = GUI.skin; var label = EditorStyles.label.normal.textColor;
                 var button = EditorStyles.miniButton.normal.background;
+                var panel = EditorStyles.toolbar.normal.background; var panelText = EditorStyles.toolbar.normal.textColor;
                 var liveBorder = EditorStyles.miniButton.border;
                 var border = new RectOffset(liveBorder.left, liveBorder.right, liveBorder.top, liveBorder.bottom);
                 try
@@ -97,6 +98,7 @@ namespace Geurts.GameForge.God.Tests
                 SkinRestored = GUI.skin == skin;
                 LabelRestored = EditorStyles.label.normal.textColor == label;
                 ButtonRestored = EditorStyles.miniButton.normal.background == button;
+                PanelRestored = EditorStyles.toolbar.normal.background == panel && EditorStyles.toolbar.normal.textColor == panelText;
                 BorderRestored = EditorStyles.miniButton.border.left == border.left && EditorStyles.miniButton.border.right == border.right &&
                     EditorStyles.miniButton.border.top == border.top && EditorStyles.miniButton.border.bottom == border.bottom;
                 Drawn = true;
@@ -115,7 +117,7 @@ namespace Geurts.GameForge.God.Tests
                 for (int frame = 0; frame < 12 && !window.Drawn; frame++) { window.Repaint(); yield return null; }
                 Assert.That(window.Drawn, Is.True, "Exercise the actual IMGUI context.");
                 Assert.That(window.NestedPreserved, Is.True);
-                Assert.That(window.SkinRestored && window.LabelRestored && window.ButtonRestored && window.BorderRestored, Is.True,
+                Assert.That(window.SkinRestored && window.LabelRestored && window.ButtonRestored && window.BorderRestored && window.PanelRestored, Is.True,
                     "Other Unity/vendor windows must retain their original skin and cached style states.");
             }
             finally { window.Close(); }
