@@ -1,11 +1,11 @@
 {
   "kind": "full",
   "unityVersion": "6000.6.3f1",
-  "testedCandidateCommit": "392c0b1f6a93a9636ffda4bf41de78f2eef246d7",
-  "startUtc": "2026-10-10 23:10:15Z",
-  "endUtc": "2026-10-10 23:10:54Z",
-  "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
-  "passed": 468,
+  "testedCandidateCommit": "98052ff61d7bb7bcee0406e95be1b558e4365f0d",
+  "startUtc": "2026-10-11 00:22:46Z",
+  "endUtc": "2026-10-11 00:23:23Z",
+  "wholeRunResultSha256": "b93de884c9d244b97b39ff0dfea134ef7cb3b1b168ca7910d8f7ff8bcebeba69",
+  "passed": 469,
   "failed": 0,
   "skipped": 10,
   "cases": [
@@ -2396,6 +2396,11 @@
     },
     {
       "name": "Geurts.GameForge.God.Tests.UpdateStatusTests.WaitingSelectedCheckUsesCurrentInventoryAndMergesDuplicates",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
       "result": "Passed",
       "reason": null
     }
