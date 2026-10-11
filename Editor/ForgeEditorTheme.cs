@@ -131,11 +131,12 @@ namespace Geurts.GameForge.God.Editor
                 EditorStyles.miniBoldLabel, EditorStyles.wordWrappedLabel, EditorStyles.wordWrappedMiniLabel,
                 EditorStyles.foldout, EditorStyles.foldoutHeader, EditorStyles.toggle, EditorStyles.toggleGroup });
             IncludeButtonStyles(EditorStyles.miniButton, EditorStyles.miniButtonLeft, EditorStyles.miniButtonMid, EditorStyles.miniButtonRight);
-            IncludePanelStyles(EditorStyles.helpBox);
+            IncludePanelStyles(EditorStyles.helpBox, EditorStyles.toolbar);
 #if ODIN_INSPECTOR
             IncludeLabelStyles(SirenixGUIStyles.Label, SirenixGUIStyles.BoldLabel, SirenixGUIStyles.BoxHeaderStyle, SirenixGUIStyles.Foldout);
             IncludeButtonStyles(SirenixGUIStyles.Button, SirenixGUIStyles.ButtonLeft, SirenixGUIStyles.ButtonMid, SirenixGUIStyles.ButtonRight);
-            IncludePanelStyles(SirenixGUIStyles.BoxContainer);
+            IncludePanelStyles(SirenixGUIStyles.BoxContainer, SirenixGUIStyles.ToolbarBackground,
+                SirenixGUIStyles.ListItem, SirenixGUIStyles.ListItemEven, SirenixGUIStyles.ListItemOdd);
 #endif
         }
 

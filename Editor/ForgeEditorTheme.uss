@@ -81,6 +81,7 @@
 .geurts-forge .unity-base-field__input { color: #DEECE7; }
 .geurts-forge .unity-object-field__input { background-color: #172425; border-color: #2B433F; }
 .geurts-forge .unity-object-field-display__label { color: #DEECE7; }
+.geurts-forge .unity-tab-view__header-container { background-color: #121C1E; }
 /* Native tabs keep readable Forge surfaces in both Unity host skins. */
 .geurts-forge .unity-tab__header {
     background-color: #172425;
