@@ -128,11 +128,14 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "471 final God Editor tests and 1 literal integration recipe test; seven named conditional skips. Shared theme reviewed in native SaveLoad and Commandments panels. See source-matched AIUsabilityValidation.json.",
+    "scope": "473 God Editor passes plus one literal integration recipe, zero failures and seven named conditional skips. Includes two new neutral platform service tests; canonical theme unchanged.",
     "unverified": [
-      "Physical hardware keyboard/mouse and gamepad acceptance. Desktop input here was injected through the Windows automation API.",
-      "IL2CPP, non-Windows platforms, cloud/account/Steam storage and concrete multiplayer transports were not exercised by this delivery.",
-      "Docking and full interaction at 150% scale are not certified; the scale check is native rendering evidence."
+      "Real game AppID/account entitlement, Steam launch/init/identity/callback/shutdown and rendered overlay input.",
+      "Published achievement/stat definitions and actual server acknowledgement.",
+      "Actual Remote Storage quotas, offline/cloud conflicts, account switching, another device and game-owned restoration.",
+      "Real customer player artifact, SteamPipe upload, depot installation, private branch and clean-machine acceptance.",
+      "Automatic Save and Load slot synchronization, matchmaking, IL2CPP and non-Windows platforms.",
+      "Physical input hardware and docking; normal desktop inputs were injected, and 150% evidence covers rendering only."
     ]
   }
 }

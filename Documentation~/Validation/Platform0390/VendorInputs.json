@@ -1,0 +1,32 @@
+[
+  {
+    "vendor": "Sirenix",
+    "payloadFilesCompared": 56,
+    "payloadSha256": "c6fbf7cd42ac3910d99efa8d8925e6857e5453dc4ea52991f273786243dea7a6",
+    "changedPayloads": [],
+    "omittedOptionalPayloads": [
+      "Odin Inspector\\Modules\\Unity.Mathematics\\manifest.txt",
+      "Odin Inspector\\Modules\\Unity.Mathematics\\MathematicsDrawers.cs",
+      "Odin Inspector\\Modules\\Unity.Mathematics\\Sirenix.OdinInspector.Modules.UnityMathematics.asmdef"
+    ],
+    "copiedPayloadsUnmodified": true,
+    "importMetadataScope": "Unity-generated .meta platform/texture normalization is outside the raw vendor payload comparison; no vendor code or binary was edited.",
+    "fixtureSource": "Copied from the previously verified genuine installed vendor payloads in C:/Dev/SLTest; no code/DLL alterations",
+    "fixtureRoot": "C:/Dev/STTest/Assets/Plugins/Sirenix",
+    "previousDeliveryPayloadSha256": "8077d77f3d16d512717b47f67ec1b7d98c77c926952338704f1a9eaaaa0598e1",
+    "fingerprintFormat": "SHA-256 of ordinal path:raw-file-SHA256 entries joined by LF; source is the preserved previously verified fixture."
+  },
+  {
+    "vendor": "QFSW",
+    "payloadFilesCompared": 271,
+    "payloadSha256": "1e51f323e13a4278497d819f77190f96aabd6c6af751d996582f951124c0c8e0",
+    "changedPayloads": [],
+    "omittedOptionalPayloads": [],
+    "copiedPayloadsUnmodified": true,
+    "importMetadataScope": "Unity-generated .meta platform/texture normalization is outside the raw vendor payload comparison; no vendor code or binary was edited.",
+    "fixtureSource": "Copied from the previously verified genuine installed vendor payloads in C:/Dev/SLTest; no code/DLL alterations",
+    "fixtureRoot": "C:/Dev/STTest/Assets/Plugins/QFSW",
+    "previousDeliveryPayloadSha256": "bcb3ad0c610a47cc442838c3940dde3aae3744d097214a35ab4b5a44ab5add8a",
+    "fingerprintFormat": "SHA-256 of ordinal path:raw-file-SHA256 entries joined by LF; source is the preserved previously verified fixture."
+  }
+]

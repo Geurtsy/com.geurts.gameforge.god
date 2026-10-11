@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "verifiedUtc": "2026-10-11T19:05:37.1767149+08:00",
+  "comparison": "All owning C# files and literal compiled examples, normalized line endings only; no PackageCache edits.",
+  "owners": [
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "testedCandidate": "cdb00bc24761c3796ca532fcb93aab2c0413663b",
+      "resolvedGitHash": "cdb00bc24761c3796ca532fcb93aab2c0413663b",
+      "matchedCSharpFiles": 150,
+      "matchedExampleFiles": 3,
+      "differences": 0
+    },
+    {
+      "packageId": "com.geurts.gameforge.steam",
+      "testedCandidate": "042745575699d920eaec3e2931d836877c51693a",
+      "resolvedGitHash": "042745575699d920eaec3e2931d836877c51693a",
+      "matchedCSharpFiles": 30,
+      "matchedExampleFiles": 3,
+      "differences": 0
+    }
+  ],
+  "steamworksCommit": "c21a8f0e31c56ae8707130967faf491f7dd7c0d8",
+  "commandmentsBaseline": "33b7f8e3455878db1eff363549040f84b262af48"
+}

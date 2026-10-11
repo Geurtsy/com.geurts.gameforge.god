@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.0 — 2026-10-11
+
+- Add optional SDK-free achievement/stat and explicit cloud-storage contracts with typed outcomes, account-qualified content revisions and defensive read copies.
+- Keep Steam implementation and native libraries in the optional Steam owner; local saves and settings retain their existing ownership.
+- Validate 473 God Editor tests plus one literal integration recipe with zero failures and seven named conditional skips. The canonical Editor theme is unchanged.
+
 ## 0.38.4 — 2026-10-11
 
 Keep native UI Toolkit tab headers and object fields readable in Unity's light host skin. Add opt-in spacious authoring spacing using the existing canonical palette and scope. Desktop validation accompanies Save and Load 0.4.0.

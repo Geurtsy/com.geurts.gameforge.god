@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.38.4",
-  "sourceFingerprint": "b6b04756bfb35c451b1babe73caf1341bf716f32a4fa02c0fee3630cb2031fd0",
+  "packageVersion": "0.39.0",
+  "sourceFingerprint": "1d6bb7a64680145e033c564a75bb1efdafba844c6184399dc176d403d67c6583",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1: normalized C# content hashes with sorted repository-relative paths. Evidence and documentation-only commits do not alter this source fingerprint.",
-  "testedCandidateCommit": "e7c5a6199f926353c718aa83c015cf443110d6c9",
+  "testedCandidateCommit": "cdb00bc24761c3796ca532fcb93aab2c0413663b",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-11T16:51:01.5868985+08:00",
+  "recordedUtc": "2026-10-11T11:14:34.3862797+00:00",
   "publicationReady": true,
-  "passed": 472,
+  "passed": 474,
   "failed": 0,
   "skipped": 7,
   "examplesCompiled": true,
@@ -26,26 +26,25 @@
       "passedTests": [
         "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
       ],
-      "testedCandidateCommit": "e7c5a6199f926353c718aa83c015cf443110d6c9",
-      "scope": "Declared source and tests copied literally into the real-dependency fixture; the recipe test is included once in the 472 passes."
+      "testedCandidateCommit": "cdb00bc24761c3796ca532fcb93aab2c0413663b",
+      "scope": "Literal owner source and tests compiled in the real-dependency fixture; its one test is counted once in owner Editor passes."
     }
   ],
   "commandmentsBaseline": {
-    "version": "0.59.2",
-    "commit": "26f567252d32c5d027a934a861e91b463b492411",
+    "version": "0.59.3",
+    "commit": "33b7f8e3455878db1eff363549040f84b262af48",
     "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
-    "scope": "Current selected publication, authoring, dependency and appearance requirements; this delivery does not reopen the historical seventeen-finding correction."
+    "scope": "Complete manifest-selected applicable technical, code, authoring, appearance, naming, lifecycle, bootstrap, automation, folder, catalogue and Steam requirements read before implementation. User explicitly requested option C without a partner account."
   },
-  "scope": "One final owner-scoped Editor run plus explicitly separate native desktop/player evidence. Passed counts are executed tests; conditional checks are not counted as passes.",
+  "scope": "Final owner-scoped Editor execution, source comparison and separately scoped PlayMode, native player and desktop evidence. Optional absent integrations are skips. Real Steam acceptance remains pending.",
   "runs": [
     {
       "kind": "final_editor",
-      "passed": 472,
+      "passed": 474,
       "failed": 0,
       "skipped": 7,
-      "resultFile": "Documentation~/Validation/Theme0384/EditorResults.json",
-      "sha256": "333f557baab75cfa6386d63860a256aaba65fb6068dcd7b5fc2fea3c40a6ea32",
-      "sha256Algorithm": "UTF-8 content normalized to LF, without a BOM."
+      "resultFile": "Documentation~/Validation/Platform0390/EditorResults.json",
+      "sha256": "437574dd9daabc6c9a991fa6ef6b2cf7459130064e09c8a5f4becb89e339cae2"
     }
   ],
   "conditionalChecks": [
@@ -85,38 +84,27 @@
       "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
     }
   ],
-  "visualEvidence": [
-    {
-      "file": "Documentation~/Validation/Theme0384/LightFinalNormal.png",
-      "sha256": "571a64402ebd19f5710a9ce420b24783dccf79d7048a9253a6e9cac454fc0424",
-      "review": "Final production theme ffb8d4f: light Unity host, readable scoped Odin panel header and SaveLoad window. The final God test-only commit preserves these production files."
-    },
-    {
-      "file": "Documentation~/Validation/Theme0384/LightCreateSucceeded.png",
-      "sha256": "5571b8fb06842a892a1f29344110503ce8860584535218650ce2303f6a4a4b8c",
-      "review": "Final e7c5a61 God / 48febf4 SaveLoad: native injected text and mouse create one saved, GUID-verified profile in the existing private fixture folder; light host, 100% scale."
-    },
-    {
-      "file": "Documentation~/Validation/Theme0384/GodCommandmentsDark150.png",
-      "sha256": "328d5d50ecfc331bd031d0d69c471df6834e671f14b213a540b41932457fe187",
-      "review": "Final e7c5a61 God: native Commandments panel in the dark host at 150% scale, readable controls, scoped information labels and vertical scroll access. No content update was invoked."
-    }
-  ],
-  "bigBangDependencyExempt": false,
-  "historicalEvidence": "The prior release record is preserved under Documentation~/History. Existing Compliance17 evidence remains historical and is not counted as new acceptance.",
-  "unverified": [
-    "Physical hardware keyboard/mouse and gamepad acceptance. Desktop input here was injected through the Windows automation API.",
-    "IL2CPP, non-Windows platforms, cloud/account/Steam storage and concrete multiplayer transports were not exercised by this delivery.",
-    "Docking and full interaction at 150% scale are not certified; the scale check is native rendering evidence."
-  ],
   "validationDependencies": {
-    "licensedVendorPayloads": "Documentation~/Validation/Theme0384/VendorInputs.json",
-    "scope": "Genuine installed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7. Copied non-meta payloads are unmodified; optional Odin Unity.Mathematics module omitted and Unity import metadata normalization recorded separately.",
+    "licensedVendorPayloads": "Documentation~/Validation/Platform0390/VendorInputs.json",
+    "scope": "Genuine installed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 payloads preserved from the verified prior fixture; no vendor code/DLL edits, optional Odin Unity.Mathematics module omitted, import metadata outside payload hash.",
+    "sourceComparison": "Documentation~/Validation/Platform0390/SourceVerification.json",
     "allOwnerGitSourcesAndExamplesVerified": true,
     "resolvedCandidates": {
-      "saveLoad": "48febf4ebe8f09ef5f4d5906d7e5c453548865f0",
-      "god": "e7c5a6199f926353c718aa83c015cf443110d6c9",
-      "bigBang": "0309de16972915ab53f03bfdbaafac10ac9de625"
+      "god": "cdb00bc24761c3796ca532fcb93aab2c0413663b",
+      "steam": "042745575699d920eaec3e2931d836877c51693a",
+      "steamworks": "c21a8f0e31c56ae8707130967faf491f7dd7c0d8",
+      "commandments": "33b7f8e3455878db1eff363549040f84b262af48",
+      "unity": "6000.6.3f1"
     }
-  }
+  },
+  "historicalEvidence": "Prior release AIUsabilityValidation is preserved under Documentation~/History. Earlier correction/theme/SaveLoad evidence is historical and not counted as new Steam acceptance.",
+  "unverified": [
+    "Real game AppID/account entitlement, Steam launch/init/identity/callback/shutdown and rendered overlay input.",
+    "Published achievement/stat definitions and actual server acknowledgement.",
+    "Actual Remote Storage quotas, offline/cloud conflicts, account switching, another device and game-owned restoration.",
+    "Real customer player artifact, SteamPipe upload, depot installation, private branch and clean-machine acceptance.",
+    "Automatic Save and Load slot synchronization, matchmaking, IL2CPP and non-Windows platforms.",
+    "Physical input hardware and docking; normal desktop inputs were injected, and 150% evidence covers rendering only."
+  ],
+  "neutralContractScope": "Two new SDK-free achievement/cloud value and ownership tests are included in 473 God Editor passes plus one existing literal integration recipe test. The canonical Editor theme is unchanged."
 }
