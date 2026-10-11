@@ -48,6 +48,10 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             try
             {
                 DocumentationUpdaterController.Service = service;
+                // The controller survives between tests; establish this fixture's status before drawing its action.
+                Task initialCheck = DocumentationUpdaterController.CheckForUpdatesAsync(false);
+                while (!initialCheck.IsCompleted) yield return null;
+                Assert.That(initialCheck.IsFaulted, Is.False);
                 DocumentationUpdateConfirmation.OpenedForTests = confirmation =>
                 {
                     confirmations++;
