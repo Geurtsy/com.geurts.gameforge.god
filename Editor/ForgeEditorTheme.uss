@@ -7,6 +7,9 @@
 }
 .geurts-forge .unity-label { color: #DEECE7; }
 .geurts-forge .forge-scroll { padding: 12px; }
+.geurts-forge .forge-page { padding: 12px; }
+.geurts-forge .forge-page > .unity-label,
+.geurts-forge .unity-scroll-view__content-container > .unity-label,
 .geurts-forge .forge-content > .unity-label,
 .geurts-forge .forge-card > .unity-label,
 .geurts-forge .forge-header > .unity-label,
