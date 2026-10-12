@@ -69,7 +69,7 @@ namespace Geurts.GameForge.God.Editor
         private static Label Wrapped(string text, string className = null)
         {
             var label = new Label(text) { enableRichText = false }; label.style.whiteSpace = WhiteSpace.Normal;
-            label.style.flexShrink = 0; label.selection.isSelectable = true;
+            label.style.flexShrink = 0; label.style.minWidth = 0; label.style.marginBottom = ForgeEditorTheme.RowGap; label.selection.isSelectable = true;
             if (className != null) label.AddToClassList(className);
             return label;
         }

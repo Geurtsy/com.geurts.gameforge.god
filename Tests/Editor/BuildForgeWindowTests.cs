@@ -51,6 +51,14 @@ namespace Geurts.GameForge.God.Tests
                 var card = window.rootVisualElement.Q<VisualElement>("foundation-status");
                 Assert.That(box.worldBound.width, Is.GreaterThan(300));
                 Assert.That(box.worldBound.xMax, Is.LessThanOrEqualTo(card.worldBound.xMax));
+                var help = window.rootVisualElement.Q<Foldout>("build-forge-help"); help.value = true;
+                for (int frame = 0; frame < 6; frame++) yield return null;
+                var helpText = help.contentContainer.Q<Label>();
+                float textHeight = helpText.MeasureTextSize(helpText.text, helpText.resolvedStyle.width, VisualElement.MeasureMode.Exactly, 0, VisualElement.MeasureMode.Undefined).y;
+                Assert.That(helpText.resolvedStyle.height, Is.GreaterThanOrEqualTo(textHeight - 1));
+                Assert.That(card.worldBound.yMin, Is.GreaterThanOrEqualTo(help.worldBound.yMax + ForgeEditorTheme.SectionGap - 1), "Expanded Help retains a section gap before the next workflow.");
+                help.value = false;
+                for (int frame = 0; frame < 3; frame++) yield return null;
                 BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge narrow", "narrow-ready");
                 var scroll = window.rootVisualElement.Q<ScrollView>("forge-scroll");
                 scroll.ScrollTo(window.rootVisualElement.Q<Button>("refresh-catalogue"));

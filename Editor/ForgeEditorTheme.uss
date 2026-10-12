@@ -93,7 +93,7 @@
 .geurts-forge .unity-help-box__label { color: #DEECE7; white-space: normal; }
 .geurts-forge .unity-base-field__label { color: #DEECE7; }
 .geurts-forge .unity-base-field { margin-bottom: 8px; flex-shrink: 0; min-width: 0; }
-.geurts-forge .unity-foldout { flex-shrink: 0; min-width: 0; }
+.geurts-forge .unity-foldout { flex-shrink: 0; min-width: 0; margin-bottom: 16px; }
 .geurts-forge .unity-foldout__toggle { min-height: 24px; }
 .geurts-forge .unity-foldout__content { padding-top: 8px; }
 .geurts-forge .unity-base-field__label { white-space: normal; }
