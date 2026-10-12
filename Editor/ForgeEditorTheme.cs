@@ -59,6 +59,9 @@ namespace Geurts.GameForge.God.Editor
         private Color[] _savedControlColors;
         private RectOffset[] _savedBorders;
         private readonly RectOffset _thinBorder = new RectOffset(1, 1, 1, 1);
+        private GUIStyle _odinBox;
+        private readonly RectOffset _savedBoxPadding = new RectOffset();
+        private readonly RectOffset _savedBoxMargin = new RectOffset();
 
         /// <summary>Opens a resizable Forge window with a spacious initial size; an existing window keeps its layout.</summary>
         /// <param name="minimumSize">The window's smallest supported content size, in Editor points.</param>
@@ -145,6 +148,7 @@ namespace Geurts.GameForge.God.Editor
             IncludeButtonStyles(SirenixGUIStyles.Button, SirenixGUIStyles.ButtonLeft, SirenixGUIStyles.ButtonMid, SirenixGUIStyles.ButtonRight);
             IncludePanelStyles(SirenixGUIStyles.BoxContainer, SirenixGUIStyles.ToolbarBackground,
                 SirenixGUIStyles.ListItem);
+            _odinBox = SirenixGUIStyles.BoxContainer;
 #endif
         }
 
@@ -189,6 +193,14 @@ namespace Geurts.GameForge.God.Editor
         {
             if (_scopeDepth++ != 0) return;
             _previousSkin = GUI.skin; GUI.skin = _skin;
+            if (_odinBox != null)
+            {
+                CopyOffset(_odinBox.padding, _savedBoxPadding); CopyOffset(_odinBox.margin, _savedBoxMargin);
+                var padding = _odinBox.padding;
+                padding.left = Mathf.Max(ContentInset, padding.left); padding.right = Mathf.Max(ContentInset, padding.right);
+                padding.top = Mathf.Max(ContentInset, padding.top); padding.bottom = Mathf.Max(ContentInset, padding.bottom);
+                _odinBox.margin.bottom = Mathf.Max(SectionGap, _odinBox.margin.bottom);
+            }
             int count = _readableStyles.Count * 8;
             if (_savedColors == null || _savedColors.Length != count) _savedColors = new Color[count];
             for (int i = 0; i < _readableStyles.Count; i++)
@@ -226,6 +238,7 @@ namespace Geurts.GameForge.God.Editor
         private void Leave()
         {
             if (_scopeDepth == 0 || --_scopeDepth != 0) return;
+            if (_odinBox != null) { CopyOffset(_savedBoxPadding, _odinBox.padding); CopyOffset(_savedBoxMargin, _odinBox.margin); }
             // Unwind in reverse order, including styles registered as both a label and control.
             for (int i = _savedBorders.Length - 1; i >= 0; i--)
             {
@@ -239,6 +252,12 @@ namespace Geurts.GameForge.God.Editor
             for (int i = _readableStyles.Count - 1; i >= 0; i--)
                 for (int state = 0; state < 8; state++) State(_readableStyles[i], state).textColor = _savedColors[i * 8 + state];
             GUI.skin = _previousSkin;
+        }
+
+        private static void CopyOffset(RectOffset source, RectOffset destination)
+        {
+            destination.left = source.left; destination.right = source.right;
+            destination.top = source.top; destination.bottom = source.bottom;
         }
 
         private static GUIStyleState State(GUIStyle style, int state)
