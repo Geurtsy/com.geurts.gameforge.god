@@ -55,15 +55,31 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 DocumentationUpdateConfirmation.OpenedForTests = confirmation =>
                 {
                     confirmations++;
-                    Button cancel = confirmation.rootVisualElement.Q<Button>("cancel-update");
-                    Assert.That(confirmation.rootVisualElement.ClassListContains(ForgeEditorTheme.RootClass), Is.True);
-                    focusedCancel = confirmation.rootVisualElement.focusController.focusedElement == cancel;
-                    // A UI Toolkit click exercises the actual accept control and closes the real modal window.
-                    Click(confirmation.rootVisualElement.Q<Button>("confirm-update"));
-                    if (confirmation != null) confirmation.rootVisualElement.schedule.Execute(() =>
+                    var rootElement = confirmation.rootVisualElement;
+                    Button cancel = rootElement.Q<Button>("cancel-update");
+                    Button accept = rootElement.Q<Button>("confirm-update");
+                    Assert.That(rootElement.ClassListContains(ForgeEditorTheme.RootClass), Is.True);
+                    // Modal creation can invoke the hook before the panel finishes its layout/picking update.
+                    // Wait for the actual button to occupy a visible, pickable rectangle before injecting input.
+                    double clickDeadline = EditorApplication.timeSinceStartup + 2;
+                    IVisualElementScheduledItem pending = null;
+                    pending = rootElement.schedule.Execute(() =>
+                    {
+                        if (confirmation == null) { pending.Pause(); return; }
+                        bool ready = accept.worldBound.width > 0 && accept.worldBound.height >= 31 &&
+                            rootElement.worldBound.Contains(accept.worldBound.center) && rootElement.panel?.Pick(accept.worldBound.center) == accept;
+                        if (!ready && EditorApplication.timeSinceStartup < clickDeadline) return;
+                        pending.Pause();
+                        Assert.That(ready, Is.True, "The actual confirmation action must be visible and pickable before its input test.");
+                        focusedCancel = rootElement.focusController.focusedElement == cancel;
+                        Click(accept);
+                        Assert.That((bool)typeof(DocumentationUpdateConfirmation).GetField("_confirmed", _instance).GetValue(confirmation), Is.True,
+                            "The real button must record acceptance before its modal closes.");
+                    }).Every(16);
+                    if (confirmation != null) rootElement.schedule.Execute(() =>
                     {
                         if (confirmation != null) confirmation.Close();
-                    }).StartingIn(500); // Fail the assertions rather than leave a modal open if the click is broken.
+                    }).StartingIn(2500); // Fail the assertions rather than leave a modal open if the click is broken.
                 };
                 window = embedded ? DocumentationIntegration.CreateEmbeddedWindow(_ => {})
                     : (EditorWindow)ScriptableObject.CreateInstance(windowType);
