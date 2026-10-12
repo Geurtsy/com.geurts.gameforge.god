@@ -17,7 +17,9 @@ namespace Geurts.GameForge.God.Editor
         public override bool CanProcessChildMemberAttributes(InspectorProperty parentProperty, MemberInfo member)
         {
             string owner = member?.DeclaringType?.Namespace;
-            return (member is FieldInfo || member is PropertyInfo) && owner != null &&
+            string assembly = member?.DeclaringType?.Assembly.GetName().Name;
+            return (member is FieldInfo || member is PropertyInfo) && owner != null && assembly != null &&
+                assembly.StartsWith("Geurts.GameForge.", StringComparison.Ordinal) &&
                 (owner == "Geurts.GameForge" || owner.StartsWith("Geurts.GameForge.", StringComparison.Ordinal));
         }
 
