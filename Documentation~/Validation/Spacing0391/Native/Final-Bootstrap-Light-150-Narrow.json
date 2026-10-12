@@ -1,0 +1,36 @@
+{
+  "command": "size:430,580",
+  "unity": "6000.6.3f1",
+  "window": "Spacing QA · inspector",
+  "focus": "",
+  "dark": false,
+  "docked": false,
+  "pixelsPerPoint": 1.5,
+  "width": 430,
+  "height": 580,
+  "labels": [],
+  "buttons": [],
+  "values": [
+    "_startupAttempted=False",
+    "_loadOnStart=True",
+    "_initialScenePath=Assets/_Project/Scenes/Test/SCN_DevPlayground.unity",
+    "<StartupFailure>k__BackingField="
+  ],
+  "packageSource": {
+    "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#16dcfe5923866c4781c9d65ea4c8755b8044d128",
+    "depth": 0,
+    "source": "git",
+    "dependencies": {
+      "com.unity.inputsystem": "1.20.0",
+      "com.unity.ugui": "2.6.0",
+      "com.unity.modules.jsonserialize": "1.0.0",
+      "com.unity.modules.unitywebrequest": "1.0.0"
+    },
+    "hash": "16dcfe5923866c4781c9d65ea4c8755b8044d128"
+  },
+  "recordedUtc": "2026-10-12T07:13:10.162Z",
+  "screenshot": {
+    "width": 647,
+    "height": 941
+  }
+}

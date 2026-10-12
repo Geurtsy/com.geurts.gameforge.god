@@ -1,0 +1,52 @@
+{
+  "command": "size:520,420",
+  "unity": "6000.6.3f1",
+  "window": "Spacing QA · build",
+  "focus": "",
+  "dark": true,
+  "docked": false,
+  "pixelsPerPoint": 1,
+  "width": 520,
+  "height": 420,
+  "labels": [
+    "GEURTS  /  GAME FORGE | (x:12.00, y:38.00, width:483.00, height:13.00)",
+    "Build Forge | (x:12.00, y:59.00, width:483.00, height:32.00)",
+    "Review the foundation and bootstrap, then open the relevant tools supplied by your installed packages. | (x:12.00, y:99.00, width:483.00, height:30.00)",
+    "Red: Action required  ·  Orange: Waiting / checking  ·  Green: Verified ready | (x:12.00, y:137.00, width:483.00, height:15.00)",
+    "Help | (x:31.00, y:165.00, width:461.00, height:16.00)",
+    "First open Commandments and explicitly update its local content if missing or incompatible. Then select Set up BigBang bootstrap. This creates only the eight approved bootstrap folders and two saved scenes; it preserves authored scenes and build entries. For example, a new project can bootstrap without a console, Git repository or game design. Recommendations come from installed packages: open Diagnostics for the optional console or Angels for independent project tools. Disabled actions explain the prerequisite; no later action runs automatically. | (x:27.00, y:201.00, width:468.00, height:102.00)",
+    "1. Local Commandments | (x:28.00, y:341.00, width:453.00, height:15.00)",
+    "Verified ready: Compatible local Commandments validated. Remote availability is checked separately. | (x:67.00, y:387.00, width:398.00, height:25.00)",
+    "2. BigBang bootstrap | (x:28.00, y:517.00, width:453.00, height:15.00)",
+    "Verified ready: SCN_BigBang and SCN_DevPlayground are saved with one enabled bootstrap and the required build scene order. | (x:67.00, y:563.00, width:398.00, height:25.00)",
+    "Saved bootstrap verified | (x:31.00, y:610.00, width:143.00, height:15.00)",
+    "Steam local preparation · READY | (x:28.00, y:757.00, width:453.00, height:15.00)",
+    "Verified ready: Available locally: Steamworks.NET 2025.164.1, SDK 1.64, official Git pin, current managed APIs and Windows x64 native-plugin metadata. Compilation is checked separately; native session, account and overlay are not checked. A development steam_appid.txt exists; it does not enable Steam or identify your game.\nOwner: com.geurts.gameforge.steam. Open the owning tool for its controls and next steps. | (x:67.00, y:803.00, width:398.00, height:85.00)",
+    "Discover optional packages | (x:28.00, y:993.00, width:453.00, height:15.00)",
+    "Not checked / waiting: Local catalogue loaded. Online availability has not been checked. Refresh explicitly to check online; optional packages are never required for foundation readiness. | (x:67.00, y:1039.00, width:398.00, height:37.00)",
+    "Foundation readiness covers God, compatible local Commandments and bootstrap. Each optional tool reports its own status. | (x:12.00, y:1207.00, width:483.00, height:30.00)",
+    " | (x:0.00, y:26.00, width:0.00, height:0.00)"
+  ],
+  "buttons": [
+    "Open Commandments | True | (x:28.00, y:433.00, width:453.00, height:32.00)",
+    "Set up BigBang bootstrap | True | (x:28.00, y:633.00, width:453.00, height:32.00)",
+    "Recheck local setup and installed owners | True | (x:12.00, y:703.00, width:483.00, height:32.00)",
+    "Open owning tool | True | (x:28.00, y:909.00, width:453.00, height:32.00)",
+    "Refresh catalogue online | True | (x:28.00, y:1097.00, width:453.00, height:32.00)",
+    "Open God package dashboard | True | (x:28.00, y:1137.00, width:453.00, height:32.00)"
+  ],
+  "values": [],
+  "packageSource": {
+    "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#0979008394a642472cadb579d59f21c049c294d4",
+    "depth": 0,
+    "source": "git",
+    "dependencies": {
+      "com.unity.inputsystem": "1.20.0",
+      "com.unity.ugui": "2.6.0",
+      "com.unity.modules.jsonserialize": "1.0.0",
+      "com.unity.modules.unitywebrequest": "1.0.0"
+    },
+    "hash": "0979008394a642472cadb579d59f21c049c294d4"
+  },
+  "recordedUtc": "2026-10-12T06:23:54.662Z"
+}

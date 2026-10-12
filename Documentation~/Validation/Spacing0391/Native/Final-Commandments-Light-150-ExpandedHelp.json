@@ -1,0 +1,57 @@
+{
+  "command": "scroll-end",
+  "unity": "6000.6.3f1",
+  "window": "Spacing QA · commandments",
+  "focus": "",
+  "dark": false,
+  "docked": false,
+  "pixelsPerPoint": 1.5,
+  "width": 540,
+  "height": 560,
+  "labels": [
+    "Commandments idle | (x:16.00, y:36.00, width:444.00, height:14.67)",
+    "— | (x:460.00, y:36.00, width:64.00, height:14.67)",
+    " | (x:0.00, y:26.00, width:0.00, height:0.00)",
+    "Geurts Game Forge Commandments | (x:16.00, y:-794.67, width:495.33, height:32.00)",
+    "Read local guidance or explicitly update it from the authoritative repository. These tools are included in God. | (x:16.00, y:-754.67, width:495.33, height:29.33)",
+    "Commandments enabled | (x:19.33, y:-716.00, width:145.33, height:14.67)",
+    "Information · Choose Check for updates to refresh Git versions. | (x:16.00, y:-693.33, width:495.33, height:14.67)",
+    "Information · Updates require confirmation for the four managed targets. | (x:16.00, y:-670.67, width:495.33, height:14.67)",
+    "Content updates · Information · local integrity not checked | (x:49.33, y:-629.33, width:419.33, height:16.00)",
+    "Installed content: 0.59.2\nAvailable content: Not checked\nEditor tools: God 0.39.1 | (x:44.67, y:-593.33, width:453.33, height:44.00)",
+    "Opening or restoring this view starts no network work. A package update does not update this content. Local file integrity is not certified by a commit match. | (x:44.67, y:-461.33, width:453.33, height:29.33)",
+    "Read local Commandments · Information · document integrity not checked | (x:49.33, y:-376.00, width:422.67, height:16.00)",
+    "Document | (x:48.00, y:-338.67, width:135.33, height:18.67)",
+    "Source and exact update targets · Information | (x:49.33, y:5.33, width:419.33, height:16.00)",
+    "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git | (x:44.67, y:41.33, width:453.33, height:14.67)",
+    "This update will directly replace the managed documentation folder and these system-managed project AI instruction files:\n\n- GeurtsGameForgeCommandments/\n- .github/copilot-instructions.md\n- .github/instructions/geurts-unity.instructions.md\n- .github/instructions/geurts-game-design.instructions.md\n\nExisting content at those paths will be overwritten and lost. There is no backup or rollback. Docs/GameDesign/ and every unlisted project path will not be accessed or changed. | (x:44.67, y:64.00, width:453.33, height:160.00)",
+    "AI tools must support the native route files or explicitly read AI_READ_FIRST.md and its manifest. Local Markdown remains readable without God. | (x:44.67, y:232.00, width:453.33, height:29.33)",
+    "Help · Commandments updates | (x:49.33, y:357.33, width:445.33, height:16.00)",
+    "Use Check to compare the official source with the recorded installed commit. Use Update and confirm its four named targets to acquire content. Odin Inspector and Quantum Console are required for these tools. Use Read local Commandments for offline guidance. | (x:44.67, y:393.33, width:453.33, height:58.67)",
+    "The bar measures archive download bytes when a total is supplied. Otherwise it animates and shows bytes received; the exact archive size appears when downloading ends. Extraction, validation and installation have their own stages. A completed download does not mean the content update succeeded: read its final status. | (x:44.67, y:460.00, width:453.33, height:72.67)"
+  ],
+  "buttons": [
+    "Check for Commandments updates | True | (x:44.67, y:-541.33, width:453.33, height:32.00)",
+    "Update Geurts Game Forge Commandments | True | (x:44.67, y:-501.33, width:453.33, height:32.00)",
+    "Read selected document | True | (x:44.67, y:-312.00, width:453.33, height:32.00)",
+    "Open Build Forge | True | (x:16.00, y:298.67, width:495.33, height:32.00)"
+  ],
+  "values": [],
+  "packageSource": {
+    "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#0979008394a642472cadb579d59f21c049c294d4",
+    "depth": 0,
+    "source": "git",
+    "dependencies": {
+      "com.unity.inputsystem": "1.20.0",
+      "com.unity.ugui": "2.6.0",
+      "com.unity.modules.jsonserialize": "1.0.0",
+      "com.unity.modules.unitywebrequest": "1.0.0"
+    },
+    "hash": "0979008394a642472cadb579d59f21c049c294d4"
+  },
+  "recordedUtc": "2026-10-12T06:58:51.522Z",
+  "screenshot": {
+    "width": 812,
+    "height": 911
+  }
+}

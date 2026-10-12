@@ -6,6 +6,8 @@
 
 Toolkit surfaces use the canonical spacious rhythm by default: 12-point content insets, 8-point row gaps and 16-point section gaps. At widths below 540 Editor points, labelled text/object/popup fields stack vertically. Existing forge-spacious roots remain supported. Forge-owned Odin fields receive supported PropertySpace presentation without changing serialized values or vendor drawers. Shared inspector Help, section summaries and callouts reserve wrapped text height and bounded icons. Existing windows retain their arrangement.
 
+The temporary drawing scope also handles high-DPI background textures and native event/list surfaces so their Forge labels stay readable in light and dark host skins. It restores the host's textures, colours, borders and Odin box geometry when drawing finishes or a drawer throws. Native input fields retain their matching host text and background.
+
 Resize or dock the window normally. Expand Help or a step to read its local instructions, and scroll to the related action. Long explanations increase content height rather than covering the next control. Text remains selectable. Opening and changing section expansion does not acquire packages, update content or alter authored values.
 
 ## Validation

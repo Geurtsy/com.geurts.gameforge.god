@@ -1,0 +1,36 @@
+{
+  "command": "dock",
+  "unity": "6000.6.3f1",
+  "window": "Spacing QA · inspector_cloud",
+  "focus": "",
+  "dark": false,
+  "docked": true,
+  "pixelsPerPoint": 1.5,
+  "width": 301.6666259765625,
+  "height": 520.6666870117188,
+  "labels": [],
+  "buttons": [],
+  "values": [
+    "fileId=game_data",
+    "text=",
+    "_reviewFile=",
+    "_busy=False"
+  ],
+  "packageSource": {
+    "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#31b04e30b8f8ea59d73c532a337dc32ac44ee91f",
+    "depth": 0,
+    "source": "git",
+    "dependencies": {
+      "com.unity.inputsystem": "1.20.0",
+      "com.unity.ugui": "2.6.0",
+      "com.unity.modules.jsonserialize": "1.0.0",
+      "com.unity.modules.unitywebrequest": "1.0.0"
+    },
+    "hash": "31b04e30b8f8ea59d73c532a337dc32ac44ee91f"
+  },
+  "recordedUtc": "2026-10-12T07:29:51.991Z",
+  "screenshot": {
+    "width": 1920,
+    "height": 956
+  }
+}

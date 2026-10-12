@@ -2,12 +2,12 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
   "packageVersion": "0.39.1",
-  "sourceFingerprint": "31cacaf7b732e6cbdf0af3ac768093af04eed17911a5bce79c11d5bf93da0ca4",
+  "sourceFingerprint": "1a8bbd7f2f494035ce1da246be07613332766de15577cad06e90ea40bac0434d",
   "sourceFingerprintAlgorithm": "Owning release gate: sorted normalized C# hashes; Toolkit USS separately compared with the exact installed Git candidate.",
-  "testedCandidateCommit": "d4bda37eb7685a6a050cde0080b20f8c70413572",
+  "testedCandidateCommit": "31b04e30b8f8ea59d73c532a337dc32ac44ee91f",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-12T05:22:44.8575916Z",
-  "publicationReady": false,
+  "recordedUtc": "2026-10-12T07:45:05.4008434Z",
+  "publicationReady": true,
   "passed": 476,
   "failed": 0,
   "skipped": 7,
@@ -48,44 +48,187 @@
   ],
   "scope": "Owner Editor suite, focused native layout tests and unchanged literal supported examples in an isolated official HTTPS Git fixture. Native desktop acceptance is recorded separately.",
   "commandmentsBaseline": {
+    "version": "0.60.0",
     "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
-    "commit": "92d2e08af33fa5f5e23b2b98199f15adf8d1a2cf",
-    "version": "0.60.0"
+    "commit": "92d2e08af33fa5f5e23b2b98199f15adf8d1a2cf"
   },
   "runs": [
     {
       "passed": 476,
       "scope": "One final owner suite. Earlier attempts and repeated checks are not counted as extra tests.",
+      "failed": 0,
       "skipped": 7,
-      "kind": "final_editor",
       "resultFile": "Documentation~/Validation/Spacing0391/EditorResults.json",
-      "failed": 0
+      "kind": "final_editor"
     }
   ],
   "sourceComparison": "Documentation~/Validation/Spacing0391/SourceVerification.json",
   "integrationRecipes": [
     {
+      "testedCandidateCommit": "31b04e30b8f8ea59d73c532a337dc32ac44ee91f",
       "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "failed": 0,
+      "skipped": 0,
       "passedTests": [
         "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
       ],
       "compiled": true,
-      "testedCandidateCommit": "d4bda37eb7685a6a050cde0080b20f8c70413572",
-      "skipped": 0,
-      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
-      "failed": 0
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs"
     }
   ],
-  "nativeVisualAcceptance": "Pending administrator-notice confirmation and actual normal/narrow, light/dark, normal/high scale review.",
+  "nativeVisualAcceptance": {
+    "status": "ACCEPTED",
+    "unityVersion": "6000.6.3f1",
+    "recordedUtc": "2026-10-12T07:45:04.1461489Z",
+    "scope": "Windows core owner UI spacing and shared authoring presentation in isolated official Git fixtures.",
+    "reviewed": [
+      "Supported normal/narrow sizes; wrapped text remains separate from following controls.",
+      "Expanded/collapsed Help and setup sections; scrolling retains contextual actions.",
+      "Dark host at 100% and light host at actual 150% scaling; detailed environments are recorded per capture.",
+      "Floating and docked owner views; native mouse wheel/foldout interaction and keyboard Space toggle.",
+      "Actual Forge Bootstrap and Steam Cloud Binding Odin BoxGroups, native UnityEvent list controls and retained authored values across resizing.",
+      "Final high-DPI textures and native list backgrounds match the Forge labels and restore host style state after the draw scope."
+    ],
+    "captures": [
+      {
+        "layout": "Documentation~/Validation/Spacing0391/Native/Final-Bootstrap-Light-150-Narrow.json",
+        "git": "16dcfe5923866c4781c9d65ea4c8755b8044d128",
+        "name": "Final-Bootstrap-Light-150-Narrow",
+        "height": 580,
+        "image": "Documentation~/Validation/Spacing0391/Native/Final-Bootstrap-Light-150-Narrow.png",
+        "docked": false,
+        "dark": false,
+        "width": 430,
+        "sha256": "63837000f176908e047d9ed43dc9ca3bd5b8791a9b186f49455b571fa43b7477",
+        "surface": "Spacing QA · inspector",
+        "pixelsPerPoint": 1.5
+      },
+      {
+        "layout": "Documentation~/Validation/Spacing0391/Native/Final-Bootstrap-Light-150-Wide-RetainedValues.json",
+        "git": "16dcfe5923866c4781c9d65ea4c8755b8044d128",
+        "name": "Final-Bootstrap-Light-150-Wide-RetainedValues",
+        "height": 580,
+        "image": "Documentation~/Validation/Spacing0391/Native/Final-Bootstrap-Light-150-Wide-RetainedValues.png",
+        "docked": false,
+        "dark": false,
+        "width": 800,
+        "sha256": "7210a0f574a4ba11c10487ca6a0e45652a0863fe18028aa4cbc52e8314e82642",
+        "surface": "Spacing QA · inspector",
+        "pixelsPerPoint": 1.5
+      },
+      {
+        "layout": "Documentation~/Validation/Spacing0391/Native/Final-BuildForge-Dark-100-Narrow-Help.json",
+        "git": "0979008394a642472cadb579d59f21c049c294d4",
+        "name": "Final-BuildForge-Dark-100-Narrow-Help",
+        "height": 420,
+        "image": "Documentation~/Validation/Spacing0391/Native/Final-BuildForge-Dark-100-Narrow-Help.png",
+        "docked": false,
+        "dark": true,
+        "width": 520,
+        "sha256": "33c27a9cbc624680bec0a95fe3f78116dba26814f82087e98333b9a9e9d19eae",
+        "surface": "Spacing QA · build",
+        "pixelsPerPoint": 1
+      },
+      {
+        "layout": "Documentation~/Validation/Spacing0391/Native/Final-BuildForge-Light-150-Narrow-Help.json",
+        "git": "0979008394a642472cadb579d59f21c049c294d4",
+        "name": "Final-BuildForge-Light-150-Narrow-Help",
+        "height": 420,
+        "image": "Documentation~/Validation/Spacing0391/Native/Final-BuildForge-Light-150-Narrow-Help.png",
+        "docked": false,
+        "dark": false,
+        "width": 520,
+        "sha256": "68b4a77a8f84cb9fce13abdaa67eb5e5616962dfce04b64ac2ea2f4b9a840b1a",
+        "surface": "Spacing QA · build",
+        "pixelsPerPoint": 1.5
+      },
+      {
+        "layout": "Documentation~/Validation/Spacing0391/Native/Final-Cloud-Light-150-Docked.json",
+        "git": "31b04e30b8f8ea59d73c532a337dc32ac44ee91f",
+        "name": "Final-Cloud-Light-150-Docked",
+        "height": 520.6666870117188,
+        "image": "Documentation~/Validation/Spacing0391/Native/Final-Cloud-Light-150-Docked.png",
+        "docked": true,
+        "dark": false,
+        "width": 301.6666259765625,
+        "sha256": "2862db87beb0727f0b0fe882dd43121ded1bc66d1d02090b09314e1b3ed6afd0",
+        "surface": "Spacing QA · inspector_cloud",
+        "pixelsPerPoint": 1.5
+      },
+      {
+        "layout": "Documentation~/Validation/Spacing0391/Native/Final-Cloud-Light-150-NativeLists.json",
+        "git": "31b04e30b8f8ea59d73c532a337dc32ac44ee91f",
+        "name": "Final-Cloud-Light-150-NativeLists",
+        "height": 580,
+        "image": "Documentation~/Validation/Spacing0391/Native/Final-Cloud-Light-150-NativeLists.png",
+        "docked": false,
+        "dark": false,
+        "width": 430,
+        "sha256": "afcab2863974f1d00ec0d3a0cf78f89647b0da0ac634aadef5f7a9e2944ae215",
+        "surface": "Spacing QA · inspector_cloud",
+        "pixelsPerPoint": 1.5
+      },
+      {
+        "layout": "Documentation~/Validation/Spacing0391/Native/Final-Commandments-Light-150-ExpandedHelp.json",
+        "git": "0979008394a642472cadb579d59f21c049c294d4",
+        "name": "Final-Commandments-Light-150-ExpandedHelp",
+        "height": 560,
+        "image": "Documentation~/Validation/Spacing0391/Native/Final-Commandments-Light-150-ExpandedHelp.png",
+        "docked": false,
+        "dark": false,
+        "width": 540,
+        "sha256": "b17f17e74a0142141034a922b25efca2549ebaeacc18ee09a63e6d3f686c9002",
+        "surface": "Spacing QA · commandments",
+        "pixelsPerPoint": 1.5
+      },
+      {
+        "layout": "Documentation~/Validation/Spacing0391/Native/Final-Commandments-Light-150-Narrow.json",
+        "git": "0979008394a642472cadb579d59f21c049c294d4",
+        "name": "Final-Commandments-Light-150-Narrow",
+        "height": 560,
+        "image": "Documentation~/Validation/Spacing0391/Native/Final-Commandments-Light-150-Narrow.png",
+        "docked": false,
+        "dark": false,
+        "width": 540,
+        "sha256": "687bf774385e2cfa6df1a7660cd9c3c29b384511b05a2f20485fc786596e122a",
+        "surface": "Spacing QA · commandments",
+        "pixelsPerPoint": 1.5
+      },
+      {
+        "layout": "Documentation~/Validation/Spacing0391/Native/Final-Dashboard-Light-150-Narrow.json",
+        "git": "31b04e30b8f8ea59d73c532a337dc32ac44ee91f",
+        "name": "Final-Dashboard-Light-150-Narrow",
+        "height": 440,
+        "image": "Documentation~/Validation/Spacing0391/Native/Final-Dashboard-Light-150-Narrow.png",
+        "docked": false,
+        "dark": false,
+        "width": 560,
+        "sha256": "bc9640e21615e2760ab3530fc4d1682192d8d3a5395c2299d00badc31b6e90b6",
+        "surface": "Spacing QA · god",
+        "pixelsPerPoint": 1.5
+      }
+    ],
+    "sourceProvenance": "Captures retain their actual Git candidate. Final source comparisons bind Editor/Runtime C# and USS to the tested official Git packages. Subsequent BB regeneration changes only the canonical source comment; God high-DPI/native-list scope changes are separately rechecked in the final source.",
+    "displayPreferencesRestored": {
+      "theme": "Dark",
+      "liveUnityProjectChanged": false,
+      "scaling": "Default desktop setting"
+    },
+    "unverified": [
+      "This is a scoped core UI review; every optional brick, runtime/player UI and non-Windows platform has not received an individual native audit.",
+      "The complete Cartesian product of every surface, size, dock, skin and scale was not repeated; actual combinations are listed in the captures.",
+      "Physical input hardware and actual package/network failure timing are outside this appearance acceptance; synthetic long failure presentation is identified as a fixture."
+    ]
+  },
   "unverified": [
-    "Native desktop appearance and injected interaction acceptance are pending; passing layout assertions alone do not certify rendered conformance.",
-    "Other optional brick screens have not received a complete individual native audit.",
-    "Physical input hardware, runtime/player presentation and non-Windows platforms are outside this Editor spacing change."
+    "This is a scoped core UI review; every optional brick, runtime/player UI and non-Windows platform has not received an individual native audit.",
+    "The complete Cartesian product of every surface, size, dock, skin and scale was not repeated; actual combinations are listed in the captures.",
+    "Physical input hardware and actual package/network failure timing are outside this appearance acceptance; synthetic long failure presentation is identified as a fixture."
   ],
   "validationDependencies": {
     "steamworks": "c21a8f0e31c56ae8707130967faf491f7dd7c0d8",
-    "odin": "4.0.2.4",
     "scope": "Genuine licensed payloads retained from the verified isolated fixture. No vendor source or binaries were edited.",
-    "quantumConsole": "2.6.7"
+    "quantumConsole": "2.6.7",
+    "odin": "4.0.2.4"
   }
 }
