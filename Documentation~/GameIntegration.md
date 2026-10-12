@@ -52,7 +52,7 @@ The paired [recipe test](../Tools~/Examples/GameIntegrationRecipeTests.cs) is im
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.39.0",
+  "packageVersion": "0.39.1",
   "dependencies": {
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",

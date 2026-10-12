@@ -26,6 +26,7 @@ namespace Geurts.GameForge.God.Editor
             _icon = new Image(); _icon.style.width = 20; _icon.style.height = 20; _icon.style.marginRight = 6; toggle.Add(_icon);
             var label = toggle.Q<Label>(); if (label != null) { label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; }
             _findings = new VisualElement(); Controls = new VisualElement(); Root.Add(_findings); Root.Add(Controls);
+            Controls.AddToClassList("forge-content");
             Root.RegisterCallback<AttachToPanelEvent>(Attached); Root.RegisterCallback<DetachFromPanelEvent>(Detached);
             Refresh();
         }

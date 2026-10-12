@@ -30,6 +30,23 @@ namespace Geurts.GameForge.God.Editor
         /// <returns>The Texture result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static Texture Icon(FORGE_AUTHORING_SEVERITY severity) => EditorGUIUtility.IconContent(severity == FORGE_AUTHORING_SEVERITY.ERROR ? "console.erroricon.sml" : severity == FORGE_AUTHORING_SEVERITY.WARNING ? "console.warnicon.sml" : "console.infoicon.sml").image;
 
+        /// <summary>Reserves the complete wrapped heading height while keeping a severity icon at its native readable size.</summary>
+        /// <param name="heading">Visible text, tooltip and optional severity icon.</param>
+        /// <param name="style">The owner's cached wrapping text style.</param>
+        public static void DrawSummary(GUIContent heading, GUIStyle style)
+        {
+            if (heading == null) throw new ArgumentNullException(nameof(heading));
+            if (style == null) throw new ArgumentNullException(nameof(style));
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                var iconRect = GUILayoutUtility.GetRect(16, 16, GUILayout.Width(16), GUILayout.Height(16));
+                if (heading.image != null && Event.current.type == EventType.Repaint)
+                    GUI.DrawTexture(iconRect, heading.image, ScaleMode.ScaleToFit);
+                GUILayout.Space(ForgeEditorTheme.RowGap);
+                GUILayout.Label(new GUIContent(heading.text, heading.tooltip), style, GUILayout.ExpandWidth(true));
+            }
+        }
+
         /// <summary>Creates an owned foldout style with reserved arrow/icon space and height determined by wrapped text.</summary>
         /// <param name="source">The host's themed foldout style. It is never modified.</param>
         /// <returns>A cached style owned by the calling drawer.</returns>
@@ -130,9 +147,10 @@ namespace Geurts.GameForge.God.Editor
         {
             var card = new VisualElement(); card.AddToClassList("forge-card");
             var heading = new VisualElement(); heading.style.flexDirection = FlexDirection.Row;
-            var icon = new Image { image = Icon(severity) }; icon.style.width = 20; icon.style.height = 20; icon.style.marginRight = 6; heading.Add(icon);
-            var label = new Label(SeverityLabel(severity) + " · " + title); label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; label.style.color = Accent(severity); heading.Add(label);
-            card.Add(heading); var body = new Label(message); body.style.whiteSpace = WhiteSpace.Normal; card.Add(body); return card;
+            var icon = new Image { image = Icon(severity) }; icon.style.width = 20; icon.style.height = 20; icon.style.flexShrink = 0; icon.style.marginRight = ForgeEditorTheme.RowGap; heading.Add(icon);
+            var label = new Label(SeverityLabel(severity) + " · " + title); label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; label.style.minWidth = 0; label.style.color = Accent(severity); heading.Add(label);
+            heading.style.marginBottom = ForgeEditorTheme.RowGap;
+            card.Add(heading); var body = new Label(message); body.style.whiteSpace = WhiteSpace.Normal; body.style.flexShrink = 0; card.Add(body); return card;
         }
     }
 
@@ -165,15 +183,20 @@ namespace Geurts.GameForge.God.Editor
             var expanded = Property.Context.GetPersistent(this, "ForgeSectionExpanded", Attribute.Expanded);
             string path = SectionPath(Property);
             string title = path.Substring(path.LastIndexOf('/') + 1);
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            using (new EditorGUILayout.VerticalScope(ForgeSectionTheme.Current?.Card ?? EditorStyles.helpBox))
             {
                 _header = _header ?? ForgeAuthoringPresentation.CreateFoldoutStyle(ForgeSectionTheme.Current?.Foldout ?? EditorStyles.foldout);
                 var heading = ForgeAuthoringPresentation.Header(title, ForgeAuthoringPresentation.Current, path);
                 expanded.Value = ForgeAuthoringPresentation.DrawFoldout(expanded.Value, heading, _header);
                 if (!expanded.Value) return;
+                GUILayout.Space(ForgeEditorTheme.RowGap);
                 var theme = ForgeSectionTheme.Current;
                 if (theme != null) ForgeAuthoringPresentation.DrawFindings(theme, ForgeAuthoringPresentation.Current, path);
-                for (int index = 0; index < Property.Children.Count; index++) Property.Children[index].Draw();
+                for (int index = 0; index < Property.Children.Count; index++)
+                {
+                    if (index > 0) GUILayout.Space(ForgeEditorTheme.RowGap);
+                    Property.Children[index].Draw();
+                }
             }
         }
     }

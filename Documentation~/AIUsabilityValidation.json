@@ -1,110 +1,20 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.39.0",
-  "sourceFingerprint": "1d6bb7a64680145e033c564a75bb1efdafba844c6184399dc176d403d67c6583",
-  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1: normalized C# content hashes with sorted repository-relative paths. Evidence and documentation-only commits do not alter this source fingerprint.",
-  "testedCandidateCommit": "cdb00bc24761c3796ca532fcb93aab2c0413663b",
+  "packageVersion": "0.39.1",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-11T11:14:34.3862797+00:00",
-  "publicationReady": true,
-  "passed": 474,
+  "publicationReady": false,
+  "passed": 0,
   "failed": 0,
-  "skipped": 7,
-  "examplesCompiled": true,
-  "exampleSources": [
-    "Tools~/Examples/AutomationExample.cs",
-    "Tools~/Examples/GameIntegrationRecipe.cs"
-  ],
-  "integrationRecipes": [
-    {
-      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
-      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
-      "compiled": true,
-      "failed": 0,
-      "skipped": 0,
-      "passedTests": [
-        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
-      ],
-      "testedCandidateCommit": "cdb00bc24761c3796ca532fcb93aab2c0413663b",
-      "scope": "Literal owner source and tests compiled in the real-dependency fixture; its one test is counted once in owner Editor passes."
-    }
+  "skipped": 0,
+  "examplesCompiled": false,
+  "scope": "Spacious Editor layout candidate. Compilation, rendered layout and release acceptance are pending.",
+  "unverified": [
+    "Current candidate compilation and Editor behavior.",
+    "Normal/narrow, host-skin and display-scale native appearance."
   ],
   "commandmentsBaseline": {
-    "version": "0.59.3",
-    "commit": "33b7f8e3455878db1eff363549040f84b262af48",
-    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
-    "scope": "Complete manifest-selected applicable technical, code, authoring, appearance, naming, lifecycle, bootstrap, automation, folder, catalogue and Steam requirements read before implementation. User explicitly requested option C without a partner account."
-  },
-  "scope": "Final owner-scoped Editor execution, source comparison and separately scoped PlayMode, native player and desktop evidence. Optional absent integrations are skips. Real Steam acceptance remains pending.",
-  "runs": [
-    {
-      "kind": "final_editor",
-      "passed": 474,
-      "failed": 0,
-      "skipped": 7,
-      "resultFile": "Documentation~/Validation/Platform0390/EditorResults.json",
-      "sha256": "437574dd9daabc6c9a991fa6ef6b2cf7459130064e09c8a5f4becb89e339cae2"
-    }
-  ],
-  "conditionalChecks": [
-    {
-      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
-      "result": "Skipped",
-      "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation."
-    },
-    {
-      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.FolderGuidancePresentationTests.FreshUpdateGuidanceIsReachableInBothHosts",
-      "result": "Skipped",
-      "reason": "The optional Angels candidate must be installed for this combined presentation check."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
-      "result": "Skipped",
-      "reason": "Run only in the isolated Build Forge validation project."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
-      "result": "Skipped",
-      "reason": "Run only in the isolated Build Forge validation project."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
-      "result": "Skipped",
-      "reason": "Run only in the isolated Build Forge validation project."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
-      "result": "Skipped",
-      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
-      "result": "Skipped",
-      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
-    }
-  ],
-  "validationDependencies": {
-    "licensedVendorPayloads": "Documentation~/Validation/Platform0390/VendorInputs.json",
-    "scope": "Genuine installed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 payloads preserved from the verified prior fixture; no vendor code/DLL edits, optional Odin Unity.Mathematics module omitted, import metadata outside payload hash.",
-    "sourceComparison": "Documentation~/Validation/Platform0390/SourceVerification.json",
-    "allOwnerGitSourcesAndExamplesVerified": true,
-    "resolvedCandidates": {
-      "god": "cdb00bc24761c3796ca532fcb93aab2c0413663b",
-      "steam": "042745575699d920eaec3e2931d836877c51693a",
-      "steamworks": "c21a8f0e31c56ae8707130967faf491f7dd7c0d8",
-      "commandments": "33b7f8e3455878db1eff363549040f84b262af48",
-      "unity": "6000.6.3f1"
-    }
-  },
-  "historicalEvidence": "Prior release AIUsabilityValidation is preserved under Documentation~/History. Earlier correction/theme/SaveLoad evidence is historical and not counted as new Steam acceptance.",
-  "unverified": [
-    "Real game AppID/account entitlement, Steam launch/init/identity/callback/shutdown and rendered overlay input.",
-    "Published achievement/stat definitions and actual server acknowledgement.",
-    "Actual Remote Storage quotas, offline/cloud conflicts, account switching, another device and game-owned restoration.",
-    "Real customer player artifact, SteamPipe upload, depot installation, private branch and clean-machine acceptance.",
-    "Automatic Save and Load slot synchronization, matchmaking, IL2CPP and non-Windows platforms.",
-    "Physical input hardware and docking; normal desktop inputs were injected, and 150% evidence covers rendering only."
-  ],
-  "neutralContractScope": "Two new SDK-free achievement/cloud value and ownership tests are included in 473 God Editor passes plus one existing literal integration recipe test. The canonical Editor theme is unchanged."
+    "commit": "92d2e08af33fa5f5e23b2b98199f15adf8d1a2cf",
+    "version": "0.60.0"
+  }
 }

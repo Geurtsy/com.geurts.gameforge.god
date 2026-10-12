@@ -1,4 +1,4 @@
-# Optional Settings authoring contracts — God 0.39.0
+$10.39.1
 God supplies the neutral contract used by Settings 0.5.0 and UI Foundations 0.11.0. Neither optional package is a dependency of God. The runtime `IForgeSettingsCatalogue.DescribeSettings()` selects metadata for a menu; it does not create a service, activate effects or replace the global Settings draft.
 
 Editor callers use `ForgeSettingsAuthoring.ModuleIssue(id, minimumVersion)` to read package compatibility and the explicit saved enabled preference. A missing package, disabled module, incompatible version or unknown/malformed preference returns a stable issue code, explanation and corrective action. This is authoring eligibility, not evidence that a live runtime provider is ready. `MutationIssue()` blocks changes while Unity imports, compiles or transitions into Play Mode.
@@ -21,7 +21,7 @@ God-only, Settings-only and UI-only fixtures compiled in Unity 6000.6.3f1. Share
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.39.0"
+  "packageVersion": "0.39.1"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

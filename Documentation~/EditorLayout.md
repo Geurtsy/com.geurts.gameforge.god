@@ -1,0 +1,23 @@
+# God Editor layout
+
+**Version:** 0.39.1
+
+## Help
+
+Toolkit surfaces use the canonical spacious rhythm by default: 12-point content insets, 8-point row gaps and 16-point section gaps. At widths below 540 Editor points, labelled text/object/popup fields stack vertically. Existing forge-spacious roots remain supported. Forge-owned Odin fields receive supported PropertySpace presentation without changing serialized values or vendor drawers. Shared inspector Help, section summaries and callouts reserve wrapped text height and bounded icons. Existing windows retain their arrangement.
+
+Resize or dock the window normally. Expand Help or a step to read its local instructions, and scroll to the related action. Long explanations increase content height rather than covering the next control. Text remains selectable. Opening and changing section expansion does not acquire packages, update content or alter authored values.
+
+## Validation
+
+The release's [current evidence](AIUsabilityValidation.json) records the exact candidate sources, Editor checks, native appearance environments and remaining limits. Prior releases remain historical. The current catalogue selects published installation sources; consumer adoption remains manual.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.39.1",
+  "dependencies": {"com.unity.inputsystem":"1.20.0","com.unity.ugui":"2.6.0","com.unity.modules.jsonserialize":"1.0.0","com.unity.modules.unitywebrequest":"1.0.0"}
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

@@ -14,10 +14,18 @@ namespace Geurts.GameForge.God.Editor
     public sealed class ForgeEditorTheme : IDisposable
     {
         /// <summary>Revision of the shared visual contract, independent of package version.</summary>
-        public const string StandardVersion = "1.2.0";
+        public const string StandardVersion = "1.3.0";
         private const string StyleSheetPath = "Packages/com.geurts.gameforge.god/Editor/ForgeEditorTheme.uss";
         /// <summary>Root class that confines UI Toolkit styling to the owning Forge surface.</summary>
         public const string RootClass = "geurts-forge";
+        /// <summary>Minimum inset around owned content, in Editor points.</summary>
+        public const int ContentInset = 12;
+        /// <summary>Minimum separation between control rows and their guidance, in Editor points.</summary>
+        public const int RowGap = 8;
+        /// <summary>Minimum separation between independent content sections, in Editor points.</summary>
+        public const int SectionGap = 16;
+        /// <summary>Width below which labelled Toolkit fields stack vertically, in Editor points.</summary>
+        public const int CompactWidth = 540;
         /// <summary>Near-black canvas.</summary>
         public static readonly Color Background = new Color32(10, 16, 18, 255);
         /// <summary>Primary card surface.</summary>
@@ -86,8 +94,8 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Creates cached styles and window-owned textures in an active IMGUI context.</summary>
         public ForgeEditorTheme()
         {
-            Window = new GUIStyle { padding = new RectOffset(14, 14, 0, 10) };
-            Title = Label(23, Text, true);
+            Window = new GUIStyle { padding = new RectOffset(ContentInset, ContentInset, ContentInset, ContentInset) };
+            Title = Label(23, Text, true); Title.wordWrap = true;
             Eyebrow = Label(10, Green, true);
             Body = Label(12, Text); Body.wordWrap = true;
             Small = Label(10, Muted); Small.wordWrap = true;
@@ -98,7 +106,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 fontSize = 11, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter,
                 border = new RectOffset(2, 2, 2, 2), padding = new RectOffset(8, 8, 4, 4),
-                margin = new RectOffset(2, 2, 2, 2), wordWrap = false
+                margin = new RectOffset(0, RowGap, 0, RowGap), wordWrap = true
             };
             SetState(Button.normal, Texture(Raised, Border), Text);
             SetState(Button.hover, Texture(new Color32(31, 58, 46, 255), Green), Green);
@@ -118,10 +126,10 @@ namespace Geurts.GameForge.God.Editor
             Log.padding = new RectOffset(14, 12, 10, 10);
             SetState(Log.hover, null, Color.white);
             SetState(Log.active, null, Color.white);
-            Card = new GUIStyle { padding = new RectOffset(14, 14, 12, 12), margin = new RectOffset(0, 0, 0, 8) };
+            Card = new GUIStyle { padding = new RectOffset(ContentInset, ContentInset, ContentInset, ContentInset), margin = new RectOffset(0, 0, 0, SectionGap) };
             Card.normal.background = Texture(Panel, Border);
             Card.border = new RectOffset(1, 1, 1, 1);
-            Inspection = new GUIStyle(Body) { padding = new RectOffset(10, 10, 8, 8) };
+            Inspection = new GUIStyle(Body) { padding = new RectOffset(ContentInset, ContentInset, ContentInset, ContentInset) };
             Inspection.normal.background = Texture(Background, Border);
             Inspection.border = new RectOffset(1, 1, 1, 1);
             _skin = UnityEngine.Object.Instantiate(GUI.skin);
@@ -248,9 +256,19 @@ namespace Geurts.GameForge.God.Editor
         public static void ApplyToolkit(VisualElement root)
         {
             if (root == null) throw new ArgumentNullException(nameof(root));
+            bool attached = root.ClassListContains(RootClass);
             root.AddToClassList(RootClass);
+            root.AddToClassList("forge-spacious");
+            if (!attached) root.RegisterCallback<GeometryChangedEvent>(UpdateToolkitWidth);
+            root.EnableInClassList("forge-compact", root.resolvedStyle.width > 0 && root.resolvedStyle.width < CompactWidth);
             var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
             if (sheet != null && !root.styleSheets.Contains(sheet)) root.styleSheets.Add(sheet);
+        }
+
+        private static void UpdateToolkitWidth(GeometryChangedEvent evt)
+        {
+            if (evt.target is VisualElement root && evt.newRect.width > 0)
+                root.EnableInClassList("forge-compact", evt.newRect.width < CompactWidth);
         }
 
         /// <summary>Draws a numbered section heading with a concise wrapped description.</summary>
@@ -259,10 +277,10 @@ namespace Geurts.GameForge.God.Editor
         /// <param name="description">Optional explanation.</param>
         public void Heading(string index, string title, string description)
         {
-            GUILayout.Space(10);
+            GUILayout.Space(SectionGap);
             GUILayout.Label(index + "  /  " + title, Section);
-            if (!string.IsNullOrEmpty(description)) GUILayout.Label(description, Small);
-            GUILayout.Space(8);
+            if (!string.IsNullOrEmpty(description)) { GUILayout.Space(RowGap); GUILayout.Label(description, Small); }
+            GUILayout.Space(RowGap);
         }
 
         /// <summary>Draws a semantic notice with readable text, a distinct severity icon and a colour indicator.</summary>
@@ -274,11 +292,10 @@ namespace Geurts.GameForge.God.Editor
             using (new EditorGUILayout.VerticalScope(Card))
             {
                 var severity = accent == Error ? FORGE_AUTHORING_SEVERITY.ERROR : accent == Warning ? FORGE_AUTHORING_SEVERITY.WARNING : FORGE_AUTHORING_SEVERITY.INFORMATION;
-                var content = new GUIContent(ForgeAuthoringPresentation.NoticeTitle(title, severity), ForgeAuthoringPresentation.Icon(severity));
-                var rect = GUILayoutUtility.GetRect(content, Section);
-                GUI.Label(rect, content, Section);
-                EditorGUI.DrawRect(new Rect(rect.x - 13, rect.y - 11, 3, 20), accent);
-                GUILayout.Space(4);
+                ForgeAuthoringPresentation.DrawSummary(new GUIContent(ForgeAuthoringPresentation.NoticeTitle(title, severity), ForgeAuthoringPresentation.Icon(severity)), Section);
+                var rect = GUILayoutUtility.GetLastRect();
+                EditorGUI.DrawRect(new Rect(rect.x - ContentInset + 1, rect.y, 3, rect.height), accent);
+                GUILayout.Space(RowGap);
                 GUILayout.Label(message, Body);
             }
         }

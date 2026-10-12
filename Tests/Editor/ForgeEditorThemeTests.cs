@@ -1,8 +1,11 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
+using Sirenix.OdinInspector;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -13,6 +16,69 @@ namespace Geurts.GameForge.God.Tests
     /// <summary>Exercises Forge Editor Theme behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeEditorThemeTests
     {
+        private sealed class ToolkitLayoutWindow : EditorWindow
+        {
+            internal TextField Field;
+            internal Button Following;
+            internal VisualElement Notice;
+            public void CreateGUI()
+            {
+                ForgeEditorTheme.ApplyToolkit(rootVisualElement);
+                var scroll = new ScrollView(); scroll.AddToClassList("forge-scroll"); rootVisualElement.Add(scroll);
+                Notice = ForgeAuthoringPresentation.Callout("Configuration needs attention before continuing", string.Join(" ", new string[] {
+                    "This complete instruction must remain above the editable field even at narrow widths.",
+                    "Multiple wrapped lines and the severity icon must reserve their full height.",
+                    "Correct the authored value and repeat the explicit check when ready." }), FORGE_AUTHORING_SEVERITY.WARNING);
+                scroll.Add(Notice);
+                Field = new TextField("A descriptive configuration label") { value = "Retained authoring value" }; scroll.Add(Field);
+                Following = new Button { text = "The next action stays separate from the field" }; scroll.Add(Following);
+            }
+        }
+
+        /// <summary>Exercises narrow and wide native Toolkit layout, complete callouts and field reflow without changing values.</summary>
+        /// <returns>The rendered Editor validation routine.</returns>
+        [UnityTest]
+        public IEnumerator WrappedCalloutAndCompactFieldRemainSeparateAndRetainValues()
+        {
+            var window = ScriptableObject.CreateInstance<ToolkitLayoutWindow>(); window.Show();
+            try
+            {
+                foreach (float width in new[] { 360f, 1000f, 360f })
+                {
+                    window.position = new Rect(40, 40, width, 700);
+                    for (int frame = 0; frame < 8; frame++) yield return null;
+                    Assert.That(window.Field.value, Is.EqualTo("Retained authoring value"));
+                    Assert.That(window.Field.worldBound.yMin, Is.GreaterThanOrEqualTo(window.Notice.worldBound.yMax + 15));
+                    Assert.That(window.Following.worldBound.yMin, Is.GreaterThanOrEqualTo(window.Field.worldBound.yMax + 7));
+                    var input = window.Field.Q(className: "unity-text-field__input");
+                    if (width < ForgeEditorTheme.CompactWidth)
+                        Assert.That(window.Field.labelElement.worldBound.yMax, Is.LessThanOrEqualTo(input.worldBound.yMin - 7));
+                    else
+                        Assert.That(input.worldBound.yMin, Is.LessThan(window.Field.labelElement.worldBound.yMax), "Wide rows keep their native horizontal layout.");
+                    LogAssert.NoUnexpectedReceived();
+                }
+            }
+            finally { window.Close(); }
+        }
+
+        /// <summary>Verifies shared Odin spacing preserves explicit larger gaps and excludes native and vendor members.</summary>
+        [Test]
+        public void OdinSpacingPreservesExistingAttributesAndOnlyTouchesForgeMembers()
+        {
+            var processor = new ForgeAuthoringSpacing();
+            var member = typeof(ForgeBootstrap).GetField("_loadOnStart", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(member, Is.Not.Null);
+            var existing = new PropertySpaceAttribute(5, 2);
+            var attributes = new List<Attribute> { existing };
+            processor.ProcessChildMemberAttributes(null, member, attributes);
+            var spacing = (PropertySpaceAttribute)attributes[0];
+            Assert.That(spacing.SpaceBefore, Is.EqualTo(5)); Assert.That(spacing.SpaceAfter, Is.EqualTo(8));
+            Assert.That(existing.SpaceAfter, Is.EqualTo(2), "Do not mutate an attribute cached by another drawer.");
+            var larger = new PropertySpaceAttribute(5, 24); attributes[0] = larger;
+            processor.ProcessChildMemberAttributes(null, member, attributes); Assert.That(attributes[0], Is.SameAs(larger));
+            Assert.That(processor.CanProcessChildMemberAttributes(null, typeof(Vector3).GetField("x")), Is.False);
+            Assert.That(processor.CanProcessChildMemberAttributes(null, typeof(PropertySpaceAttribute).GetField("SpaceAfter")), Is.False);
+        }
         private sealed class FoldoutLayoutWindow : EditorWindow
         {
             internal bool Drawn, SourcePreserved, FieldLayoutPreserved;

@@ -12,6 +12,7 @@ namespace Geurts.GameForge.God.Editor
         private ForgeEditorTheme _theme;
         private ForgeAuthoringValidation _validation;
         private bool _helpExpanded;
+        private GUIStyle _helpStyle;
         /// <summary>Local purpose, prerequisites, no-code usage, settings, examples, troubleshooting and extension guidance supplied by the owning inspector.</summary>
         protected virtual string Help => null;
         /// <summary>Whether the owning source fields may be edited; local Help and inspection remain available.</summary>
@@ -34,11 +35,15 @@ namespace Geurts.GameForge.God.Editor
             using (new EditorGUILayout.VerticalScope(_theme.Card))
             {
                 GUILayout.Label("GEURTS  /  GAME FORGE", _theme.Eyebrow);
-                GUILayout.Label(ForgeAuthoringPresentation.Header("Selection", _validation), _theme.Small);
+                GUILayout.Space(ForgeEditorTheme.RowGap);
+                ForgeAuthoringPresentation.DrawSummary(ForgeAuthoringPresentation.Header("Selection", _validation), _theme.Small);
+                GUILayout.Space(ForgeEditorTheme.RowGap);
                 if (!string.IsNullOrWhiteSpace(Help))
                 {
-                    _helpExpanded = EditorGUILayout.Foldout(_helpExpanded, "Help", true, _theme.Foldout);
-                    if (_helpExpanded) { GUILayout.Label(Help, _theme.Body); GUILayout.Space(8); }
+                    _helpStyle = _helpStyle ?? ForgeAuthoringPresentation.CreateFoldoutStyle(_theme.Foldout);
+                    _helpExpanded = ForgeAuthoringPresentation.DrawFoldout(_helpExpanded, new GUIContent("Help"), _helpStyle);
+                    GUILayout.Space(ForgeEditorTheme.RowGap);
+                    if (_helpExpanded) { GUILayout.Label(Help, _theme.Body); GUILayout.Space(ForgeEditorTheme.SectionGap); }
                 }
                 EditorGUI.BeginChangeCheck();
                 try { using (new EditorGUI.DisabledScope(!AllowEditing)) base.OnInspectorGUI(); }
@@ -53,6 +58,7 @@ namespace Geurts.GameForge.God.Editor
         {
             _validation?.Dispose(); _validation = null;
             _theme?.Dispose(); _theme = null;
+            _helpStyle = null;
             base.OnDisable();
         }
     }
