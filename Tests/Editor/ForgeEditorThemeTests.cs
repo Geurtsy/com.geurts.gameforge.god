@@ -152,8 +152,9 @@ namespace Geurts.GameForge.God.Tests
 
         private sealed class ScopeWindow : EditorWindow
         {
-            internal bool Drawn, NestedPreserved, SkinRestored, LabelRestored, ButtonRestored, BorderRestored, PanelRestored, BoxSpacingApplied, BoxSpacingRestored;
+            internal bool Drawn, NestedPreserved, SkinRestored, LabelRestored, ButtonRestored, BorderRestored, PanelRestored, BoxSpacingApplied, BoxSpacingRestored, ScaledBackgroundApplied, ScaledBackgroundRestored;
             private ForgeEditorTheme _theme;
+            private Texture2D _scaledProbe;
             private void OnGUI()
             {
                 _theme = _theme ?? new ForgeEditorTheme();
@@ -163,6 +164,9 @@ namespace Geurts.GameForge.God.Tests
                 var liveBorder = EditorStyles.miniButton.border;
                 var border = new RectOffset(liveBorder.left, liveBorder.right, liveBorder.top, liveBorder.bottom);
                 var box = Sirenix.Utilities.Editor.SirenixGUIStyles.BoxContainer;
+                _scaledProbe = _scaledProbe ?? new Texture2D(10, 10) { hideFlags = HideFlags.HideAndDontSave };
+                var originalScaled = box.normal.scaledBackgrounds;
+                var injectedScaled = new[] { _scaledProbe }; box.normal.scaledBackgrounds = injectedScaled;
                 int boxLeft = box.padding.left, boxBottom = box.margin.bottom;
                 try
                 {
@@ -171,6 +175,7 @@ namespace Geurts.GameForge.God.Tests
                         using (_theme.Scope()) GUILayout.Label("Nested Forge inspector");
                         NestedPreserved = GUI.skin != skin && EditorStyles.label.normal.textColor == ForgeEditorTheme.Text;
                         BoxSpacingApplied = box.padding.left >= 12 && box.padding.top >= 12 && box.margin.bottom >= 16;
+                        ScaledBackgroundApplied = box.normal.scaledBackgrounds.Length == 0;
                         throw new InvalidOperationException("Intentional drawer exit");
                     }
                 }
@@ -182,9 +187,11 @@ namespace Geurts.GameForge.God.Tests
                 BorderRestored = EditorStyles.miniButton.border.left == border.left && EditorStyles.miniButton.border.right == border.right &&
                     EditorStyles.miniButton.border.top == border.top && EditorStyles.miniButton.border.bottom == border.bottom;
                 BoxSpacingRestored = box.padding.left == boxLeft && box.margin.bottom == boxBottom;
+                ScaledBackgroundRestored = box.normal.scaledBackgrounds.SequenceEqual(injectedScaled);
+                box.normal.scaledBackgrounds = originalScaled;
                 Drawn = true;
             }
-            private void OnDisable() { _theme?.Dispose(); _theme = null; }
+            private void OnDisable() { _theme?.Dispose(); _theme = null; if (_scaledProbe) DestroyImmediate(_scaledProbe); }
         }
 
         /// <summary>Asserts theme Restores Shared State After Nested Drawer Throws using isolated fixture state.</summary>
@@ -199,6 +206,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(window.Drawn, Is.True, "Exercise the actual IMGUI context.");
                 Assert.That(window.NestedPreserved, Is.True);
                 Assert.That(window.BoxSpacingApplied && window.BoxSpacingRestored, Is.True, "Supported Odin box geometry is spacious inside Forge and restored after a drawer throws.");
+                Assert.That(window.ScaledBackgroundApplied && window.ScaledBackgroundRestored, Is.True, "High-DPI host textures are cleared inside Forge and restored after a drawer throws.");
                 Assert.That(window.SkinRestored && window.LabelRestored && window.ButtonRestored && window.BorderRestored && window.PanelRestored, Is.True,
                     "Other Unity/vendor windows must retain their original skin and cached style states.");
             }

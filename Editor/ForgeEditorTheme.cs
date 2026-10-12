@@ -56,6 +56,7 @@ namespace Geurts.GameForge.God.Editor
         private readonly List<GUIStyle> _buttonStyles = new List<GUIStyle>();
         private readonly List<GUIStyle> _panelStyles = new List<GUIStyle>();
         private Texture2D[] _savedBackgrounds;
+        private Texture2D[][] _savedScaledBackgrounds;
         private Color[] _savedControlColors;
         private RectOffset[] _savedBorders;
         private readonly RectOffset _thinBorder = new RectOffset(1, 1, 1, 1);
@@ -213,6 +214,7 @@ namespace Geurts.GameForge.God.Editor
             if (_savedBorders == null || _savedBorders.Length != controls)
             {
                 _savedBorders = new RectOffset[controls]; _savedBackgrounds = new Texture2D[controls * 8]; _savedControlColors = new Color[controls * 8];
+                _savedScaledBackgrounds = new Texture2D[controls * 8][];
             }
             for (int i = 0; i < controls; i++)
             {
@@ -228,8 +230,11 @@ namespace Geurts.GameForge.God.Editor
                 {
                     var value = State(style, state);
                     _savedBackgrounds[i * 8 + state] = value.background; _savedControlColors[i * 8 + state] = value.textColor;
+                    _savedScaledBackgrounds[i * 8 + state] = value.scaledBackgrounds;
                     var source = State(button ? (state >= 4 ? SelectedButton : Button) : Card, state % 4);
                     value.background = source.background ?? Card.normal.background;
+                    // A cached host/vendor high-DPI texture must not override this scope's Forge surface.
+                    value.scaledBackgrounds = Array.Empty<Texture2D>();
                     value.textColor = button ? source.textColor : Text;
                 }
             }
@@ -247,6 +252,7 @@ namespace Geurts.GameForge.God.Editor
                 for (int state = 0; state < 8; state++)
                 {
                     var value = State(style, state); value.background = _savedBackgrounds[i * 8 + state]; value.textColor = _savedControlColors[i * 8 + state];
+                    value.scaledBackgrounds = _savedScaledBackgrounds[i * 8 + state];
                 }
             }
             for (int i = _readableStyles.Count - 1; i >= 0; i--)
@@ -329,6 +335,7 @@ namespace Geurts.GameForge.God.Editor
         private static void SetState(GUIStyleState state, Texture2D texture, Color color)
         {
             state.background = texture;
+            state.scaledBackgrounds = Array.Empty<Texture2D>();
             state.textColor = color;
         }
 
