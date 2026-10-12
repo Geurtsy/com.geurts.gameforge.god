@@ -3,11 +3,11 @@
   "passed": 476,
   "failed": 0,
   "skipped": 7,
-  "gitSource": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#41ef30c3f33af4d503bc342ce8e413817dd59cf9",
+  "gitSource": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#d4bda37eb7685a6a050cde0080b20f8c70413572",
   "source": "git",
-  "commit": "41ef30c3f33af4d503bc342ce8e413817dd59cf9",
+  "commit": "d4bda37eb7685a6a050cde0080b20f8c70413572",
   "resultPath": "C:\\Dev\\UI\\GodFinalEditor.xml",
-  "resultSha256": "85b287b4e35314dadfa0b9520e1f9cc56322fcafb13242131965912f48e36e69",
+  "resultSha256": "39af2a93af28d4defab28ff30cacba062bacdbcbb2f353091cc4453232e597c1",
   "skips": [
     {
       "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",

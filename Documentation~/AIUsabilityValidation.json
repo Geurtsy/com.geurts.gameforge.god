@@ -4,9 +4,9 @@
   "packageVersion": "0.39.1",
   "sourceFingerprint": "31cacaf7b732e6cbdf0af3ac768093af04eed17911a5bce79c11d5bf93da0ca4",
   "sourceFingerprintAlgorithm": "Owning release gate: sorted normalized C# hashes; Toolkit USS separately compared with the exact installed Git candidate.",
-  "testedCandidateCommit": "41ef30c3f33af4d503bc342ce8e413817dd59cf9",
+  "testedCandidateCommit": "d4bda37eb7685a6a050cde0080b20f8c70413572",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-12T05:04:04.0725113Z",
+  "recordedUtc": "2026-10-12T05:22:44.8575916Z",
   "publicationReady": false,
   "passed": 476,
   "failed": 0,
@@ -48,32 +48,32 @@
   ],
   "scope": "Owner Editor suite, focused native layout tests and unchanged literal supported examples in an isolated official HTTPS Git fixture. Native desktop acceptance is recorded separately.",
   "commandmentsBaseline": {
-    "version": "0.60.0",
     "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
-    "commit": "92d2e08af33fa5f5e23b2b98199f15adf8d1a2cf"
+    "commit": "92d2e08af33fa5f5e23b2b98199f15adf8d1a2cf",
+    "version": "0.60.0"
   },
   "runs": [
     {
-      "resultFile": "Documentation~/Validation/Spacing0391/EditorResults.json",
-      "kind": "final_editor",
-      "failed": 0,
-      "skipped": 7,
       "passed": 476,
-      "scope": "One final owner suite. Earlier attempts and repeated checks are not counted as extra tests."
+      "scope": "One final owner suite. Earlier attempts and repeated checks are not counted as extra tests.",
+      "skipped": 7,
+      "kind": "final_editor",
+      "resultFile": "Documentation~/Validation/Spacing0391/EditorResults.json",
+      "failed": 0
     }
   ],
   "sourceComparison": "Documentation~/Validation/Spacing0391/SourceVerification.json",
   "integrationRecipes": [
     {
       "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
-      "compiled": true,
-      "failed": 0,
-      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
-      "testedCandidateCommit": "41ef30c3f33af4d503bc342ce8e413817dd59cf9",
       "passedTests": [
         "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
       ],
-      "skipped": 0
+      "compiled": true,
+      "testedCandidateCommit": "d4bda37eb7685a6a050cde0080b20f8c70413572",
+      "skipped": 0,
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "failed": 0
     }
   ],
   "nativeVisualAcceptance": "Pending administrator-notice confirmation and actual normal/narrow, light/dark, normal/high scale review.",
@@ -83,9 +83,9 @@
     "Physical input hardware, runtime/player presentation and non-Windows platforms are outside this Editor spacing change."
   ],
   "validationDependencies": {
-    "quantumConsole": "2.6.7",
-    "scope": "Genuine licensed payloads retained from the verified isolated fixture. No vendor source or binaries were edited.",
+    "steamworks": "c21a8f0e31c56ae8707130967faf491f7dd7c0d8",
     "odin": "4.0.2.4",
-    "steamworks": "c21a8f0e31c56ae8707130967faf491f7dd7c0d8"
+    "scope": "Genuine licensed payloads retained from the verified isolated fixture. No vendor source or binaries were edited.",
+    "quantumConsole": "2.6.7"
   }
 }
