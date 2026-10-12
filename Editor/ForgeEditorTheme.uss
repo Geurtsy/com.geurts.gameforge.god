@@ -51,6 +51,7 @@
     min-width: 0;
 }
 .geurts-forge .forge-secondary { color: #8FA8A1; }
+.geurts-forge .forge-workflow { margin-bottom: 24px; }
 .geurts-forge .unity-button {
     color: #DEECE7;
     background-color: #172425;
