@@ -37,9 +37,33 @@ try {
     Check-Rejection 'missing recipe tests' 'ReleaseDocumentation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.integrationRecipes[0].testSource='Tools~/Examples/Missing.cs'; $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
     Check-Rejection 'compile-only recipe evidence' 'Documentation~/AIUsabilityValidation.json' { param($p) $validation = & $gate -RepositoryRoot $fixture | ConvertFrom-Json; @{ packageVersion=$validation.Version; sourceFingerprint=$validation.SourceFingerprint; unityVersion='6000.6.3f1'; failed=0; passed=1; examplesCompiled=$true; publicationReady=$true; integrationRecipes=@() } | ConvertTo-Json | Set-Content -LiteralPath $p } -UnityEvidence
     $documents = Get-Content -LiteralPath (Join-Path $fixture 'ReleaseDocumentation.json') -Raw | ConvertFrom-Json
+    $evidencePath = Join-Path $fixture 'Documentation~/AIUsabilityValidation.json'
+    $evidenceBytes = [IO.File]::ReadAllBytes($evidencePath)
+    try {
+        $validation = & $gate -RepositoryRoot $fixture | ConvertFrom-Json
+        foreach ($case in @(
+            @{Unity='6000.6.3f1';Accepted=$true}, @{Unity='6000.6.5f1';Accepted=$true},
+            @{Unity='6000.6.10f1';Accepted=$true}, @{Unity='6000.7.0f1';Accepted=$true},
+            @{Unity='6000.6.3f2';Accepted=$true}, @{Unity='6000.6.3p1';Accepted=$true},
+            @{Unity='6000.6.2f99';Accepted=$false}, @{Unity='6000.6.3b99';Accepted=$false},
+            @{Unity='6000.6.3f0';Accepted=$false}, @{Unity='6000.6';Accepted=$false},
+            @{Unity='6000.6.3f1junk';Accepted=$false}, @{Unity='6000.6.3f999999999999';Accepted=$false}
+        )) {
+            $recipes = @(foreach ($recipe in $documents.integrationRecipes) {
+                @{source=$recipe.source;compiled=$true;failed=0;skipped=0;passedTests=@($recipe.tests)}
+            })
+            @{packageVersion=$validation.Version;sourceFingerprint=$validation.SourceFingerprint;unityVersion=$case.Unity;
+              failed=0;passed=1;examplesCompiled=$true;publicationReady=$true;integrationRecipes=$recipes} |
+                ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $evidencePath
+            $accepted = $true
+            try { & $gate -RepositoryRoot $fixture -RequireUnityEvidence | Out-Null } catch { $accepted = $false }
+            if ($accepted -ne $case.Accepted) { throw "Unexpected Unity evidence admission: $($case.Unity)" }
+            $passed++
+        }
+    } finally { [IO.File]::WriteAllBytes($evidencePath, $evidenceBytes) }
     $history = Join-Path $fixture $documents.historicalDocuments[0]; $historyBytes = [IO.File]::ReadAllBytes($history)
     try { [IO.File]::WriteAllText($history,'Historical release 0.0.1; deliberately retained evidence.'); & $gate -RepositoryRoot $fixture | Out-Null; $passed++ } finally { [IO.File]::WriteAllBytes($history,$historyBytes) }
-    [pscustomobject]@{Passed=$passed;Failed=0;Scope='Valid release, sixteen rejected invalid fixtures, explicitly retained history.'} | ConvertTo-Json -Compress
+    [pscustomobject]@{Passed=$passed;Failed=0;Scope='Current release invariants, minimum/newer Unity evidence admission, older/malformed rejection and explicitly retained history.'} | ConvertTo-Json -Compress
 }
 finally {
     $resolved = [IO.Path]::GetFullPath($fixture)

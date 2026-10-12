@@ -1,6 +1,6 @@
 # God Editor layout
 
-**Version:** 0.39.2
+**Version:** 0.39.3
 
 ## Help
 
@@ -20,7 +20,7 @@ The release's [current evidence](AIUsabilityValidation.json) records the exact c
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.39.2",
+  "packageVersion": "0.39.3",
   "dependencies": {"com.unity.inputsystem":"1.20.0","com.unity.ugui":"2.6.0","com.unity.modules.jsonserialize":"1.0.0","com.unity.modules.unitywebrequest":"1.0.0"}
 }
 ```

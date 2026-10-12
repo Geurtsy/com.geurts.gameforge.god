@@ -4,6 +4,19 @@ Set-StrictMode -Version Latest
 $RepositoryRoot = [IO.Path]::GetFullPath($RepositoryRoot)
 function Read-Json([string]$Relative) { return [IO.File]::ReadAllText((Join-Path $RepositoryRoot $Relative)) | ConvertFrom-Json }
 function Require([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
+function Test-UnityMinimum([string]$Current, [string]$Minimum) {
+    $values = @()
+    foreach ($text in @($Current, $Minimum)) {
+        $match = [regex]::Match($text, '\A([0-9]+)\.([0-9]+)\.([0-9]+)([abcfp])([0-9]+)\z')
+        $core = $null; $revision = 0
+        if (-not $match.Success -or -not [version]::TryParse(($match.Groups[1].Value + '.' + $match.Groups[2].Value + '.' + $match.Groups[3].Value), [ref]$core) -or
+            -not [int]::TryParse($match.Groups[5].Value, [ref]$revision)) { return $false }
+        $values += @{Core=$core; Channel='abcfp'.IndexOf($match.Groups[4].Value); Revision=$revision}
+    }
+    if ($values[0].Core -ne $values[1].Core) { return $values[0].Core -gt $values[1].Core }
+    if ($values[0].Channel -ne $values[1].Channel) { return $values[0].Channel -gt $values[1].Channel }
+    return $values[0].Revision -ge $values[1].Revision
+}
 function Resolve-Owned([string]$Relative) {
     Require (-not [IO.Path]::IsPathRooted($Relative) -and $Relative -notmatch '(^|[\\/])\.\.([\\/]|$)') "Unsafe release path: $Relative"
     $path = [IO.Path]::GetFullPath((Join-Path $RepositoryRoot $Relative))
@@ -128,7 +141,8 @@ $sha = [Security.Cryptography.SHA256]::Create()
 try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($entries -join "`n")))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
-    Require ($evidence.packageVersion -eq $package.version -and $evidence.sourceFingerprint -eq $fingerprint -and $evidence.unityVersion -eq '6000.6.3f1') 'Unity evidence does not match the current source/version.'
+    Require ($evidence.packageVersion -eq $package.version -and $evidence.sourceFingerprint -eq $fingerprint -and
+        (Test-UnityMinimum $evidence.unityVersion ($package.unity + '.' + $package.unityRelease))) 'Unity evidence does not match the current source/version or minimum Editor requirement.'
     Require ($evidence.failed -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }

@@ -30,7 +30,7 @@ Exact generation prompt:
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.39.2"
+  "packageVersion": "0.39.3"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

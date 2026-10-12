@@ -2,7 +2,7 @@
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-**Package:** com.geurts.gameforge.god · **Version:** 0.39.2 · **Unity:** 6000.6.3f1
+**Package:** com.geurts.gameforge.god · **Version:** 0.39.3 · **Unity minimum:** 6000.6.3f1 or newer
 
 God is the required framework brick. It owns package management, lifecycle, shared runtime contracts, the Commandments Editor service and minimal BigBang bootstrap. Optional peers supply their own capabilities and setup recommendations. God has no dependency on Angels or Diagnostics.
 
@@ -31,7 +31,11 @@ Develop and publish in this owning repository. Validate immutable Git candidates
 God keeps the current activity and loading bar pinned above dashboard scrolling. Measured percentages track verified packages, completed package checks, or received download bytes. The bar fills to the same fraction; stages without a known total use a moving indicator. Details and recent results stay collapsed by default. Commandments also keeps its progress visible above its own scroll area.
 
 
-## Editor spacing in 0.39.2
+## Minimum Unity version in 0.39.3
+
+Unity **6000.6.3f1 is the minimum**, with newer Editors accepted. Record the exact Editor and dependency graph actually tested; version eligibility alone does not certify untested Unity releases or native services. BigBang compares complete numeric Editor versions and selects God releases against the current Editor, retaining each selected release's stricter minimum for dispatch and reload checks. Release evidence accepts the minimum or newer tested Editors.
+
+## Historical Editor spacing in 0.39.2
 
 Toolkit surfaces use the canonical spacious rhythm by default: 12-point content insets, 8-point row gaps and 16-point section gaps. At widths below 540 Editor points, labelled text/object/popup fields stack vertically. Existing forge-spacious roots remain supported. Forge-owned Odin fields receive supported PropertySpace presentation without changing serialized values or vendor drawers. Shared inspector Help, section summaries and callouts reserve wrapped text height and bounded icons. Existing windows retain their arrangement. See [Editor layout](Documentation~/EditorLayout.md) and the matching validation receipt.
 
@@ -45,7 +49,7 @@ Toolkit surfaces use the canonical spacious rhythm by default: 12-point content 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.39.2"
+  "packageVersion": "0.39.3"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

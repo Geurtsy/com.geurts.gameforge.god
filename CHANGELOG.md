@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.39.3 — 2026-10-12
+
+- Treat Unity 6000.6.3f1 as the minimum; newer Editors are eligible and release evidence retains the exact tested version.
+- Update current minimum-version guidance and the source-bound release gate while preserving historical validation records.
+
 ## 0.39.2 — 2026-10-12
 
 - Restore responsive field layout when a Toolkit root already has the Forge theme class, including repeated theme attachment and wide/narrow transitions.

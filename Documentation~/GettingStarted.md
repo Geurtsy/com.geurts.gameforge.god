@@ -119,7 +119,7 @@ Use **Add dependency** for another Asset Store tool: enter a name and product li
 
 For a purchase made directly from a publisher, use **Assets → Import Package → Custom Package** with your licensed download, then refresh. Absence from My Assets does not determine whether a publisher-issued licence is valid.
 
-The manager continues to require Odin Inspector and Quantum Console to compile. For a new project, import those prerequisites before installing God. This section manages dependencies once Game Forge God is running; it is not a separate first-time installer. The supported Editor baseline is Unity 6000.6.3f1. Older dependency-manager validation used Unity 6000.3.22f1; that historical result does not establish current visual acceptance. Unity's internal metadata adapter is isolated; if it becomes unavailable, the public My Assets action remains available with a visible explanation.
+The manager continues to require Odin Inspector and Quantum Console to compile. For a new project, import those prerequisites before installing God. This section manages dependencies once Game Forge God is running; it is not a separate first-time installer. The minimum Editor version is Unity 6000.6.3f1; newer Editors are allowed. Keep reusable APIs compatible with the minimum and record the exact Editor tested. Older dependency-manager validation used Unity 6000.3.22f1; that historical result does not establish current visual acceptance. Unity's internal metadata adapter is isolated; if it becomes unavailable, the public My Assets action remains available with a visible explanation.
 
 Unity's [download and import instructions](https://docs.unity3d.com/6000.6/Documentation/Manual/upm-ui-import.html) describe account acquisition, download and native import choices.
 
@@ -167,7 +167,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.39.2"
+  "packageVersion": "0.39.3"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
