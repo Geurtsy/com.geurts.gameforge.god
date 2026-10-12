@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
@@ -78,6 +79,16 @@ namespace Geurts.GameForge.God.Tests
             processor.ProcessChildMemberAttributes(null, member, attributes); Assert.That(attributes[0], Is.SameAs(larger));
             Assert.That(processor.CanProcessChildMemberAttributes(null, typeof(Vector3).GetField("x")), Is.False);
             Assert.That(processor.CanProcessChildMemberAttributes(null, typeof(PropertySpaceAttribute).GetField("SpaceAfter")), Is.False);
+            var owner = new GameObject("GO_Forge_SpacingProbe") { hideFlags = HideFlags.HideAndDontSave };
+            try
+            {
+                using (var tree = Sirenix.OdinInspector.Editor.PropertyTree.Create(owner.AddComponent<ForgeBootstrap>()))
+                {
+                    var registered = Sirenix.OdinInspector.Editor.DefaultOdinAttributeProcessorLocator.Instance.GetChildProcessors(tree.RootProperty, member);
+                    Assert.That(registered.Any(item => item is ForgeAuthoringSpacing), Is.True, "The real Odin property tree must discover the shared spacing adapter.");
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(owner); }
         }
         private sealed class FoldoutLayoutWindow : EditorWindow
         {
