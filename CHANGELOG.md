@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.39.2 — 2026-10-12
+
+- Restore responsive field layout when a Toolkit root already has the Forge theme class, including repeated theme attachment and wide/narrow transitions.
+- Repair four current guide headings and reject missing or damaged top-level guide headings at the release gate.
+- Add rendered regression coverage while preserving theme tokens, authoring values and ownership boundaries.
+
+## 0.39.1 — 2026-10-12
+
+- Apply the canonical spacious rhythm to owned Toolkit and Odin authoring surfaces, with complete wrapped summaries and bounded icons.
+- Restore shared native event/list styles, high-DPI backgrounds and Odin box geometry after drawing, including exceptions.
+
 ## 0.39.0 — 2026-10-11
 
 - Add optional SDK-free achievement/stat and explicit cloud-storage contracts with typed outcomes, account-qualified content revisions and defensive read copies.

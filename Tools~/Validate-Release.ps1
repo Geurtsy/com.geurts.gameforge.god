@@ -58,6 +58,7 @@ foreach ($relative in $current) {
     $path = Resolve-Owned $relative
     Require (Test-Path -LiteralPath $path -PathType Leaf) "Missing current guide: $relative"
     $text = [IO.File]::ReadAllText($path)
+    Require ($text -match '\A\s*#\s+\S[^\r\n]*') "Current guide lacks a readable top-level heading: $relative"
     $blocks = [regex]::Matches($text, '(?s)<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->\s*```json\s*(?<json>.*?)\s*```\s*<!-- GEURTS-RELEASE-CONTEXT:END -->')
     Require ($blocks.Count -eq 1) "Current guide lacks one release context: $relative"
     $context = $blocks[0].Groups['json'].Value | ConvertFrom-Json

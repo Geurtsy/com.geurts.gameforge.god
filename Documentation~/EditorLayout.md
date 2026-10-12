@@ -1,6 +1,6 @@
 # God Editor layout
 
-**Version:** 0.39.1
+**Version:** 0.39.2
 
 ## Help
 
@@ -10,6 +10,8 @@ The temporary drawing scope also handles high-DPI background textures and native
 
 Resize or dock the window normally. Expand Help or a step to read its local instructions, and scroll to the related action. Long explanations increase content height rather than covering the next control. Text remains selectable. Opening and changing section expansion does not acquire packages, update content or alter authored values.
 
+Roots already marked with the Forge theme also respond to width changes. Reapplying the theme preserves one stylesheet and the edited values while fields switch between narrow and wide layouts.
+
 ## Validation
 
 The release's [current evidence](AIUsabilityValidation.json) records the exact candidate sources, Editor checks, native appearance environments and remaining limits. Prior releases remain historical. The current catalogue selects published installation sources; consumer adoption remains manual.
@@ -18,7 +20,7 @@ The release's [current evidence](AIUsabilityValidation.json) records the exact c
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.39.1",
+  "packageVersion": "0.39.2",
   "dependencies": {"com.unity.inputsystem":"1.20.0","com.unity.ugui":"2.6.0","com.unity.modules.jsonserialize":"1.0.0","com.unity.modules.unitywebrequest":"1.0.0"}
 }
 ```

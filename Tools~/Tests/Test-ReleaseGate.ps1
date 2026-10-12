@@ -25,6 +25,8 @@ try {
     Check-Rejection 'planned feature operation' 'ForgeCapabilities.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.features[0].implemented=$false; $data.features[0].operations=@($data.operations[0].id); $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
     Check-Rejection 'missing dependency declaration' 'ForgeCapabilities.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.prerequisites=@(); $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
     Check-Rejection 'stale guide release claim' 'Documentation~/AIUsability.md' { param($p) $text=[IO.File]::ReadAllText($p); $version=(Get-Content -LiteralPath (Join-Path $fixture 'package.json') -Raw | ConvertFrom-Json).version; $text=$text.Replace(('"packageVersion": "' + $version + '"'),'"packageVersion": "0.0.1"'); [IO.File]::WriteAllText($p,$text) }
+    Check-Rejection 'damaged guide heading' 'Documentation~/AIUsability.md' { param($p) $text=[IO.File]::ReadAllText($p); $text=[regex]::Replace($text,'\A[^\r\n]*', { param($match) '$10.39.1' }); [IO.File]::WriteAllText($p,$text) }
+    Check-Rejection 'missing guide heading' 'Documentation~/AIUsability.md' { param($p) $text=[IO.File]::ReadAllText($p); $text=[regex]::Replace($text,'\A[^\r\n]*\r?\n', ''); [IO.File]::WriteAllText($p,$text) }
     Check-Rejection 'stale prose dependency' 'Documentation~/AIUsability.md' { param($p) [IO.File]::AppendAllText($p,"`r`nRequires com.unity.inputsystem 0.0.1.`r`n") }
     Check-Rejection 'guide/example drift' 'Tools~/Examples/AutomationExample.cs' { param($p) [IO.File]::AppendAllText($p,"`r`n// Changed source without updating the supported guide example.") }
     Check-Rejection 'unclassified guide' 'Documentation~/UnclassifiedGateFixture.md' { param($p) [IO.File]::WriteAllText($p,'Current guide without release classification.') }
@@ -37,7 +39,7 @@ try {
     $documents = Get-Content -LiteralPath (Join-Path $fixture 'ReleaseDocumentation.json') -Raw | ConvertFrom-Json
     $history = Join-Path $fixture $documents.historicalDocuments[0]; $historyBytes = [IO.File]::ReadAllBytes($history)
     try { [IO.File]::WriteAllText($history,'Historical release 0.0.1; deliberately retained evidence.'); & $gate -RepositoryRoot $fixture | Out-Null; $passed++ } finally { [IO.File]::WriteAllBytes($history,$historyBytes) }
-    [pscustomobject]@{Passed=$passed;Failed=0;Scope='Valid release, fourteen rejected invalid fixtures, explicitly retained history.'} | ConvertTo-Json -Compress
+    [pscustomobject]@{Passed=$passed;Failed=0;Scope='Valid release, sixteen rejected invalid fixtures, explicitly retained history.'} | ConvertTo-Json -Compress
 }
 finally {
     $resolved = [IO.Path]::GetFullPath($fixture)

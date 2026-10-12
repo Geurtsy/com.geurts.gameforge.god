@@ -283,10 +283,10 @@ namespace Geurts.GameForge.God.Editor
         public static void ApplyToolkit(VisualElement root)
         {
             if (root == null) throw new ArgumentNullException(nameof(root));
-            bool attached = root.ClassListContains(RootClass);
             root.AddToClassList(RootClass);
             root.AddToClassList("forge-spacious");
-            if (!attached) root.RegisterCallback<GeometryChangedEvent>(UpdateToolkitWidth);
+            // A preclassified root still needs resize handling; Unity ignores duplicate registrations.
+            root.RegisterCallback<GeometryChangedEvent>(UpdateToolkitWidth);
             root.EnableInClassList("forge-compact", root.resolvedStyle.width > 0 && root.resolvedStyle.width < CompactWidth);
             var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
             if (sheet != null && !root.styleSheets.Contains(sheet)) root.styleSheets.Add(sheet);

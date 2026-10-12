@@ -22,8 +22,10 @@ namespace Geurts.GameForge.God.Tests
             internal TextField Field;
             internal Button Following;
             internal VisualElement Notice;
+            internal bool Preclassified;
             public void CreateGUI()
             {
+                if (Preclassified) rootVisualElement.AddToClassList(ForgeEditorTheme.RootClass);
                 ForgeEditorTheme.ApplyToolkit(rootVisualElement);
                 var scroll = new ScrollView(); scroll.AddToClassList("forge-scroll"); rootVisualElement.Add(scroll);
                 Notice = ForgeAuthoringPresentation.Callout("Configuration needs attention before continuing", string.Join(" ", new string[] {
@@ -34,6 +36,34 @@ namespace Geurts.GameForge.God.Tests
                 Field = new TextField("A descriptive configuration label") { value = "Retained authoring value" }; scroll.Add(Field);
                 Following = new Button { text = "The next action stays separate from the field" }; scroll.Add(Following);
             }
+        }
+
+        /// <summary>Verifies preclassified roots reflow in both directions after repeated theme attachment.</summary>
+        /// <returns>The rendered Editor validation routine.</returns>
+        [UnityTest]
+        public IEnumerator PreclassifiedRootReflowsAndPreservesValuesAfterRepeatedThemeAttachment()
+        {
+            var window = ScriptableObject.CreateInstance<ToolkitLayoutWindow>();
+            window.Preclassified = true;
+            window.Show();
+            try
+            {
+                ForgeEditorTheme.ApplyToolkit(window.rootVisualElement);
+                foreach (float width in new[] { 1000f, 360f, 1000f })
+                {
+                    window.position = new Rect(40, 40, width, 700);
+                    for (int frame = 0; frame < 8; frame++) yield return null;
+                    var input = window.Field.Q(className: "unity-text-field__input");
+                    Assert.That(window.Field.value, Is.EqualTo("Retained authoring value"));
+                    Assert.That(window.Following.worldBound.yMin, Is.GreaterThanOrEqualTo(window.Field.worldBound.yMax + 7));
+                    if (width < ForgeEditorTheme.CompactWidth)
+                        Assert.That(window.Field.labelElement.worldBound.yMax, Is.LessThanOrEqualTo(input.worldBound.yMin - 7));
+                    else
+                        Assert.That(input.worldBound.yMin, Is.LessThan(window.Field.labelElement.worldBound.yMax), "Wide rows must recover their horizontal layout.");
+                    LogAssert.NoUnexpectedReceived();
+                }
+            }
+            finally { window.Close(); }
         }
 
         /// <summary>Exercises narrow and wide native Toolkit layout, complete callouts and field reflow without changing values.</summary>
