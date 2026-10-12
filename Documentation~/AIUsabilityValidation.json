@@ -2,19 +2,90 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
   "packageVersion": "0.39.1",
+  "sourceFingerprint": "31cacaf7b732e6cbdf0af3ac768093af04eed17911a5bce79c11d5bf93da0ca4",
+  "sourceFingerprintAlgorithm": "Owning release gate: sorted normalized C# hashes; Toolkit USS separately compared with the exact installed Git candidate.",
+  "testedCandidateCommit": "41ef30c3f33af4d503bc342ce8e413817dd59cf9",
   "unityVersion": "6000.6.3f1",
+  "recordedUtc": "2026-10-12T05:04:04.0725113Z",
   "publicationReady": false,
-  "passed": 0,
+  "passed": 476,
   "failed": 0,
-  "skipped": 0,
-  "examplesCompiled": false,
-  "scope": "Spacious Editor layout candidate. Compilation, rendered layout and release acceptance are pending.",
-  "unverified": [
-    "Current candidate compilation and Editor behavior.",
-    "Normal/narrow, host-skin and display-scale native appearance."
+  "skipped": 7,
+  "examplesCompiled": true,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
   ],
+  "conditionalChecks": [
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+      "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation."
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.FolderGuidancePresentationTests.FreshUpdateGuidanceIsReachableInBothHosts",
+      "reason": "The optional Angels candidate must be installed for this combined presentation check."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    }
+  ],
+  "scope": "Owner Editor suite, focused native layout tests and unchanged literal supported examples in an isolated official HTTPS Git fixture. Native desktop acceptance is recorded separately.",
   "commandmentsBaseline": {
-    "commit": "92d2e08af33fa5f5e23b2b98199f15adf8d1a2cf",
-    "version": "0.60.0"
+    "version": "0.60.0",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
+    "commit": "92d2e08af33fa5f5e23b2b98199f15adf8d1a2cf"
+  },
+  "runs": [
+    {
+      "resultFile": "Documentation~/Validation/Spacing0391/EditorResults.json",
+      "kind": "final_editor",
+      "failed": 0,
+      "skipped": 7,
+      "passed": 476,
+      "scope": "One final owner suite. Earlier attempts and repeated checks are not counted as extra tests."
+    }
+  ],
+  "sourceComparison": "Documentation~/Validation/Spacing0391/SourceVerification.json",
+  "integrationRecipes": [
+    {
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "failed": 0,
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testedCandidateCommit": "41ef30c3f33af4d503bc342ce8e413817dd59cf9",
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+      ],
+      "skipped": 0
+    }
+  ],
+  "nativeVisualAcceptance": "Pending administrator-notice confirmation and actual normal/narrow, light/dark, normal/high scale review.",
+  "unverified": [
+    "Native desktop appearance and injected interaction acceptance are pending; passing layout assertions alone do not certify rendered conformance.",
+    "Other optional brick screens have not received a complete individual native audit.",
+    "Physical input hardware, runtime/player presentation and non-Windows platforms are outside this Editor spacing change."
+  ],
+  "validationDependencies": {
+    "quantumConsole": "2.6.7",
+    "scope": "Genuine licensed payloads retained from the verified isolated fixture. No vendor source or binaries were edited.",
+    "odin": "4.0.2.4",
+    "steamworks": "c21a8f0e31c56ae8707130967faf491f7dd7c0d8"
   }
 }

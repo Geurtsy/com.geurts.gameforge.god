@@ -1,0 +1,55 @@
+{
+  "owner": "God",
+  "passed": 476,
+  "failed": 0,
+  "skipped": 7,
+  "gitSource": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#41ef30c3f33af4d503bc342ce8e413817dd59cf9",
+  "source": "git",
+  "commit": "41ef30c3f33af4d503bc342ce8e413817dd59cf9",
+  "resultPath": "C:\\Dev\\UI\\GodFinalEditor.xml",
+  "resultSha256": "85b287b4e35314dadfa0b9520e1f9cc56322fcafb13242131965912f48e36e69",
+  "skips": [
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+      "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation."
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.FolderGuidancePresentationTests.FreshUpdateGuidanceIsReachableInBothHosts",
+      "reason": "The optional Angels candidate must be installed for this combined presentation check."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    }
+  ],
+  "newLayoutChecks": [
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeEditorThemeTests.OdinSpacingPreservesExistingAttributesAndOnlyTouchesForgeMembers",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeEditorThemeTests.ThemeRestoresSharedStateAfterNestedDrawerThrows",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeEditorThemeTests.WrappedCalloutAndCompactFieldRemainSeparateAndRetainValues",
+      "result": "Passed"
+    }
+  ]
+}
