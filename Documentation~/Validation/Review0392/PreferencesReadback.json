@@ -1,0 +1,18 @@
+{
+  "initial": {
+    "skin": "Light",
+    "defaultDesktopScaling": true,
+    "scale": 100,
+    "interactionMode": "Default",
+    "showAllWindowsInTaskbar": false
+  },
+  "restored": {
+    "skin": "Light",
+    "defaultDesktopScaling": true,
+    "scale": 100,
+    "interactionMode": "Default",
+    "showAllWindowsInTaskbar": false
+  },
+  "verification": "Native Preferences screenshots and actual pixelsPerPoint=1.0 after restart",
+  "liveProjectModified": false
+}

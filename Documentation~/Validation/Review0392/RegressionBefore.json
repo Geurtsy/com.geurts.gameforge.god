@@ -1,0 +1,13 @@
+{
+  "scope": "Expected negative native-layout regression against the unchanged published packages",
+  "GodVersion": "0.39.1",
+  "BigBangVersion": "0.8.5",
+  "GodSource": "31b04e30b8f8ea59d73c532a337dc32ac44ee91f",
+  "BigBangSource": "32bd208c1c873229cd80d1d5c5ad7d7465dd01b1",
+  "input": "Root already has its Forge CSS class; apply twice and resize from 1000 to 360 Editor points",
+  "GodExpectedFailureVerified": true,
+  "BigBangExpectedFailureVerified": true,
+  "failure": "Compact layout class remains false after narrowing",
+  "GodXmlSha256": "9db5e6060cfd1fb8d73963680224426420c83e05c6585a9edc87ef133eacb61d",
+  "BigBangXmlSha256": "9e1b099e8c686d1329907cb4a4f9f7ce9174e87e88808cb3d8cc894b3001459a"
+}

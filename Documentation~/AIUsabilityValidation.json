@@ -2,6 +2,208 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
   "packageVersion": "0.39.2",
-  "publicationReady": false,
-  "scope": "Candidate awaiting owner tests, exact installed source verification and native desktop acceptance."
+  "sourceFingerprint": "7e9585a6947b8697d1955ac844ee7333289df376d0887d34350e8dadf39653d0",
+  "sourceFingerprintAlgorithm": "Owning release gate: sorted normalized C# hashes; Toolkit USS independently matched to the exact installed Git candidate.",
+  "testedCandidateCommit": "e826284337e729fcbafee45d8d1a6b5f626e8095",
+  "unityVersion": "6000.6.3f1",
+  "recordedUtc": "2026-10-12T11:16:47.1127899Z",
+  "publicationReady": true,
+  "passed": 478,
+  "failed": 0,
+  "skipped": 7,
+  "examplesCompiled": true,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
+  ],
+  "conditionalChecks": [
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+      "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation."
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.FolderGuidancePresentationTests.FreshUpdateGuidanceIsReachableInBothHosts",
+      "reason": "The optional Angels candidate must be installed for this combined presentation check."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    }
+  ],
+  "scope": "Owning Editor suite and unchanged literal examples resolved from exact private Git commits. God additionally runs the private failing-before/passing-after regression probe. Native desktop acceptance is separately scoped.",
+  "commandmentsBaseline": {
+    "version": "0.61.2",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
+    "scope": "Normative source read for this review; the private fixture retains its earlier installed foundation snapshot.",
+    "commit": "4e17303e4f557bfaccf12a9bce7e6bb294a00a0e"
+  },
+  "runs": [
+    {
+      "kind": "final_editor",
+      "failed": 0,
+      "passed": 478,
+      "scope": "One final owner run. Before-fix negative checks and repeats are not added to this count.",
+      "skipped": 7,
+      "resultFile": "Documentation~/Validation/Review0392/EditorResults.json"
+    }
+  ],
+  "sourceComparison": "Documentation~/Validation/Review0392/SourceVerification.json",
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "failed": 0,
+      "testedCandidateCommit": "e826284337e729fcbafee45d8d1a6b5f626e8095",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+      ]
+    }
+  ],
+  "nativeVisualAcceptance": {
+    "status": "ACCEPTED",
+    "unityVersion": "6000.6.3f1",
+    "testedCandidateCommit": "e826284337e729fcbafee45d8d1a6b5f626e8095",
+    "recordedUtc": "2026-10-12T11:16:47.0844238Z",
+    "scope": "Targeted preclassified-root responsive theme regression in native docked Editor views on this Windows machine.",
+    "reviewed": [
+      "Light host at actual 100% and dark host at actual 150% scaling.",
+      "Mouse resizing in both directions, real keyboard edits and repeated native button-driven theme attachment.",
+      "Labels and inputs remain separate and edits retained within each environment."
+    ],
+    "captures": [
+      {
+        "name": "God-Light100-DockedWide",
+        "image": "Documentation~/Validation/Review0392/Native/God-Light100-DockedWide.jpg",
+        "layout": "Documentation~/Validation/Review0392/Native/God-Light100-DockedWide.json",
+        "sha256": "d5fc1fb7e183d93887c44c070dfd9eb51fabe8a529be35eade7ab8274a54f7db",
+        "rootWidth": 733.0,
+        "compact": false,
+        "pixelsPerPoint": 1.0,
+        "lightSkin": true,
+        "value": "Retained native God edit",
+        "themeApplications": 3,
+        "stylesheetsIncludingHost": 2
+      },
+      {
+        "name": "God-Light100-DockedNarrow",
+        "image": "Documentation~/Validation/Review0392/Native/God-Light100-DockedNarrow.jpg",
+        "layout": "Documentation~/Validation/Review0392/Native/God-Light100-DockedNarrow.json",
+        "sha256": "8d69b15f09ecd55dd07863b0d152afb5ab8fe6fd1ce6204ac3deea26178d8dec",
+        "rootWidth": 455.0,
+        "compact": true,
+        "pixelsPerPoint": 1.0,
+        "lightSkin": true,
+        "value": "Retained native God edit",
+        "themeApplications": 3,
+        "stylesheetsIncludingHost": 2
+      },
+      {
+        "name": "God-Light100-WideRestored",
+        "image": "Documentation~/Validation/Review0392/Native/God-Light100-WideRestored.jpg",
+        "layout": "Documentation~/Validation/Review0392/Native/God-Light100-WideRestored.json",
+        "sha256": "837a5274423e27ec3c240872b652c610c4335d0ba22c49128096110abb2f250d",
+        "rootWidth": 734.0,
+        "compact": false,
+        "pixelsPerPoint": 1.0,
+        "lightSkin": true,
+        "value": "Retained native God edit",
+        "themeApplications": 3,
+        "stylesheetsIncludingHost": 2
+      },
+      {
+        "name": "God-Dark150-Wide",
+        "image": "Documentation~/Validation/Review0392/Native/God-Dark150-Wide.jpg",
+        "layout": "Documentation~/Validation/Review0392/Native/God-Dark150-Wide.json",
+        "sha256": "4a36610a90e5c279401c2d45937723a7a1a5dbd64c65913ed3d9a0563ccf049c",
+        "rootWidth": 734.0,
+        "compact": false,
+        "pixelsPerPoint": 1.5,
+        "lightSkin": false,
+        "value": "Retained native God edit at 150",
+        "themeApplications": 3,
+        "stylesheetsIncludingHost": 2
+      },
+      {
+        "name": "God-Dark150-Narrow",
+        "image": "Documentation~/Validation/Review0392/Native/God-Dark150-Narrow.jpg",
+        "layout": "Documentation~/Validation/Review0392/Native/God-Dark150-Narrow.json",
+        "sha256": "68af76fa22697570dcec1159bb86ea285096beb7b975aa6adaa9b1f37d1abd5e",
+        "rootWidth": 458.0,
+        "compact": true,
+        "pixelsPerPoint": 1.5,
+        "lightSkin": false,
+        "value": "Retained native God edit at 150",
+        "themeApplications": 3,
+        "stylesheetsIncludingHost": 2
+      },
+      {
+        "name": "God-Dark150-WideRestored",
+        "image": "Documentation~/Validation/Review0392/Native/God-Dark150-WideRestored.jpg",
+        "layout": "Documentation~/Validation/Review0392/Native/God-Dark150-WideRestored.json",
+        "sha256": "267b64a5758e8c00b1d3a3c3d5b8a0f5933c84ba1e046024b7ab7fbf09b356ec",
+        "rootWidth": 733.3333740234375,
+        "compact": false,
+        "pixelsPerPoint": 1.5,
+        "lightSkin": false,
+        "value": "Retained native God edit at 150",
+        "themeApplications": 3,
+        "stylesheetsIncludingHost": 2
+      }
+    ],
+    "environmentPreparation": "High scale and original appearance configured through the supported Unity EditorPrefs API in a guarded private fixture; actual scale and final Preferences readback inspected on the desktop.",
+    "preferencesReadback": {
+      "initial": {
+        "skin": "Light",
+        "defaultDesktopScaling": true,
+        "scale": 100,
+        "interactionMode": "Default",
+        "showAllWindowsInTaskbar": false
+      },
+      "restored": {
+        "skin": "Light",
+        "defaultDesktopScaling": true,
+        "scale": 100,
+        "interactionMode": "Default",
+        "showAllWindowsInTaskbar": false
+      },
+      "verification": "Native Preferences screenshots and actual pixelsPerPoint=1.0 after restart",
+      "liveProjectModified": false
+    },
+    "unverified": [
+      "The scoped regression view exercises the actual owning theme. This is not a renewed individual native audit of every optional brick or core window.",
+      "Skin/scaling restarts recreate the private view; retained-edit assertions apply to resize and repeated attachment within each environment.",
+      "Runtime/player UI, physical input hardware and non-Windows platforms are outside this Editor patch."
+    ]
+  },
+  "releaseGateTests": "Documentation~/Validation/Review0392/ReleaseGateTests.json",
+  "regressionBefore": "Documentation~/Validation/Review0392/RegressionBefore.json",
+  "unverified": [
+    "The scoped regression view exercises the actual owning theme. This is not a renewed individual native audit of every optional brick or core window.",
+    "Skin/scaling restarts recreate the private view; retained-edit assertions apply to resize and repeated attachment within each environment.",
+    "Runtime/player UI, physical input hardware and non-Windows platforms are outside this Editor patch."
+  ],
+  "validationDependencies": {
+    "odin": "4.0.2.4",
+    "quantumConsole": "2.6.7",
+    "scope": "Genuine preserved licensed inputs; no vendor sources or binaries edited.",
+    "steamworks": "c21a8f0e31c56ae8707130967faf491f7dd7c0d8"
+  }
 }

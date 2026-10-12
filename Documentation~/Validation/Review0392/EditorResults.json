@@ -1,0 +1,48 @@
+{
+  "Owner": "God",
+  "Commit": "e826284337e729fcbafee45d8d1a6b5f626e8095",
+  "Passed": 478,
+  "Failed": 0,
+  "Skipped": 7,
+  "ResultSha256": "0b7a5c2538af0250d6c8748694f85e79c4dc7160e551861c145efd68f34025c2",
+  "ConditionalChecks": [
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+      "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation."
+    },
+    {
+      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.FolderGuidancePresentationTests.FreshUpdateGuidanceIsReachableInBothHosts",
+      "reason": "The optional Angels candidate must be installed for this combined presentation check."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+      "reason": "Run only in the isolated Build Forge validation project."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
+      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
+    }
+  ],
+  "ResponsiveChecks": [
+    {
+      "name": "ForgeResponsiveRootRegressionTests.PreclassifiedRootReflowsAfterResizeWithoutChangingValues",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.God.Tests.ForgeEditorThemeTests.PreclassifiedRootReflowsAndPreservesValuesAfterRepeatedThemeAttachment",
+      "result": "Passed"
+    }
+  ]
+}
