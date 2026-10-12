@@ -152,7 +152,7 @@ namespace Geurts.GameForge.God.Tests
 
         private sealed class ScopeWindow : EditorWindow
         {
-            internal bool Drawn, NestedPreserved, SkinRestored, LabelRestored, ButtonRestored, BorderRestored, PanelRestored, BoxSpacingApplied, BoxSpacingRestored, ScaledBackgroundApplied, ScaledBackgroundRestored;
+            internal bool Drawn, NestedPreserved, SkinRestored, LabelRestored, ButtonRestored, BorderRestored, PanelRestored, BoxSpacingApplied, BoxSpacingRestored, ScaledBackgroundApplied, ScaledBackgroundRestored, ListSurfaceApplied, ListSurfaceRestored;
             private ForgeEditorTheme _theme;
             private Texture2D _scaledProbe;
             private void OnGUI()
@@ -161,6 +161,8 @@ namespace Geurts.GameForge.God.Tests
                 var skin = GUI.skin; var label = EditorStyles.label.normal.textColor;
                 var button = EditorStyles.miniButton.normal.background;
                 var panel = EditorStyles.toolbar.normal.background; var panelText = EditorStyles.toolbar.normal.textColor;
+                var listStyle = UnityEditorInternal.ReorderableList.defaultBehaviours.boxBackground;
+                var listBackground = listStyle.normal.background;
                 var liveBorder = EditorStyles.miniButton.border;
                 var border = new RectOffset(liveBorder.left, liveBorder.right, liveBorder.top, liveBorder.bottom);
                 var box = Sirenix.Utilities.Editor.SirenixGUIStyles.BoxContainer;
@@ -176,6 +178,7 @@ namespace Geurts.GameForge.God.Tests
                         NestedPreserved = GUI.skin != skin && EditorStyles.label.normal.textColor == ForgeEditorTheme.Text;
                         BoxSpacingApplied = box.padding.left >= 12 && box.padding.top >= 12 && box.margin.bottom >= 16;
                         ScaledBackgroundApplied = box.normal.scaledBackgrounds.Length == 0;
+                        ListSurfaceApplied = listStyle.normal.background == _theme.Card.normal.background;
                         throw new InvalidOperationException("Intentional drawer exit");
                     }
                 }
@@ -189,6 +192,7 @@ namespace Geurts.GameForge.God.Tests
                 BoxSpacingRestored = box.padding.left == boxLeft && box.margin.bottom == boxBottom;
                 ScaledBackgroundRestored = box.normal.scaledBackgrounds.SequenceEqual(injectedScaled);
                 box.normal.scaledBackgrounds = originalScaled;
+                ListSurfaceRestored = listStyle.normal.background == listBackground;
                 Drawn = true;
             }
             private void OnDisable() { _theme?.Dispose(); _theme = null; if (_scaledProbe) DestroyImmediate(_scaledProbe); }
@@ -207,6 +211,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(window.NestedPreserved, Is.True);
                 Assert.That(window.BoxSpacingApplied && window.BoxSpacingRestored, Is.True, "Supported Odin box geometry is spacious inside Forge and restored after a drawer throws.");
                 Assert.That(window.ScaledBackgroundApplied && window.ScaledBackgroundRestored, Is.True, "High-DPI host textures are cleared inside Forge and restored after a drawer throws.");
+                Assert.That(window.ListSurfaceApplied && window.ListSurfaceRestored, Is.True, "Native event/list surfaces match their Forge labels while scoped and preserve their host state afterward.");
                 Assert.That(window.SkinRestored && window.LabelRestored && window.ButtonRestored && window.BorderRestored && window.PanelRestored, Is.True,
                     "Other Unity/vendor windows must retain their original skin and cached style states.");
             }
