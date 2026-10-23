@@ -1,16 +1,36 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.39.3",
-  "sourceFingerprint": "28df3591c393d05e27fbf47704cfa0a0fde7b2513e7c13dd1a1a2491192b89e4",
-  "sourceFingerprintAlgorithm": "Owning release gate: sorted normalized owning C# sources, tests and supported examples.",
-  "testedCandidateCommit": "0a3d9a413b90d1439a8ba99e10305455c2e9f9e4",
+  "packageVersion": "0.39.4",
+  "sourceFingerprint": "7f4ef9a8d4f8dd6ce828d65866642fb114a0a503b1966fd8c0c6aaab79c90b0f",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# hashes",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-12T14:51:39.285569+00:00",
-  "publicationReady": true,
-  "passed": 478,
+  "candidateCommit": "2338772f7cf6232a3d40d30a8b37d23c88b6c3aa",
+  "testedCandidateCommit": "2338772f7cf6232a3d40d30a8b37d23c88b6c3aa",
+  "sourceKind": "git",
+  "resolvedPackageHash": "2338772f7cf6232a3d40d30a8b37d23c88b6c3aa",
+  "testedPackagePins": {
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2338772f7cf6232a3d40d30a8b37d23c88b6c3aa",
+    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#83a0c2f0df50b6889a8777343bac2f26e9aeba21",
+    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#788536a921fd65af691c5ddc028a55650f8ecf28",
+    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#05e5ec0ef91e7e41ee0fd7ec262a27f6231510f4",
+    "com.geurts.gameforge.steam": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#5775e713c9b71877f89caf8035d437a49fb3285f",
+    "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#300f8a17cf0ed28a4c5c0018933048231bdbdf85",
+    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d0d6d44b64e117b45e55193740402461ab482844",
+    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#fc5827bbe3f6a652029541319da12d037e5db947",
+    "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#89259ddcaf89acda424a4b888af01ec80e3ed5c7",
+    "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#2f3d6af7c694df1eaed01fc500ad077472182625",
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#c86f1ddbcd372b28090da23086f9980e4416b647",
+    "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#3dcefd5c1adffc73ed8a3e7e31c141a8f6f76148",
+    "com.geurts.gameforge.gitflow": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#88abe279dd95b45f4294e7b348a342fdbee74ea3"
+  },
+  "passed": 2,
   "failed": 0,
-  "skipped": 7,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations"
+  ],
   "examplesCompiled": true,
   "exampleSources": [
     "Tools~/Examples/AutomationExample.cs",
@@ -19,73 +39,44 @@
   "integrationRecipes": [
     {
       "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
       "compiled": true,
-      "failed": 0,
-      "skipped": 0,
+      "compiledSourceSha256": "85b41df9efe0fb456b4b55ca5b8828c0f5951555025490bab6baf89ad7f66975",
       "passedTests": [
         "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
-      ]
+      ],
+      "failed": 0,
+      "skipped": 0
     }
   ],
-  "conditionalChecks": [
-    {
-      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
-      "reason": "Set GGF_COMMANDMENTS_CANDIDATE to a pushed exact Git candidate for acquisition validation."
-    },
-    {
-      "name": "Geurts.GameForge.God.Editor.Commandments.Tests.FolderGuidancePresentationTests.FreshUpdateGuidanceIsReachableInBothHosts",
-      "reason": "The optional Angels candidate must be installed for this combined presentation check."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
-      "reason": "Run only in the isolated Build Forge validation project."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
-      "reason": "Run only in the isolated Build Forge validation project."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
-      "reason": "Run only in the isolated Build Forge validation project."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapLoadsInitialSceneOnceAndRetainsServicesAcrossRepeatedPlay",
-      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
-    },
-    {
-      "name": "Geurts.GameForge.God.Tests.ForgeBootstrapTests.BootstrapRetainsServicesWhenBothReloadsAreDisabled",
-      "reason": "Run BuildForgeValidation.Setup in an isolated project first. This integration test uses its real generated bootstrap scenes."
-    }
-  ],
-  "scope": "Owning candidate Editor checks and compiled literal recipes; minimum/newer version eligibility is distinct from universal future-version, runtime or native-service compatibility.",
+  "publicationReady": true,
+  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.39.3.json",
+  "scope": "AI reading-efficiency maintenance: all supported examples compiled; ten practical recipes, selected owner lifecycle/preservation checks and all-owner operation parity executed. Package runtime behavior is unchanged apart from version metadata.",
   "runs": [
     {
-      "editor": "6000.6.3f1",
-      "project": "C:/Dev/STTest",
-      "resultXml": "C:\\Dev\\MV\\Evidence\\GodEditor600063Final.xml",
-      "totalPassed": 535,
-      "owningPassed": 478,
+      "file": "recipes-results.xml",
+      "sha256": "eefe7e885911adfa93abe0051f3238ded7370f52066d6b5405abfabf699e230b",
+      "passed": 51,
+      "failed": 2,
+      "skipped": 0
+    },
+    {
+      "file": "graphics-results.xml",
+      "sha256": "46167c5cda34a00ea40f689f6ac09fed5d94b9bdb90ab180fd32e8e30d17aacb",
+      "passed": 5,
       "failed": 0,
-      "skipped": 7
+      "skipped": 0
     }
   ],
-  "remainingLimits": [
-    "No native Steam or real account/AppID acceptance.",
-    "No gameplay/player/backend acceptance renewed by this Editor policy change.",
-    "Untested future Editors and optional dependency graphs remain unverified."
-  ],
-  "releaseGateTests": {
-    "passed": 30,
-    "failed": 0,
-    "scope": "Source/version invariants and minimum/newer Editor evidence admission; malformed/older evidence remains rejected."
+  "resolvedFixtureFailures": {
+    "originalFailed": [
+      "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
+      "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.SharedSourceRulesAndExplicitCreationPreserveScope"
+    ],
+    "reason": "Initial headless fixture could not create a real Editor view and omitted the legacy test folder. The same unchanged cases passed with graphics and the missing disposable folder; no product assertion was changed."
   },
-  "retainedAttempt": {
-    "resultXml": "C:\\Dev\\MV\\Evidence\\GodEditor600063.xml",
-    "failed": 1,
-    "reason": "The default Windows TEMP directory reached the existing 260-character test boundary. The final complete rerun inherited C:/Dev/Tmp and passed unchanged assertions."
-  },
-  "fixturePeerResults": {
-    "passed": 57,
-    "scope": "Unchanged Steam owner and recipe checks executed in the same established fixture; excluded from owning God count."
-  }
+  "unverified": [
+    "No new player/backend, native Steam, audio listening, physical input, visual-layout or newer-Editor acceptance is claimed. Prior release evidence retains its original source/environment scope.",
+    "No consumer project or Docs/GameDesign content was modified. Consumer adoption remains manual."
+  ]
 }
