@@ -16,6 +16,7 @@ After the current Commandments entry and manifest, select the row matching the t
 | Use the retained bootstrap | [Read this section](GameIntegration.md) |
 | Use Commandments Editor APIs | [Read this section](CommandmentsEditorAPI.md) |
 | Extend platform services | [Read this section](PlatformContracts.md) |
+| Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
 
 ## Supported operations
 
