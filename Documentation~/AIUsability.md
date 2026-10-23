@@ -1,10 +1,21 @@
 # AI usability in Geurts Game Forge God
 
-Release 0.39.3. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.39.4. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
 `ForgeProjectReport.Capture()` in God reads owned assets and loaded scenes. Pass an explicit target collection to restrict scope. It never opens other scenes, runs deep checks, repairs assets or reads game-design files. Object/property identity remains unknown when it cannot be resolved. Metadata/owner-running observations do not certify runtime behavior.
+
+## Read only for the task
+
+After the current Commandments entry and manifest, select the row matching the task. Follow additional links only when that work needs them. Release evidence and history are optional during game integration.
+
+| Task | Minimum package reading |
+|---|---|
+| Set up God and maintain packages | [Read this section](GettingStarted.md) |
+| Use the retained bootstrap | [Read this section](GameIntegration.md) |
+| Use Commandments Editor APIs | [Read this section](CommandmentsEditorAPI.md) |
+| Extend platform services | [Read this section](PlatformContracts.md) |
 
 ## Supported operations
 
@@ -59,7 +70,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.39.3"
+  "packageVersion": "0.39.4"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

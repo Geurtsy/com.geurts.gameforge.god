@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.4 - 2026-10-23
+
+- Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
+
 ## 0.39.3 — 2026-10-12
 
 - Treat Unity 6000.6.3f1 as the minimum; newer Editors are eligible and release evidence retains the exact tested version.
