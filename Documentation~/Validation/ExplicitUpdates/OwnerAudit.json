@@ -1,0 +1,93 @@
+{
+  "documentationCommit": "681813498e7878c68c0b7f191528ce9f0cd29938",
+  "catalogueVersion": "0.63.0",
+  "scope": "Read-only source audit at exact current catalogue pins. No checkout, consumer or integration-queue mutation. This is source inspection, not runtime certification.",
+  "owners": [
+    {
+      "id": "com.geurts.gameforge.bigbang",
+      "version": "0.8.9",
+      "source": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#eb291ef5e6d2a1e9b16104d04f8b97f6dac9cc53",
+      "mutationOrAutomaticEntryPointMatches": [
+        "eb291ef5e6d2a1e9b16104d04f8b97f6dac9cc53:Editor/BigCrunchService.cs:88:            _change = Client.AddAndRemove(retainedPins, ids, dryRun);",
+        "eb291ef5e6d2a1e9b16104d04f8b97f6dac9cc53:Editor/SteamAcquisition.cs:181:            if (list) _list = Client.List(true, true); else _add = Client.Add(SteamPrerequisite.Source);",
+        "eb291ef5e6d2a1e9b16104d04f8b97f6dac9cc53:Editor/UnityPackageAdapter.cs:24:            _add = Client.Add(source);",
+        "eb291ef5e6d2a1e9b16104d04f8b97f6dac9cc53:Tools~/UnityNativeValidation.cs:110:                        _native = Client.Add(mode == \"network-failure\" ? \"https://127.0.0.1:1/GeurtsGameForgeGod.git#3f3c7795ecf01202ec97fcb91ec0db910adbeb2b\" : \"https://github.com/Geurtsy/com.geurts.gameforge.god.git#0000000000000000000000000000000000000000\"); return;"
+      ]
+    },
+    {
+      "id": "com.geurts.gameforge.steam",
+      "version": "0.3.1",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#44e5b61c6d9130682163d9536d91be67ed7d9a8d",
+      "mutationOrAutomaticEntryPointMatches": []
+    },
+    {
+      "id": "com.geurts.gameforge.diagnostics",
+      "version": "0.11.3",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#a8d7a850654be6c438aebe0881ff95e1bbf23957",
+      "mutationOrAutomaticEntryPointMatches": []
+    },
+    {
+      "id": "com.geurts.gameforge.angels",
+      "version": "0.9.7",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#67f76582819b48ea1091582d9e7ff2a4fdd93cb1",
+      "mutationOrAutomaticEntryPointMatches": []
+    },
+    {
+      "id": "com.geurts.gameforge.settings",
+      "version": "0.7.4",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#9863219766d79e4eadd9be2122082616f2a974b8",
+      "mutationOrAutomaticEntryPointMatches": []
+    },
+    {
+      "id": "com.geurts.gameforge.sceneloading",
+      "version": "0.7.3",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#771f4fdeddb7334af1f8a34721148016d402ad27",
+      "mutationOrAutomaticEntryPointMatches": []
+    },
+    {
+      "id": "com.geurts.gameforge.saveload",
+      "version": "0.4.1",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#027437e3239cd0506b4abd8ce713b94a43b59b3b",
+      "mutationOrAutomaticEntryPointMatches": []
+    },
+    {
+      "id": "com.geurts.gameforge.audio",
+      "version": "0.9.5",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#199666d1fcb7ce688d111da07b40e6ae72f52b8d",
+      "mutationOrAutomaticEntryPointMatches": []
+    },
+    {
+      "id": "com.geurts.gameforge.userinterface",
+      "version": "0.13.3",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#317867819006339b502d4abbbe19a9d3042915b5",
+      "mutationOrAutomaticEntryPointMatches": []
+    },
+    {
+      "id": "com.geurts.gameforge.objectpooling",
+      "version": "0.8.3",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#605dcfd5909032f667032ec5e2d4c2a243faac67",
+      "mutationOrAutomaticEntryPointMatches": []
+    },
+    {
+      "id": "com.geurts.gameforge.gitflow",
+      "version": "0.1.2",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#a74071830b7aab17c47a10dbdb8eddc482625ddd",
+      "mutationOrAutomaticEntryPointMatches": []
+    }
+  ],
+  "bigBangAssessment": "Existing explicit initial God installation is guarded when God is already installed. FoundationBridge.Update calls the manual God UpdateCommandments API, retaining its confirmation; no automatic API dependency was found. BigCrunch removal and explicit Steam acquisition remain independent and unchanged.",
+  "guidedSetupCompatibility": {
+    "ownerAssembly": "Geurts.GameForge.God.Editor",
+    "apiVersion": "1.2.0",
+    "foundationRead": "Geurts.GameForge.God.Editor.CommandmentsIntegration.InspectLocalFoundation()",
+    "contentCheck": "Geurts.GameForge.God.Editor.CommandmentsIntegration.CheckForUpdatesAsync()",
+    "contentAction": "Geurts.GameForge.God.Editor.CommandmentsIntegration.UpdateCommandments()",
+    "contentActionContract": "Void manual action shows existing cancel-default confirmation. Observe Changed/IsBusy/Failed/StatusMessage, then re-inspect local foundation; a returned void call is not proof of success.",
+    "bootstrapInspect": "Geurts.GameForge.God.Editor.BuildForgeSetup.InspectBootstrap()",
+    "bootstrapAction": "Geurts.GameForge.God.Editor.BuildForgeSetup.SetupScenesAsync()",
+    "bootstrapContract": "Await on the Unity context after explicit reviewed setup approval and compatible local foundation. Preserve owner preflight and verify InspectBootstrap after completion.",
+    "minimumPolicyCompliantGod": "0.40.0 candidate; not published because required validation is blocked",
+    "minimumLocalContent": "0.45.0 plus the selected content contract minimumGodVersion/minimumEditorApiVersion guards",
+    "preservation": "Existing manual APIs retain their signatures. No speculative setup API or BigBang code was added. Current-session confirmed package operations may continue through script reloads; saved consent and automatic entry points remain refused."
+  }
+}
