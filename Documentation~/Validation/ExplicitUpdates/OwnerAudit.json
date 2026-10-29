@@ -88,6 +88,7 @@
     "bootstrapContract": "Await on the Unity context after explicit reviewed setup approval and compatible local foundation. Preserve owner preflight and verify InspectBootstrap after completion.",
     "minimumPolicyCompliantGod": "0.40.0 candidate; not published because required validation is blocked",
     "minimumLocalContent": "0.45.0 plus the selected content contract minimumGodVersion/minimumEditorApiVersion guards",
-    "preservation": "Existing manual APIs retain their signatures. No speculative setup API or BigBang code was added. Current-session confirmed package operations may continue through script reloads; saved consent and automatic entry points remain refused."
+    "preservation": "Existing manual APIs retain their signatures. No speculative setup API or BigBang code was added. Current-session confirmed package operations may continue through script reloads; saved consent and automatic entry points remain refused.",
+    "minimumExistingFoundationApi": "God 0.34.0 / API 1.1.0 supplies the existing manual foundation path. God 0.40.0 is additionally needed for the new no-automatic-update policy; it remains unpublished."
   }
 }

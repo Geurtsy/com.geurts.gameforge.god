@@ -57,6 +57,14 @@
     {
       "file": "Documentation~/Validation/ExplicitUpdates/packages-lock.json",
       "sha256": "596220f0c7671ba2a86b1cac7c3314efb657690e0926f439841303b80f300253"
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/VendorCompatibilityAssessment.json",
+      "sha256": "68b71eedef224d38d520836f4a64279c7cd5d511a57b0a8505e7980ccd3cdb5b"
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/VendorSourceProof.json",
+      "sha256": "242b9a85478a48de5ca4c2af3a1d478dcba65287666c04a4f77af67fa31e2e32"
     }
   ],
   "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.39.4.json",
@@ -66,5 +74,6 @@
     "No player/backend, physical input or newer-Editor acceptance is claimed. No consumer project or game integration queue was modified."
   ],
   "publicationBlocker": "Required Quantum Console 2.6.7 uses APIs deprecated in Unity 6000.6.3f1. The authoritative zero-warning compilation gate prohibits main publication until a supported vendor resolution and successful final validation.",
-  "evidenceSha256Algorithm": "SHA-256 of Git-normalized evidence file bytes (LF for text); originalLocalPath hashes use unmodified original bytes."
+  "evidenceSha256Algorithm": "SHA-256 of Git-normalized evidence file bytes (LF for text); originalLocalPath hashes use unmodified original bytes.",
+  "vendorCompatibilityAssessment": "Documentation~/Validation/ExplicitUpdates/VendorCompatibilityAssessment.json"
 }
