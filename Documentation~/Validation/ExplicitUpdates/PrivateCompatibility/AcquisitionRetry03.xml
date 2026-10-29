@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-29 17:43:32Z" end-time="2026-10-29 17:44:47Z" duration="74.1476264">
+  <test-suite type="TestSuite" id="1000" name="p" fullname="p" runstate="Runnable" testcasecount="487" result="Passed" start-time="2026-10-29 17:43:32Z" end-time="2026-10-29 17:44:47Z" duration="74.147626" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1599" name="Geurts.GameForge.God.Editor.Tests.dll" fullname="C:/gfnu/q/Library/ScriptAssemblies/Geurts.GameForge.God.Editor.Tests.dll" runstate="Runnable" testcasecount="482" result="Passed" start-time="2026-10-29 17:43:33Z" end-time="2026-10-29 17:44:47Z" duration="74.129407" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="8184" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1600" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="482" result="Passed" start-time="2026-10-29 17:43:33Z" end-time="2026-10-29 17:44:47Z" duration="74.124622" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1601" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="482" result="Passed" start-time="2026-10-29 17:43:33Z" end-time="2026-10-29 17:44:47Z" duration="74.121891" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1602" name="God" fullname="Geurts.GameForge.God" runstate="Runnable" testcasecount="482" result="Passed" start-time="2026-10-29 17:43:33Z" end-time="2026-10-29 17:44:47Z" duration="74.119260" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1603" name="Editor" fullname="Geurts.GameForge.God.Editor" runstate="Runnable" testcasecount="119" result="Passed" start-time="2026-10-29 17:43:33Z" end-time="2026-10-29 17:44:47Z" duration="74.093888" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestSuite" id="1605" name="Commandments" fullname="Geurts.GameForge.God.Editor.Commandments" runstate="Runnable" testcasecount="111" result="Passed" start-time="2026-10-29 17:43:33Z" end-time="2026-10-29 17:44:47Z" duration="74.090905" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="TestSuite" id="1606" name="Tests" fullname="Geurts.GameForge.God.Editor.Commandments.Tests" runstate="Runnable" testcasecount="111" result="Passed" start-time="2026-10-29 17:43:33Z" end-time="2026-10-29 17:44:47Z" duration="74.087099" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-suite type="TestFixture" id="1069" name="DocumentationUpdateServiceTests" fullname="Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests" classname="Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-10-29 17:43:33Z" end-time="2026-10-29 17:44:47Z" duration="74.073549" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                    <properties />
+                    <test-case id="1071" name="ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent" fullname="Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent" methodname="ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent" classname="Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests" runstate="Runnable" seed="59492388" result="Passed" start-time="2026-10-29 17:43:33Z" end-time="2026-10-29 17:44:47Z" duration="74.041263" asserts="0">
+                      <properties>
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                      <output><![CDATA[Saving results to: C:\gfnu\q\Evidence\PrivateQC\AcquisitionRetry03.xml
+]]></output>
+                    </test-case>
+                  </test-suite>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

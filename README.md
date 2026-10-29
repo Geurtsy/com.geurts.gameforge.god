@@ -4,7 +4,9 @@ Installed packages and Commandments update only after a current explicit Update 
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-**Package:** com.geurts.gameforge.god · **Version:** 0.39.3 · **Unity minimum:** 6000.6.3f1 or newer
+Version 0.40.0 is an unpublished candidate. [Private compatibility validation](Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Validation.json) records 152 selected God/adapter/example checks passed across the final run and its unchanged network retry, six vendor Editor checks, and zero-warning Mono development/release player probes. The IL2CPP probe ran successfully but its build failed the zero-warning gate with three TextMeshPro warnings. Stock Quantum Console 2.6.7 remains incompatible with the required compiler gate; the private derivative has no public distribution or consumer-installation approval. Changed-settings visual acceptance is pending.
+
+**Package:** com.geurts.gameforge.god Ãƒâ€šÃ‚Â· **Version:** 0.40.0 Ãƒâ€šÃ‚Â· **Unity minimum:** 6000.6.3f1 or newer
 
 God is the required framework brick. It owns package management, lifecycle, shared runtime contracts, the Commandments Editor service and minimal BigBang bootstrap. Optional peers supply their own capabilities and setup recommendations. God has no dependency on Angels or Diagnostics.
 

@@ -1,0 +1,23 @@
+{
+  "project": "C:\\gfnu\\v",
+  "command": [
+    "C:/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe",
+    "-batchmode",
+    "-projectPath",
+    "C:\\gfnu\\v",
+    "-logFile",
+    "C:\\gfnu\\v\\Evidence\\PrivateQC\\VendorProfile03.log",
+    "-nographics",
+    "-runTests",
+    "-testPlatform",
+    "EditMode",
+    "-testFilter",
+    "PrivateQCValidation",
+    "-testResults",
+    "C:\\gfnu\\v\\Evidence\\PrivateQC\\VendorProfile03.xml"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 31.62,
+  "temp": "C:/gfnu/t",
+  "documentationCandidate": "681813498e7878c68c0b7f191528ce9f0cd29938"
+}

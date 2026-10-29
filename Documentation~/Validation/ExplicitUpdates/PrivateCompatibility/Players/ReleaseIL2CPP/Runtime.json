@@ -1,0 +1,14 @@
+{
+    "profile": "QC-2.6.7-private-Unity6000.6-compat03",
+    "unity": "6000.6.3f1",
+    "development": false,
+    "passed": true,
+    "failure": "",
+    "completed": [
+        "discovery",
+        "reflection-and-parser",
+        "suggestions",
+        "support-state",
+        "key-binder"
+    ]
+}
