@@ -258,7 +258,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(File.ReadAllText(manifest), Does.Contain("0.10.0"));
         }
 
-        /// <summary>Verifies one project cannot inherit another project’s successful installed-commit comparison state.</summary>
+        /// <summary>Verifies one project cannot inherit another projectâ€™s successful installed-commit comparison state.</summary>
         /// <returns>The task completing this isolated asynchronous operation.</returns>
         [Test]
         public async Task LastSuccessfulCommitSignalIsScopedPerUnityProject()
@@ -456,7 +456,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Is.EqualTo("new documentation"));
         }
 
-        /// <summary>Accepts a valid later candidate’s closed validation list instead of requiring an obsolete release entry.</summary>
+        /// <summary>Accepts a valid later candidateâ€™s closed validation list instead of requiring an obsolete release entry.</summary>
         /// <returns>The task completing this isolated asynchronous operation.</returns>
         [Test]
         public async Task LaterValidationListMayReplaceAnInitialReleaseEntry()
@@ -564,9 +564,17 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         [TestCase("schema_two"), TestCase("schema_three"), TestCase("public"), TestCase("controller"), TestCase("bridge")]
         public void AutomaticContentEntryPointsRefuseWithoutWork(string entry)
         {
+            var managedPaths = new[] { "GeurtsGameForgeCommandments/Guide.md" }
+                .Concat(DocumentationPackageConstants.ExpectedManagedAiRoutes.Select(route => route.Destination));
+            foreach (string relative in managedPaths)
+            {
+                string path = DocumentationFileOperations.GetSafeFullPath(_projectRoot, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path, "Preserve existing managed content: " + relative);
+            }
+            var before = CaptureManagedFiles(_projectRoot);
             var original = DocumentationUpdaterController.Service;
             DocumentationUpdaterController.Service = _service;
-            var before = CaptureManagedFiles(_projectRoot);
             Func<bool> consent = () => throw new Exception("Saved consent must never be evaluated.");
             try
             {
