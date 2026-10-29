@@ -79,8 +79,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
         public static void UpdateDocumentation() => DocumentationUpdaterController.ConfirmAndUpdate();
 
         /// <summary>Refuses the retained schema-2 automatic entry point without invoking its callback.</summary>
-        /// <param name="stillAuthorized">True only while the opted-in host remains open and its saved setting is enabled.</param>
-        /// <returns>The completed check/update; failures remain visible in the shared status.</returns>
+        /// <param name="stillAuthorized">Retained compatibility argument; never invoked.</param>
+        /// <returns>Never returns; automatic replacement is unavailable.</returns>
         public static Task UpdateDocumentationAutomaticallyAsync(Func<bool> stillAuthorized)
         {
             if (stillAuthorized == null) throw new ArgumentNullException(nameof(stillAuthorized));
@@ -88,8 +88,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
         }
 
         /// <summary>Refuses the retained schema-3 automatic entry point before any work.</summary>
-        /// <param name="stillAuthorized">Live consent for the new target set.</param>
-        /// <returns>The existing bounded update operation.</returns>
+        /// <param name="stillAuthorized">Retained compatibility argument; never invoked.</param>
+        /// <returns>Never returns; automatic replacement is unavailable.</returns>
         public static Task UpdateCommandmentsAutomaticallyAsync(Func<bool> stillAuthorized)
         {
             throw new InvalidOperationException(CommandmentsIntegration.AutomaticUpdateUnavailableReason);

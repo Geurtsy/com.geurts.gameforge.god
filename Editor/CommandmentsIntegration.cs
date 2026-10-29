@@ -65,7 +65,7 @@ namespace Geurts.GameForge.God.Editor
 
         /// <summary>Refuses automatic updates before callbacks, network requests or project access.</summary>
         /// <param name="stillAuthorized">Retained compatibility argument; never invoked.</param>
-        /// <returns>The bounded shared check/update operation; no retry loop.</returns>
+        /// <returns>Never returns; automatic replacement is unavailable.</returns>
         public static Task UpdateCommandmentsAutomaticallyAsync(Func<bool> stillAuthorized) => DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(stillAuthorized);
         /// <summary>Opens God's Commandments view offline.</summary>
         public static void OpenWindow() => DocumentationIntegration.OpenWindow();

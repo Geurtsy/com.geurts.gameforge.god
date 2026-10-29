@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Reflection;
+using UnityEditor;
 using NUnit.Framework;
 using Geurts.GameForge.God.Editor;
 namespace Geurts.GameForge.God.Tests
@@ -11,9 +12,9 @@ namespace Geurts.GameForge.God.Tests
     {
         /// <summary>Restored legacy queues cannot dispatch; current manual groups retain their confirmed continuation.</summary>
         /// <param name="grouped">Whether Unity would receive a grouped installation.</param>
-        /// <param name="confirmed">Whether this release recorded an explicit confirmed user action.</param>
-        [TestCase(false, false), TestCase(true, false), TestCase(false, true), TestCase(true, true)]
-        public void ReloadRequiresRecordedManualConfirmation(bool grouped, bool confirmed)
+        /// <param name="confirmation">Missing legacy authority, current manual confirmation or a previous Editor session.</param>
+        [TestCase(false, "legacy"), TestCase(true, "legacy"), TestCase(false, "current"), TestCase(true, "current"), TestCase(false, "previous"), TestCase(true, "previous")]
+        public void ReloadRequiresRecordedManualConfirmation(bool grouped, string confirmation)
         {
             var queue = PackageOperations.instance;
             Assert.That(queue.Busy, Is.False, "The isolated fixture must have no unrelated package operation.");
@@ -21,17 +22,20 @@ namespace Geurts.GameForge.God.Tests
             var original = field.GetValue(queue);
             string path = Path.Combine(CatalogueService.ProjectRoot, "Library/GeurtsGameForge/operations.json");
             byte[] bytes = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            string previousSession = SessionState.GetString(PackageOperations.ConfirmationSessionKey, "");
             try
             {
+                SessionState.SetString(PackageOperations.ConfirmationSessionKey, "current_session");
                 var record = new OperationRecord { operationId = "legacy_opening", state = OPERATION_STATE.RUNNING,
-                    groupedInstalls = grouped, confirmationPolicy = confirmed ? PackageOperations.ManualConfirmationPolicy : null };
+                    groupedInstalls = grouped, confirmationPolicy = confirmation != "legacy" ? PackageOperations.ManualConfirmationPolicy : null,
+                    confirmationSession = confirmation == "current" ? "current_session" : "previous_session" };
                 record.jobs.Add(new PackageJob { id = BrickHost.GodId, name = "God", updating = true });
                 field.SetValue(queue, record);
                 typeof(PackageOperations).GetMethod("Resume", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(queue, null);
-                Assert.That(record.state, Is.EqualTo(confirmed ? OPERATION_STATE.RUNNING : OPERATION_STATE.FAILED));
+                Assert.That(record.state, Is.EqualTo(confirmation == "current" ? OPERATION_STATE.RUNNING : OPERATION_STATE.FAILED));
                 Assert.That(record.dispatched, Is.False);
                 Assert.That(record.jobs.Count, Is.EqualTo(1), "Preserve the reviewed target list for a fresh explicit action.");
-                if (!confirmed)
+                if (confirmation != "current")
                 {
                     Assert.That(record.message, Does.Contain("explicit user confirmation"));
                     typeof(PackageOperations).GetMethod("Poll", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(queue, null);
@@ -41,6 +45,7 @@ namespace Geurts.GameForge.God.Tests
             finally
             {
                 field.SetValue(queue, original);
+                SessionState.SetString(PackageOperations.ConfirmationSessionKey, previousSession);
                 if (bytes != null) File.WriteAllBytes(path, bytes); else if (File.Exists(path)) File.Delete(path);
             }
         }

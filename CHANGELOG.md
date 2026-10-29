@@ -4,7 +4,7 @@
 
 - Require an explicit current Update action and its confirmation for packages and Commandments. Retain saved settings but ignore automatic consent; remove the automatic-update checkbox and opening sequence.
 - Refuse legacy automatic APIs before callbacks, checks, acquisition or replacement. Retain catalogue-only refresh and explicit check triggers.
-- Require fresh confirmation for unproven legacy pending package queues; finish already dispatched Unity work without starting another automatic request. Confirmed manual groups retain reload continuation.
+- Require fresh confirmation for legacy pending package queues and pending requests from a previous Editor session; finish already dispatched Unity work without starting another unconfirmed request. Confirmed manual groups retain script-reload continuation in the same Editor session.
 - Preserve manual Update/Update All guards and exact four-target Commandments boundaries.
 
 ## 0.39.4 - 2026-10-23
