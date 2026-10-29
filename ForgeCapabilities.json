@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.39.4",
+  "packageVersion": "0.40.0",
   "maturity": "pre_release",
   "prerequisites": [
     {

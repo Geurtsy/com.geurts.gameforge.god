@@ -61,7 +61,7 @@ namespace Geurts.GameForge.God.Editor
         private static readonly Color _amber = ForgeEditorTheme.Warning;
         private static readonly Color _red = ForgeEditorTheme.Error;
 
-        /// <summary>Opens cached package state; saved independent options enable catalogue refresh and updates for deliberate menu openings.</summary>
+        /// <summary>Opens cached package state; the saved catalogue preference permits only a read on deliberate menu openings.</summary>
         [MenuItem("Tools/Geurts Game Forge/Game Forge God")]
         public static void Open()
         {

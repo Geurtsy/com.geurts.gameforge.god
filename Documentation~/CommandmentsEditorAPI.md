@@ -1,4 +1,4 @@
-# Commandments Editor API 0.39.4
+# Commandments Editor API 0.40.0
 God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
 Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
@@ -13,7 +13,7 @@ Normal use needs no code: God's Commandments view exposes local reading, module 
 | `Changed` | Shared notification; unsubscribe when the caller closes. |
 | `CheckForUpdatesAsync()` | Explicit metadata check through the shared service, no content installation. |
 | `UpdateCommandments()` / `UpdateDocumentation()` | Same manual action with one cancel-default four-target confirmation before networking. |
-| `UpdateCommandmentsAutomaticallyAsync(Func<bool>)` | Reserved for God's saved schema-3, deliberate-opening workflow. A true callback alone is not new user consent. |
+| `UpdateCommandmentsAutomaticallyAsync(Func<bool>)` | Retained signature; throws `InvalidOperationException` before evaluating the callback or starting any work. Use the explicit confirmed manual action. |
 | `RegisterOperationGuard(Func<string>)` | Return a blocking reason or null; dispose the returned registration when the host ends. |
 | `OpenWindow()` / `CreateEmbeddedWindow(Action<string>)` | Standalone or independent hidden view; opening is offline. The embedding host must destroy its owned view and preserve existing windows. |
 | `LocalEntryPath`, `ReadLocalDocument(string)` | Offline bounded local reading only inside `GeurtsGameForgeCommandments`; no game-design discovery. |
@@ -42,14 +42,14 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.39.4"
+  "packageVersion": "0.40.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
 
 ## Confirmed update and comparison-only checks
 
-Manual and saved-consent updates recheck the current module, licensed tools, external owners, package operations and Unity compile/import/play/build state after acquisition and immediately before replacement. If availability changes, the operation stops before writing; review the visible reason and start a new explicit action when ready. The updater's own installation flag does not block its accepted replacement.
+Confirmed manual updates recheck the current module, licensed tools, external owners, package operations and Unity compile/import/play/build state after acquisition and immediately before replacement. If availability changes, the operation stops before writing; review the visible reason and start a new explicit action when ready. The updater's own installation flag does not block its accepted replacement.
 
 An explicit metadata check reads remote main and the external last-successfully-installed commit only. It does not open the installed documentation manifest or any AI route. Matching commits mean the source has not advanced; local integrity is unverified. Missing/different recorded commits offer Update. Unavailable remote head remains Unknown. Remote version text is optional display metadata and does not override a valid commit comparison. Deliberate local/offline content reads remain separate APIs.
 

@@ -323,17 +323,22 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Builds and confirms an install/update group, including missing mandatory catalogue dependencies.</summary>
         /// <param name="selected">Caller-supplied IEnumerable&lt;BrickEntry&gt; input selecting the selected for this operation.</param>
         /// <param name="updating">Caller-supplied bool input selecting the updating for this operation.</param>
-        public void InstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating) => TryInstallOrUpdate(selected, updating, null);
+        public void InstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating) => TryInstallOrUpdate(selected, updating);
 
+        /// <summary>Refuses legacy automatic package calls without evaluating saved consent or planning work.</summary>
+        /// <param name="stillAuthorized">Retained compatibility callback; never invoked.</param>
+        /// <returns>False with a visible explanation directing the user to an explicit Update action.</returns>
         internal bool UpdateAutomatically(Func<bool> stillAuthorized)
         {
-            if (!stillAuthorized()) return false;
-            var eligible = Entries.Where(item => item.Installed != null && !item.IsLocal && item.CanUpdate).ToArray();
-            if (eligible.Length == 0) return false;
-            return TryInstallOrUpdate(eligible, true, stillAuthorized);
+            ReportActionNotice("Automatic updates unavailable", CommandmentsIntegration.AutomaticUpdateUnavailableReason);
+            return false;
         }
 
-        private bool TryInstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating, Func<bool> automaticAuthorization)
+        /// <summary>Plans the selected packages and dispatches only after the current manual confirmation and final guards.</summary>
+        /// <param name="selected">Packages selected by the current user action.</param>
+        /// <param name="updating">Whether the action updates installed packages.</param>
+        /// <returns>True only for an accepted, confirmed package group.</returns>
+        private bool TryInstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating)
         {
             if (_disposed) return false;
             string action = updating ? "Update" : "Install";
@@ -356,15 +361,9 @@ namespace Geurts.GameForge.God.Editor
                 var targets = ordered.Select(item => new ConfirmedTarget(item)).ToArray();
                 string warnings = string.Join("\n", dependencyWarnings.Concat(ordered.Select(item => Compatibility(item, true, ordered))).Where(text => text.Length > 0));
                 string details = string.Join("\n", ordered.Select(item => item.Name + ": " + (item.Installed?.version ?? "not installed") + " → " + (item.AvailableVersion ?? item.Catalogue.version)));
-                if (automaticAuthorization != null && (warnings.Length > 0 || ordered.Any(item => item.UpdateState == UPDATE_STATE.VERSION_WARNING)))
-                {
-                    ReportActionNotice("Automatic packages need review", "Use Update All to review compatibility differences before updating.\n" + warnings);
-                    return false;
-                }
-                bool confirmed = automaticAuthorization != null ? automaticAuthorization() : Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",
+                bool confirmed = Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",
                     details + "\n\n" + warnings + "\nUnity may download dependencies and reload scripts. Existing settings are retained.", warnings.Length > 0 ? "Continue" : updating ? "Update" : "Install", "Cancel");
                 if (_disposed) return false;
-                if (automaticAuthorization != null && !confirmed) return false;
                 // Confirmation may yield control to other Editor work. Never defer a mutation past this gate.
                 blocked = UpdateBusyReason;
                 if (confirmed && blocked != null)

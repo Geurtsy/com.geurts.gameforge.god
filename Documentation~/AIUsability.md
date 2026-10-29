@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge God
 
-Release 0.39.4. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.40.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -71,7 +71,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.39.4"
+  "packageVersion": "0.40.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -81,6 +81,8 @@ Capability validation rejects incomplete fields, duplicate feature/action links 
 ## Supported module settings
 
 This release supports God's legacy `{id, enabled, json}` envelope and optional integer `formatVersion: 1` markers in the envelope or object payload. Malformed JSON, wrong identities, unsupported versions and incompatible known field types/values block configuration-dependent use or writes with the exact file and reason. No automatic migration/reset occurs. Supported unknown members are retained; edits to collections containing unknown element fields are blocked when safe identity retention cannot be established. Older packages may discard newer fields, so use the owning newer package for those files.
+
+Legacy automatic-update fields are preserved data only and never grant update authority. `AutoUpdateOnOpen` always reads false; attempts to enable it are refused without rewriting settings.
 
 Supported payload: GodDependencySettings: dependencies (validated product identity/name/assembly rows), autoUpdateOnOpen, automaticUpdateTargetConsent, autoRefreshCatalogueOnOpen and applyEditorLayoutOnOpen.
 

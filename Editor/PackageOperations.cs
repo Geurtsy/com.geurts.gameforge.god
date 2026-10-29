@@ -25,6 +25,7 @@ namespace Geurts.GameForge.God.Editor
     public sealed class OperationRecord
     {
         public string operationId;
+        public string confirmationPolicy;
         public OPERATION_STATE state;
         public List<PackageJob> jobs = new List<PackageJob>();
         public int index;
@@ -48,6 +49,7 @@ namespace Geurts.GameForge.God.Editor
         [SerializeField, Tooltip("Current package operation and its per-package outcome history.")]
         private OperationRecord _record;
         private bool _reloadLocked;
+        internal const string ManualConfirmationPolicy = "explicit_user_action_1";
         private double _nextDispatch;
         private static string RecordPath => Path.Combine(CatalogueService.ProjectRoot, "Library/GeurtsGameForge/operations.json");
         public OperationRecord Record => _record ?? (_record = Load());
@@ -80,7 +82,7 @@ namespace Geurts.GameForge.God.Editor
                 if (job.remove) ValidateRemoval(job.id);
                 else ValidateInstall(job, PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id));
             }
-            _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), jobs = list, state = OPERATION_STATE.RUNNING, message = "Preparing " + list.Count + " package operation(s)." };
+            _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), confirmationPolicy = ManualConfirmationPolicy, jobs = list, state = OPERATION_STATE.RUNNING, message = "Preparing " + list.Count + " package operation(s)." };
             Persist(); Resume(); return true;
         }
 
@@ -104,7 +106,7 @@ namespace Geurts.GameForge.God.Editor
                 if (!BrickSettingsStore.ValidId(job.id)) throw new ArgumentException("Invalid job identity.");
                 ValidateInstall(job, PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id));
             }
-            _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), jobs = list, groupedInstalls = true, state = OPERATION_STATE.RUNNING, message = "Preparing related Git installations in one dependency transaction." };
+            _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), confirmationPolicy = ManualConfirmationPolicy, jobs = list, groupedInstalls = true, state = OPERATION_STATE.RUNNING, message = "Preparing related Git installations in one dependency transaction." };
             Persist(); Resume(); return true;
         }
 
@@ -149,6 +151,7 @@ namespace Geurts.GameForge.God.Editor
             EditorApplication.update -= Poll;
             EditorApplication.update += Poll;
             if (!Busy) return;
+            if (StopUnconfirmedPendingWork()) return;
             if (Record.dispatched && _add == null && _remove == null && _group == null)
             {
                 // Handles are session-scoped. After an Editor restart verify reality without repeating a mutation.
@@ -167,6 +170,7 @@ namespace Geurts.GameForge.God.Editor
         private void Poll()
         {
             if (!Busy) return;
+            if (StopUnconfirmedPendingWork()) return;
             try
             {
                 if (Record.groupedInstalls) { PollGroup(); return; }
@@ -207,6 +211,7 @@ namespace Geurts.GameForge.God.Editor
 
         private void PollGroup()
         {
+            if (StopUnconfirmedPendingWork()) return;
             if (!Record.dispatched)
             {
                 if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -225,6 +230,15 @@ namespace Geurts.GameForge.God.Editor
             foreach (var job in Record.jobs) Record.history.Add(job.name + ": verified " + job.version + " at " + job.commit + ".");
             Record.index = Record.jobs.Count; Record.dispatched = false; _group = null;
             Record.state = OPERATION_STATE.SUCCEEDED; Record.message = "All related Git installations verified. Script compilation and asset import are reported separately."; Persist();
+        }
+
+        /// <summary>Blocks unproven legacy queue intent before dispatch, while allowing an active Unity request to finish.</summary>
+        /// <returns>True when pending work was refused and requires a fresh confirmed user action.</returns>
+        private bool StopUnconfirmedPendingWork()
+        {
+            if (Record.dispatched || Record.confirmationPolicy == ManualConfirmationPolicy) return false;
+            Fail("This saved package queue has no current explicit user confirmation. Automatic updates are unavailable. Review installed packages, then choose Update, Update All or Retry and confirm. Pending targets were not changed.");
+            return true;
         }
 
         private static bool Matches(PackageJob job) => Matches(job, PackageInfo.GetAllRegisteredPackages());

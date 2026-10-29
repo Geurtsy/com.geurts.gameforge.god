@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.40.0 - 2026-10-30
+
+- Require an explicit current Update action and its confirmation for packages and Commandments. Retain saved settings but ignore automatic consent; remove the automatic-update checkbox and opening sequence.
+- Refuse legacy automatic APIs before callbacks, checks, acquisition or replacement. Retain catalogue-only refresh and explicit check triggers.
+- Require fresh confirmation for unproven legacy pending package queues; finish already dispatched Unity work without starting another automatic request. Confirmed manual groups retain reload continuation.
+- Preserve manual Update/Update All guards and exact four-target Commandments boundaries.
+
 ## 0.39.4 - 2026-10-23
 
 - Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.

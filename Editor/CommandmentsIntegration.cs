@@ -60,9 +60,11 @@ namespace Geurts.GameForge.God.Editor
         public static void UpdateCommandments() => DocumentationIntegration.UpdateDocumentation();
         /// <summary>Compatibility spelling for the same confirmed action.</summary>
         public static void UpdateDocumentation() => UpdateCommandments();
-        /// <summary>Uses explicit saved schema-3 consent only during a deliberate opted-in host opening.
-        /// Never call from startup/restoration. Closing the host or withdrawing consent stops pending replacement.</summary>
-        /// <param name="stillAuthorized">Live check for the explained four-target consent and open host.</param>
+        /// <summary>Explains why retained automatic update APIs are unavailable.</summary>
+        public const string AutomaticUpdateUnavailableReason = "Automatic updates are unavailable. Choose Update or Update All and accept its confirmation; saved consent cannot authorize package or Commandments replacement.";
+
+        /// <summary>Refuses automatic updates before callbacks, network requests or project access.</summary>
+        /// <param name="stillAuthorized">Retained compatibility argument; never invoked.</param>
         /// <returns>The bounded shared check/update operation; no retry loop.</returns>
         public static Task UpdateCommandmentsAutomaticallyAsync(Func<bool> stillAuthorized) => DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(stillAuthorized);
         /// <summary>Opens God's Commandments view offline.</summary>

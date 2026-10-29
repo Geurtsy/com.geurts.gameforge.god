@@ -486,7 +486,7 @@ namespace Geurts.GameForge.God.Tests
 
         /// <summary>Asserts automatic Updates Use Verified Jobs Without Opening Manual Dialog using isolated fixture state.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
-        [Test] public async Task AutomaticUpdatesUseVerifiedJobsWithoutOpeningManualDialog()
+        [Test] public async Task AutomaticUpdatesRefuseEvenVerifiedJobsWithoutOpeningManualDialog()
         {
             using (var fixture = new MetadataFixture())
             {
@@ -497,11 +497,9 @@ namespace Geurts.GameForge.God.Tests
                 fixture.Controller.Confirm = (a, b, c, d) => throw new Exception("Automatic opt-in must not open the manual dialog.");
                 PackageJob[] jobs = null;
                 fixture.Controller.BeginForTests = (selected, confirmed) => { Assert.That(confirmed, Is.True); jobs = selected.ToArray(); return true; };
-                Assert.That(fixture.Controller.UpdateAutomatically(() => true), Is.True);
-                Assert.That(jobs.Length, Is.EqualTo(1));
-                Assert.That(jobs[0].commit, Is.EqualTo(_new));
-                Assert.That(jobs[0].updating, Is.True);
-                Assert.That(jobs[0].source, Is.EqualTo(Url + "#" + _new));
+                Assert.That(fixture.Controller.UpdateAutomatically(() => throw new Exception("Consent callbacks are no longer consulted.")), Is.False);
+                Assert.That(jobs, Is.Null);
+                Assert.That(fixture.Controller.ActionNoticeMessage, Does.Contain("Automatic updates are unavailable"));
             }
         }
 
@@ -571,20 +569,20 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
-        /// <summary>Retains saved legacy settings but requires explicit consent for the schema-3 target set.</summary>
-        [Test] public void LegacyAutomaticConsentIsRetainedButCannotAuthorizeNewTarget()
+        /// <summary>Retains schema-3 saved settings without treating them as current update authority.</summary>
+        [Test] public void SavedSchemaThreeConsentIsRetainedButCannotAuthorizeUpdates()
         {
             string path = Path.Combine(Path.GetTempPath(), "GeurtsLegacyConsent-" + Guid.NewGuid().ToString("N"));
             var store = new BrickSettingsStore(path);
             try
             {
-                store.Save(BrickHost.GodId, new GodDependencySettings { autoUpdateOnOpen = true, autoRefreshCatalogueOnOpen = true });
+                store.Save(BrickHost.GodId, new GodDependencySettings { autoUpdateOnOpen = true, automaticUpdateTargetConsent = "commandments_schema_3", autoRefreshCatalogueOnOpen = true });
                 var list = new DependencyList(store);
                 Assert.That(list.AutoUpdateOnOpen, Is.False);
                 Assert.That(list.AutoRefreshCatalogueOnOpen, Is.True);
                 Assert.That(store.Load<GodDependencySettings>(BrickHost.GodId).autoUpdateOnOpen, Is.True);
-                list.AutoUpdateOnOpen = true;
-                Assert.That(new DependencyList(store).AutoUpdateOnOpen, Is.True);
+                Assert.Throws<InvalidOperationException>(() => list.AutoUpdateOnOpen = true);
+                Assert.That(new DependencyList(store).AutoUpdateOnOpen, Is.False);
             }
             finally { if (Directory.Exists(path)) Directory.Delete(path, true); }
         }
@@ -601,12 +599,12 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(list.AutoRefreshCatalogueOnOpen, Is.False);
                 Assert.That(Directory.Exists(path), Is.False);
                 list.Add(AssetDependency.Create("Example", "123456", "Example.Assembly"));
-                list.AutoUpdateOnOpen = true;
+                Assert.Throws<InvalidOperationException>(() => list.AutoUpdateOnOpen = true);
                 Assert.That(list.AutoRefreshCatalogueOnOpen, Is.False);
                 list.AutoRefreshCatalogueOnOpen = true;
                 list.Add(AssetDependency.Create("Second", "123457", "Second.Assembly"));
                 var reopened = new DependencyList(new BrickSettingsStore(path));
-                Assert.That(reopened.AutoUpdateOnOpen, Is.True);
+                Assert.That(reopened.AutoUpdateOnOpen, Is.False);
                 Assert.That(reopened.AutoRefreshCatalogueOnOpen, Is.True);
                 Assert.That(reopened.Read().Length, Is.EqualTo(4));
                 reopened.AutoUpdateOnOpen = false;
