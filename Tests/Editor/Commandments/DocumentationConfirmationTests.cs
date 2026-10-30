@@ -72,6 +72,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                         pending.Pause();
                         Assert.That(ready, Is.True, "The actual confirmation action must be visible and pickable before its input test.");
                         focusedCancel = rootElement.focusController.focusedElement == cancel;
+                        CommandmentsViewTests.Capture(confirmation, (int)confirmation.position.width, embedded ? "embedded_confirmation" : "standalone_confirmation");
                         Click(accept);
                         Assert.That((bool)typeof(DocumentationUpdateConfirmation).GetField("_confirmed", _instance).GetValue(confirmation), Is.True,
                             "The real button must record acceptance before its modal closes.");

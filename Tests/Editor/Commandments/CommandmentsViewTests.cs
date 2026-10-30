@@ -34,8 +34,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     for (int frame = 0; frame < 20; frame++) { window.Repaint(); yield return null; }
                     var root = window.rootVisualElement;
                     var versions = root.Q<Label>("commandments_versions");
-                    Assert.That(versions.text, Does.Contain("Installed content:"));
-                    Assert.That(versions.text, Does.Contain("Available content:"));
+                    Assert.That(versions.text, Does.Contain("Local declared version:"));
+                    Assert.That(versions.text, Does.Contain("Observed candidate:"));
                     string toolsVersion = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(BrickHost).Assembly).version;
                     Assert.That(versions.text, Does.Contain("God " + toolsVersion), "The view must report its actual installed package version.");
                     foreach (string name in new[] { "commandments_check", "commandments_update" })
@@ -135,7 +135,64 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
-        private static void Capture(EditorWindow window, int width, string suffix = null)
+        /// <summary>Renders candidate identity and distinct size states at both supported widths without network work.</summary>
+        /// <returns>The Editor routine advancing actual view layout and optional capture.</returns>
+        [UnityTest]
+        public IEnumerator CandidateIdentityAndEstimateStatesRenderWithoutNetworkWork()
+        {
+            var original = DocumentationUpdaterController.Service;
+            var transport = new NoNetwork();
+            var status = DocumentationUpdaterController.Status;
+            var oldEstimate = status.Estimate;
+            string oldVersion = status.AvailableVersion, oldCommit = status.RemoteCommit;
+            var oldObserved = status.SourceObservedAtUtc;
+            BrickManagerWindow host = null;
+            CommandmentsWindow standalone = null;
+            const string commit = "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397";
+            try
+            {
+                DocumentationUpdaterController.Service = new DocumentationUpdateService(Path.GetDirectoryName(Application.dataPath), transport);
+                host = ScriptableObject.CreateInstance<BrickManagerWindow>(); host.Show();
+                foreach (bool embedded in new[] { false, true })
+                foreach (int width in new[] { 1000, 560 })
+                {
+                    EditorWindow view;
+                    if (embedded) { host.position = new Rect(40, 40, width, 760); host.OpenCommandmentsPanel(); view = host.EmbeddedWindowForTests; }
+                    else { standalone = ScriptableObject.CreateInstance<CommandmentsWindow>(); standalone.Show(); standalone.position = new Rect(40, 40, width, 760); view = standalone; }
+                    status.AvailableVersion = "0.63.2"; status.RemoteCommit = commit; status.SourceObservedAtUtc = DateTimeOffset.UtcNow;
+                    foreach (string mode in new[] { "compressed", "source", "unavailable" })
+                    {
+                        status.Estimate = new CommandmentsDownloadEstimate(commit, "0.63.2", mode == "compressed" ? 1048576L : (long?)null,
+                            "the server supplied no reliable length.", mode == "source" ? 2201748L : (long?)null,
+                            mode == "source" ? 86 : (int?)null, mode == "source" ? "7404999367d0e260c749d811c1099e1b9ab53740" : null,
+                            "complete source metadata was not obtained.");
+                        typeof(CommandmentsWindow).GetMethod("Refresh", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(view, null);
+                        for (int frame = 0; frame < 20; frame++) { view.Repaint(); if (embedded) host.Repaint(); yield return null; }
+                        var identity = view.rootVisualElement.Q<Label>("commandments_versions");
+                        var estimate = view.rootVisualElement.Q<Label>("commandments_download_estimate");
+                        Assert.That(identity.text, Does.Contain(commit).And.Contain("Publication: Unknown"));
+                        Assert.That(estimate.text, Does.Contain("Installed/extracted disk size: Unknown").And.Contain("Update resolves main again"));
+                        Assert.That(estimate.text, Does.Contain(mode == "compressed" ? "1.00 MiB (compressed ZIP)" : mode == "source" ? "2.10 MiB" : "Source file size unavailable"));
+                        Assert.That(estimate.resolvedStyle.whiteSpace, Is.EqualTo(WhiteSpace.Normal));
+                        Assert.That(estimate.worldBound.width, Is.GreaterThan(0));
+                        Assert.That(estimate.worldBound.xMax, Is.LessThanOrEqualTo(width));
+                        Capture(embedded ? host : standalone, width, (embedded ? "embedded" : "standalone") + "_estimate_" + mode);
+                    }
+                    if (embedded) host.BackToGod(); else { standalone.Close(); standalone = null; }
+                }
+                Assert.That(transport.Calls, Is.Zero);
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                if (standalone) standalone.Close(); if (host) host.Close();
+                status.Estimate = oldEstimate; status.AvailableVersion = oldVersion; status.RemoteCommit = oldCommit; status.SourceObservedAtUtc = oldObserved;
+                DocumentationUpdaterController.Service = original;
+            }
+        }
+
+        /// <summary>Saves the actual Editor window render when an explicit acceptance output is selected.</summary>
+        internal static void Capture(EditorWindow window, int width, string suffix = null)
         {
             string output = Environment.GetEnvironmentVariable("GGF_COMMANDMENTS_RENDER");
             if (string.IsNullOrEmpty(output)) return;

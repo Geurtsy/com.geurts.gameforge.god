@@ -65,6 +65,7 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(button.yMax, Is.LessThanOrEqualTo(toggle.y));
                     Assert.That(toggle.yMax, Is.LessThan(activity.y));
                     Assert.That(button.xMax, Is.LessThanOrEqualTo(window.position.width));
+                    Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.Capture(window, (int)width, "manual_update_settings");
                 }
             }
             finally { window.Close(); }
