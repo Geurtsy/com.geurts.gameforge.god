@@ -22,7 +22,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
         {
             return "Observed candidate: " + source.AvailableVersion +
                 (string.IsNullOrEmpty(source.AvailableCommit) ? "" : " · " + source.AvailableCommit) +
-                (source.ObservedAtUtc.HasValue ? "\nObserved: " + source.ObservedAtUtc.Value.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture) : "");
+                (source.ObservedAtUtc.HasValue ? "\nObserved: " + source.ObservedAtUtc.Value.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture) : "") +
+                "\nPublication: Unknown (matching release evidence has not been checked).";
         }
 
         /// <summary>Shows a candidate-bound estimate or an actionable unknown state, never installed disk size.</summary>
@@ -31,7 +32,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return (estimate?.SizeLabel ?? "Download size not checked. Choose Check before Update to request an estimate.") +
                 (estimate == null ? "" : (estimate.SourceSizeLabel == "" ? "" : "\n" + estimate.SourceSizeLabel) +
                     "\nFor candidate " + estimate.Version + " · " + estimate.Commit) +
-                "\nSource file size is not download size, installed disk allocation or temporary space required. Update resolves main again; its target and size may differ.";
+                "\nInstalled/extracted disk size: Unknown (not estimated). Temporary space required: Unknown." +
+                "\nSource file size is not download size or installed disk allocation. Update resolves main again; its target and size may differ.";
         }
     }
 }

@@ -50,7 +50,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(result.SourceFileCount, Is.EqualTo(3));
                 Assert.That(result.SourceTree, Is.EqualTo(Tree));
                 Assert.That(result.SourceSizeLabel, Does.Contain("Approximate source file size").And.Contain("uncompressed").And.Contain("embedded archives"));
-                Assert.That(DocumentationSourcePresentation.Estimate(result), Does.Contain("not download size").And.Contain("resolves main again"));
+                Assert.That(DocumentationSourcePresentation.Estimate(result), Does.Contain("not download size").And.Contain("resolves main again").And.Contain("Installed/extracted disk size: Unknown"));
                 Assert.That(handler.Requests.Count, Is.EqualTo(4));
                 Assert.That(handler.Requests.Count(url => url.StartsWith("HEAD ", StringComparison.Ordinal)), Is.EqualTo(1));
                 Assert.That(handler.Requests.Any(url => url.StartsWith("GET https://codeload", StringComparison.Ordinal)), Is.False);
@@ -172,7 +172,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     var root = window.rootVisualElement;
                     var identity = root.Q<Label>("commandments_versions");
                     var estimate = root.Q<Label>("commandments_download_estimate");
-                    Assert.That(identity.text, Does.Contain("Documentation source:").And.Contain("Local declared version:").And.Contain("Last successful Update commit:"));
+                    Assert.That(identity.text, Does.Contain("Documentation source:").And.Contain("Local declared version:").And.Contain("Last successful Update commit:").And.Contain("Publication: Unknown"));
                     Assert.That(estimate.style.whiteSpace.value, Is.EqualTo(WhiteSpace.Normal));
                     Assert.That(estimate.parent.IndexOf(estimate), Is.LessThan(estimate.parent.IndexOf(root.Q<Button>("commandments_update"))));
                     Assert.That(handler.Requests, Is.Empty);
