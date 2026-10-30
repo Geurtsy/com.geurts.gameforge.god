@@ -2,27 +2,27 @@
   "files": [
     {
       "file": "AuthorityHandoff.md",
-      "sha256": "794680e1162edf6ce7e328a7fc13c1aca638a2e4fe6ae3bd8fe427e69397fc63"
+      "sha256": "dbc3ad705bc732d35b050f85b4676b550b74bbcae32f3cde645ca8afd3270ead"
     },
     {
       "file": "CompilerEvidence.json",
-      "sha256": "ee0fc8d38800df892d24f308966b848b9cb4d9766167bb0b5c8e098afd01b32f"
+      "sha256": "5e4b1143f2392ffe687540e6f61a908f6a2554b4e1fd99ef1bfc45196a849fa0"
     },
     {
       "file": "FinalDocumentationReview.json",
-      "sha256": "b677e0ea4486763ea3b91ab5be6acc74b0abda215dc0ae07372cad42a71bc6e0"
+      "sha256": "c77d39acd7477ce577370a3f4d6bb8caf3735d62f82e0aa7c4447775ab3125d3"
     },
     {
       "file": "Fixture.json",
-      "sha256": "0aa548cfc668fc8617e0d6df3a4a9ba3461c7980ad9df8febaecedc642d331c9"
+      "sha256": "a8a5fc3f12fa889779a84272c0c1c401549cf70824421dbeb0db18611ea2ca51"
     },
     {
       "file": "GateResults.json",
-      "sha256": "cf2ca826c6204476301660021e7de74e2fa6a5cb8385231c50d978642d81492e"
+      "sha256": "beb01d7a4e91865340296c79e7d0928e3c0b622c5dc28dbdb768e68940600d29"
     },
     {
       "file": "LiveArchiveHeaders.json",
-      "sha256": "9ddfbe4d21d1d2a2e043876284dacbd5fd3b3f1c62fcc5e1bea17c5cac192c63"
+      "sha256": "765c280d182fab6311a9b67acb395576a7aa586ea37361028e6461701b5286d4"
     },
     {
       "file": "LiveSourceTreeMetadata.json",
@@ -34,7 +34,7 @@
     },
     {
       "file": "SourceInformation01-process.json",
-      "sha256": "d4c8d43154b8ac0c8ca01f780e028d6eab20ba8a9f8ed71a827d7b14ea27a51f"
+      "sha256": "6bb9f56e711f492a116cd8fdc9d4fef33670ea8925526f6c93905ab8d0aa853f"
     },
     {
       "file": "SourceInformation01.xml",
@@ -42,7 +42,7 @@
     },
     {
       "file": "SourceInformation02-process.json",
-      "sha256": "261e919607b7506d50a8229b72e75f4f7037e24489d45344653db42437da0105"
+      "sha256": "f262a5cea73aa1c2f47a3e22712a0956c2a2bcc1c183f58eb89b289805b66b0d"
     },
     {
       "file": "SourceInformation02.xml",
@@ -50,15 +50,15 @@
     },
     {
       "file": "SourceInformation03-process.json",
-      "sha256": "ad58247cd34f3b80acef06bb5ad5da284f3b778aa0871033030e34d28d1149db"
+      "sha256": "90e6b92e84b987a615f1e1197794c4410e00c5b761a05abf04cd53d612a6129e"
     },
     {
       "file": "SourceInformation03.xml",
-      "sha256": "c1497ef781ae54ba6b71e0830db00b5bcb445759bba2bda17a3a912abfdea9d7"
+      "sha256": "5b862b41ae2d3424e8a9c52693bf6e70e66b3da041772dcbc35249c1cc541e1f"
     },
     {
       "file": "SourceInformation04-process.json",
-      "sha256": "dcb1a0a7b03e9c7afe64f6b163dd31ab4066d6aa1fe6d8b93096c90e9a6f95f4"
+      "sha256": "3b738b621e3f81b74b8f1173bb63e355f229bec1b0f9ecb40e385ff88b256b39"
     },
     {
       "file": "SourceInformation04.xml",
@@ -66,8 +66,8 @@
     },
     {
       "file": "Validation.json",
-      "sha256": "52c63309798c4e56cd7234b31af386adfa307a61dc8b3dd5bc49a60d6091e1ef"
+      "sha256": "3bfdb2139436605f2b18491d918c8098e919dfccfbadcc580cbdeb3d7810d1a1"
     }
   ],
-  "normalization": "Public text uses LF; raw logs retained privately; public XML redacts environment identifiers and normalizes line endings/trailing whitespace."
+  "normalization": "Hashes identify committed Git blob bytes with LF. Raw evidence hashes in Validation.json identify original private files. Public XML redacts environment identifiers and normalizes trailing whitespace."
 }
