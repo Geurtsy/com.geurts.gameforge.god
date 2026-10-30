@@ -63,16 +63,20 @@ namespace Geurts.GameForge.God.Editor.Commandments
         /// <summary>Reads only the documentation version from the manifest at the resolved commit.</summary>
         public async Task<string> ReadVersionAsync(string commit, CancellationToken cancellationToken)
         {
+            using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
+            {
+            timeout.CancelAfter(TimeSpan.FromSeconds(45));
             using (var request = new HttpRequestMessage(HttpMethod.Get,
                 "https://raw.githubusercontent.com/Geurtsy/GeurtsGameForge_Commandments/" + Uri.EscapeDataString(commit) + "/" + GitVersionMetadata.ManifestPath))
             {
                 request.Headers.Accept.ParseAdd("text/plain");
-                using (var response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
+                using (var response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token))
                 {
                     response.EnsureSuccessStatusCode();
                     return GitVersionMetadata.ParseDocumentationVersion(Encoding.UTF8.GetString(
-                        await ReadBoundedAsync(response, DocumentationPackageConstants.MetadataLimitBytes, cancellationToken)));
+                        await ReadBoundedAsync(response, DocumentationPackageConstants.MetadataLimitBytes, timeout.Token)));
                 }
+            }
             }
         }
 

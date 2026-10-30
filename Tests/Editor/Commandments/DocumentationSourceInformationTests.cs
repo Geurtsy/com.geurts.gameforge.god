@@ -122,10 +122,14 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         [Test]
         public async Task SizeFailurePreservesCommitComparisonAndIndependentLocalVersion()
         {
+            string project = Path.Combine(Path.GetTempPath(), "SourceInformation-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(project, "Assets"));
+            try
+            {
             using (var handler = new MetadataHandler { Fault = "rate-limit" })
             using (var transport = new GitHubDocumentationTransport(handler))
             {
-                var service = new DocumentationUpdateService(Path.Combine(Path.GetTempPath(), "SourceInformation-" + Guid.NewGuid().ToString("N")), transport);
+                var service = new DocumentationUpdateService(project, transport);
                 var result = await service.CheckForUpdateAsync(CancellationToken.None);
                 Assert.That(result.RemoteCommit, Is.EqualTo(Commit));
                 Assert.That(result.AvailableVersion, Is.EqualTo("0.63.2"));
@@ -146,6 +150,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(status.RemoteCommit, Is.Null);
                 Assert.That(status.InstalledVersion, Is.EqualTo("0.50.0"));
             }
+            }
+            finally { DocumentationFileOperations.DeleteDirectoryBestEffort(project); }
         }
 
         /// <summary>Builds the real view without showing a native window; no remote action is started.</summary>
@@ -153,13 +159,15 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         public void OfflineViewContainsWrappedIdentityAndSizeReviewBeforeUpdate()
         {
             var previous = DocumentationUpdaterController.Service;
+            string project = Path.Combine(Path.GetTempPath(), "OfflineSource-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(project, "Assets"));
             using (var handler = new MetadataHandler())
             using (var transport = new GitHubDocumentationTransport(handler))
             {
                 var window = ScriptableObject.CreateInstance<CommandmentsWindow>();
                 try
                 {
-                    DocumentationUpdaterController.Service = new DocumentationUpdateService(Path.Combine(Path.GetTempPath(), "OfflineSource-" + Guid.NewGuid().ToString("N")), transport);
+                    DocumentationUpdaterController.Service = new DocumentationUpdateService(project, transport);
                     window.CreateGUI();
                     var root = window.rootVisualElement;
                     var identity = root.Q<Label>("commandments_versions");
@@ -169,7 +177,26 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     Assert.That(estimate.parent.IndexOf(estimate), Is.LessThan(estimate.parent.IndexOf(root.Q<Button>("commandments_update"))));
                     Assert.That(handler.Requests, Is.Empty);
                 }
-                finally { UnityEngine.Object.DestroyImmediate(window); DocumentationUpdaterController.Service = previous; }
+                finally { UnityEngine.Object.DestroyImmediate(window); DocumentationUpdaterController.Service = previous; DocumentationFileOperations.DeleteDirectoryBestEffort(project); }
+            }
+        }
+
+        /// <summary>Only a direct complete ZIP representation can establish a compressed length.</summary>
+        [TestCase("head-zero")]
+        [TestCase("head-type")]
+        [TestCase("head-range")]
+        [TestCase("head-encoding")]
+        [TestCase("head-redirect")]
+        [TestCase("head-target")]
+        public async Task UnsuitableHeadersUseSourceMetadataWithoutClaimingTransferSize(string fault)
+        {
+            using (var handler = new MetadataHandler { HeadLength = 12345, Fault = fault })
+            using (var transport = new GitHubDocumentationTransport(handler))
+            {
+                var result = await transport.ReadDownloadEstimateAsync(Commit, "0.63.2", CancellationToken.None);
+                Assert.That(result.CompressedBytes, Is.Null);
+                Assert.That(result.SourceFileBytes, Is.Not.Null);
+                Assert.That(handler.HeadContentRead, Is.False);
             }
         }
 
@@ -211,6 +238,12 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     content = new UnreadableHead(() => HeadContentRead = true);
                     content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/zip");
                     content.Headers.ContentLength = HeadLength;
+                    if (Fault == "head-zero") content.Headers.ContentLength = 0;
+                    if (Fault == "head-type") content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("text/html");
+                    if (Fault == "head-range") content.Headers.ContentRange = new System.Net.Http.Headers.ContentRangeHeaderValue(0, 5, 12345);
+                    if (Fault == "head-encoding") content.Headers.ContentEncoding.Add("gzip");
+                    if (Fault == "head-redirect") status = HttpStatusCode.Redirect;
+                    if (Fault == "head-target") return Task.FromResult(new HttpResponseMessage(status) { RequestMessage = new HttpRequestMessage(HttpMethod.Head, url + "/different"), Content = content });
                 }
                 else
                 {
