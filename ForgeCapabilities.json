@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.39.4",
+  "packageVersion": "0.40.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -128,7 +128,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "473 God Editor passes plus one literal integration recipe, zero failures and seven named conditional skips. Includes two new neutral platform service tests; canonical theme unchanged.",
+    "scope": "Candidate validation pending for this release. Earlier release evidence is historical, not evidence for the changed source.",
     "unverified": [
       "Real game AppID/account entitlement, Steam launch/init/identity/callback/shutdown and rendered overlay input.",
       "Published achievement/stat definitions and actual server acknowledgement.",

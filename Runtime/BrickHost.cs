@@ -68,14 +68,14 @@ namespace Geurts.GameForge.God
         [ForgeCommand(FORGE_AUDIENCE.DEVELOPER)]
         private static string ListBricks()
         {
-            return Current == null ? "Geurts Game Forge God has not started." : string.Join("\n", Current.Registrations.Select(item => item.Brick.DisplayName + " " + item.Brick.Version + " — " + item.Status));
+            return Current == null ? "Geurts Game Forge God has not started." : string.Join("\n", Current.Registrations.Select(item => item.Brick.DisplayName + " " + item.Brick.Version + " â€” " + item.Status));
         }
 
         private sealed class GodBrick : IBrick
         {
             public string Id => GodId;
             public string DisplayName => "Geurts Game Forge God";
-            public string Version => "0.39.4";
+            public string Version => "0.40.0";
             public string[] Dependencies => Array.Empty<string>();
             /// <summary>Starts the owned brick through its existing God lifecycle context.</summary>
             /// <param name="context">The God-owned lifetime, settings and capability context.</param>
