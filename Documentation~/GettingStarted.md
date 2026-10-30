@@ -1,5 +1,7 @@
 # Geurts Game Forge God
 
+> Candidate 0.40.0: publication and installation are blocked pending current source acceptance. See [the current validation record](AIUsabilityValidation.json). Earlier release results retained in this guide do not certify the candidate.
+
 God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with the immutable Git source for the current compatible God release selected from the [Commandments catalogue](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsBrickCatalogue.json). Optional FMOD attributes belong to Angels and require compatible Commandments 0.45.0. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
 
 Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.

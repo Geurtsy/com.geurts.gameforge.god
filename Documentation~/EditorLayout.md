@@ -1,5 +1,7 @@
 # God Editor layout
 
+> Candidate 0.40.0: publication and installation are blocked pending current source acceptance. See [the current validation record](AIUsabilityValidation.json). Earlier release results retained in this guide do not certify the candidate.
+
 **Version:** 0.40.0
 
 ## Help

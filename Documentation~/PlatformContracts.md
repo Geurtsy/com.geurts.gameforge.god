@@ -1,5 +1,7 @@
 # Platform contracts
 
+> Candidate 0.40.0: publication and installation are blocked pending current source acceptance. See [the current validation record](AIUsabilityValidation.json). Earlier release results retained in this guide do not certify the candidate.
+
 ## Optional presence, client utilities and account-bound cloud
 
 `IForgeAccountCloudStorage` extends the existing byte-storage contract with `GetCloudAccount`, `ReadForAccountAsync` and `WriteForAccountAsync`. The caller supplies the explicitly approved provider/user identity even for a create-only write with no remote revision. Providers reject account changes before dispatch and retain the original write's uncertainty after dispatch. Identity discovery itself must not transfer save data. Games must opt in separately; discovery is not consent.
