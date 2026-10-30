@@ -1,5 +1,7 @@
 # Optional Audio contracts
 
+> Candidate 0.40.0: publication and installation are blocked pending current source acceptance. See [the current validation record](AIUsabilityValidation.json). Earlier release results retained in this guide do not certify the candidate.
+
 These neutral optional contracts were introduced in God 0.18.0. Current release identity and package dependencies are declared below.
 
 God declares `IForgeAudioPlayback`, `IForgeAudioPreferences`, request/result values and readiness/category/save-state enums. They contain no FMOD or Audio assembly references. Installing God alone does not start audio or require an Audio provider.
@@ -24,7 +26,7 @@ Audio 0.2.0 uses this API for ordinary player preference data. Shared project de
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.39.4"
+  "packageVersion": "0.40.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

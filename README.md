@@ -1,5 +1,7 @@
 # Geurts Game Forge God
 
+> Candidate 0.40.0: publication and installation are blocked pending current source acceptance. See [the current validation record](Documentation~/AIUsabilityValidation.json). Earlier release results retained in this guide do not certify the candidate.
+
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
 **Package:** com.geurts.gameforge.god · **Version:** 0.39.3 · **Unity minimum:** 6000.6.3f1 or newer
@@ -49,7 +51,7 @@ Toolkit surfaces use the canonical spacious rhythm by default: 12-point content 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.39.4"
+  "packageVersion": "0.40.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

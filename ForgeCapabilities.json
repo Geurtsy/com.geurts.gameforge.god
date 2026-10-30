@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.39.4",
+  "packageVersion": "0.40.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -100,7 +100,7 @@
     },
     {
       "operations": [],
-      "description": "Vendor-neutral cached status/identity/overlay plus optional achievement/stat and bounded cloud-data contracts; no vendor dependency or provider implementation.",
+      "description": "Neutral status/identity, achievements/stats, bounded cloud data, approved-account cloud transfers, owned rich presence and explicit client utility contracts; no vendor dependency or provider implementation.",
       "implemented": true,
       "provider": "runtime",
       "validation": [
@@ -128,7 +128,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "473 God Editor passes plus one literal integration recipe, zero failures and seven named conditional skips. Includes two new neutral platform service tests; canonical theme unchanged.",
+    "scope": "Candidate only: see source-bound acceptance record. Compilation observations are retained, but tests did not complete; publication is blocked.",
     "unverified": [
       "Real game AppID/account entitlement, Steam launch/init/identity/callback/shutdown and rendered overlay input.",
       "Published achievement/stat definitions and actual server acknowledgement.",
