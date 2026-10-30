@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-30 03:15:44Z" end-time="2026-10-30 03:15:49Z" duration="4.9312708">
+  <test-suite type="TestSuite" id="1000" name="p" fullname="p" runstate="Runnable" testcasecount="519" result="Failed" site="Child" start-time="2026-10-30 03:15:44Z" end-time="2026-10-30 03:15:49Z" duration="4.931271" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1635" name="Geurts.GameForge.God.Editor.Tests.dll" fullname="C:/gfnu/s/Library/ScriptAssemblies/Geurts.GameForge.God.Editor.Tests.dll" runstate="Runnable" testcasecount="514" result="Failed" site="Child" start-time="2026-10-30 03:15:44Z" end-time="2026-10-30 03:15:49Z" duration="4.918229" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="40656" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1636" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="514" result="Failed" site="Child" start-time="2026-10-30 03:15:44Z" end-time="2026-10-30 03:15:49Z" duration="4.917427" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1637" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="514" result="Failed" site="Child" start-time="2026-10-30 03:15:44Z" end-time="2026-10-30 03:15:49Z" duration="4.916908" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1638" name="God" fullname="Geurts.GameForge.God" runstate="Runnable" testcasecount="514" result="Failed" site="Child" start-time="2026-10-30 03:15:44Z" end-time="2026-10-30 03:15:49Z" duration="4.916363" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="1639" name="Editor" fullname="Geurts.GameForge.God.Editor" runstate="Runnable" testcasecount="151" result="Failed" site="Child" start-time="2026-10-30 03:15:44Z" end-time="2026-10-30 03:15:49Z" duration="4.901144" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestSuite" id="1641" name="Commandments" fullname="Geurts.GameForge.God.Editor.Commandments" runstate="Runnable" testcasecount="143" result="Failed" site="Child" start-time="2026-10-30 03:15:44Z" end-time="2026-10-30 03:15:49Z" duration="4.900039" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-suite type="TestSuite" id="1642" name="Tests" fullname="Geurts.GameForge.God.Editor.Commandments.Tests" runstate="Runnable" testcasecount="143" result="Failed" site="Child" start-time="2026-10-30 03:15:44Z" end-time="2026-10-30 03:15:49Z" duration="4.899436" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <failure>
+                    <message><![CDATA[One or more child tests had errors]]></message>
+                  </failure>
+                  <test-suite type="TestFixture" id="1029" name="CommandmentsViewTests" fullname="Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests" classname="Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-10-30 03:15:44Z" end-time="2026-10-30 03:15:49Z" duration="4.883709" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+                    <properties />
+                    <failure>
+                      <message><![CDATA[One or more child tests had errors]]></message>
+                    </failure>
+                    <test-case id="1030" name="EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline" fullname="Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline" methodname="EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline" classname="Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests" runstate="Runnable" seed="130789961" result="Failed" start-time="2026-10-30 03:15:44Z" end-time="2026-10-30 03:15:46Z" duration="2.061628" asserts="0">
+                      <properties>
+                        <property name="_JOINTYPE" value="UnityCombinatorial" />
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                      <failure>
+                        <message><![CDATA[  Expected: String containing "Installed content:"
+  But was:  "Documentation source: https://github.com/Geurtsy/GeurtsGameForge_Commandments.git (main)
+Local snapshot: C:\gfnu\s\GeurtsGameForgeCommandments
+Local declared version: Not installed
+Local version observed: 2026-10-30 03:15:44 UTC
+Last successful Update commit: Not recorded
+Observed candidate: Not checked
+Publication: Unknown (matching release evidence has not been checked).
+Local files are not verified against the recorded commit; source freshness requires a new explicit Check.
+Editor tools: God 0.41.0"
+]]></message>
+                        <stack-trace><![CDATA[at Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests+<EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline>d__0.MoveNext () [0x0017b] in .\Library\PackageCache\com.geurts.gameforge.god@e6368e978d87\Tests\Editor\Commandments\CommandmentsViewTests.cs:37
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0004e] in .\Library\PackageCache\com.unity.test-framework@80f691d4262b\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+                      </failure>
+                    </test-case>
+                    <test-case id="1031" name="TransferSizeAndStageRemainVisibleInStandaloneAndEmbeddedViews" fullname="Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.TransferSizeAndStageRemainVisibleInStandaloneAndEmbeddedViews" methodname="TransferSizeAndStageRemainVisibleInStandaloneAndEmbeddedViews" classname="Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests" runstate="Runnable" seed="676681033" result="Passed" start-time="2026-10-30 03:15:46Z" end-time="2026-10-30 03:15:49Z" duration="2.802312" asserts="0">
+                      <properties>
+                        <property name="_JOINTYPE" value="UnityCombinatorial" />
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                      <output><![CDATA[Saving results to: C:\gfnu\s\Evidence\SourceInformation\ReleaseAcceptance01.xml
+]]></output>
+                    </test-case>
+                  </test-suite>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

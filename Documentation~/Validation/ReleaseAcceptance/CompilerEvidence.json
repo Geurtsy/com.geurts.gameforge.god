@@ -1,0 +1,15 @@
+{
+  "candidateCommit": "b599ba6dc3fc52deaceb5ecc089179a8398cfbb2",
+  "sourceFingerprint": "122fd396c3fe8033520271f03c978c045d0c38a7223f883812e9b1983db969b1",
+  "unityVersion": "6000.6.3f1",
+  "compilerWarnings": 0,
+  "compilerErrors": 0,
+  "warningPolicy": "-warnaserror+",
+  "diagnostics": [],
+  "rawLog": {
+    "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance04.log",
+    "sha256": "8fd5506b533c94d7b611013e4baf379e241d75858cfdb52d0f1204a3bc590cb6",
+    "bytes": 35306
+  },
+  "scope": "Selected Editor tests and supported examples only; licensing/service messages are not compiler diagnostics. Raw logs remain private because they contain licensing/session identifiers."
+}

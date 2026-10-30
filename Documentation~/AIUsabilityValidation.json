@@ -2,18 +2,18 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
   "packageVersion": "0.41.0",
-  "sourceFingerprint": "ca11774d9c442e3d47b2043b01c90f8430681e2ed5d8ea50e51fd95e4a6817fb",
+  "sourceFingerprint": "122fd396c3fe8033520271f03c978c045d0c38a7223f883812e9b1983db969b1",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# hashes",
-  "documentationCommit": "9bd2b4793323492babf819959ef9a743d66331ea",
+  "documentationCommit": "f1bcddff203d60583d38bc2bd896f499b2078f16",
   "unityVersion": "6000.6.3f1",
-  "testedCandidateCommit": "e6368e978d87a76c034813d7cdbaaab671f4116c",
+  "testedCandidateCommit": "b599ba6dc3fc52deaceb5ecc089179a8398cfbb2",
   "sourceKind": "git",
-  "resolvedPackageHash": "e6368e978d87a76c034813d7cdbaaab671f4116c",
+  "resolvedPackageHash": "b599ba6dc3fc52deaceb5ecc089179a8398cfbb2",
   "testedPackagePins": {
     "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#705d00078f8b5bad797dd297f99296fd59476451",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#e6368e978d87a76c034813d7cdbaaab671f4116c"
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b599ba6dc3fc52deaceb5ecc089179a8398cfbb2"
   },
-  "passed": 224,
+  "passed": 241,
   "failed": 0,
   "skipped": 0,
   "testsExecuted": true,
@@ -23,6 +23,16 @@
     "Geurts.GameForge.Documentation.Tests.CompatibilityTests.BothPublicNamespacesShareTheGodOwnerOrTheSameMissingOwnerExplanation",
     "Geurts.GameForge.Documentation.Tests.CompatibilityTests.LegacyConsentNeverInvokesItsCallback",
     "Geurts.GameForge.Documentation.Tests.CompatibilityTests.RestoredHandoffReconstructionRetainsOneStatusAndReachableOwnerAction",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.CandidateIdentityAndEstimateStatesRenderWithoutNetworkWork",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.EmbeddedViewRetainsVersionsAndActionsAtNormalAndNarrowWidthsAndOpensOffline",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.TransferSizeAndStageRemainVisibleInStandaloneAndEmbeddedViews",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DashboardClickAcceptInstallsOnceAndThenReportsCurrent",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"cancel\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"close\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"Return\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"KeypadEnter\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.DecliningTheRealConfirmationDoesNotApproveAnUpdate(\"Escape\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationConfirmationTests.EmbeddedDashboardClickAcceptInstallsOnceAndThenReportsCurrent",
     "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.CancelledPublicUpdateDoesNothing",
     "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.LegacyAutomaticConsentCannotMutateCommandments",
     "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.PublicCheckReusesControllerWithoutAcquisitionOrProjectWrites",
@@ -152,6 +162,13 @@
     "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.UnsupportedChecksNeverSilentlySwitchToTheOfficialSource(\"git+file:///C:/fixture#main\")",
     "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.UnsupportedChecksNeverSilentlySwitchToTheOfficialSource(\"https://github.com.example.com/Owner/Repo.git\")",
     "Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests.UnsupportedChecksNeverSilentlySwitchToTheOfficialSource(\"https://github.com/Owner/Repo.git?path=../../private#main\")",
+    "Geurts.GameForge.God.Tests.EditorLayoutTests.ActiveForgeOperationPreventsLayoutLoading",
+    "Geurts.GameForge.God.Tests.EditorLayoutTests.FreshAndPreviouslySavedSettingsDefaultToApplyingLayout",
+    "Geurts.GameForge.God.Tests.EditorLayoutTests.LayoutControlsStayAbovePinnedActivityAtSupportedWidths",
+    "Geurts.GameForge.God.Tests.EditorLayoutTests.ManualLayoutPreservesOpeningStateAndReportsFailure(False)",
+    "Geurts.GameForge.God.Tests.EditorLayoutTests.ManualLayoutPreservesOpeningStateAndReportsFailure(True)",
+    "Geurts.GameForge.God.Tests.EditorLayoutTests.MenuOpeningAppliesOnceAndHonoursOptOut",
+    "Geurts.GameForge.God.Tests.EditorLayoutTests.PackagedLayoutAndUnityLoaderAreAvailable",
     "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
     "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.GroupRejectsDuplicateIdentityAndRemovalBeforeDispatch",
     "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.GroupRejectsUnverifiedSourcesBeforeDispatch",
@@ -260,17 +277,17 @@
     "warningsAsErrors": true,
     "warnings": 0,
     "errors": 0,
-    "scope": "Selected Editor tests and supported examples on Unity 6000.6.3f1, licensed Odin 4.0.2.4, frozen private QC-2.6.7-private-Unity6000.6-compat03. No new player validation."
+    "scope": "Selected Editor tests, actual native background rendering and supported examples on Unity 6000.6.3f1, licensed Odin 4.0.2.4 and the frozen private profile. Separate vendor-only IL2CPP experiment still fails the three-warning gate."
   },
-  "scope": "Source identity, explicit-check compressed/source size metadata, scope rejection, cancellation, offline view construction, manual update/queue guards, four-target preservation, archive progress, examples and installed capability parity. The final test selection passed in one run; see the numeric totals.",
+  "scope": "Source identity and size metadata, cancellation/scope guards, offline presentation, manual update/queue guards, exact four-target preservation, archive progress, API ownership, examples, installed capability parity and native rendered settings/source-information/confirmation checks. The final selection passed in one run.",
   "evidenceFiles": [
     {
-      "file": "Documentation~/Validation/SourceInformation/Validation.json",
-      "sha256": "3bfdb2139436605f2b18491d918c8098e919dfccfbadcc580cbdeb3d7810d1a1"
+      "file": "Documentation~/Validation/ReleaseAcceptance/Validation.json",
+      "sha256": "eda3c69d52a1d100b89a4680a3932c2efa6acaec58036c25861ebba0b5d1c6be"
     }
   ],
-  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.40.0-private-profile.json",
-  "publicationBlocker": "The approved exception permits private testing only. A supported public dependency profile, zero-warning IL2CPP acceptance and native settings/source-information visual acceptance remain unresolved; the full release gate must reject this candidate.",
+  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.41.0-source-information.json",
+  "publicationBlocker": "Supported public dependency profile, clean zero-warning IL2CPP acceptance and native host theme/scaling/docking interaction acceptance remain pending. The supported OptimizeSize experiment reproduced all three upstream TMP diagnostics; the full gate must reject publication.",
   "initialDocumentationCommit": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397",
   "testedDocumentationCandidate": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397"
 }

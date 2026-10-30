@@ -1,0 +1,169 @@
+{
+  "fixture": "C:/gfnu/i",
+  "fixtureScope": "New disposable vendor-only copy of frozen fixture inputs; God package is absent.",
+  "unityVersion": "6000.6.3f1",
+  "unityRevision": "45d8eee7de74",
+  "uguiVersion": "2.6.0",
+  "textMeshProIdentity": "Unity.TextMeshPro bundled in the Editor core uGUI 2.6.0 package, not an independently installed TMP UPM package.",
+  "identityFiles": [
+    {
+      "path": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.3f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.ugui\\package.json",
+      "sha256": "817628b5ad7fd255e49b12d168872ba0904fcee1cf6d5e58ed78b1c0e9acdf6e",
+      "bytes": 771
+    },
+    {
+      "path": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.3f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.ugui\\Runtime\\TMP\\TMP_TextParsingUtilities.cs",
+      "sha256": "159f16d379c306bfd0f2480ed19ebc0715ce1549686a7dc61ff5124a8f371aa3",
+      "bytes": 34906
+    },
+    {
+      "path": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.3f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.ugui\\Runtime\\TMP\\TextMeshPro.cs",
+      "sha256": "52154df01d8f868b83d57174aed6ca76982970379fa56df2812038d01c4425cf",
+      "bytes": 271857
+    },
+    {
+      "path": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.3f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.ugui\\Runtime\\TMP\\TextMeshProUGUI.cs",
+      "sha256": "f09817811513385e2fcbf1a96a2b2b2e88ba4d736323a0c6fcd295b5f9100d0a",
+      "bytes": 286992
+    },
+    {
+      "path": "C:\\gfnu\\i\\Library\\ScriptAssemblies\\Unity.TextMeshPro.dll",
+      "sha256": "d9aa10d832014fb8892ac42e9c076b282cf704d41b1aa588c12773f9989557eb",
+      "bytes": 536576
+    }
+  ],
+  "target": "Windows x86-64",
+  "backend": "IL2CPP",
+  "configuration": "Release",
+  "managedStripping": "High",
+  "options": [
+    "StrictMode"
+  ],
+  "experiment": "Supported PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.Standalone, Il2CppCodeGeneration.OptimizeSize), restored afterward by finally.",
+  "generatedConfiguration": {
+    "EnableFullGenericSharing": [
+      true
+    ],
+    "ConfigurationName": [
+      "Release"
+    ],
+    "AdditionalArgs": [
+      [],
+      []
+    ],
+    "AdditionalDefines": [
+      []
+    ],
+    "AdditionalCppFiles": [
+      []
+    ]
+  },
+  "generatedConfigurationEvidence": {
+    "path": "C:\\gfnu\\i\\Library\\Bee\\Player5c96326b-inputdata.json",
+    "sha256": "43911fd79dd5d75042d0ce74c87ba2bd8377149312ccbbfec863973815469de2",
+    "bytes": 52693
+  },
+  "buildSummary": {
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 3
+  },
+  "strictAcceptance": "Failed: existing harness throws when summary.totalWarnings is nonzero, even if Unity BuildReport says Succeeded.",
+  "process": {
+    "command": [
+      "C:/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe",
+      "-batchmode",
+      "-projectPath",
+      "C:\\gfnu\\i",
+      "-logFile",
+      "C:\\gfnu\\i\\Evidence\\ReleaseAcceptance\\OptimizeSize01.log",
+      "-quit",
+      "-executeMethod",
+      "PrivateQCValidation.CodeGenerationProbe.OptimizeSize"
+    ],
+    "exitCode": 1,
+    "durationSeconds": 379.94
+  },
+  "diagnostics": [
+    "System.Void TMPro.TMP_TextParsingUtilities::.cctor() - Method was given it's own cpp file because it is large and costly to compile",
+    "System.Void TMPro.TextMeshPro::GenerateTextMesh() - Method was given it's own cpp file because it is large and costly to compile",
+    "System.Void TMPro.TextMeshProUGUI::GenerateTextMesh() - Method was given it's own cpp file because it is large and costly to compile"
+  ],
+  "rawLog": {
+    "path": "C:\\gfnu\\i\\Evidence\\ReleaseAcceptance\\OptimizeSize01.log",
+    "sha256": "ddd184a155fd7dc7184d54ec5ea45a0543ccb9e6774094ada4b683777e11e77b",
+    "bytes": 745529
+  },
+  "additionalVendorChanges": 0,
+  "warningSuppressionsAdded": false,
+  "upstreamIssue": {
+    "id": "UUM-145600",
+    "url": "https://issuetracker.unity.com/issues/22645/textmeshpro-warnings-are-thrown-after-building-ar-mobile-vr-and-mixed-reality-projects",
+    "observedStatus": "Open",
+    "observedBranches": [
+      "6.7.X",
+      "6.6.X",
+      "6.5.X",
+      "6.4.X",
+      "6.3.X"
+    ],
+    "matchingDiagnostics": 3,
+    "resolutionNotesPresent": false,
+    "savedPage": {
+      "path": "C:\\gfnu\\release-research\\UnityIssueCurrent.html",
+      "sha256": "c1b2a6f316d624ef468ca3adf131cbde4bfee96e55f06ba6bd9d41038920d192",
+      "bytes": 332737
+    },
+    "interpretation": "The official report lists the same three method-splitting diagnostics. It notes cache-dependent non-reproduction on repeated builds, so a warm-cache rerun would not establish a fix."
+  },
+  "compatiblePatchReview": {
+    "checkedAt": "2026-10-30T03:30:03.132Z",
+    "api": "https://services.api.unity.com/unity/editor/release/v1/releases?limit=10&version=6000.6",
+    "latestReturned": "6000.6.7f1",
+    "reviewed": [
+      {
+        "version": "6000.6.7f1",
+        "date": "2026-10-21T09:54:08.135Z",
+        "releaseNotesUrl": "https://unity.com/releases/editor/whats-new/6000.6.7f1",
+        "sourceUrl": "https://storage.googleapis.com/live-platform-resources-prd/templates/assets/6000_6_7f1_cdcffdade6/6000_6_7f1_cdcffdade6.md",
+        "sourceSha256": "cf79f4eee197391617779d32ca2acdaa0729ebebd1ff159a7280e2c18f0ecb2e",
+        "matchingFixIdentified": false
+      },
+      {
+        "version": "6000.6.6f1",
+        "date": "2026-10-15T10:53:45.590Z",
+        "releaseNotesUrl": "https://unity.com/releases/editor/whats-new/6000.6.6f1",
+        "sourceUrl": "https://storage.googleapis.com/live-platform-resources-prd/templates/assets/6000_6_6f1_93cd96eca2/6000_6_6f1_93cd96eca2.md",
+        "sourceSha256": "72328646cfbbbbd845aefe86b95c12f33bd906db4f79268af911cfed949b5edc",
+        "matchingFixIdentified": false
+      },
+      {
+        "version": "6000.6.5f1",
+        "date": "2026-10-08T12:57:26.317Z",
+        "releaseNotesUrl": "https://unity.com/releases/editor/whats-new/6000.6.5f1",
+        "sourceUrl": "https://storage.googleapis.com/live-platform-resources-prd/templates/assets/6000_6_5f1_32e1a8b7d3/6000_6_5f1_32e1a8b7d3.md",
+        "sourceSha256": "41a08dc49d4bfd79b27e81a89c37e0a53f706b892d53b8f189bbecd8139e7682",
+        "matchingFixIdentified": false
+      },
+      {
+        "version": "6000.6.4f1",
+        "date": "2026-10-01T09:17:15.974Z",
+        "releaseNotesUrl": "https://unity.com/releases/editor/whats-new/6000.6.4f1",
+        "sourceUrl": "https://storage.googleapis.com/live-platform-resources-prd/templates/assets/6000_6_4f1_6a3d602968/6000_6_4f1_6a3d602968.md",
+        "sourceSha256": "f9e5bc17f24f56d7ffc185dfdcf74bb8f0eb4b33b83098bda542ca82c4c759d8",
+        "matchingFixIdentified": false
+      }
+    ],
+    "conclusion": "No concrete officially documented remedy for these diagnostics was identified in 6000.6.4f1 through 6000.6.7f1. The newer patches were researched, not installed or tested. This is not proof that every configuration or future patch will fail."
+  },
+  "publicDependency": {
+    "testedProfile": "QC-2.6.7-private-Unity6000.6-compat03",
+    "approvedScope": "Private disposable test copies only; no redistribution or live-game use.",
+    "officialAssetStore": "https://assetstore.unity.com/packages/tools/utilities/quantum-console-211046",
+    "officialChangelog": "https://qfsw.co.uk/docs/QC/articles/changelog/V2/6/7.html",
+    "observedLatest": "2.6.7",
+    "observedReleaseDate": "2025-05-27",
+    "finding": "Official 2.6.7 notes mention Unity 6.1 deprecated API fixes. A supported public Unity 6.6-compatible dependency profile or vendor permission for distribution of this private derivative has not been established.",
+    "nextStep": "Obtain a vendor-supported compatible release or an explicitly authorized distributable compatibility profile, then repeat clean required Editor and player acceptance. No vendor message was sent."
+  }
+}

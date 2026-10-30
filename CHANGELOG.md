@@ -7,6 +7,7 @@
 - Show candidate-bound size information before Update and in its existing cancel-default confirmation. Preserve fresh main resolution, one actual archive transfer, byte progress and the exact four managed targets.
 - Preserve historical private compatibility evidence and all unresolved publication blockers.
 - Extend rendered acceptance for candidate identity, distinct download/source-size states, manual-update settings and the existing cancel-default confirmation; update the view regression to the current labels.
+- Record 241 passing affected Editor tests, native capture evidence and the supported IL2CPP size-oriented experiment, which still fails the strict three-warning gate. Retain public dependency and remaining native interaction requirements.
 
 ## 0.40.0 - 2026-10-30
 
