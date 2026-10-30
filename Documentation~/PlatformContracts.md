@@ -1,5 +1,15 @@
 # Platform contracts
 
+## Optional presence, client utilities and account-bound cloud
+
+`IForgeAccountCloudStorage` extends the existing byte-storage contract with `GetCloudAccount`, `ReadForAccountAsync` and `WriteForAccountAsync`. The caller supplies the explicitly approved provider/user identity even for a create-only write with no remote revision. Providers reject account changes before dispatch and retain the original write's uncertainty after dispatch. Identity discovery itself must not transfer save data. Games must opt in separately; discovery is not consent.
+
+`IForgeRichPresence.Publish` takes a bounded authored field collection and returns a caller-owned `ForgePresencePublication`. Dispose its lease on the owning Unity thread when the publishing control stops. Release only this publication's unchanged fields; preserve external writers and another account. Publication does not certify remote display, localization setup or gameplay join behavior.
+
+`IForgePlatformClient` exposes read-only application/language/build/subscription observations, a bounded friends snapshot, explicit content-installed checks, named overlay pages and screenshot requests. Providers retain local observation/dispatch outcomes; the contract does not imply secure authentication, commerce, messages, installation or completed screenshot uploads.
+
+All three are optional neutral capabilities. Steam implements them in its existing bootstrap-owned session; Save and Load may consume account-bound cloud without referencing the Steam package. Borrow/withdraw them through the normal God lifecycle. No peer may create a second native Steam owner when a provider is absent. Local gameplay remains usable with unavailable optional services.
+
 God 0.37.0 adds optional, vendor-neutral platform status, identity and overlay notifications. God does not install or reference Steamworks.NET and starts no native platform session.
 
 ## Help
