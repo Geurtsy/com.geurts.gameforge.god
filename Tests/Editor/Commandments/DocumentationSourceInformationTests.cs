@@ -213,7 +213,12 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(result.Commit, Is.EqualTo(commit));
                 Assert.That(result.CompressedBytes.HasValue || result.SourceFileBytes.HasValue, Is.True,
                     result.UnavailableReason + " " + result.SourceUnavailableReason);
-                TestContext.Progress.WriteLine(result.Version + " " + result.Commit + " " + result.SizeLabel + " " + result.SourceSizeLabel +
+                if (commit == "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397" && result.SourceFileBytes.HasValue)
+                {
+                    Assert.That(result.SourceFileBytes, Is.EqualTo(2201748));
+                    Assert.That(result.SourceFileCount, Is.EqualTo(86));
+                }
+                TestContext.WriteLine(result.Version + " " + result.Commit + " " + result.SizeLabel + " " + result.SourceSizeLabel +
                     " sourceBytes=" + result.SourceFileBytes + " sourceTree=" + result.SourceTree);
             }
         }
