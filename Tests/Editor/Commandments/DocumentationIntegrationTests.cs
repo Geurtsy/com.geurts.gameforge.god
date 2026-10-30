@@ -30,7 +30,6 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Directory.CreateDirectory(root);
             DocumentationUpdaterController.Service = new DocumentationUpdateService(root, transport);
             string installedVersion = DocumentationIntegration.InstalledVersion;
-            string installedCommit = DocumentationUpdaterController.Status.InstalledCommit;
             var localObserved = DocumentationUpdaterController.Status.LocalObservedAtUtc;
             int changes = 0;
             Action handler = () => changes++;
@@ -42,7 +41,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(transport.Downloads, Is.Zero);
                 Assert.That(Directory.GetFileSystemEntries(root), Is.Empty);
                 Assert.That(DocumentationIntegration.InstalledVersion, Is.EqualTo(installedVersion), "A metadata check preserves the previous local observation, including observations retained from other actions.");
-                Assert.That(DocumentationUpdaterController.Status.InstalledCommit, Is.EqualTo(installedCommit));
+                Assert.That(DocumentationUpdaterController.Status.InstalledCommit, Is.Null, "The separate comparison record belongs to this new fixture, which has no successful Update.");
                 Assert.That(DocumentationUpdaterController.Status.LocalObservedAtUtc, Is.EqualTo(localObserved));
                 Assert.That(DocumentationIntegration.AvailableVersion, Is.EqualTo("0.18.0"));
                 Assert.That(changes, Is.GreaterThan(0));
