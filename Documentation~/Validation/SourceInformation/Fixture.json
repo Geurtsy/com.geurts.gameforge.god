@@ -1,0 +1,18 @@
+{
+  "fixture": "C:\\gfnu\\s",
+  "godCandidate": "4f8804dc645ee0930d6ce1923a6e82afef4ca601",
+  "documentationCandidate": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397",
+  "privateProfile": "QC-2.6.7-private-Unity6000.6-compat03",
+  "frozenIdentitySha256": {
+    "manifest.json": "303abe5f98fc761b3f65c45cda49b4d4ffff58667e25723115ba37049b522fa1",
+    "private.patch": "07def02a1ac6b703524d7657262bd83cf39b7928fac5a97c00d581c73f5b2025",
+    "ApplyPrivatePatch.py": "2b3fbda924dfdc35112c273aa62889d7a5937184c573f91c68d383b07bc2c9df"
+  },
+  "copiedRoots": [
+    "Assets",
+    "Packages",
+    "ProjectSettings"
+  ],
+  "sourceFixtureUnchanged": "C:\\gfnu\\q",
+  "licenseScope": "Previously authorized private disposable testing only; no vendor source or patch publication."
+}

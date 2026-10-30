@@ -1,0 +1,127 @@
+{
+  "packageVersion": "0.41.0",
+  "candidateCommit": "e6368e978d87a76c034813d7cdbaaab671f4116c",
+  "sourceFingerprint": "ca11774d9c442e3d47b2043b01c90f8430681e2ed5d8ea50e51fd95e4a6817fb",
+  "documentationCommit": "9bd2b4793323492babf819959ef9a743d66331ea",
+  "passed": 224,
+  "failed": 0,
+  "skipped": 0,
+  "firstRun": {
+    "candidate": "4f8804dc645ee0930d6ce1923a6e82afef4ca601",
+    "passed": 179,
+    "failed": 14,
+    "explanation": "Two new tests omitted creating their disposable project directory; twelve existing window tests required graphics services absent under -nographics. Corrected fixture setup and reran the full selection in background graphics mode; failures are retained."
+  },
+  "privateProfile": "QC-2.6.7-private-Unity6000.6-compat03",
+  "frozenIdentitySha256": {
+    "manifest.json": "303abe5f98fc761b3f65c45cda49b4d4ffff58667e25723115ba37049b522fa1",
+    "private.patch": "07def02a1ac6b703524d7657262bd83cf39b7928fac5a97c00d581c73f5b2025",
+    "ApplyPrivatePatch.py": "2b3fbda924dfdc35112c273aa62889d7a5937184c573f91c68d383b07bc2c9df"
+  },
+  "vendorCsFilesComparedToUnchangedPreviousFixture": 214,
+  "changedPrivateProfileFiles": 8,
+  "additionalVendorChanges": 0,
+  "odinAssemblyChanges": [],
+  "liveMetadata": {
+    "candidate": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397",
+    "tree": "7404999367d0e260c749d811c1099e1b9ab53740",
+    "sourceFileBytes": 2201748,
+    "sourceFileCount": 86,
+    "archiveHeadContentLength": null,
+    "attributesBlob": "cc41150b3e29b8f03e1094c6fcbb4923c43ce063",
+    "attributesBytes": 121,
+    "attributes": "# Version: 1.0.0\n# Keep authored text in Windows working trees on CRLF; Git stores normalized text.\n* text=auto eol=crlf\n",
+    "scope": "Full repository source archive; embedded ZIP files counted as stored; not compressed transfer bytes, installed disk allocation or temporary-space requirements.",
+    "implementationTest": "DocumentationSourceInformationTests.ExactPublishedCandidateMetadata passed on the recorded candidates. The independent official tree response and header-only probe are retained."
+  },
+  "staticReleaseGate": {
+    "Package": "com.geurts.gameforge.god",
+    "Version": "0.41.0",
+    "SourceFingerprint": "ca11774d9c442e3d47b2043b01c90f8430681e2ed5d8ea50e51fd95e4a6817fb",
+    "CurrentGuides": 12,
+    "Operations": 2,
+    "UnityEvidenceRequired": false
+  },
+  "releaseGateRegressions": {
+    "passed": 30,
+    "failed": 0
+  },
+  "rawEvidence": [
+    {
+      "file": "Fixture.json",
+      "sha256": "0aa548cfc668fc8617e0d6df3a4a9ba3461c7980ad9df8febaecedc642d331c9",
+      "bytes": 784
+    },
+    {
+      "file": "SourceInformation01-process.json",
+      "sha256": "d4c8d43154b8ac0c8ca01f780e028d6eab20ba8a9f8ed71a827d7b14ea27a51f",
+      "bytes": 1014
+    },
+    {
+      "file": "SourceInformation01.log",
+      "sha256": "134dce8f84309596efff53e70134d51cbb41a5e48ead4a58f4e23bcc16bb1909",
+      "bytes": 873458
+    },
+    {
+      "file": "SourceInformation01.xml",
+      "sha256": "28f502d1aed56c0c6069d10619a024e142becd049ca76b34d44101cff83dbf5c",
+      "bytes": 202579
+    },
+    {
+      "file": "SourceInformation02-process.json",
+      "sha256": "261e919607b7506d50a8229b72e75f4f7037e24489d45344653db42437da0105",
+      "bytes": 994
+    },
+    {
+      "file": "SourceInformation02.log",
+      "sha256": "0abbf51c432725c1d8c572bbdd59da8880bc83de861ba777b3a41d89db5cd264",
+      "bytes": 34959
+    },
+    {
+      "file": "SourceInformation02.xml",
+      "sha256": "79a0c9c5e4412bfe01429a3bb86f2a22593aee8f3f6a55b653045a06d63cc27f",
+      "bytes": 186658
+    },
+    {
+      "file": "SourceInformation03-process.json",
+      "sha256": "ad58247cd34f3b80acef06bb5ad5da284f3b778aa0871033030e34d28d1149db",
+      "bytes": 1121
+    },
+    {
+      "file": "SourceInformation03.log",
+      "sha256": "ab5a7b874ddf0cf18c6a8aab8f41b8eb2e20cf914d8806ce61fdc91630e4039b",
+      "bytes": 35239
+    },
+    {
+      "file": "SourceInformation03.xml",
+      "sha256": "9e179dca0e2a07ffd20e6f027a8d7ecccf9105c6abfdaa40d346b216df7c65a5",
+      "bytes": 211631
+    },
+    {
+      "file": "SourceInformation04-process.json",
+      "sha256": "dcb1a0a7b03e9c7afe64f6b163dd31ab4066d6aa1fe6d8b93096c90e9a6f95f4",
+      "bytes": 1122
+    },
+    {
+      "file": "SourceInformation04.log",
+      "sha256": "a02c809143deafc21728bf95603a9cf614a236915811d875d71d76bae261c44b",
+      "bytes": 35100
+    },
+    {
+      "file": "SourceInformation04.xml",
+      "sha256": "1e1bf47b50bb3e9d6eada9dc0b229a446df06ae41c9ae016a6fca841be8f1f04",
+      "bytes": 211636
+    }
+  ],
+  "publicationReady": false,
+  "limitations": [
+    "Private dependency profile is authorized only in disposable test copies and is not approved for public distribution or consumer installation.",
+    "Historical vendor-only IL2CPP High stripping build emitted three TextMeshPro method-splitting warnings; zero-warning publication acceptance remains failed. No vendor source or compiler settings were changed to remove them.",
+    "Background structural/native regression tests passed. No interactive visual acceptance or new narrow/wide screenshots; changed settings and source-information UI remain visually unaccepted.",
+    "Historical vendor Editor/Mono/player evidence covers its original source/profile and was not rerun or relabelled as 0.41.0 evidence.",
+    "The full repository test inventory, other platforms and QC_DISABLED were not tested. No game or integration queue was changed."
+  ],
+  "initialDocumentationCommit": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397",
+  "testedDocumentationCandidate": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397",
+  "finalDocumentationReview": "FinalDocumentationReview.json"
+}

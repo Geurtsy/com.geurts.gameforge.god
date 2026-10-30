@@ -1,0 +1,34 @@
+{
+  "candidate": "e6368e978d87a76c034813d7cdbaaab671f4116c",
+  "sourceFingerprint": "ca11774d9c442e3d47b2043b01c90f8430681e2ed5d8ea50e51fd95e4a6817fb",
+  "unityVersion": "6000.6.3f1",
+  "rawLogSha256": "a02c809143deafc21728bf95603a9cf614a236915811d875d71d76bae261c44b",
+  "rawLogLocation": "C:/gfnu/s/Evidence/SourceInformation/SourceInformation04.log",
+  "compilerWarnings": 0,
+  "compilerErrors": 0,
+  "warningPolicy": "-warnaserror+",
+  "diagnostics": [],
+  "completedTestProcess": {
+    "project": "C:\\gfnu\\s",
+    "command": [
+      "C:/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe",
+      "-batchmode",
+      "-projectPath",
+      "C:\\gfnu\\s",
+      "-logFile",
+      "C:\\gfnu\\s\\Evidence\\SourceInformation\\SourceInformation04.log",
+      "-runTests",
+      "-testPlatform",
+      "EditMode",
+      "-testFilter",
+      "DocumentationSourceInformationTests;GitHubDocumentationTransportTests;DocumentationUpdateServiceTests;DocumentationUpdateBoundaryTests;DocumentationIntegrationTests;DocumentationModuleTests;StartupMetadataTests;UpdateStatusTests;GroupedPackageOperationsTests;Geurts.GameForge.Documentation.Tests.CompatibilityTests;GodIntegrationRecipeTests;EveryInstalledDeclarationMatchesRealOwnerOperations;Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests;Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests",
+      "-testResults",
+      "C:\\gfnu\\s\\Evidence\\SourceInformation\\SourceInformation04.xml"
+    ],
+    "exitCode": 0,
+    "durationSeconds": 125.35,
+    "temp": "C:/gfnu/t",
+    "documentationCandidate": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397"
+  },
+  "note": "Raw logs retained privately because they include Unity licensing/session details. Public test XML redacts environment identifiers and normalizes line endings/trailing whitespace."
+}

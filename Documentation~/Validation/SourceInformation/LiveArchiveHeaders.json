@@ -1,0 +1,17 @@
+{
+  "method": "HEAD",
+  "url": "https://codeload.github.com/Geurtsy/GeurtsGameForge_Commandments/zip/ce2e7c066fbb8dfd7df47be7f6728f14df6e0397",
+  "finalUrl": "https://codeload.github.com/Geurtsy/GeurtsGameForge_Commandments/zip/ce2e7c066fbb8dfd7df47be7f6728f14df6e0397",
+  "observedUtc": "2026-10-30T01:07:55.338322+00:00",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/zip",
+    "Content-Length": null,
+    "Content-Encoding": null,
+    "Transfer-Encoding": null,
+    "ETag": "\"9800c9ad42f9178981b37a70b823cb6c5288b2597754ee07f6bbf8ad6d7d1633\"",
+    "Last-Modified": null
+  },
+  "responseBodyRead": false,
+  "requests": 1
+}

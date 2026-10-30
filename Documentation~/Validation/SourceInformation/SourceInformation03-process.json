@@ -1,0 +1,22 @@
+{
+  "project": "C:\\gfnu\\s",
+  "command": [
+    "C:/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe",
+    "-batchmode",
+    "-projectPath",
+    "C:\\gfnu\\s",
+    "-logFile",
+    "C:\\gfnu\\s\\Evidence\\SourceInformation\\SourceInformation03.log",
+    "-runTests",
+    "-testPlatform",
+    "EditMode",
+    "-testFilter",
+    "DocumentationSourceInformationTests;GitHubDocumentationTransportTests;DocumentationUpdateServiceTests;DocumentationUpdateBoundaryTests;DocumentationIntegrationTests;DocumentationModuleTests;StartupMetadataTests;UpdateStatusTests;GroupedPackageOperationsTests;Geurts.GameForge.Documentation.Tests.CompatibilityTests;GodIntegrationRecipeTests;EveryInstalledDeclarationMatchesRealOwnerOperations;Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests;Geurts.GameForge.God.Editor.Commandments.Tests.UpdateVersionTests",
+    "-testResults",
+    "C:\\gfnu\\s\\Evidence\\SourceInformation\\SourceInformation03.xml"
+  ],
+  "exitCode": 0,
+  "durationSeconds": 136.1,
+  "temp": "C:/gfnu/t",
+  "documentationCandidate": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397"
+}

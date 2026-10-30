@@ -1,0 +1,14 @@
+[
+  {
+    "mode": "static",
+    "exitCode": 0,
+    "output": "{\"Package\":\"com.geurts.gameforge.god\",\"Version\":\"0.41.0\",\"SourceFingerprint\":\"ca11774d9c442e3d47b2043b01c90f8430681e2ed5d8ea50e51fd95e4a6817fb\",\"CurrentGuides\":12,\"Operations\":2,\"UnityEvidenceRequired\":false}",
+    "error": ""
+  },
+  {
+    "mode": "publication",
+    "exitCode": 1,
+    "output": "",
+    "error": "Exception: <repository>\\Tools~\\Validate-Release.ps1:6\nLine |\n   6 |  \u2026 dition, [string]$Message) { if (-not $Condition) { throw $Message } }\n     |                                                       ~~~~~~~~~~~~~~\n     | Required acceptance is still pending. See the candidate validation record before publishing."
+  }
+]

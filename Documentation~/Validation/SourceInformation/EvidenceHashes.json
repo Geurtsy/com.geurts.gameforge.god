@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "file": "AuthorityHandoff.md",
+      "sha256": "794680e1162edf6ce7e328a7fc13c1aca638a2e4fe6ae3bd8fe427e69397fc63"
+    },
+    {
+      "file": "CompilerEvidence.json",
+      "sha256": "ee0fc8d38800df892d24f308966b848b9cb4d9766167bb0b5c8e098afd01b32f"
+    },
+    {
+      "file": "FinalDocumentationReview.json",
+      "sha256": "b677e0ea4486763ea3b91ab5be6acc74b0abda215dc0ae07372cad42a71bc6e0"
+    },
+    {
+      "file": "Fixture.json",
+      "sha256": "0aa548cfc668fc8617e0d6df3a4a9ba3461c7980ad9df8febaecedc642d331c9"
+    },
+    {
+      "file": "GateResults.json",
+      "sha256": "cf2ca826c6204476301660021e7de74e2fa6a5cb8385231c50d978642d81492e"
+    },
+    {
+      "file": "LiveArchiveHeaders.json",
+      "sha256": "9ddfbe4d21d1d2a2e043876284dacbd5fd3b3f1c62fcc5e1bea17c5cac192c63"
+    },
+    {
+      "file": "LiveSourceTreeMetadata.json",
+      "sha256": "61babf2bd5750cf6e4bbbe77c32628c786c177cad7a600214312938d12f72093"
+    },
+    {
+      "file": "packages-lock.json",
+      "sha256": "55b933548d722ada2854305867e6d1a233d55abc5e8cb8d59378a59b388baa74"
+    },
+    {
+      "file": "SourceInformation01-process.json",
+      "sha256": "d4c8d43154b8ac0c8ca01f780e028d6eab20ba8a9f8ed71a827d7b14ea27a51f"
+    },
+    {
+      "file": "SourceInformation01.xml",
+      "sha256": "ba6f074ac68ea303f557d2ad7c4c97c33f11984194bb05fc48e6bb8d827ab7e9"
+    },
+    {
+      "file": "SourceInformation02-process.json",
+      "sha256": "261e919607b7506d50a8229b72e75f4f7037e24489d45344653db42437da0105"
+    },
+    {
+      "file": "SourceInformation02.xml",
+      "sha256": "b7efa6d6edf1dc3c21c0ffeae0bb7c2112ab166d158e000d267db45c077fb9ac"
+    },
+    {
+      "file": "SourceInformation03-process.json",
+      "sha256": "ad58247cd34f3b80acef06bb5ad5da284f3b778aa0871033030e34d28d1149db"
+    },
+    {
+      "file": "SourceInformation03.xml",
+      "sha256": "c1497ef781ae54ba6b71e0830db00b5bcb445759bba2bda17a3a912abfdea9d7"
+    },
+    {
+      "file": "SourceInformation04-process.json",
+      "sha256": "dcb1a0a7b03e9c7afe64f6b163dd31ab4066d6aa1fe6d8b93096c90e9a6f95f4"
+    },
+    {
+      "file": "SourceInformation04.xml",
+      "sha256": "2cfc336e521b18cd98bc4f78c627ad6f5c302afbc129bd3046b4571f09c81671"
+    },
+    {
+      "file": "Validation.json",
+      "sha256": "52c63309798c4e56cd7234b31af386adfa307a61dc8b3dd5bc49a60d6091e1ef"
+    }
+  ],
+  "normalization": "Public text uses LF; raw logs retained privately; public XML redacts environment identifiers and normalizes line endings/trailing whitespace."
+}
