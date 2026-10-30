@@ -74,6 +74,7 @@ namespace Geurts.GameForge.God.Editor
         protected override void OnEnable()
         {
             base.OnEnable();
+            CommandmentsIntegration.RefreshLocalSourceInformation();
             WindowPadding = Vector4.zero;
             UseScrollView = false;
             _showActivity = _showActivityDetails = false;
@@ -684,16 +685,16 @@ namespace Geurts.GameForge.God.Editor
             if (_showDocumentationDetails)
             {
             GUILayout.Label("Commandments tools are included in God. Content updates remain a separate, explicitly confirmed action.", _body);
-            if (DocumentationBridge.SupportsContentActions)
+            var sourceInformation = DocumentationBridge.ContentSourceInformation;
+            if (sourceInformation != null)
             {
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    VersionLabel("INSTALLED GUIDANCE", DocumentationBridge.InstalledContentVersion);
-                    VersionLabel("AVAILABLE GUIDANCE", DocumentationBridge.AvailableContentVersion);
-                }
+                GUILayout.Label(Commandments.DocumentationSourcePresentation.Identity(sourceInformation), _body);
+                if (GUILayout.Button("Refresh local source information (offline)", GUILayout.Height(25)))
+                    Defer(CommandmentsIntegration.RefreshLocalSourceInformation);
             }
             }
             Notice(DocumentationBridge.StatusMessage, DocumentationBridge.ContentFailed ? _red : _accent);
+            GUILayout.Label(Commandments.DocumentationSourcePresentation.Estimate(DocumentationBridge.ContentDownloadEstimate), _body);
             var download = DocumentationBridge.ContentDownload;
             bool contentBusy = DocumentationBridge.IsBusy;
             if (download != null) GUILayout.Label(download.SizeLabel, _body);

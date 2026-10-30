@@ -134,13 +134,14 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal DocumentationCheckResult(
             DOCUMENTATION_AVAILABILITY availability,
             string remoteCommit,
-            string installedCommit, string installedVersion, string availableVersion)
+            string installedCommit, string installedVersion, string availableVersion, CommandmentsDownloadEstimate estimate = null)
         {
             Availability = availability;
             RemoteCommit = remoteCommit;
             InstalledCommit = installedCommit;
             InstalledVersion = installedVersion;
             AvailableVersion = availableVersion;
+            Estimate = estimate;
         }
 
         internal DOCUMENTATION_AVAILABILITY Availability { get; }
@@ -148,6 +149,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal string InstalledCommit { get; }
         internal string InstalledVersion { get; }
         internal string AvailableVersion { get; }
+        internal CommandmentsDownloadEstimate Estimate { get; }
     }
 
 }

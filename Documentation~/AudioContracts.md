@@ -24,7 +24,7 @@ Audio 0.2.0 uses this API for ordinary player preference data. Shared project de
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.40.0"
+  "packageVersion": "0.41.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

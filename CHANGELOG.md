@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.41.0 - 2026-10-30
+
+- Separate the official documentation source, local manifest observation, last successful Update record and observed candidate commit/version/time across God-owned views. Keep opening and local refresh offline.
+- Add Editor API 1.3 source snapshots and optional pre-download metadata. Explicit Check tries one archive HEAD, then bounded exact-commit Git-tree metadata when transfer length is unknown. Show source-file bytes separately from compressed download bytes; refuse ambiguous archive scope.
+- Show candidate-bound size information before Update and in its existing cancel-default confirmation. Preserve fresh main resolution, one actual archive transfer, byte progress and the exact four managed targets.
+- Preserve historical private compatibility evidence and all unresolved publication blockers.
+
 ## 0.40.0 - 2026-10-30
 
 - Require an explicit current Update action and its confirmation for packages and Commandments. Retain saved settings but ignore automatic consent; remove the automatic-update checkbox and opening sequence.

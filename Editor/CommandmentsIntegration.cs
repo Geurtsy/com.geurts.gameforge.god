@@ -15,7 +15,7 @@ namespace Geurts.GameForge.God.Editor
     public static class CommandmentsIntegration
     {
         /// <summary>Version of this public Editor API, independent of the content contract.</summary>
-        public const string ApiVersion = "1.2.0";
+        public const string ApiVersion = "1.3.0";
         /// <summary>Oldest local content containing the integrated setup contracts.</summary>
         public const string MinimumContentVersion = "0.45.0";
         /// <summary>Exact managed local content directory; package integrations must never fall back to the old name.</summary>
@@ -46,6 +46,13 @@ namespace Geurts.GameForge.God.Editor
         /// Retained through validation and its outcome; checking or starting another update clears it.
         /// Reading this snapshot starts no network or filesystem work.</summary>
         public static CommandmentsDownloadProgress DownloadProgress => DocumentationUpdaterController.Status.Download;
+        /// <summary>Already observed local and candidate identities; this getter performs no I/O.</summary>
+        public static CommandmentsSourceInformation SourceInformation => new CommandmentsSourceInformation(
+            DocumentationUpdaterController.Service.DocumentationDirectory, DocumentationUpdaterController.Status);
+        /// <summary>Candidate-bound pre-download metadata from explicit Check, otherwise null; performs no I/O.</summary>
+        public static CommandmentsDownloadEstimate DownloadEstimate => DocumentationUpdaterController.Status.Estimate;
+        /// <summary>Reads the local manifest and last successful Update record for display only; starts no networking or writes.</summary>
+        public static void RefreshLocalSourceInformation() => DocumentationUpdaterController.RefreshLocalSourceInformation();
         /// <summary>Exact local entry path, computed without reading project content.</summary>
         public static string LocalEntryPath => Path.Combine(CatalogueService.ProjectRoot, DocumentationPackageConstants.ManagedDocumentationDirectory, "AI_READ_FIRST.md");
         /// <summary>Shared state changes; callers must unsubscribe when their host closes.</summary>
@@ -187,7 +194,7 @@ namespace Geurts.GameForge.God.Editor
             Complete = complete;
         }
 
-        private static string FormatSize(long bytes) => bytes >= 1048576
+        internal static string FormatSize(long bytes) => bytes >= 1048576
             ? (bytes / 1048576d).ToString("0.00", CultureInfo.InvariantCulture) + " MiB"
             : bytes >= 1024 ? (bytes / 1024d).ToString("0.0", CultureInfo.InvariantCulture) + " KiB"
             : bytes.ToString(CultureInfo.InvariantCulture) + " B";

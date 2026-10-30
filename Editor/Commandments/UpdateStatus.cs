@@ -39,6 +39,18 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal CommandmentsDownloadProgress Download { get; private set; }
 
         internal void ClearDownload() => Download = null;
+        internal CommandmentsDownloadEstimate Estimate { get; set; }
+        internal DateTimeOffset? SourceObservedAtUtc { get; set; }
+        internal DateTimeOffset? LocalObservedAtUtc { get; set; }
+
+        /// <summary>Discard stale candidate metadata before another remote action.</summary>
+        internal void ClearCandidate()
+        {
+            Estimate = null;
+            SourceObservedAtUtc = null;
+            RemoteCommit = null;
+            AvailableVersion = "Not checked";
+        }
 
         internal void Report(UpdateProgress progress)
         {
@@ -51,6 +63,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         {
             IsChecking = true;
             ClearDownload();
+            ClearCandidate();
             Failed = false;
             Availability = DOCUMENTATION_AVAILABILITY.UNKNOWN;
             AvailableVersion = "Checking...";
@@ -63,6 +76,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         {
             AvailableVersion = version;
             RemoteCommit = commit;
+            SourceObservedAtUtc = DateTimeOffset.UtcNow;
             Availability = Compare(InstalledCommit, commit, canCompare);
             Message = Availability == DOCUMENTATION_AVAILABILITY.CURRENT
                 ? "Up to date with the checked Git revision."
@@ -74,6 +88,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         internal void FailCheck(string message)
         {
+            ClearCandidate();
             AvailableVersion = "Unavailable";
             RemoteCommit = null;
             Availability = DOCUMENTATION_AVAILABILITY.UNKNOWN;

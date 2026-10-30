@@ -48,11 +48,22 @@ namespace Geurts.GameForge.God.Editor.Commandments
             DOCUMENTATION_AVAILABILITY availability = sameCommit
                 ? DOCUMENTATION_AVAILABILITY.CURRENT : DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE;
 
-            return new DocumentationCheckResult(availability, remoteCommit, installedCommit, installedVersion, remoteVersion);
+            CommandmentsDownloadEstimate estimate = null;
+            if (_transport is IDocumentationSizeMetadataTransport metadata)
+            {
+                progress?.Invoke(new UpdateProgress("Checking candidate download and source-file size metadata..."));
+                try { estimate = await metadata.ReadDownloadEstimateAsync(remoteCommit, remoteVersion, cancellationToken); }
+                catch (Exception error) when (!(error is OperationCanceledException)) { /* Optional size must not invalidate commit comparison. */ }
+            }
+            if (estimate == null || estimate.Commit != remoteCommit || estimate.Version != remoteVersion)
+                estimate = new CommandmentsDownloadEstimate(remoteCommit, remoteVersion, null, "candidate size metadata was unavailable.");
+            return new DocumentationCheckResult(availability, remoteCommit, installedCommit, installedVersion, remoteVersion, estimate);
         }
 
         // Deliberate local/offline display is separate from remote update checking.
         internal string ReadInstalledVersion() => GitVersionMetadata.ReadInstalledDocumentationVersion(_projectRoot);
+        internal string DocumentationDirectory => Path.Combine(_projectRoot, DocumentationPackageConstants.ManagedDocumentationDirectory);
+        internal string ReadLastSuccessfulCommit() => _installer.ReadLastSuccessfulCommit();
 
         internal async Task<PreparedDocumentationUpdate> PrepareLatestAsync(
             CancellationToken cancellationToken, Action<UpdateProgress> progress = null)

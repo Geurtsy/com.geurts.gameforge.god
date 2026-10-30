@@ -11,7 +11,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
     {
         internal bool EmbeddedInGod;
         internal Action<string> EmbeddedNavigation;
-        private Label _status, _versions, _unavailable, _downloadSize;
+        private Label _status, _versions, _unavailable, _downloadSize, _estimate;
         private Button _check, _update;
         private Toggle _module;
         private TextField _document;
@@ -58,6 +58,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             var card = new Foldout { name = "commandments_update_card", value = true, viewDataKey = "ForgeCommandmentsUpdate" }; card.AddToClassList("forge-card"); scroll.Add(card);
             _updateSection = card; _updateIcon = AddHeaderIcon(card);
             _versions = Text(""); _versions.name = "commandments_versions"; card.Add(_versions);
+            card.Add(new Button(() => Run(CommandmentsIntegration.RefreshLocalSourceInformation))
+                { text = "Refresh local source information (offline)", name = "commandments_refresh_local" });
+            _estimate = Text(""); _estimate.name = "commandments_download_estimate"; card.Add(_estimate);
             _check = new Button(() => EditorApplication.delayCall += Check) { text = "Check for Commandments updates", name = "commandments_check" };
             _update = new Button(() => EditorApplication.delayCall += () => Run(CommandmentsIntegration.UpdateCommandments))
                 { text = DocumentationPackageConstants.UpdateActionLabel, name = "commandments_update" };
@@ -90,9 +93,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
             help.AddToClassList("forge-card");
             help.Add(Text("Use Check to compare the official source with the recorded installed commit. Use Update and confirm its four named targets to acquire content. Odin Inspector and Quantum Console are required for these tools. Use Read local Commandments for offline guidance."));
             help.Add(Text("The bar measures archive download bytes when a total is supplied. Otherwise it animates and shows bytes received; the exact archive size appears when downloading ends. Extraction, validation and installation have their own stages. A completed download does not mean the content update succeeded: read its final status."));
+            help.Add(Text("Check requests size metadata for its exact candidate without downloading an archive. If the server omits download length, a complete source-file total may be shown instead. Embedded archives count as stored files. Neither figure predicts installed disk allocation or temporary space. Update resolves the source again after confirmation."));
             scroll.Add(help);
             // Local version is presentation only. No networking, target validation or content mutation.
-            DocumentationUpdaterController.Status.InstalledVersion = DocumentationUpdaterController.Service.ReadInstalledVersion();
+            CommandmentsIntegration.RefreshLocalSourceInformation();
             Refresh();
         }
 
@@ -139,8 +143,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 _downloadSize.style.display = download == null ? DisplayStyle.None : DisplayStyle.Flex;
                 _module.SetValueWithoutNotify(CommandmentsIntegration.ModuleEnabled);
                 _module.SetEnabled(CommandmentsIntegration.ModuleToggleUnavailableReason == null);
-                _versions.text = "Installed content: " + CommandmentsIntegration.InstalledVersion + "\nAvailable content: " + CommandmentsIntegration.AvailableVersion +
+                _versions.text = DocumentationSourcePresentation.Identity(CommandmentsIntegration.SourceInformation) +
                     "\nEditor tools: God " + UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(CommandmentsWindow).Assembly)?.version;
+                _estimate.text = DocumentationSourcePresentation.Estimate(CommandmentsIntegration.DownloadEstimate);
                 _status.text = (CommandmentsIntegration.Failed ? "Error · " : "Information · ") + CommandmentsIntegration.StatusMessage;
                 _status.style.color = CommandmentsIntegration.Failed ? ForgeEditorTheme.Error : ForgeEditorTheme.Text;
                 string reason = CommandmentsIntegration.ActionUnavailableReason;

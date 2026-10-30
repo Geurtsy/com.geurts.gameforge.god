@@ -24,13 +24,13 @@ namespace Geurts.GameForge.God.Editor.Commandments
             CancellationToken cancellationToken, Action<UpdateProgress> progress = null);
     }
 
-    internal sealed class GitHubDocumentationTransport : IDocumentationTransport, IDisposable
+    internal sealed class GitHubDocumentationTransport : IDocumentationTransport, IDocumentationSizeMetadataTransport, IDisposable
     {
         private readonly HttpClient _client;
 
         internal GitHubDocumentationTransport(HttpMessageHandler handler = null)
         {
-            _client = handler == null ? new HttpClient() : new HttpClient(handler);
+            _client = new HttpClient(handler ?? new HttpClientHandler { AllowAutoRedirect = false });
             _client.Timeout = TimeSpan.FromSeconds(90);
             _client.DefaultRequestHeaders.UserAgent.ParseAdd(
                 DocumentationPackageConstants.PackageName);
@@ -63,14 +63,22 @@ namespace Geurts.GameForge.God.Editor.Commandments
         /// <summary>Reads only the documentation version from the manifest at the resolved commit.</summary>
         public async Task<string> ReadVersionAsync(string commit, CancellationToken cancellationToken)
         {
-            using (var metadata = new GitVersionMetadata())
+            using (var request = new HttpRequestMessage(HttpMethod.Get,
+                "https://raw.githubusercontent.com/Geurtsy/GeurtsGameForge_Commandments/" + Uri.EscapeDataString(commit) + "/" + GitVersionMetadata.ManifestPath))
             {
-                string manifest = await metadata.ReadTextAsync(
-                    "https://raw.githubusercontent.com/Geurtsy/GeurtsGameForge_Commandments/" +
-                    Uri.EscapeDataString(commit) + "/" + GitVersionMetadata.ManifestPath, cancellationToken);
-                return GitVersionMetadata.ParseDocumentationVersion(manifest);
+                request.Headers.Accept.ParseAdd("text/plain");
+                using (var response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken))
+                {
+                    response.EnsureSuccessStatusCode();
+                    return GitVersionMetadata.ParseDocumentationVersion(Encoding.UTF8.GetString(
+                        await ReadBoundedAsync(response, DocumentationPackageConstants.MetadataLimitBytes, cancellationToken)));
+                }
             }
         }
+
+        /// <summary>Explicit-check-only metadata; failure leaves both estimates visibly unavailable.</summary>
+        public Task<CommandmentsDownloadEstimate> ReadDownloadEstimateAsync(string commit, string version, CancellationToken cancellationToken) =>
+            new DocumentationSizeMetadata(_client).ReadAsync(commit, version, cancellationToken);
 
         /// <summary>Downloads the exact commit once, reporting measured archive bytes before safe extraction.</summary>
         /// <param name="commit">Resolved authoritative commit identity.</param>

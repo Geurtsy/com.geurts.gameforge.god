@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.40.0",
+  "packageVersion": "0.41.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -72,7 +72,7 @@
     },
     {
       "id": "commandments_content",
-      "description": "God-owned confirmed content service with measured archive bytes, totals when supplied, progress bars and offline local reading.",
+      "description": "God-owned confirmed content service with measured archive bytes, totals when supplied, progress bars and offline local reading. Separates local/source/candidate identities and offers explicit-check compressed or approximate uncompressed source-file size metadata with unavailable reasons.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",
@@ -80,7 +80,8 @@
       "validation": [
         "editor_source_and_contracts",
         "known_unknown_and_mismatched_archive_lengths",
-        "compact_standalone_embedded_normal_narrow_progress"
+        "compact_standalone_embedded_normal_narrow_progress",
+        "DocumentationSourceInformationTests: exact candidate and complete scope, no archive acquisition, unknown size and offline presentation."
       ]
     },
     {

@@ -4,9 +4,9 @@ Installed packages and Commandments update only after a current explicit Update 
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-Version 0.40.0 is an unpublished candidate. [Private compatibility validation](Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Validation.json) records 152 selected God/adapter/example checks passed across the final run and its unchanged network retry, six vendor Editor checks, and zero-warning Mono development/release player probes. The IL2CPP probe ran successfully but its build failed the zero-warning gate with three TextMeshPro warnings. Stock Quantum Console 2.6.7 remains incompatible with the required compiler gate; the private derivative has no public distribution or consumer-installation approval. Changed-settings visual acceptance is pending.
+Version 0.41.0 is an unpublished candidate adding documentation source identity and candidate-bound size metadata. Current source validation is recorded in [AI usability evidence](Documentation~/AIUsabilityValidation.json). Historical [0.40.0 private compatibility validation](Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Validation.json) covers its original source only: 152 selected God checks, six vendor checks and zero-warning Mono probes. The private dependency profile, three IL2CPP TextMeshPro build warnings and native settings visual acceptance still block publication; no public dependency support is implied.
 
-**Package:** com.geurts.gameforge.god Ãƒâ€šÃ‚Â· **Version:** 0.40.0 Ãƒâ€šÃ‚Â· **Unity minimum:** 6000.6.3f1 or newer
+**Package:** com.geurts.gameforge.god Ãƒâ€šÃ‚Â· **Version:** 0.41.0 Ãƒâ€šÃ‚Â· **Unity minimum:** 6000.6.3f1 or newer
 
 God is the required framework brick. It owns package management, lifecycle, shared runtime contracts, the Commandments Editor service and minimal BigBang bootstrap. Optional peers supply their own capabilities and setup recommendations. God has no dependency on Angels or Diagnostics.
 
@@ -53,7 +53,7 @@ Toolkit surfaces use the canonical spacious rhythm by default: 12-point content 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.40.0"
+  "packageVersion": "0.41.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
