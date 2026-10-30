@@ -1,0 +1,785 @@
+{
+  "source": "Official GitHub REST connector GET /git/trees/7404999367d0e260c749d811c1099e1b9ab53740?recursive=1",
+  "candidateCommit": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397",
+  "version": "0.63.2",
+  "sha": "7404999367d0e260c749d811c1099e1b9ab53740",
+  "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/7404999367d0e260c749d811c1099e1b9ab53740",
+  "tree": [
+    {
+      "path": ".gitattributes",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cc41150b3e29b8f03e1094c6fcbb4923c43ce063",
+      "size": 121,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/cc41150b3e29b8f03e1094c6fcbb4923c43ce063"
+    },
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bb32a7f1fa99d009e5a6d86781497cd8e7de2dab",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/bb32a7f1fa99d009e5a6d86781497cd8e7de2dab"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "af935be8351bf75f4da6c9dc007d010ba4245580",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/af935be8351bf75f4da6c9dc007d010ba4245580"
+    },
+    {
+      "path": ".github/workflows/validate.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf7c536c41fd003310415b0a97864d9ef939a5c7",
+      "size": 1463,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/cf7c536c41fd003310415b0a97864d9ef939a5c7"
+    },
+    {
+      "path": "AI_READ_FIRST.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "247068267a8e5d291f6845ff3f8b9d8fbe12cee6",
+      "size": 7431,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/247068267a8e5d291f6845ff3f8b9d8fbe12cee6"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8395b2caadc750b22056710fa759526ee122cbae",
+      "size": 6797,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/8395b2caadc750b22056710fa759526ee122cbae"
+    },
+    {
+      "path": "GeurtsTechniqueManifest.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28f205a180bdf4072064148862da13a22708c406",
+      "size": 37311,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/28f205a180bdf4072064148862da13a22708c406"
+    },
+    {
+      "path": "GeurtsTechniques",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "e4d9c8fd575ddd447fd5f605fdba9444a2545c7a",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/e4d9c8fd575ddd447fd5f605fdba9444a2545c7a"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsAIAgentSetupTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a21e84fb0ad58ebb11e6717ec763ee7f22ed017",
+      "size": 15561,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/2a21e84fb0ad58ebb11e6717ec763ee7f22ed017"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsAIResponseControlTechnique_V1.2.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c16c8f7a2778ac3d5d7cab6df475a8daeb2d7ef",
+      "size": 8943,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/6c16c8f7a2778ac3d5d7cab6df475a8daeb2d7ef"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsAgentTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be3d0e4a442b5765d7c478def7b2af21a7b6a523",
+      "size": 5831,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/be3d0e4a442b5765d7c478def7b2af21a7b6a523"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsAudioTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "681d9a01c44d18f0e6e98718b85a654da1a3337f",
+      "size": 2258,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/681d9a01c44d18f0e6e98718b85a654da1a3337f"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsAuthoringTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ddf111decb642dedf1fcc095b1614694c6f74b72",
+      "size": 4785,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/ddf111decb642dedf1fcc095b1614694c6f74b72"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsBigBangTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4b2c2a9f23fe8c3eaa16ea9c9f8c2075797b754",
+      "size": 19576,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/c4b2c2a9f23fe8c3eaa16ea9c9f8c2075797b754"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsBootstrapTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffda4d6729d81ab2c6fe8f4518fafea9cd4b5389",
+      "size": 5730,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/ffda4d6729d81ab2c6fe8f4518fafea9cd4b5389"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsBrickCatalogue.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "adc362f4e2b4eba3d25749a284c71483f5d4efc8",
+      "size": 11572,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/adc362f4e2b4eba3d25749a284c71483f5d4efc8"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsBrickContract.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46cb6b1c54604f7cb5836a5eb221c8bd1d0b3b45",
+      "size": 39889,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/46cb6b1c54604f7cb5836a5eb221c8bd1d0b3b45"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsBrickUsageGuide.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a4a68ab8e39b5e106d2097852d581409fd8e0f09",
+      "size": 30684,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/a4a68ab8e39b5e106d2097852d581409fd8e0f09"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsCodeTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c1dc6afaad91220098344e3e7d23dc931288b5e",
+      "size": 12437,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/6c1dc6afaad91220098344e3e7d23dc931288b5e"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsCommandmentsCompanionContract.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "90ca6e61f222dbb2b976084aefc51cbb8b59bff6",
+      "size": 2624,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/90ca6e61f222dbb2b976084aefc51cbb8b59bff6"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "59da73cd6bfb156cdf2f8bb7242a9e00b7609fe8",
+      "size": 30463,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/59da73cd6bfb156cdf2f8bb7242a9e00b7609fe8"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsCommandsTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6017b6879881a39290fecd44cbbb34464c7131fb",
+      "size": 4419,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/6017b6879881a39290fecd44cbbb34464c7131fb"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsDiagnosticsTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "544a951be9f87c7d4cd64003ea5da7a60b6a0549",
+      "size": 27101,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/544a951be9f87c7d4cd64003ea5da7a60b6a0549"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsDocumentationMaintenanceTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f1a4148eecdd100f19729ab4ce32776f22192741",
+      "size": 6283,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/f1a4148eecdd100f19729ab4ce32776f22192741"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsEditorAppearanceTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f188440088b1b776f054eb76b3508fe7d2bc618",
+      "size": 19673,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/8f188440088b1b776f054eb76b3508fe7d2bc618"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsEditorUIThemeTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0919f8cf63bbe6c029a4980b7a4ba0d44c2e6f1c",
+      "size": 20758,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/0919f8cf63bbe6c029a4980b7a4ba0d44c2e6f1c"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsFolderStructureDefinition.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c315a28e60e3db0aa08a4a6349c1cca9e50d9e03",
+      "size": 36726,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/c315a28e60e3db0aa08a4a6349c1cca9e50d9e03"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsFolderStructureTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "958f288012d5162adebfd21b0b33376737801a65",
+      "size": 40019,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/958f288012d5162adebfd21b0b33376737801a65"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsForgeSetupContract.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb385e866e0ab0316d41997e75cb1119f2c92561",
+      "size": 642,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/eb385e866e0ab0316d41997e75cb1119f2c92561"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsForgeSetupTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "798aad203cdf95cbefabceaa1d03523afae115db",
+      "size": 30232,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/798aad203cdf95cbefabceaa1d03523afae115db"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsGameAITechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9dbec41e48c2e9fb8c526b0325b471f0ad40a04a",
+      "size": 2080,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/9dbec41e48c2e9fb8c526b0325b471f0ad40a04a"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsGameDesignDocumentationTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9eeaf68726e3fc571cf6576012c5a8e5124efa0f",
+      "size": 25284,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/9eeaf68726e3fc571cf6576012c5a8e5124efa0f"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsGameForgeAutomationTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35b9a56ce82cafedd287222371db42cd5b422fc3",
+      "size": 45679,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/35b9a56ce82cafedd287222371db42cd5b422fc3"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsGameForgeIntelligenceIntegrationContract.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f4ca842a82cc4e6d7c9a09ff5fe06a33d61856f0",
+      "size": 1009,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/f4ca842a82cc4e6d7c9a09ff5fe06a33d61856f0"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsGameForgeIntelligenceTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64217a9ddd6c83defdaa43d98166ccdc753397fc",
+      "size": 19647,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/64217a9ddd6c83defdaa43d98166ccdc753397fc"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsGitAttributesTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "97d08d8b029dd279981ddeef6fd8c67ff6f66603",
+      "size": 4343,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/97d08d8b029dd279981ddeef6fd8c67ff6f66603"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsGitIgnoreTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "553a1ffb6c2c9d1c43c39feab67b564845f898fb",
+      "size": 15857,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/553a1ffb6c2c9d1c43c39feab67b564845f898fb"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsMultiplayerTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3232342c3dc37031f53dd6f0772d36207bdddb2c",
+      "size": 10522,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/3232342c3dc37031f53dd6f0772d36207bdddb2c"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsNamingTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70dcdc5a43601a19e4e77273bb9dcb1fb237f7aa",
+      "size": 31952,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/70dcdc5a43601a19e4e77273bb9dcb1fb237f7aa"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsStandardsOnlyTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9d808815fc354aee22c0b5df7dae4ece610021c",
+      "size": 9500,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/d9d808815fc354aee22c0b5df7dae4ece610021c"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsSteamIntegrationTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d032902c2128c4b8aed315247eba1c071ac8c576",
+      "size": 20802,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/d032902c2128c4b8aed315247eba1c071ac8c576"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsTechnicalTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54840c82e2a571f011d174adde7c7547ddfe0d49",
+      "size": 23367,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/54840c82e2a571f011d174adde7c7547ddfe0d49"
+    },
+    {
+      "path": "GeurtsTechniques/GeurtsUnityTechnique.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4b15d1546244b34ab655e428760b645487a5e648",
+      "size": 23691,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/4b15d1546244b34ab655e428760b645487a5e648"
+    },
+    {
+      "path": "History",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6617a0514f5900e551a434cbb48b5e727125646c",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/6617a0514f5900e551a434cbb48b5e727125646c"
+    },
+    {
+      "path": "History/AISetup.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9d112f517022c519cb210c73b413f05c2b93cc72",
+      "size": 1552,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/9d112f517022c519cb210c73b413f05c2b93cc72"
+    },
+    {
+      "path": "History/BigBang.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9dc4ef7dc350b3b95c6ca516f1b546f2662b40ea",
+      "size": 2749,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/9dc4ef7dc350b3b95c6ca516f1b546f2662b40ea"
+    },
+    {
+      "path": "History/BrickUsageEvidence-0.63.0.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a632b7ab57b8516e0fdb5509de06062e1ee8319",
+      "size": 22541,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/9a632b7ab57b8516e0fdb5509de06062e1ee8319"
+    },
+    {
+      "path": "History/Changelog.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1393e97e03ade01c34b6efd2e026e61b142d43a8",
+      "size": 118382,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/1393e97e03ade01c34b6efd2e026e61b142d43a8"
+    },
+    {
+      "path": "History/ForgeComplianceDelivery-0.59.2.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b324058931984fb0b65ad2de50ee1c2cf2f09289",
+      "size": 105087,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/b324058931984fb0b65ad2de50ee1c2cf2f09289"
+    },
+    {
+      "path": "History/ForgeComplianceValidation-0.59.2.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "08acd3e9fb9f49340ee3f62d08b28100409af3b5",
+      "size": 29914,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/08acd3e9fb9f49340ee3f62d08b28100409af3b5"
+    },
+    {
+      "path": "History/README-0.62.19.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3e37bf49e3485d731c974eb54de1f3d85be7443",
+      "size": 56868,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/a3e37bf49e3485d731c974eb54de1f3d85be7443"
+    },
+    {
+      "path": "Ideas",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1f6552f0f57b367300018906f377badfecc52482",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/1f6552f0f57b367300018906f377badfecc52482"
+    },
+    {
+      "path": "Ideas/GameForgeIntelligenceIdeas.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf4b54ea3cadd0b6fadd24dfcd1b6e2f3f5a03f9",
+      "size": 2353,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/cf4b54ea3cadd0b6fadd24dfcd1b6e2f3f5a03f9"
+    },
+    {
+      "path": "Ideas/GeurtsGameForgeGitFlowPlan.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df70a3225b5dd1fec6b5e824e677d356fdb2500d",
+      "size": 3405,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/df70a3225b5dd1fec6b5e824e677d356fdb2500d"
+    },
+    {
+      "path": "Migrations",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0dc042175f04eee546987035ac14ea14990bf795",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/0dc042175f04eee546987035ac14ea14990bf795"
+    },
+    {
+      "path": "Migrations/v0.10.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25cd1838f44dc45ee748488f5f8d39c2daf97fcb",
+      "size": 10281,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/25cd1838f44dc45ee748488f5f8d39c2daf97fcb"
+    },
+    {
+      "path": "Migrations/v0.11.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0afcbf0c54dc2ff7afd5651b403d8c5c03945d39",
+      "size": 9896,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/0afcbf0c54dc2ff7afd5651b403d8c5c03945d39"
+    },
+    {
+      "path": "Migrations/v0.40.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d303ec80b7817421270ac92dbc3ffd315261248",
+      "size": 11660,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/5d303ec80b7817421270ac92dbc3ffd315261248"
+    },
+    {
+      "path": "Migrations/v0.41.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8694e37a3b2e21e982e573b7cfbf2202167839b",
+      "size": 7967,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/f8694e37a3b2e21e982e573b7cfbf2202167839b"
+    },
+    {
+      "path": "Migrations/v0.44.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e7e434e4c4384a2203088baf37cb757a757f74ab",
+      "size": 3601,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/e7e434e4c4384a2203088baf37cb757a757f74ab"
+    },
+    {
+      "path": "Migrations/v0.45.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "873852f00ef6d573cb1d1aeaf5fe3a253b91f3c1",
+      "size": 8083,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/873852f00ef6d573cb1d1aeaf5fe3a253b91f3c1"
+    },
+    {
+      "path": "Migrations/v0.46.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a790e2ed60e9fd656843b6573f505e4c2462a75",
+      "size": 1175,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/4a790e2ed60e9fd656843b6573f505e4c2462a75"
+    },
+    {
+      "path": "Migrations/v0.47.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cca6e1f82d7b5f9773d89db4de372aea02dfd018",
+      "size": 1632,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/cca6e1f82d7b5f9773d89db4de372aea02dfd018"
+    },
+    {
+      "path": "Migrations/v0.51.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b6e0e37530e9c49b8e3239c629038e7c22b91d8",
+      "size": 2440,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/2b6e0e37530e9c49b8e3239c629038e7c22b91d8"
+    },
+    {
+      "path": "Migrations/v0.52.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b1a2dcef256755bea3ab3642cace320b9e8504b",
+      "size": 3199,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/2b1a2dcef256755bea3ab3642cace320b9e8504b"
+    },
+    {
+      "path": "Migrations/v0.60.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d2d85f74d457ec408a1a60d0deeb2df04d44b039",
+      "size": 2329,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/d2d85f74d457ec408a1a60d0deeb2df04d44b039"
+    },
+    {
+      "path": "Migrations/v0.7.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "552b0aa6f11a103e9c82147d9337d0a0c3754ae5",
+      "size": 1608,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/552b0aa6f11a103e9c82147d9337d0a0c3754ae5"
+    },
+    {
+      "path": "Migrations/v0.8.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b0e2f08a904d0ea9758500d384173fa4f977b06",
+      "size": 1397,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/2b0e2f08a904d0ea9758500d384173fa4f977b06"
+    },
+    {
+      "path": "Migrations/v0.9.0.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "29ab33ee67ee09ff790b6cb6f7cb457ff6efb75b",
+      "size": 1829,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/29ab33ee67ee09ff790b6cb6f7cb457ff6efb75b"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e7dee950020458f3267ddbcca2e6fa00fa3f4323",
+      "size": 14486,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/e7dee950020458f3267ddbcca2e6fa00fa3f4323"
+    },
+    {
+      "path": "Tools",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "09bd6a94ccc9b13d44b92a4d8846a9019b682f19",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/09bd6a94ccc9b13d44b92a4d8846a9019b682f19"
+    },
+    {
+      "path": "Tools/AIAgentInstructionTemplates",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "71435b03f866df53ac40d28a2fd6abfa46e5c6ee",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/71435b03f866df53ac40d28a2fd6abfa46e5c6ee"
+    },
+    {
+      "path": "Tools/AIAgentInstructionTemplates/GameDesign",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "71726fb3e13fdf650f38ddb5f3e92e2bc30f4141",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/71726fb3e13fdf650f38ddb5f3e92e2bc30f4141"
+    },
+    {
+      "path": "Tools/AIAgentInstructionTemplates/GameDesign/GameDesignManifest.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2143c9492b9f8bb5306eda2404443429957e9583",
+      "size": 733,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/2143c9492b9f8bb5306eda2404443429957e9583"
+    },
+    {
+      "path": "Tools/AIAgentInstructionTemplates/GameDesign/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e5429017dbd312d52c0e2c40ffa56e3477eb46c1",
+      "size": 1018,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/e5429017dbd312d52c0e2c40ffa56e3477eb46c1"
+    },
+    {
+      "path": "Tools/AIAgentInstructionTemplates/copilot-instructions.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7527cde0e5a5c65f3a1a03400c7ad3ccddc88392",
+      "size": 476,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/7527cde0e5a5c65f3a1a03400c7ad3ccddc88392"
+    },
+    {
+      "path": "Tools/AIAgentInstructionTemplates/instructions",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "2b1f7d3294cd004439d1c620216ce2dff208dde1",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/2b1f7d3294cd004439d1c620216ce2dff208dde1"
+    },
+    {
+      "path": "Tools/AIAgentInstructionTemplates/instructions/geurts-game-design.instructions.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a57b7152e2f3b61bf778627a3d24460394dd92d",
+      "size": 886,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/0a57b7152e2f3b61bf778627a3d24460394dd92d"
+    },
+    {
+      "path": "Tools/AIAgentInstructionTemplates/instructions/geurts-unity.instructions.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49e3766e10ba3e72b815fa4e8e77d78a49dece82",
+      "size": 824,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/49e3766e10ba3e72b815fa4e8e77d78a49dece82"
+    },
+    {
+      "path": "Tools/CreateAIAgentInstructionFiles.bat",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8a9e585d7a3e17a760d496830cd6b26f9f51d7e0",
+      "size": 798,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/8a9e585d7a3e17a760d496830cd6b26f9f51d7e0"
+    },
+    {
+      "path": "Tools/CreateGeurtsFolderStructure.bat",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a941ceb181438258840e3acb19eaf796f831d44b",
+      "size": 679,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/a941ceb181438258840e3acb19eaf796f831d44b"
+    },
+    {
+      "path": "Tools/CreateGeurtsFolderStructure.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5464ba0e146a575f35a391a81fff4c47cabdae7f",
+      "size": 26330,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/5464ba0e146a575f35a391a81fff4c47cabdae7f"
+    },
+    {
+      "path": "Tools/GeurtsDocumentationAudience.psm1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f995fac94146f4b8388f6e90737c771dcd2a0dc5",
+      "size": 16509,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/f995fac94146f4b8388f6e90737c771dcd2a0dc5"
+    },
+    {
+      "path": "Tools/ManageGeurtsAgentInstructions.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5704527bad4a40b1c953d0f300fea7284184232b",
+      "size": 43642,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/5704527bad4a40b1c953d0f300fea7284184232b"
+    },
+    {
+      "path": "Tools/NativeEntryMigrationCatalog.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13611168c62fab2ed49452085fc43dfb8b36c050",
+      "size": 2704,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/13611168c62fab2ed49452085fc43dfb8b36c050"
+    },
+    {
+      "path": "Tools/ReadGeurtsDocumentation.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "03d286e2f7a49b12ae9d1218986cb144e9cc4a31",
+      "size": 2010,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/03d286e2f7a49b12ae9d1218986cb144e9cc4a31"
+    },
+    {
+      "path": "Tools/StandardsOnlyInstaller",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "59bf37f4a173edb72d860a34bdebed25488baf9b",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/59bf37f4a173edb72d860a34bdebed25488baf9b"
+    },
+    {
+      "path": "Tools/StandardsOnlyInstaller/GeurtsStandardsOnlyInstaller-1.0.0.zip",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c52afcb7f99e3f51fd6da229affa62766f8c44d",
+      "size": 459795,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/7c52afcb7f99e3f51fd6da229affa62766f8c44d"
+    },
+    {
+      "path": "Tools/StandardsOnlyInstaller/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7422be4ef44e8e2eb60a7870e56ad03f5364c149",
+      "size": 3040,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/7422be4ef44e8e2eb60a7870e56ad03f5364c149"
+    },
+    {
+      "path": "Tools/Tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "df99e7959f54d7914465c1f0be17738e61c1f3e1",
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/trees/df99e7959f54d7914465c1f0be17738e61c1f3e1"
+    },
+    {
+      "path": "Tools/Tests/RunAutomationTests.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de285bd0c07434eb62860fc5238d58b22c62b1e8",
+      "size": 190997,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/de285bd0c07434eb62860fc5238d58b22c62b1e8"
+    },
+    {
+      "path": "Tools/Tests/TestDocumentationAudiences.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5b7a1dfbc5ac42d9e2f7dff3176a14ec3c4741e",
+      "size": 30151,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/b5b7a1dfbc5ac42d9e2f7dff3176a14ec3c4741e"
+    },
+    {
+      "path": "Tools/Tests/TestGeurtsBrickSources.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ca8ba2c3df42934509ad1f8eddd675f121d341c",
+      "size": 16409,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/7ca8ba2c3df42934509ad1f8eddd675f121d341c"
+    },
+    {
+      "path": "Tools/Tests/TestGeurtsPublication.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b76574e7a17abd904a6812114e151f1fd18232d5",
+      "size": 6208,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/b76574e7a17abd904a6812114e151f1fd18232d5"
+    },
+    {
+      "path": "Tools/UpdateGameDesignManifest.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e06d64758ee53b28c0435ef680c0bee33acefdf9",
+      "size": 32747,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/e06d64758ee53b28c0435ef680c0bee33acefdf9"
+    },
+    {
+      "path": "Tools/ValidateGeurtsBrickSources.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c81b2ddb88ee16116a2dca4ae2ceacc91dcb69b",
+      "size": 15141,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/5c81b2ddb88ee16116a2dca4ae2ceacc91dcb69b"
+    },
+    {
+      "path": "Tools/ValidateGeurtsDocumentation.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1898154554dd741956320085989e5e77c9f1174c",
+      "size": 257780,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/1898154554dd741956320085989e5e77c9f1174c"
+    },
+    {
+      "path": "Tools/ValidateGeurtsPublication.ps1",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fcd7b7888c996052268ec77b24c03ac5695d40d9",
+      "size": 5375,
+      "url": "https://api.github.com/repos/Geurtsy/GeurtsGameForge_Commandments/git/blobs/fcd7b7888c996052268ec77b24c03ac5695d40d9"
+    }
+  ],
+  "truncated": false,
+  "sourceFileCount": 86,
+  "sourceFileBytes": 2201748,
+  "scope": "Full repository source archive; embedded ZIP files counted as stored; not compressed transfer bytes, installed disk allocation or temporary-space requirements."
+}

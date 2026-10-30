@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.41.0 - 2026-10-30
+
+- Separate the official documentation source, local manifest observation, last successful Update record and observed candidate commit/version/time across God-owned views. Keep opening and local refresh offline.
+- Add Editor API 1.3 source snapshots and optional pre-download metadata. Explicit Check tries one archive HEAD, then bounded exact-commit Git-tree metadata when transfer length is unknown. Show source-file bytes separately from compressed download bytes; refuse ambiguous archive scope.
+- Show candidate-bound size information before Update and in its existing cancel-default confirmation. Preserve fresh main resolution, one actual archive transfer, byte progress and the exact four managed targets.
+- Preserve historical private compatibility evidence and all unresolved publication blockers.
+- Extend rendered acceptance for candidate identity, distinct download/source-size states, manual-update settings and the existing cancel-default confirmation; update the view regression to the current labels.
+- Record 241 passing affected Editor tests, native capture evidence and the supported IL2CPP size-oriented experiment, which still fails the strict three-warning gate. Retain public dependency and remaining native interaction requirements.
+
+## 0.40.0 - 2026-10-30
+
+- Require an explicit current Update action and its confirmation for packages and Commandments. Retain saved settings but ignore automatic consent; remove the automatic-update checkbox and opening sequence.
+- Refuse legacy automatic APIs before callbacks, checks, acquisition or replacement. Retain catalogue-only refresh and explicit check triggers.
+- Require fresh confirmation for legacy pending package queues and pending requests from a previous Editor session; finish already dispatched Unity work without starting another unconfirmed request. Confirmed manual groups retain script-reload continuation in the same Editor session.
+- Preserve manual Update/Update All guards and exact four-target Commandments boundaries.
+
 ## 0.39.4 - 2026-10-23
 
 - Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.

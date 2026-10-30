@@ -34,7 +34,7 @@ namespace Geurts.GameForge.God.Editor
         internal static bool ModuleEnabled => Read(ContentType, "ModuleEnabled", true);
         internal static string ModuleToggleUnavailableReason => Read<string>(ContentType, "ModuleToggleUnavailableReason", null);
         internal static void SetModuleEnabled(bool enabled) => Invoke(ContentType, "SetModuleEnabled", enabled);
-        internal static bool SupportsAutomaticUpdates => ContentType?.GetMethod("UpdateCommandmentsAutomaticallyAsync", BindingFlags.Public | BindingFlags.Static) != null;
+        internal static bool SupportsAutomaticUpdates => false;
         internal static bool IsBusy => SupportsContentActions && Read(ContentType, "IsBusy", false);
         internal static bool BlocksPackageOperations => SupportsContentActions ? IsBusy : IsInstalled && Read(SetupType, "IsBusy", false);
         internal static bool IsSetupBlocked => !IsInstalled || !ModuleEnabled || Read(SetupType, "IsBusy", false);
@@ -46,6 +46,8 @@ namespace Geurts.GameForge.God.Editor
         internal static bool ContentFailed => Read(ContentType, "Failed", false);
         internal static float? ContentProgress => Read<float?>(ContentType, "Progress", null);
         internal static CommandmentsDownloadProgress ContentDownload => Read<CommandmentsDownloadProgress>(ContentType, "DownloadProgress", null);
+        internal static CommandmentsSourceInformation ContentSourceInformation => Read<CommandmentsSourceInformation>(ContentType, "SourceInformation", null);
+        internal static CommandmentsDownloadEstimate ContentDownloadEstimate => Read<CommandmentsDownloadEstimate>(ContentType, "DownloadEstimate", null);
         internal static string ContentActionUnavailableReason => !IsInstalled ? MissingMessage :
             !SupportsContentActions ? UpgradeMessage : PackageOperations.instance.Busy ? "Wait for the package operation to finish." :
             BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ? "Wait for Build Forge setup to finish." :
@@ -71,10 +73,7 @@ namespace Geurts.GameForge.God.Editor
 
         internal static Task UpdateContentAutomaticallyAsync(Func<bool> stillAuthorized)
         {
-            if (!ModuleEnabled) return Task.CompletedTask;
-            EnsureContent();
-            if (!SupportsAutomaticUpdates) throw new InvalidOperationException("Update God and renew schema-3 target consent to enable automatic content updates.");
-            return (Task)Invoke(ContentType, "UpdateCommandmentsAutomaticallyAsync", stillAuthorized);
+            throw new InvalidOperationException(CommandmentsIntegration.AutomaticUpdateUnavailableReason);
         }
 
         internal static void OpenDocumentation()

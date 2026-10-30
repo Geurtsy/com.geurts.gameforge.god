@@ -1,0 +1,230 @@
+{
+  "candidateCommit": "b599ba6dc3fc52deaceb5ecc089179a8398cfbb2",
+  "sourceFingerprint": "122fd396c3fe8033520271f03c978c045d0c38a7223f883812e9b1983db969b1",
+  "method": "Actual Unity Editor windows captured through the Editor screen-pixel capture API during background-graphics tests; no HTML mock-ups or image transformations.",
+  "capturedImageCount": 38,
+  "publishedImages": [
+    "commandments_560_standalone_estimate_source.png",
+    "commandments_1000_embedded_estimate_compressed.png",
+    "commandments_560_embedded_estimate_unavailable.png",
+    "commandments_560_catalogue_refresh_settings.png",
+    "commandments_1100_manual_update_settings.png",
+    "commandments_960_standalone_confirmation.png",
+    "commandments_560_standalone_failure.png",
+    "commandments_1000_embedded_validation.png"
+  ],
+  "allCaptureDigests": [
+    {
+      "file": "commandments_1000.png",
+      "sha256": "0172a16e7eaf1169c6501bfbba6961090d944128e017d5f8ed6853fc42a78d74",
+      "bytes": 145910
+    },
+    {
+      "file": "commandments_1000_embedded_estimate_compressed.png",
+      "sha256": "7bbf24dc5564b47a855f1fb1bee67fb9cea6984d9881133d1bd33e8eb7382d6a",
+      "bytes": 156250
+    },
+    {
+      "file": "commandments_1000_embedded_estimate_source.png",
+      "sha256": "1367da42e6b2e7a1beb6948104944d4b03b38f69445f2735de08e1aa39165469",
+      "bytes": 163596
+    },
+    {
+      "file": "commandments_1000_embedded_estimate_unavailable.png",
+      "sha256": "532188ff3d9364b39743f508b9c43cfa666fada568f45c0dc6a0d6a00fa833b8",
+      "bytes": 161323
+    },
+    {
+      "file": "commandments_1000_embedded_failure.png",
+      "sha256": "3547c20ffd5fda020d1c9eb5ea7c40317df944219e93d1612ac5de6ebc4e9ca8",
+      "bytes": 150916
+    },
+    {
+      "file": "commandments_1000_embedded_known.png",
+      "sha256": "5cfe69abacbd155d6651783e7588d434c7110f3fdbf79430c2226f1942273fdf",
+      "bytes": 148630
+    },
+    {
+      "file": "commandments_1000_embedded_unknown.png",
+      "sha256": "c014f8af8469f00f19c69dbeaf5c47715929a14cd228a8e4787290c8cd02d0d8",
+      "bytes": 150011
+    },
+    {
+      "file": "commandments_1000_embedded_validation.png",
+      "sha256": "419be29f77ec31d55086970a67e89c71383fdd0616ff90e2ba140a4371d06efc",
+      "bytes": 149531
+    },
+    {
+      "file": "commandments_1000_standalone_estimate_compressed.png",
+      "sha256": "3d69e6599c9e01f15806eb43190d2bd073d77787b4a232f47569d349a01ebf28",
+      "bytes": 151992
+    },
+    {
+      "file": "commandments_1000_standalone_estimate_source.png",
+      "sha256": "f973007b4cb7789eb06166c2a3af0306cf8c19b93a8887200f774c03a55fcd74",
+      "bytes": 159932
+    },
+    {
+      "file": "commandments_1000_standalone_estimate_unavailable.png",
+      "sha256": "5383b7e446c4b505975397aefd64559aadf639504948d5d275e75ebe85ca40b3",
+      "bytes": 157659
+    },
+    {
+      "file": "commandments_1000_standalone_failure.png",
+      "sha256": "8bf311f0bd8ca596753a9985ffad7688a4a9ef8050b80ae57e3e1c92f666ff9b",
+      "bytes": 149757
+    },
+    {
+      "file": "commandments_1000_standalone_known.png",
+      "sha256": "17d6b032e358794bc1d73901a30cbfa1f36bef6321f3d6f36ebedafb86dc3aa2",
+      "bytes": 147427
+    },
+    {
+      "file": "commandments_1000_standalone_unknown.png",
+      "sha256": "2120fbffaf729c1bc74b5a3288fb33c6940dd2277e2536496082a5f53ac6d1bd",
+      "bytes": 148832
+    },
+    {
+      "file": "commandments_1000_standalone_validation.png",
+      "sha256": "4c96e05cf64f7964a8fdadc047a4cdd66c73f27c4c6c846fff8dcbfa0fbaabb9",
+      "bytes": 148375
+    },
+    {
+      "file": "commandments_1100_catalogue_refresh_settings.png",
+      "sha256": "de2e81caf001bf47b29cb77f4d2e106ccf4669aec75d02a8ffa8ecff7970ce19",
+      "bytes": 143499
+    },
+    {
+      "file": "commandments_1100_manual_update_settings.png",
+      "sha256": "c4dade2a9acf063ffe4d45c13c56a2b43724a90473ab7f17c05b46184206b53c",
+      "bytes": 138637
+    },
+    {
+      "file": "commandments_560.png",
+      "sha256": "0428c7c8be8bd9e6cf7b6348d3416fe41b90d00d0a35149e91586e459295cc14",
+      "bytes": 131965
+    },
+    {
+      "file": "commandments_560_catalogue_refresh_settings.png",
+      "sha256": "d2ea576ec63133f63d214e290f614e658411c568edd0bd057a9c689367ab147a",
+      "bytes": 111790
+    },
+    {
+      "file": "commandments_560_embedded_estimate_compressed.png",
+      "sha256": "95abe5376d278a7fc7e318d18bf029c313a88f34e311f34fe183a01688bf04c6",
+      "bytes": 139700
+    },
+    {
+      "file": "commandments_560_embedded_estimate_source.png",
+      "sha256": "471ae92998a9a222e664600abdf921a485c0a4c6bd99eefcff862243eaf62a87",
+      "bytes": 139122
+    },
+    {
+      "file": "commandments_560_embedded_estimate_unavailable.png",
+      "sha256": "335c3cecfe07d9b7afe46b6c08479c626e75f926c6b63bc2cf6f0278735da547",
+      "bytes": 140203
+    },
+    {
+      "file": "commandments_560_embedded_failure.png",
+      "sha256": "492a433b26bd01ebeeb4543e956b767c55d7554f7ae2ab2db0c96fb2f36d6ba1",
+      "bytes": 136973
+    },
+    {
+      "file": "commandments_560_embedded_known.png",
+      "sha256": "b47eba03b15b990c6fc1e473a5a233bb9bd820bec7f431ba6f484a8f9e38001a",
+      "bytes": 134578
+    },
+    {
+      "file": "commandments_560_embedded_unknown.png",
+      "sha256": "d8cbd68b0486abd7791df13a8ae64294966083870b33be122efc3fa62a3003cd",
+      "bytes": 136001
+    },
+    {
+      "file": "commandments_560_embedded_validation.png",
+      "sha256": "d56097a5d42b341713c3aa30d938e18bc020fc6deffdeef653b2c4dd63537bdb",
+      "bytes": 135498
+    },
+    {
+      "file": "commandments_560_manual_update_settings.png",
+      "sha256": "104ffc80503abb11df887f0e2b1bfbd9dd694a7e95bba1a90b1dae1489cceb17",
+      "bytes": 160487
+    },
+    {
+      "file": "commandments_560_standalone_estimate_compressed.png",
+      "sha256": "47f40a02746fb057c38459289fc030e9299fb15d12f3c420a305a3c1e39cc897",
+      "bytes": 136910
+    },
+    {
+      "file": "commandments_560_standalone_estimate_source.png",
+      "sha256": "7e431d4757bd3c6f8af267c022e1f0933507f1ffe8cdc58acb50fe951cfab402",
+      "bytes": 145658
+    },
+    {
+      "file": "commandments_560_standalone_estimate_unavailable.png",
+      "sha256": "d9ea15645b409428444cdf5594273f977d90116c166609967307e941f0c44c6a",
+      "bytes": 143167
+    },
+    {
+      "file": "commandments_560_standalone_failure.png",
+      "sha256": "a28a5224763c59608029b66197206e3e03d9c1e2ddd2beb8b94371b382b14b4a",
+      "bytes": 132561
+    },
+    {
+      "file": "commandments_560_standalone_known.png",
+      "sha256": "3f5f17aa83ee69eb393f483f4eb2bba6a5ff365a0273af2c1673e232082dc57d",
+      "bytes": 130063
+    },
+    {
+      "file": "commandments_560_standalone_unknown.png",
+      "sha256": "e7d98487ca63f2347a15cd96ba9848dac9d02a43f96ef81ef23cb255de3e53b9",
+      "bytes": 131488
+    },
+    {
+      "file": "commandments_560_standalone_validation.png",
+      "sha256": "851d1dd7e46000b8ff47197d45e576f4b89bee9ec9ad9c3f113c1185a107bf18",
+      "bytes": 130966
+    },
+    {
+      "file": "commandments_800_catalogue_refresh_settings.png",
+      "sha256": "8d512491fe82a6a1704b052385af5a45e21696927d25883268fc2433074d23a6",
+      "bytes": 133439
+    },
+    {
+      "file": "commandments_800_manual_update_settings.png",
+      "sha256": "cc4c972cbaab9d63ed4bd615ba1d52ce354050d99862054ba95efed988fa4d69",
+      "bytes": 133266
+    },
+    {
+      "file": "commandments_960_embedded_confirmation.png",
+      "sha256": "982ff27b038bd2933b03319e47c319a9d9eff42f088e154be093efa405ebfc26",
+      "bytes": 94402
+    },
+    {
+      "file": "commandments_960_standalone_confirmation.png",
+      "sha256": "43115fbc0062e2dec98fcbfc1921764d1f1b47503408c454f4b0ea86cfdd0390",
+      "bytes": 94362
+    }
+  ],
+  "coverage": [
+    "Standalone and embedded Commandments content at 560 and 1000 pixels: compressed estimate, source-file estimate, unavailable estimate and transfer/validation/failure states.",
+    "God manual-update settings and separate catalogue checkbox at 560, 800 and 1100 pixels; scrolling reaches the controls.",
+    "Standalone and embedded 960-pixel confirmation: four managed targets, distinct candidate and size labels, Cancel focus style."
+  ],
+  "visualReview": "The eight published images were visually inspected for wrapped identities, readable scope/size labels, reachable controls and visible confirmation boundaries.",
+  "interactiveAttempt": {
+    "fixture": "C:/gfnu/s",
+    "result": "Incomplete",
+    "observedErrors": [
+      "window is minimized; call activate_window, refresh with get_window, then retry get_window_state",
+      "user input was detected in this window; call get_window_state before continuing"
+    ],
+    "recovery": "Re-selected the unique owned fixture window and attempted activation once, then re-observed. It remained minimized after user activity; stopped input. No host theme, scaling or other user preferences were changed.",
+    "ownership": "No clicks or typing were sent to unrelated windows; no unrelated window screenshots are published."
+  },
+  "remaining": [
+    "Native host light and dark themes",
+    "Normal and high UI scaling",
+    "Floating and docked window interaction/focus matrix"
+  ],
+  "publicationAcceptanceComplete": false
+}

@@ -15,7 +15,7 @@ namespace Geurts.GameForge.God.Editor
     public static class CommandmentsIntegration
     {
         /// <summary>Version of this public Editor API, independent of the content contract.</summary>
-        public const string ApiVersion = "1.2.0";
+        public const string ApiVersion = "1.3.0";
         /// <summary>Oldest local content containing the integrated setup contracts.</summary>
         public const string MinimumContentVersion = "0.45.0";
         /// <summary>Exact managed local content directory; package integrations must never fall back to the old name.</summary>
@@ -46,6 +46,13 @@ namespace Geurts.GameForge.God.Editor
         /// Retained through validation and its outcome; checking or starting another update clears it.
         /// Reading this snapshot starts no network or filesystem work.</summary>
         public static CommandmentsDownloadProgress DownloadProgress => DocumentationUpdaterController.Status.Download;
+        /// <summary>Already observed local and candidate identities; this getter performs no I/O.</summary>
+        public static CommandmentsSourceInformation SourceInformation => new CommandmentsSourceInformation(
+            DocumentationUpdaterController.Service.DocumentationDirectory, DocumentationUpdaterController.Status);
+        /// <summary>Candidate-bound pre-download metadata from explicit Check, otherwise null; performs no I/O.</summary>
+        public static CommandmentsDownloadEstimate DownloadEstimate => DocumentationUpdaterController.Status.Estimate;
+        /// <summary>Reads the local manifest and last successful Update record for display only; starts no networking or writes.</summary>
+        public static void RefreshLocalSourceInformation() => DocumentationUpdaterController.RefreshLocalSourceInformation();
         /// <summary>Exact local entry path, computed without reading project content.</summary>
         public static string LocalEntryPath => Path.Combine(CatalogueService.ProjectRoot, DocumentationPackageConstants.ManagedDocumentationDirectory, "AI_READ_FIRST.md");
         /// <summary>Shared state changes; callers must unsubscribe when their host closes.</summary>
@@ -60,10 +67,12 @@ namespace Geurts.GameForge.God.Editor
         public static void UpdateCommandments() => DocumentationIntegration.UpdateDocumentation();
         /// <summary>Compatibility spelling for the same confirmed action.</summary>
         public static void UpdateDocumentation() => UpdateCommandments();
-        /// <summary>Uses explicit saved schema-3 consent only during a deliberate opted-in host opening.
-        /// Never call from startup/restoration. Closing the host or withdrawing consent stops pending replacement.</summary>
-        /// <param name="stillAuthorized">Live check for the explained four-target consent and open host.</param>
-        /// <returns>The bounded shared check/update operation; no retry loop.</returns>
+        /// <summary>Explains why retained automatic update APIs are unavailable.</summary>
+        public const string AutomaticUpdateUnavailableReason = "Automatic updates are unavailable. Choose Update or Update All and accept its confirmation; saved consent cannot authorize package or Commandments replacement.";
+
+        /// <summary>Refuses automatic updates before callbacks, network requests or project access.</summary>
+        /// <param name="stillAuthorized">Retained compatibility argument; never invoked.</param>
+        /// <returns>Never returns; automatic replacement is unavailable.</returns>
         public static Task UpdateCommandmentsAutomaticallyAsync(Func<bool> stillAuthorized) => DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(stillAuthorized);
         /// <summary>Opens God's Commandments view offline.</summary>
         public static void OpenWindow() => DocumentationIntegration.OpenWindow();
@@ -185,7 +194,7 @@ namespace Geurts.GameForge.God.Editor
             Complete = complete;
         }
 
-        private static string FormatSize(long bytes) => bytes >= 1048576
+        internal static string FormatSize(long bytes) => bytes >= 1048576
             ? (bytes / 1048576d).ToString("0.00", CultureInfo.InvariantCulture) + " MiB"
             : bytes >= 1024 ? (bytes / 1024d).ToString("0.0", CultureInfo.InvariantCulture) + " KiB"
             : bytes.ToString(CultureInfo.InvariantCulture) + " B";

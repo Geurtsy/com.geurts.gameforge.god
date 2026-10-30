@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.40.0",
+  "sourceFingerprint": "8fdff52768cb3150da5bbb2eed7a6e850994e4724bae9f3650ce425e38e6e363",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# hashes",
+  "documentationCommit": "681813498e7878c68c0b7f191528ce9f0cd29938",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "350475f5ea405adfb6ea11cb2a2ff7bb243d3f71",
+  "sourceKind": "git",
+  "resolvedPackageHash": "350475f5ea405adfb6ea11cb2a2ff7bb243d3f71",
+  "testedPackagePins": {
+    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#1eeef78ce3d1d93e85c09d913cfc7ba6fd0289fd",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#350475f5ea405adfb6ea11cb2a2ff7bb243d3f71"
+  },
+  "passed": 0,
+  "failed": 0,
+  "skipped": 0,
+  "testsExecuted": false,
+  "examplesCompiled": false,
+  "publicationReady": false,
+  "staticReleaseGate": {
+    "passed": true,
+    "regressionPassed": 30,
+    "regressionFailed": 0
+  },
+  "compiler": {
+    "warningsAsErrors": true,
+    "exitCode": 1,
+    "errors": 6,
+    "diagnostics": [
+      "Assets\\Plugins\\QFSW\\Quantum Console\\Source\\Scripts\\InvocationTargetFactory.cs(31,37): error CS0618: 'Object.FindFirstObjectByType(Type)' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'",
+      "Assets\\Plugins\\QFSW\\Quantum Console\\Source\\Scripts\\InvocationTargetFactory.cs(48,64): error CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'",
+      "Assets\\Plugins\\QFSW\\Quantum Console\\Source\\Scripts\\InvocationTargetFactory.cs(48,28): error CS0618: 'Object.FindObjectsByType(Type, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType(Type) or FindObjectsByType(Type, FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'",
+      "Assets\\Plugins\\QFSW\\Quantum Console\\Source\\Scripts\\Parsing\\QuantumParser.cs(173,64): error UAC0005: AppDomain.GetAssemblies() in Unity may return already unloaded assemblies and result in errors or leaks. Use Unity APIs instead, such as 'CurrentAssemblies.GetLoadedAssemblies()' or 'TypeCache.GetTypesDerivedFrom()'.",
+      "Assets\\Plugins\\QFSW\\Quantum Console\\Source\\Scripts\\QuantumConsoleProcessor.cs(49,64): error UAC0005: AppDomain.GetAssemblies() in Unity may return already unloaded assemblies and result in errors or leaks. Use Unity APIs instead, such as 'CurrentAssemblies.GetLoadedAssemblies()' or 'TypeCache.GetTypesDerivedFrom()'.",
+      "Assets\\Plugins\\QFSW\\Quantum Console\\Source\\Scripts\\QuantumConsole.cs(1079,5): error UAC0009: DEVELOPMENT_BUILD preprocessor directive has been deprecated. Please use one of the managed code variant directives (such as DEBUG, UNITY_ENABLE_CHECKS or UNITY_INCLUDE_INSTRUMENTATION) if different code paths are desired for different managed code variants. Checking for development build is possible at runtime using Debug.isDebugBuild. See the Conditional Compilation manual page for more details."
+    ],
+    "dependencies": {
+      "OdinInspector": "4.0.2.4",
+      "QuantumConsole": "2.6.7"
+    }
+  },
+  "scope": "Final Git candidate import failed before God tests and supported examples could compile. Required vendor source is unchanged; no warning suppression, vendor patch or exclusion was used.",
+  "evidenceFiles": [
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/Editor.log.txt",
+      "sha256": "1448aec3b10fd83079a20f92dadb8240399a3f127e2a0ffaae711b2dc58770f2",
+      "originalLocalPath": "C:\\gfnu\\p\\Evidence\\policy-final.log",
+      "originalSha256": "934615cb39ed682953c4e9f9d6c4e3063f811cd18a8b2e6cf6f550c85f5e2964",
+      "redactions": "Local user name and licensing identity lines only; compiler and test diagnostics are retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/manifest.json",
+      "sha256": "10cf80a12d24dfd0150e92cd388c83b3bc6929e9106f3c44fe18d56692ba474e"
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/packages-lock.json",
+      "sha256": "596220f0c7671ba2a86b1cac7c3314efb657690e0926f439841303b80f300253"
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/VendorCompatibilityAssessment.json",
+      "sha256": "68b71eedef224d38d520836f4a64279c7cd5d511a57b0a8505e7980ccd3cdb5b"
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/VendorSourceProof.json",
+      "sha256": "242b9a85478a48de5ca4c2af3a1d478dcba65287666c04a4f77af67fa31e2e32"
+    }
+  ],
+  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.39.4.json",
+  "unverified": [
+    "God Edit Mode behavior, package continuation, current manual confirmations, content boundaries and integration recipes await successful real-dependency compilation.",
+    "Changed God settings UI has not been rendered or interactively accepted; no desktop interaction was performed.",
+    "No player/backend, physical input or newer-Editor acceptance is claimed. No consumer project or game integration queue was modified."
+  ],
+  "publicationBlocker": "Required Quantum Console 2.6.7 uses APIs deprecated in Unity 6000.6.3f1. The authoritative zero-warning compilation gate prohibits main publication until a supported vendor resolution and successful final validation.",
+  "evidenceSha256Algorithm": "SHA-256 of Git-normalized evidence file bytes (LF for text); originalLocalPath hashes use unmodified original bytes.",
+  "vendorCompatibilityAssessment": "Documentation~/Validation/ExplicitUpdates/VendorCompatibilityAssessment.json"
+}

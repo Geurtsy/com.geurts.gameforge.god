@@ -1,0 +1,22 @@
+{
+  "project": "C:\\gfnu\\q",
+  "command": [
+    "C:/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe",
+    "-batchmode",
+    "-projectPath",
+    "C:\\gfnu\\q",
+    "-logFile",
+    "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodProfile03.log",
+    "-runTests",
+    "-testPlatform",
+    "EditMode",
+    "-testFilter",
+    "UpdateStatusTests;GroupedPackageOperationsTests;StartupMetadataTests;EditorLayoutTests;DocumentationUpdateServiceTests;DocumentationUpdateBoundaryTests;DocumentationIntegrationTests;DocumentationModuleTests;Geurts.GameForge.Documentation.Tests.CompatibilityTests;GodIntegrationRecipeTests;EveryInstalledDeclarationMatchesRealOwnerOperations",
+    "-testResults",
+    "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodProfile03.xml"
+  ],
+  "exitCode": 2,
+  "durationSeconds": 111.46,
+  "temp": "C:/gfnu/t",
+  "documentationCandidate": "681813498e7878c68c0b7f191528ce9f0cd29938"
+}

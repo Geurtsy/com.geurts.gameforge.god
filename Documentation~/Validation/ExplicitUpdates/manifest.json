@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#350475f5ea405adfb6ea11cb2a2ff7bb243d3f71",
+    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#1eeef78ce3d1d93e85c09d913cfc7ba6fd0289fd",
+    "com.unity.test-framework": "1.6.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0"
+  },
+  "testables": [
+    "com.geurts.gameforge.god",
+    "com.geurts.gameforge.documentation"
+  ]
+}

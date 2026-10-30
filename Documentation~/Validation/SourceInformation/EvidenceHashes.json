@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "file": "AuthorityHandoff.md",
+      "sha256": "dbc3ad705bc732d35b050f85b4676b550b74bbcae32f3cde645ca8afd3270ead"
+    },
+    {
+      "file": "CompilerEvidence.json",
+      "sha256": "5e4b1143f2392ffe687540e6f61a908f6a2554b4e1fd99ef1bfc45196a849fa0"
+    },
+    {
+      "file": "FinalDocumentationReview.json",
+      "sha256": "c77d39acd7477ce577370a3f4d6bb8caf3735d62f82e0aa7c4447775ab3125d3"
+    },
+    {
+      "file": "Fixture.json",
+      "sha256": "a8a5fc3f12fa889779a84272c0c1c401549cf70824421dbeb0db18611ea2ca51"
+    },
+    {
+      "file": "GateResults.json",
+      "sha256": "beb01d7a4e91865340296c79e7d0928e3c0b622c5dc28dbdb768e68940600d29"
+    },
+    {
+      "file": "LiveArchiveHeaders.json",
+      "sha256": "765c280d182fab6311a9b67acb395576a7aa586ea37361028e6461701b5286d4"
+    },
+    {
+      "file": "LiveSourceTreeMetadata.json",
+      "sha256": "61babf2bd5750cf6e4bbbe77c32628c786c177cad7a600214312938d12f72093"
+    },
+    {
+      "file": "packages-lock.json",
+      "sha256": "55b933548d722ada2854305867e6d1a233d55abc5e8cb8d59378a59b388baa74"
+    },
+    {
+      "file": "SourceInformation01-process.json",
+      "sha256": "6bb9f56e711f492a116cd8fdc9d4fef33670ea8925526f6c93905ab8d0aa853f"
+    },
+    {
+      "file": "SourceInformation01.xml",
+      "sha256": "ba6f074ac68ea303f557d2ad7c4c97c33f11984194bb05fc48e6bb8d827ab7e9"
+    },
+    {
+      "file": "SourceInformation02-process.json",
+      "sha256": "f262a5cea73aa1c2f47a3e22712a0956c2a2bcc1c183f58eb89b289805b66b0d"
+    },
+    {
+      "file": "SourceInformation02.xml",
+      "sha256": "b7efa6d6edf1dc3c21c0ffeae0bb7c2112ab166d158e000d267db45c077fb9ac"
+    },
+    {
+      "file": "SourceInformation03-process.json",
+      "sha256": "90e6b92e84b987a615f1e1197794c4410e00c5b761a05abf04cd53d612a6129e"
+    },
+    {
+      "file": "SourceInformation03.xml",
+      "sha256": "5b862b41ae2d3424e8a9c52693bf6e70e66b3da041772dcbc35249c1cc541e1f"
+    },
+    {
+      "file": "SourceInformation04-process.json",
+      "sha256": "3b738b621e3f81b74b8f1173bb63e355f229bec1b0f9ecb40e385ff88b256b39"
+    },
+    {
+      "file": "SourceInformation04.xml",
+      "sha256": "2cfc336e521b18cd98bc4f78c627ad6f5c302afbc129bd3046b4571f09c81671"
+    },
+    {
+      "file": "Validation.json",
+      "sha256": "3bfdb2139436605f2b18491d918c8098e919dfccfbadcc580cbdeb3d7810d1a1"
+    }
+  ],
+  "normalization": "Hashes identify committed Git blob bytes with LF. Raw evidence hashes in Validation.json identify original private files. Public XML redacts environment identifiers and normalizes trailing whitespace."
+}

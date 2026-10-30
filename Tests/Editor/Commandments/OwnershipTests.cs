@@ -17,7 +17,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(typeof(CommandmentsIntegration).Assembly.GetName().Name, Is.EqualTo("Geurts.GameForge.God.Editor"));
             Assert.That(typeof(BrickHost).Assembly.GetReferencedAssemblies().Select(x => x.Name),
                 Has.None.EqualTo("Geurts.GameForge.Documentation.Editor"));
-            Assert.That(CommandmentsIntegration.ApiVersion, Is.EqualTo("1.2.0"));
+            Assert.That(CommandmentsIntegration.ApiVersion, Is.EqualTo("1.3.0"));
         }
 
         /// <summary>Asserts old Implementation Blocks Both Owners Without Blocking Package Transition using isolated fixture state.</summary>

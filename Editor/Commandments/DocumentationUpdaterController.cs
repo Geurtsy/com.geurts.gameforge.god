@@ -19,6 +19,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         private static bool _installing, _updateQueued;
         internal static Func<bool> ConfirmForTests;
         internal static Func<string> ReadinessForTests;
+        internal static Action<string, string> OutcomeDialogForTests;
         internal static UpdateStatus Status { get; } = new UpdateStatus();
 
         internal static event Action Changed;
@@ -45,9 +46,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             try
             {
                 DocumentationCheckResult result = await Service.CheckForUpdateAsync(CancellationToken.None, ReportProgress);
-                Status.InstalledVersion = result.InstalledVersion;
                 Status.InstalledCommit = result.InstalledCommit;
                 Status.CompleteCheck(result.AvailableVersion, result.RemoteCommit, true);
+                Status.Estimate = result.Estimate;
                 Status.Availability = result.Availability;
                 Status.Message = BuildCheckMessage(result);
             }
@@ -81,26 +82,28 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         internal static async void BeginConfirmedUpdate()
         {
+            if (!_updateQueued) return;
             _updateQueued = false;
             await ApplyUpdateAsync(null);
         }
 
-        internal static async Task UpdateAutomaticallyAsync(Func<bool> stillAuthorized)
+        /// <summary>Refuses legacy automatic callers before checking metadata or invoking their callback.</summary>
+        /// <param name="stillAuthorized">Retained compatibility argument, never evaluated.</param>
+        /// <returns>No task is started; an actionable refusal is thrown.</returns>
+        internal static Task UpdateAutomaticallyAsync(Func<bool> stillAuthorized)
         {
-            if (!DocumentationIntegration.ModuleEnabled || !stillAuthorized() || !CanStartUpdate()) return;
-            await CheckForUpdatesAsync(false);
-            if (!stillAuthorized() || Status.Failed || Availability != DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE) return;
-            await ApplyUpdateAsync(stillAuthorized);
+            throw new InvalidOperationException(CommandmentsIntegration.AutomaticUpdateUnavailableReason);
         }
 
         internal static async Task ApplyUpdateAsync(Func<bool> stillAuthorized)
         {
-            if (stillAuthorized != null && !stillAuthorized()) return;
+            if (stillAuthorized != null) throw new InvalidOperationException(CommandmentsIntegration.AutomaticUpdateUnavailableReason);
             if (!CanStartUpdate()) return;
 
             _installing = true;
             Status.Failed = false;
             Status.ClearDownload();
+            Status.ClearCandidate();
             ReportProgress(new UpdateProgress("Preparing the documentation update..."));
 
             PreparedDocumentationUpdate prepared = null;
@@ -110,15 +113,14 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 ReportProgress(new UpdateProgress("Checking current readiness before replacing the four confirmed managed targets..."));
                 await Task.Yield();
 
-                // Both confirmed paths recheck current owners and Unity immediately before writes.
+                // The confirmed manual action rechecks current owners and Unity immediately before writes.
                 // The controller's own installation is deliberately excluded from this guard.
                 string reason = ReadinessUnavailableReason();
-                if (reason == null && stillAuthorized != null && !stillAuthorized()) reason = "Automatic update consent was revoked.";
                 if (reason != null)
                 {
                     Status.Availability = DOCUMENTATION_AVAILABILITY.UNKNOWN;
                     Status.Failed = true;
-                    Status.Message = "Commandments update stopped before replacement: " + reason + " Use Update again when ready, or deliberately reopen God with automatic updates enabled.";
+                    Status.Message = "Commandments update stopped before replacement: " + reason + " Select Update again and confirm when ready.";
                     if (ForgeLog.CaptureAvailable) ForgeLog.Warning(Status.Message, FORGE_AUDIENCE.DEVELOPER, null, _logTopics);
                     return;
                 }
@@ -128,8 +130,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
                     ? DOCUMENTATION_AVAILABILITY.CURRENT
                     : DOCUMENTATION_AVAILABILITY.UNKNOWN;
                 Status.RemoteCommit = prepared.Commit;
+                Status.SourceObservedAtUtc = DateTimeOffset.UtcNow;
                 Status.InstalledCommit = applyResult.CommitPersisted ? prepared.Commit : null;
                 Status.InstalledVersion = prepared.Contract.PackageVersion;
+                Status.LocalObservedAtUtc = DateTimeOffset.UtcNow;
                 Status.AvailableVersion = prepared.Contract.PackageVersion;
                 Status.Message = applyResult.CommitPersisted
                     ? "Geurts Game Forge documentation and AI routes are current."
@@ -141,10 +145,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 else
                 {
                     if (ForgeLog.CaptureAvailable) ForgeLog.Warning(applyResult.Warning, FORGE_AUDIENCE.DEVELOPER, null, _logTopics);
-                    if (stillAuthorized == null) EditorUtility.DisplayDialog(
+                    ShowOutcome(
                         "Geurts Commandments Updated With Warning",
-                        applyResult.Warning + "\n\nThe content update succeeded and will not be undone.",
-                        "Close");
+                        applyResult.Warning + "\n\nThe content update succeeded and will not be undone.");
                 }
             }
             catch (Exception exception)
@@ -152,13 +155,13 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 Status.Availability = DOCUMENTATION_AVAILABILITY.UNKNOWN;
                 Status.Failed = true;
                 Status.InstalledVersion = Service.ReadInstalledVersion();
+                Status.LocalObservedAtUtc = DateTimeOffset.UtcNow;
                 Status.Message = "Update failed: " + exception.Message;
                 if (ForgeLog.CaptureAvailable) ForgeLog.Exception(exception, null, _logTopics);
-                if (stillAuthorized == null) EditorUtility.DisplayDialog(
+                ShowOutcome(
                     "Geurts Commandments Update Failed",
                     Status.Message +
-                    "\n\nNo successful installed-commit value was written. Failures before replacement leave the existing managed targets unchanged.",
-                    "Close");
+                    "\n\nNo successful installed-commit value was written. Failures before replacement leave the existing managed targets unchanged.");
             }
             finally
             {
@@ -167,6 +170,15 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 Status.Progress = null;
                 NotifyChanged();
             }
+        }
+
+        /// <summary>Reports manual outcomes in the existing dialog, with a fixture observer for unattended validation.</summary>
+        /// <param name="title">The actual operation outcome heading.</param>
+        /// <param name="message">The complete outcome and preservation explanation.</param>
+        private static void ShowOutcome(string title, string message)
+        {
+            if (OutcomeDialogForTests != null) OutcomeDialogForTests(title, message);
+            else EditorUtility.DisplayDialog(title, message, "Close");
         }
 
         private static void ReportProgress(UpdateProgress progress)
@@ -178,7 +190,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal static string BuildCheckMessage(DocumentationCheckResult result)
         {
             if (result.Availability == DOCUMENTATION_AVAILABILITY.CURRENT)
-                return "Up to date with the checked Git revision. Local file contents have not been verified.";
+                return "Source has not advanced since the last successful Update. Local file contents have not been verified.";
             if (result.InstalledVersion == "Not installed")
                 return "Documentation is not installed. Use Update to install the available Git version.";
             if (string.IsNullOrEmpty(result.InstalledCommit))
@@ -222,6 +234,16 @@ namespace Geurts.GameForge.God.Editor.Commandments
         private static void NotifyChanged()
         {
             Changed?.Invoke();
+        }
+
+        /// <summary>Separately observes local display metadata without starting a remote check or writing targets.</summary>
+        internal static void RefreshLocalSourceInformation()
+        {
+            if (IsBusy) return;
+            Status.InstalledVersion = Service.ReadInstalledVersion();
+            Status.InstalledCommit = Service.ReadLastSuccessfulCommit();
+            Status.LocalObservedAtUtc = DateTimeOffset.UtcNow;
+            NotifyChanged();
         }
     }
 }

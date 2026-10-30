@@ -1,5 +1,8 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.IO;
+using System.Reflection;
+using UnityEditor;
 using NUnit.Framework;
 using Geurts.GameForge.God.Editor;
 namespace Geurts.GameForge.God.Tests
@@ -7,6 +10,46 @@ namespace Geurts.GameForge.God.Tests
     /// <summary>Grouped queue validation must fail before dispatching any package mutation.</summary>
     public sealed class GroupedPackageOperationsTests
     {
+        /// <summary>Restored legacy queues cannot dispatch; current manual groups retain their confirmed continuation.</summary>
+        /// <param name="grouped">Whether Unity would receive a grouped installation.</param>
+        /// <param name="confirmation">Missing legacy authority, current manual confirmation or a previous Editor session.</param>
+        [TestCase(false, "legacy"), TestCase(true, "legacy"), TestCase(false, "current"), TestCase(true, "current"), TestCase(false, "previous"), TestCase(true, "previous")]
+        public void ReloadRequiresRecordedManualConfirmation(bool grouped, string confirmation)
+        {
+            var queue = PackageOperations.instance;
+            Assert.That(queue.Busy, Is.False, "The isolated fixture must have no unrelated package operation.");
+            var field = typeof(PackageOperations).GetField("_record", BindingFlags.Instance | BindingFlags.NonPublic);
+            var original = field.GetValue(queue);
+            string path = Path.Combine(CatalogueService.ProjectRoot, "Library/GeurtsGameForge/operations.json");
+            byte[] bytes = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            string previousSession = SessionState.GetString(PackageOperations.ConfirmationSessionKey, "");
+            try
+            {
+                SessionState.SetString(PackageOperations.ConfirmationSessionKey, "current_session");
+                var record = new OperationRecord { operationId = "legacy_opening", state = OPERATION_STATE.RUNNING,
+                    groupedInstalls = grouped, confirmationPolicy = confirmation != "legacy" ? PackageOperations.ManualConfirmationPolicy : null,
+                    confirmationSession = confirmation == "current" ? "current_session" : "previous_session" };
+                record.jobs.Add(new PackageJob { id = BrickHost.GodId, name = "God", updating = true });
+                field.SetValue(queue, record);
+                typeof(PackageOperations).GetMethod("Resume", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(queue, null);
+                Assert.That(record.state, Is.EqualTo(confirmation == "current" ? OPERATION_STATE.RUNNING : OPERATION_STATE.FAILED));
+                Assert.That(record.dispatched, Is.False);
+                Assert.That(record.jobs.Count, Is.EqualTo(1), "Preserve the reviewed target list for a fresh explicit action.");
+                if (confirmation != "current")
+                {
+                    Assert.That(record.message, Does.Contain("explicit user confirmation"));
+                    typeof(PackageOperations).GetMethod("Poll", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(queue, null);
+                    Assert.That(record.dispatched, Is.False);
+                }
+            }
+            finally
+            {
+                field.SetValue(queue, original);
+                SessionState.SetString(PackageOperations.ConfirmationSessionKey, previousSession);
+                if (bytes != null) File.WriteAllBytes(path, bytes); else if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
         /// <summary>Duplicate identities and removals cannot enter a grouped install.</summary>
         [Test]
         public void GroupRejectsDuplicateIdentityAndRemovalBeforeDispatch()

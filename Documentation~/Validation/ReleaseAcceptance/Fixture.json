@@ -1,0 +1,83 @@
+{
+  "unityVersion": "6000.6.3f1",
+  "unityRevision": "45d8eee7de74",
+  "project": "C:/gfnu/s",
+  "packages": {
+    "com.geurts.gameforge.god": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b599ba6dc3fc52deaceb5ecc089179a8398cfbb2",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.inputsystem": "1.20.0",
+        "com.unity.ugui": "2.6.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.unitywebrequest": "1.0.0"
+      },
+      "hash": "b599ba6dc3fc52deaceb5ecc089179a8398cfbb2"
+    },
+    "com.geurts.gameforge.documentation": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#705d00078f8b5bad797dd297f99296fd59476451",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "705d00078f8b5bad797dd297f99296fd59476451"
+    },
+    "com.unity.inputsystem": {
+      "version": "1.20.0",
+      "depth": 1,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.modules.uielements": "1.0.0"
+      },
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.ugui": {
+      "version": "2.6.0",
+      "depth": 1,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.ui": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.audio": "1.0.0",
+        "com.unity.modules.physics2d": "1.0.0",
+        "com.unity.modules.physics": "1.0.0"
+      }
+    },
+    "com.unity.test-framework": {
+      "version": "1.8.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.ext.nunit": "2.1.0",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0"
+      }
+    }
+  },
+  "licensedOdinVersion": "4.0.2.4",
+  "quantumConsoleProfile": "QC-2.6.7-private-Unity6000.6-compat03",
+  "csharpCompilerResponse": "-warnaserror+",
+  "fixtureInputs": [
+    {
+      "path": "C:\\gfnu\\s\\Packages\\manifest.json",
+      "sha256": "e3d92d527e04f8c1093d775ad5cfbc6097d262aaf315ec4a05384db8260df060",
+      "bytes": 773
+    },
+    {
+      "path": "C:\\gfnu\\s\\Packages\\packages-lock.json",
+      "sha256": "ce463932bf250a2791f5665ee8a415325678484ccb680acf22dc54b361e82c1f",
+      "bytes": 4040
+    },
+    {
+      "path": "C:\\gfnu\\s\\ProjectSettings\\ProjectVersion.txt",
+      "sha256": "87289075c168cdd875e46a5fc308d15c686987848a70c7ce47faf40196ac0e20",
+      "bytes": 83
+    },
+    {
+      "path": "C:\\gfnu\\s\\Assets\\csc.rsp",
+      "sha256": "708c11eb92057f950ee7f503d8b69c3b3c26043925d620017124a8d26af2e4ae",
+      "bytes": 15
+    }
+  ],
+  "scope": "Disposable isolated Git-resolved acceptance fixture; no live consumer."
+}

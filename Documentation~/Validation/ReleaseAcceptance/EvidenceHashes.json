@@ -1,0 +1,120 @@
+{
+  "algorithm": "SHA-256 of Git blob bytes (UTF-8 LF for text, original bytes for PNG)",
+  "files": [
+    {
+      "file": "Acceptance.md",
+      "sha256": "1d0f45d286873ac4ea5858eed3e86b82afb8962a706df5f6804b9c6d8335ff57",
+      "bytes": 5919
+    },
+    {
+      "file": "CompilerEvidence.json",
+      "sha256": "2bf704b6db0b7095c4fb02e898911737294b895ddbad1c6bff1bb3636a8af9ea",
+      "bytes": 695
+    },
+    {
+      "file": "DocumentationReview.json",
+      "sha256": "12b547dbd53d97da77c78839d38dc82468ea391eccc6d329465fae0cf3e50e6e",
+      "bytes": 1404
+    },
+    {
+      "file": "Fixture.json",
+      "sha256": "5368301a324d4a7a3cffa4c92637d835a3e86372ca70cf19eab8e7d5618446df",
+      "bytes": 2705
+    },
+    {
+      "file": "GateResults.json",
+      "sha256": "d3aea8e9bd8551d293dd69740fd5e3886ddbc2d26435617e8bcb2d169645069a",
+      "bytes": 874
+    },
+    {
+      "file": "Il2CppInvestigation.json",
+      "sha256": "2d1c983ad851a687d8292cb06820929a9ac317eac9d3907ec5d9e25e6658380c",
+      "bytes": 7922
+    },
+    {
+      "file": "NativeViewEvidence.json",
+      "sha256": "f46577399cc6d3a4995ac934ffce4b9fe0306757f3853e427fb070497e445889",
+      "bytes": 9158
+    },
+    {
+      "file": "NativeViews/commandments_1000_embedded_estimate_compressed.png",
+      "sha256": "7bbf24dc5564b47a855f1fb1bee67fb9cea6984d9881133d1bd33e8eb7382d6a",
+      "bytes": 156250
+    },
+    {
+      "file": "NativeViews/commandments_1000_embedded_validation.png",
+      "sha256": "419be29f77ec31d55086970a67e89c71383fdd0616ff90e2ba140a4371d06efc",
+      "bytes": 149531
+    },
+    {
+      "file": "NativeViews/commandments_1100_manual_update_settings.png",
+      "sha256": "c4dade2a9acf063ffe4d45c13c56a2b43724a90473ab7f17c05b46184206b53c",
+      "bytes": 138637
+    },
+    {
+      "file": "NativeViews/commandments_560_catalogue_refresh_settings.png",
+      "sha256": "d2ea576ec63133f63d214e290f614e658411c568edd0bd057a9c689367ab147a",
+      "bytes": 111790
+    },
+    {
+      "file": "NativeViews/commandments_560_embedded_estimate_unavailable.png",
+      "sha256": "335c3cecfe07d9b7afe46b6c08479c626e75f926c6b63bc2cf6f0278735da547",
+      "bytes": 140203
+    },
+    {
+      "file": "NativeViews/commandments_560_standalone_estimate_source.png",
+      "sha256": "7e431d4757bd3c6f8af267c022e1f0933507f1ffe8cdc58acb50fe951cfab402",
+      "bytes": 145658
+    },
+    {
+      "file": "NativeViews/commandments_560_standalone_failure.png",
+      "sha256": "a28a5224763c59608029b66197206e3e03d9c1e2ddd2beb8b94371b382b14b4a",
+      "bytes": 132561
+    },
+    {
+      "file": "NativeViews/commandments_960_standalone_confirmation.png",
+      "sha256": "43115fbc0062e2dec98fcbfc1921764d1f1b47503408c454f4b0ea86cfdd0390",
+      "bytes": 94362
+    },
+    {
+      "file": "ReleaseAcceptance01-process.json",
+      "sha256": "7dbcb072321c005f42ec8c776cdaaf414f8f3c266c575f5a1dcf22d4f754fd72",
+      "bytes": 647
+    },
+    {
+      "file": "ReleaseAcceptance01.xml",
+      "sha256": "7018cfbe4c31e9cd25f33e5e2c43fdfb10deafca5c9d2da7bff8f07334d9934c",
+      "bytes": 8576
+    },
+    {
+      "file": "ReleaseAcceptance02-process.json",
+      "sha256": "581794d74c0d4c7092520ffa0b9461ef9a1394938fe9757824048c9ecb2a240b",
+      "bytes": 1170
+    },
+    {
+      "file": "ReleaseAcceptance02.xml",
+      "sha256": "a50dba3e49e4db90957d96bb9ee66534db9edfb766e5679fe85757b8d8a492da",
+      "bytes": 228888
+    },
+    {
+      "file": "ReleaseAcceptance03-process.json",
+      "sha256": "b76be51e8ccbb9bf8f43858b71df465f35e689a1b0fb6a2353561114f9e4ea30",
+      "bytes": 1171
+    },
+    {
+      "file": "ReleaseAcceptance03.xml",
+      "sha256": "c76737620993afa3067fb021aa1c290e6d1b4d6fc6d1cdbd9c9893cec8a8ef6d",
+      "bytes": 228742
+    },
+    {
+      "file": "ReleaseAcceptance04-process.json",
+      "sha256": "8dfbb6d1b479775aba387bf10f6261ea1c6a6b1bbddfb15c0be6b78d18406bfe",
+      "bytes": 1171
+    },
+    {
+      "file": "ReleaseAcceptance04.xml",
+      "sha256": "c2bea100bf6314209297e5c4b2f8696d7eb832ea6fb398e44c896dc0b1648750",
+      "bytes": 226552
+    }
+  ]
+}

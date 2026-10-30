@@ -78,24 +78,21 @@ namespace Geurts.GameForge.God.Editor.Commandments
         /// <summary>Shows the existing cancel-default confirmation; acquisition and replacement require acceptance.</summary>
         public static void UpdateDocumentation() => DocumentationUpdaterController.ConfirmAndUpdate();
 
-        /// <summary>Checks and updates content for a host with explicit saved consent covering all four managed targets.
-        /// The host must explain overwrite/no-backup behavior when enabling its opt-in, default it off, and pass a live consent check.
-        /// Ordinary companion startup and manual Update never use this entry point.</summary>
-        /// <param name="stillAuthorized">True only while the opted-in host remains open and its saved setting is enabled.</param>
-        /// <returns>The completed check/update; failures remain visible in the shared status.</returns>
+        /// <summary>Refuses the retained schema-2 automatic entry point without invoking its callback.</summary>
+        /// <param name="stillAuthorized">Retained compatibility argument; never invoked.</param>
+        /// <returns>Never returns; automatic replacement is unavailable.</returns>
         public static Task UpdateDocumentationAutomaticallyAsync(Func<bool> stillAuthorized)
         {
             if (stillAuthorized == null) throw new ArgumentNullException(nameof(stillAuthorized));
-            throw new InvalidOperationException("Documentation schema-2 automatic consent cannot update Commandments. Update God and explicitly renew automatic-update consent.");
+            throw new InvalidOperationException("Automatic updates are unavailable. Choose Update Geurts Game Forge Commandments and accept its confirmation; saved consent cannot authorize replacement.");
         }
 
-        /// <summary>Updates Commandments only for a host with explicit consent for the schema-3 targets.</summary>
-        /// <param name="stillAuthorized">Live consent for the new target set.</param>
-        /// <returns>The existing bounded update operation.</returns>
+        /// <summary>Refuses the retained schema-3 automatic entry point before any work.</summary>
+        /// <param name="stillAuthorized">Retained compatibility argument; never invoked.</param>
+        /// <returns>Never returns; automatic replacement is unavailable.</returns>
         public static Task UpdateCommandmentsAutomaticallyAsync(Func<bool> stillAuthorized)
         {
-            if (stillAuthorized == null) throw new ArgumentNullException(nameof(stillAuthorized));
-            return DocumentationUpdaterController.UpdateAutomaticallyAsync(stillAuthorized);
+            throw new InvalidOperationException(CommandmentsIntegration.AutomaticUpdateUnavailableReason);
         }
 
         /// <summary>Opens the existing companion window without introducing another updater.</summary>

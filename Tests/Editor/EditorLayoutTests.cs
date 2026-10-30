@@ -25,7 +25,6 @@ namespace Geurts.GameForge.God.Tests
             {
                 var controller = (BrickManagerController)Field("_controller").GetValue(window);
                 controller.ExternalBusyReasonForTests = () => null;
-                Field("_autoUpdateEnabled").SetValue(window, false);
                 Field("_autoRefreshCatalogueEnabled").SetValue(window, false);
                 int loads = 0;
                 window.ApplyEditorLayoutForTests = () => loads++;
@@ -66,6 +65,20 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(button.yMax, Is.LessThanOrEqualTo(toggle.y));
                     Assert.That(toggle.yMax, Is.LessThan(activity.y));
                     Assert.That(button.xMax, Is.LessThanOrEqualTo(window.position.width));
+                    Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.Capture(window, (int)width, "manual_update_settings");
+                    Rect catalogueToggle = default;
+                    window.AutoRefreshToggleDrawnForTests = (_, rect) =>
+                        catalogueToggle = new Rect(GUIUtility.GUIToScreenPoint(rect.position) - window.position.position, rect.size);
+                    for (int frame = 0; frame < 60 && (catalogueToggle.height == 0 || catalogueToggle.yMax > window.position.height - 20); frame++)
+                    {
+                        window.SendEvent(new Event { type = EventType.ScrollWheel,
+                            mousePosition = new Vector2(width / 2, window.position.height - 80), delta = new Vector2(0, 4) });
+                        window.Repaint(); yield return null;
+                    }
+                    Assert.That(catalogueToggle.height, Is.GreaterThan(0));
+                    Assert.That(catalogueToggle.yMin, Is.GreaterThan(0));
+                    Assert.That(catalogueToggle.yMax, Is.LessThan(window.position.height));
+                    Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.Capture(window, (int)width, "catalogue_refresh_settings");
                 }
             }
             finally { window.Close(); }

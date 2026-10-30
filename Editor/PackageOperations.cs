@@ -25,6 +25,8 @@ namespace Geurts.GameForge.God.Editor
     public sealed class OperationRecord
     {
         public string operationId;
+        public string confirmationPolicy;
+        public string confirmationSession;
         public OPERATION_STATE state;
         public List<PackageJob> jobs = new List<PackageJob>();
         public int index;
@@ -48,6 +50,8 @@ namespace Geurts.GameForge.God.Editor
         [SerializeField, Tooltip("Current package operation and its per-package outcome history.")]
         private OperationRecord _record;
         private bool _reloadLocked;
+        internal const string ManualConfirmationPolicy = "explicit_user_action_1";
+        internal const string ConfirmationSessionKey = "GeurtsGameForge.God.PackageConfirmationSession";
         private double _nextDispatch;
         private static string RecordPath => Path.Combine(CatalogueService.ProjectRoot, "Library/GeurtsGameForge/operations.json");
         public OperationRecord Record => _record ?? (_record = Load());
@@ -61,7 +65,7 @@ namespace Geurts.GameForge.God.Editor
 
         /// <summary>Starts an explicitly confirmed operation group. Cancellation never calls Unity or writes settings.</summary>
         /// <param name="jobs">Caller-supplied IEnumerable&lt;PackageJob&gt; input selecting the jobs for this operation.</param>
-        /// <param name="confirmed">Caller-supplied bool input selecting the confirmed for this operation.</param>
+        /// <param name="confirmed">True only after a current user action and confirmation of these exact targets; saved consent is insufficient.</param>
         /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Begin(IEnumerable<PackageJob> jobs, bool confirmed)
         {
@@ -80,13 +84,13 @@ namespace Geurts.GameForge.God.Editor
                 if (job.remove) ValidateRemoval(job.id);
                 else ValidateInstall(job, PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id));
             }
-            _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), jobs = list, state = OPERATION_STATE.RUNNING, message = "Preparing " + list.Count + " package operation(s)." };
+            _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), confirmationPolicy = ManualConfirmationPolicy, confirmationSession = CurrentConfirmationSession(), jobs = list, state = OPERATION_STATE.RUNNING, message = "Preparing " + list.Count + " package operation(s)." };
             Persist(); Resume(); return true;
         }
 
         /// <summary>Resolves explicitly confirmed related Git installs together before script import. Reuses this queue's validation, status and restart verification.</summary>
         /// <param name="jobs">Caller-supplied IEnumerable&lt;PackageJob&gt; input selecting the jobs for this operation.</param>
-        /// <param name="confirmed">Caller-supplied bool input selecting the confirmed for this operation.</param>
+        /// <param name="confirmed">True only after a current user action and confirmation of these exact targets; saved consent is insufficient.</param>
         /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool BeginTogether(IEnumerable<PackageJob> jobs, bool confirmed)
         {
@@ -104,12 +108,12 @@ namespace Geurts.GameForge.God.Editor
                 if (!BrickSettingsStore.ValidId(job.id)) throw new ArgumentException("Invalid job identity.");
                 ValidateInstall(job, PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id));
             }
-            _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), jobs = list, groupedInstalls = true, state = OPERATION_STATE.RUNNING, message = "Preparing related Git installations in one dependency transaction." };
+            _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), confirmationPolicy = ManualConfirmationPolicy, confirmationSession = CurrentConfirmationSession(), jobs = list, groupedInstalls = true, state = OPERATION_STATE.RUNNING, message = "Preparing related Git installations in one dependency transaction." };
             Persist(); Resume(); return true;
         }
 
         /// <summary>Retries the failed item and remaining group after the user reconfirms it.</summary>
-        /// <param name="confirmed">Caller-supplied bool input selecting the confirmed for this operation.</param>
+        /// <param name="confirmed">True only after a current user action and confirmation of these exact targets; saved consent is insufficient.</param>
         /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Retry(bool confirmed)
         {
@@ -149,6 +153,7 @@ namespace Geurts.GameForge.God.Editor
             EditorApplication.update -= Poll;
             EditorApplication.update += Poll;
             if (!Busy) return;
+            if (StopUnconfirmedPendingWork()) return;
             if (Record.dispatched && _add == null && _remove == null && _group == null)
             {
                 // Handles are session-scoped. After an Editor restart verify reality without repeating a mutation.
@@ -167,6 +172,7 @@ namespace Geurts.GameForge.God.Editor
         private void Poll()
         {
             if (!Busy) return;
+            if (StopUnconfirmedPendingWork()) return;
             try
             {
                 if (Record.groupedInstalls) { PollGroup(); return; }
@@ -207,6 +213,7 @@ namespace Geurts.GameForge.God.Editor
 
         private void PollGroup()
         {
+            if (StopUnconfirmedPendingWork()) return;
             if (!Record.dispatched)
             {
                 if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -225,6 +232,25 @@ namespace Geurts.GameForge.God.Editor
             foreach (var job in Record.jobs) Record.history.Add(job.name + ": verified " + job.version + " at " + job.commit + ".");
             Record.index = Record.jobs.Count; Record.dispatched = false; _group = null;
             Record.state = OPERATION_STATE.SUCCEEDED; Record.message = "All related Git installations verified. Script compilation and asset import are reported separately."; Persist();
+        }
+
+        /// <summary>Blocks pending intent without current-session manual confirmation, while allowing an active Unity request to finish.</summary>
+        /// <returns>True when pending work was refused and requires a fresh confirmed user action.</returns>
+        private bool StopUnconfirmedPendingWork()
+        {
+            if (Record.dispatched || (Record.confirmationPolicy == ManualConfirmationPolicy &&
+                !string.IsNullOrEmpty(Record.confirmationSession) && Record.confirmationSession == SessionState.GetString(ConfirmationSessionKey, ""))) return false;
+            Fail("This saved package queue has no current explicit user confirmation. Automatic updates are unavailable. Review installed packages, then choose Update, Update All or Retry and confirm. Pending targets were not changed.");
+            return true;
+        }
+
+        /// <summary>Creates confirmation scope only for an accepted user action; script reload retains it, Editor restart does not.</summary>
+        /// <returns>The current Editor session's manual confirmation scope.</returns>
+        private static string CurrentConfirmationSession()
+        {
+            string session = SessionState.GetString(ConfirmationSessionKey, "");
+            if (session.Length == 0) { session = Guid.NewGuid().ToString("N"); SessionState.SetString(ConfirmationSessionKey, session); }
+            return session;
         }
 
         private static bool Matches(PackageJob job) => Matches(job, PackageInfo.GetAllRegisteredPackages());

@@ -1,0 +1,155 @@
+{
+  "packageVersion": "0.41.0",
+  "candidateCommit": "b599ba6dc3fc52deaceb5ecc089179a8398cfbb2",
+  "sourceFingerprint": "122fd396c3fe8033520271f03c978c045d0c38a7223f883812e9b1983db969b1",
+  "documentationCommit": "f1bcddff203d60583d38bc2bd896f499b2078f16",
+  "documentationVersion": "0.64.1",
+  "passed": 241,
+  "failed": 0,
+  "skipped": 0,
+  "runs": [
+    {
+      "name": "ReleaseAcceptance01",
+      "candidateCommit": "e6368e978d87a76c034813d7cdbaaab671f4116c",
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0,
+      "result": "Failed(Child)",
+      "explanation": "The old view assertion expected labels that had been replaced by distinct local and candidate observations. Updated the assertion to the implemented source-information contract.",
+      "rawEvidence": [
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance01.xml",
+          "sha256": "d8cce0c127bc96287941ddc46575759be45fb544dcffb251dabba0d4010ed026",
+          "bytes": 8670
+        },
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance01.log",
+          "sha256": "5e1a72d173d892bfedf483ce8ef2750f3b72b225d7d96eb3e7a0df017a015d3d",
+          "bytes": 24012
+        },
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance01-process.json",
+          "sha256": "3acec8b0a54858146ca5c24fb0967ea2a3172da20eb9439aa52054d982725f45",
+          "bytes": 669
+        }
+      ]
+    },
+    {
+      "name": "ReleaseAcceptance02",
+      "candidateCommit": "94afa8cb366c705829735f98bcba9aa6c0951ded",
+      "passed": 240,
+      "failed": 1,
+      "skipped": 0,
+      "result": "Failed(Child)",
+      "explanation": "The expanded suite exposed a test assumption that local version was always Unknown. An earlier disposable confirmation fixture retained local version 0.11.0; the metadata check correctly preserved it. The test now compares the observations made before the check.",
+      "rawEvidence": [
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance02.xml",
+          "sha256": "0d3b7d6c7a3c3a6f047527d9a27fec516239c90083c2a0f34fc31e4580805476",
+          "bytes": 230601
+        },
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance02.log",
+          "sha256": "406312485e7358ddc8d64d8201003c4b1bf2ec8e85851bd350a7d6539697983c",
+          "bytes": 36066
+        },
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance02-process.json",
+          "sha256": "427dacd322ada8caf2169d02d8d11e124ee2e3c817229b36d844eeaf1ab4d37c",
+          "bytes": 1192
+        }
+      ]
+    },
+    {
+      "name": "ReleaseAcceptance03",
+      "candidateCommit": "253ea8f8be14f2169a2141e1237b96fb8f69a983",
+      "passed": 240,
+      "failed": 1,
+      "skipped": 0,
+      "result": "Failed(Child)",
+      "explanation": "The test incorrectly expected the remote candidate commit to become the last successful install record. This fixture has no successful install record. Assert that the previous record remains unchanged instead.",
+      "rawEvidence": [
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance03.xml",
+          "sha256": "6781d0071407f14759cfe8bf88cef259ce379315710ecf35fc92e0ef56434b28",
+          "bytes": 230452
+        },
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance03.log",
+          "sha256": "da23f2ba81698ae286dbd12ddf0941c8d0264ad1ccfa336795b7675868d47d80",
+          "bytes": 35451
+        },
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance03-process.json",
+          "sha256": "3583403b176dc3eeb822a7d2293d80ae0b02bffc8061cca22d152b4887e0f282",
+          "bytes": 1193
+        }
+      ]
+    },
+    {
+      "name": "ReleaseAcceptance04",
+      "candidateCommit": "b599ba6dc3fc52deaceb5ecc089179a8398cfbb2",
+      "passed": 241,
+      "failed": 0,
+      "skipped": 0,
+      "result": "Passed",
+      "explanation": "All selected tests passed in one background-graphics run. No product implementation changed in these acceptance fixes.",
+      "rawEvidence": [
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance04.xml",
+          "sha256": "67007a3db91a7f7d63daf11c64a22aff8e74b8cc3891de78b3ba4af56ebf5f2a",
+          "bytes": 228226
+        },
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance04.log",
+          "sha256": "8fd5506b533c94d7b611013e4baf379e241d75858cfdb52d0f1204a3bc590cb6",
+          "bytes": 35306
+        },
+        {
+          "path": "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance04-process.json",
+          "sha256": "af7515d9839e6cf5a47fe450b2330196d2908d42732394c7faf82fe6618c112f",
+          "bytes": 1193
+        }
+      ]
+    }
+  ],
+  "privateProfile": "QC-2.6.7-private-Unity6000.6-compat03",
+  "frozenIdentitySha256": {
+    "manifest.json": "303abe5f98fc761b3f65c45cda49b4d4ffff58667e25723115ba37049b522fa1",
+    "private.patch": "07def02a1ac6b703524d7657262bd83cf39b7928fac5a97c00d581c73f5b2025",
+    "ApplyPrivatePatch.py": "2b3fbda924dfdc35112c273aa62889d7a5937184c573f91c68d383b07bc2c9df"
+  },
+  "unchangedVendorCsFilesComparedToFrozenFixture": 214,
+  "privatePatchedFilesReverifiedInEachNewFixture": 8,
+  "additionalVendorChanges": 0,
+  "releaseGateRegressionTests": {
+    "passed": 30,
+    "failed": 0,
+    "rawLog": {
+      "path": "C:\\gfnu\\release-gate-regressions.log",
+      "sha256": "b31e0ece0c70421a2b8543c490cdc53db318e1d793e4b60786786e443bab5fb7",
+      "bytes": 163
+    }
+  },
+  "visualEvidence": "NativeViewEvidence.json",
+  "il2CppInvestigation": "Il2CppInvestigation.json",
+  "compilerEvidence": "CompilerEvidence.json",
+  "publicationReady": false,
+  "remainingAcceptance": [
+    "Supported public licensed dependency profile has not been established; frozen private derivative is authorized only for disposable testing.",
+    "Clean Windows IL2CPP Release High-stripping strict zero-warning acceptance fails with three bundled TextMeshPro method-splitting warnings, including the supported OptimizeSize experiment.",
+    "Native host theme, scaling, docking and interaction acceptance is incomplete. Actual native background renders and selected structural/focus tests passed."
+  ],
+  "scopeLimitations": [
+    "241 is the selected affected suite, not the complete repository test inventory.",
+    "The new IL2CPP experiment is vendor-only and does not certify a God 0.41.0 player. Historical Mono/player results keep their original source identities.",
+    "Exact source metadata tests still use documentation 0.63.2 at ce2e7c066fbb8dfd7df47be7f6728f14df6e0397; source byte counts are not for current documentation main.",
+    "No Dreadvault or other live consumer was read, installed, changed or queued. No licensed source, private derivative or player binary is published."
+  ],
+  "documentationReview": "DocumentationReview.json",
+  "gateResults": "GateResults.json",
+  "publicEvidenceIndex": {
+    "file": "EvidenceHashes.json",
+    "sha256": "80187d030e2f9ccf6778f5b1379dda4909520dddddbb40a4ca461ad32639c400"
+  }
+}

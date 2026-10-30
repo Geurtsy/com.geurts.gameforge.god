@@ -1,0 +1,169 @@
+{
+  "status": "Blocked; no supported configuration-only remedy found. No vendor changes made.",
+  "environment": {
+    "unity": "6000.6.3f1",
+    "unityRevision": "45d8eee7de74",
+    "os": "Windows 11 x64",
+    "mode": "batchmode, nographics, EditMode",
+    "OdinInspector": "4.0.2.4",
+    "QuantumConsole": "2.6.7",
+    "InputSystem": "1.20.0",
+    "uGUIIncludingTMP": "2.6.0",
+    "TestFramework": "1.8.0",
+    "GodGitCandidate": "350475f5ea405adfb6ea11cb2a2ff7bb243d3f71",
+    "adapterGitCandidate": "1eeef78ce3d1d93e85c09d913cfc7ba6fd0289fd",
+    "warningsAsErrors": "Assets/csc.rsp contains -warnaserror+; effective QFSW.QC.rsp also contains -warnaserror+",
+    "processExitCode": 1
+  },
+  "diagnostics": [
+    {
+      "path": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/InvocationTargetFactory.cs",
+      "line": 31,
+      "column": 37,
+      "code": "CS0618",
+      "message": "'Object.FindFirstObjectByType(Type)' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'",
+      "assembly": "QFSW.QC",
+      "classification": "mandatory core source",
+      "optionalExtrasOrDemo": false
+    },
+    {
+      "path": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/InvocationTargetFactory.cs",
+      "line": 48,
+      "column": 64,
+      "code": "CS0618",
+      "message": "'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'",
+      "assembly": "QFSW.QC",
+      "classification": "mandatory core source",
+      "optionalExtrasOrDemo": false
+    },
+    {
+      "path": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/InvocationTargetFactory.cs",
+      "line": 48,
+      "column": 28,
+      "code": "CS0618",
+      "message": "'Object.FindObjectsByType(Type, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType(Type) or FindObjectsByType(Type, FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'",
+      "assembly": "QFSW.QC",
+      "classification": "mandatory core source",
+      "optionalExtrasOrDemo": false
+    },
+    {
+      "path": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/Parsing/QuantumParser.cs",
+      "line": 173,
+      "column": 64,
+      "code": "UAC0005",
+      "message": "AppDomain.GetAssemblies() in Unity may return already unloaded assemblies and result in errors or leaks. Use Unity APIs instead, such as 'CurrentAssemblies.GetLoadedAssemblies()' or 'TypeCache.GetTypesDerivedFrom()'.",
+      "assembly": "QFSW.QC",
+      "classification": "mandatory core source",
+      "optionalExtrasOrDemo": false
+    },
+    {
+      "path": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/QuantumConsoleProcessor.cs",
+      "line": 49,
+      "column": 64,
+      "code": "UAC0005",
+      "message": "AppDomain.GetAssemblies() in Unity may return already unloaded assemblies and result in errors or leaks. Use Unity APIs instead, such as 'CurrentAssemblies.GetLoadedAssemblies()' or 'TypeCache.GetTypesDerivedFrom()'.",
+      "assembly": "QFSW.QC",
+      "classification": "mandatory core source",
+      "optionalExtrasOrDemo": false
+    },
+    {
+      "path": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/QuantumConsole.cs",
+      "line": 1079,
+      "column": 5,
+      "code": "UAC0009",
+      "message": "DEVELOPMENT_BUILD preprocessor directive has been deprecated. Please use one of the managed code variant directives (such as DEBUG, UNITY_ENABLE_CHECKS or UNITY_INCLUDE_INSTRUMENTATION) if different code paths are desired for different managed code variants. Checking for development build is possible at runtime using Debug.isDebugBuild. See the Conditional Compilation manual page for more details.",
+      "assembly": "QFSW.QC",
+      "classification": "mandatory core source",
+      "optionalExtrasOrDemo": false
+    }
+  ],
+  "dependencyProof": {
+    "file": "VendorSourceProof.json",
+    "scope": "All 227 imported C# files, assembly definitions and changelog byte-match the licensed local Asset Store 2.6.7 archive. No vendor source is distributed in this evidence."
+  },
+  "compilationRule": {
+    "documentationCommit": "681813498e7878c68c0b7f191528ce9f0cd29938",
+    "source": "GeurtsTechniques/GeurtsGameForgeAutomationTechnique.md#zero-warning-compilation-gate",
+    "rule": "Every push or merge to main requires zero compiler warnings and errors, including resolved third-party dependencies. Vendor edits, warning suppression, lowered warnings and exclusions to obtain a pass are prohibited.",
+    "implication": "God cannot merge or release. Its behavior, examples and changed UI remain unvalidated."
+  },
+  "supportedConfigurationReview": [
+    {
+      "option": "Omit vendor Extras or Demo Scene",
+      "vendorSupport": "https://www.qfsw.co.uk/docs/QC/articles/faq/faq.html",
+      "finding": "Vendor documents that Extra commands can be removed. All six current failures are under Source/Scripts in the mandatory QFSW.QC assembly, outside Extras and Demo Scene. Omitting optional content cannot remove these failures; no optional exclusion was applied."
+    },
+    {
+      "option": "QC_DISABLE_BUILTIN_EXTRA or QC_DISABLE_BUILTIN_ALL",
+      "vendorSupport": "https://www.qfsw.co.uk/docs/QC/articles/docs/preprocessors.html",
+      "finding": "These disable command registration or extra command files. The failing discovery, parser, processor and support-state code has no enclosing disable-builtins guards, so it remains compiled."
+    },
+    {
+      "option": "QC_HIDE_BUILTIN_EXTRA or QC_HIDE_BUILTIN_ALL",
+      "vendorSupport": "https://www.qfsw.co.uk/docs/QC/articles/docs/preprocessors.html",
+      "finding": "Suggestion visibility settings do not affect compilation of the failing core source."
+    },
+    {
+      "option": "QC_DISABLED or prefab SupportedState",
+      "vendorSupport": "https://www.qfsw.co.uk/docs/QC/articles/docs/preprocessors.html",
+      "finding": "QC_DISABLED adds an early runtime return inside IsSupportedState; it does not exclude the following DEVELOPMENT_BUILD directive or the other failing source. It also disables the required console. Prefab SupportedState is runtime configuration, not a compiler remedy."
+    },
+    {
+      "option": "Exclude the QFSW.QC assembly",
+      "finding": "QFSW.QC.asmdef has no optional defineConstraints or platform exclusions; both God runtime and Editor assemblies require QFSW.QC. Removing it removes required functionality and violates the dependency contract."
+    },
+    {
+      "option": "Use a supported newer vendor release",
+      "vendorSupport": "https://assetstore.unity.com/packages/tools/utilities/quantum-console-211046",
+      "finding": "The public listing inspected during this task reports 2.6.7; its changelog fixes Unity 6.1 APIs but does not resolve these 6000.6 diagnostics. No authenticated newer vendor build or authorized support patch was supplied. The public support page offers vendor contact; no message was sent."
+    }
+  ],
+  "compatibilityProposal": {
+    "implemented": false,
+    "scope": "A distinct, explicitly authorized compatibility derivative limited initially to four core files; additional genuine compiler failures must remain visible.",
+    "changes": [
+      {
+        "file": "Source/Scripts/InvocationTargetFactory.cs",
+        "proposal": "Use supported FindAnyObjectByType(Type) for Single; replace the obsolete sorted overload with FindObjectsByType(Type) for All while retaining the existing alphanumeric name ordering.",
+        "acceptance": "Single must return zero or one eligible active object. Review the change from historical instance-ID-first selection to an arbitrary eligible instance; do not silently promise equivalent ordering. All must preserve filtering and name ordering."
+      },
+      {
+        "files": [
+          "Source/Scripts/Parsing/QuantumParser.cs",
+          "Source/Scripts/QuantumConsoleProcessor.cs"
+        ],
+        "proposal": "Use UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().ToArray() for the existing Assembly[] snapshots in Unity 6000.6; version guards only if supporting a separately declared older Unity range.",
+        "acceptance": "Verify reflection-based command/type discovery, parser resolution, reload behavior and absence of unloaded assembly enumeration. Do not replace this with a hard-coded command list."
+      },
+      {
+        "file": "Source/Scripts/QuantumConsole.cs",
+        "proposal": "Replace DEVELOPMENT_BUILD preprocessing with a supported runtime development-build check, retaining deliberate Editor-versus-player SupportedState handling.",
+        "acceptance": "Verify Editor, development Windows player and release Windows player activation states, including QC_DISABLED, without changing the required console behavior."
+      }
+    ],
+    "authorityAndLicence": [
+      "The current authoritative rule expressly prohibits modifying vendor files to pass. A local derivative requires explicit user authorization that supersedes that restriction and an agreed maintained compatibility-owner/profile; existing implementation authorization is not treated as this exception.",
+      "Keep licensed vendor originals and derivatives in approved private storage. Confirm entitled users/seats and the asset-specific modification and sharing terms before distributing source, patch bundles or binaries; do not commit commercial vendor source into these public package repositories. Reference: https://unity.com/legal/as-terms",
+      "Record the original archive digest, exact patch digest and separate derivative identity. Never identify the changed dependency simply as unmodified vendor 2.6.7. Integrations and future vendor replacement must name the actual tested profile."
+    ],
+    "requiredValidation": [
+      "Complete zero-warning/zero-error compilation using the real licensed dependency set at Unity 6000.6.3f1 and any selected newer consumer Editor.",
+      "Focused command discovery/invocation/parser and support-state tests, plus God explicit-update/manual-confirmation/content-boundary/queue-continuation tests and declared integration recipes.",
+      "Windows development and non-development player validation for the console support-state change, affected backends/stripping coverage, and rendered God settings UI acceptance.",
+      "Only after those pass: publish the correctly identified higher source releases and authoritative catalogue compatibility profile, then perform separately authorized consumer adoption."
+    ],
+    "alternative": "Wait for a vendor-supported release or obtain an approved vendor support build, preserve its provenance, and run the same real-dependency acceptance. This avoids maintaining a local vendor derivative but has no verified delivery date."
+  },
+  "primaryReferences": [
+    "https://www.qfsw.co.uk/docs/QC/articles/docs/preprocessors.html",
+    "https://www.qfsw.co.uk/docs/QC/articles/faq/faq.html",
+    "https://www.qfsw.co.uk/docs/QC/",
+    "https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/assemblies/currentassemblies/getloadedassemblies",
+    "https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/object/findanyobjectbytype",
+    "https://unity.com/legal/as-terms"
+  ],
+  "nonClaims": [
+    "This assessment does not authorize a vendor patch, a source redistribution or any live Dreadvault test.",
+    "No no-warning waiver, manual consumer update, optional vendor exclusion or test success is claimed."
+  ]
+}

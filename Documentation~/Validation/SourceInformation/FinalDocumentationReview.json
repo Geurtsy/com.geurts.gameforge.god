@@ -1,0 +1,30 @@
+{
+  "sourceKind": "authoritative source checkout",
+  "version": "0.64.0",
+  "commit": "9bd2b4793323492babf819959ef9a743d66331ea",
+  "publicationState": "Released",
+  "releaseUrl": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/releases/tag/v0.64.0",
+  "publishedAtUtc": "2026-10-30T01:41:49Z",
+  "evidence": "GitHub release is published, non-draft and non-prerelease; remote main and remote v0.64.0 resolve to this exact commit.",
+  "sourceValidation": {
+    "passed": 111,
+    "failed": 0,
+    "command": "Tools/ValidateGeurtsDocumentation.ps1",
+    "automationSuiteRerun": false
+  },
+  "reviewScope": "Current entry and full manifest, maintenance and companion display/contract, changed brick/automation/folder rules, God/adapter usage and owner coordination. Previously read unchanged subject blobs retain identical content in this current checkout.",
+  "implementationImpact": "Explicit Unknown publication and installed/extracted/temporary-space labels added; same metadata/network/confirmation boundaries. Owner API remains additive 1.3.0.",
+  "testedAcquisitionAndMetadataSnapshot": {
+    "version": "0.63.2",
+    "commit": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397",
+    "sourceFileBytes": 2201748,
+    "sourceFileCount": 86,
+    "note": "Intentional exact historical fixture. This total is not a measurement of 0.64.0 or current main."
+  },
+  "crossOwnerState": {
+    "centralDocumentation": "0.64.0 published independently; no central source edits by this task. Its published God API/pin/adoption claims remain tied to released God, not this draft.",
+    "God": "0.41.0 candidate complete; publication blocked by public dependency, IL2CPP warnings and native visual acceptance.",
+    "passiveAdapter": "0.16.0 remains released and unchanged.",
+    "BigBangAndGitFlow": "No source or publication action in this scoped feature. Existing dependencies remain separately owned."
+  }
+}

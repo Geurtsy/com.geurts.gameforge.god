@@ -1,0 +1,27 @@
+{
+  "static": {
+    "exitCode": 0,
+    "result": {
+      "Package": "com.geurts.gameforge.god",
+      "Version": "0.41.0",
+      "SourceFingerprint": "122fd396c3fe8033520271f03c978c045d0c38a7223f883812e9b1983db969b1",
+      "CurrentGuides": 12,
+      "Operations": 2,
+      "UnityEvidenceRequired": false
+    }
+  },
+  "requiredUnityEvidence": {
+    "exitCode": 1,
+    "reason": "Required acceptance is still pending. See the candidate validation record before publishing.",
+    "interpretation": "Source fingerprint, version, selected test result and recipe checks passed before the explicit pending-publication assertion."
+  },
+  "regressionSuite": {
+    "passed": 30,
+    "failed": 0,
+    "rawLog": {
+      "path": "C:\\gfnu\\release-gate-regressions.log",
+      "sha256": "b31e0ece0c70421a2b8543c490cdc53db318e1d793e4b60786786e443bab5fb7",
+      "bytes": 163
+    }
+  }
+}

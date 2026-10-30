@@ -1,0 +1,1000 @@
+{
+  "schemaVersion": "1.0.0",
+  "profile": "QC-2.6.7-private-Unity6000.6-compat03",
+  "status": "Private validation complete with a failed IL2CPP zero-warning gate and remaining public-release acceptance.",
+  "approvedScope": "Private disposable test copies only; no redistribution or live-game use.",
+  "documentationCommit": "681813498e7878c68c0b7f191528ce9f0cd29938",
+  "unityVersion": "6000.6.3f1",
+  "unityRevision": "45d8eee7de74",
+  "dependencyVersions": {
+    "OdinInspector": "4.0.2.4",
+    "QuantumConsoleBase": "2.6.7",
+    "InputSystem": "1.20.0",
+    "uGUIIncludingTMP": "2.6.0",
+    "TestFramework": "1.8.0"
+  },
+  "privateBundleLocalPath": "C:\\gfnu\\private-qc267-compat03",
+  "frozenIdentitySha256": {
+    "manifest.json": "303abe5f98fc761b3f65c45cda49b4d4ffff58667e25723115ba37049b522fa1",
+    "private.patch": "07def02a1ac6b703524d7657262bd83cf39b7928fac5a97c00d581c73f5b2025",
+    "ApplyPrivatePatch.py": "2b3fbda924dfdc35112c273aa62889d7a5937184c573f91c68d383b07bc2c9df"
+  },
+  "originalArchiveSha256": "2ec88884c52c322cc1ec7c8475ff4baccf06135b7f1e0e9454d564d8f26b354b",
+  "frozenManifestNote": "The source manifest remains unchanged, including its pre-validation tested:false value. This separate receipt records subsequent validation against its exact hash.",
+  "changedFileCount": 8,
+  "addressedObservedDiagnostics": 12,
+  "changedFiles": [
+    {
+      "assetPath": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/InvocationTargetFactory.cs",
+      "bundlePath": "Scripts/InvocationTargetFactory.cs",
+      "originalSha256": "8be210234e6e98af360c3d9085b6c1ebe33263582fe44efcea25b133eb3a9010",
+      "patchedSha256": "10ff190c64d11a53aa941759969ecf54a490d339b94a0cd4fa79431162a01e47"
+    },
+    {
+      "assetPath": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/Parsing/QuantumParser.cs",
+      "bundlePath": "Scripts/Parsing/QuantumParser.cs",
+      "originalSha256": "b339ab4198f32ce2b01b6da1c9f17247f3f783f2ad6618228ddcbf3eec3334dc",
+      "patchedSha256": "997f97a5644bfbc989068076060e3872bc430076277ee9fb57c7acf8ff434a61"
+    },
+    {
+      "assetPath": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/QuantumConsoleProcessor.cs",
+      "bundlePath": "Scripts/QuantumConsoleProcessor.cs",
+      "originalSha256": "70b4322018f789da53027046722bfddbb422f00e927f6475e8b9b9340bc13b76",
+      "patchedSha256": "75fdab4fb9792a6c2bac3433b656ac667f7aeeccb40d7e30defdeebe21f94759"
+    },
+    {
+      "assetPath": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/QuantumConsole.cs",
+      "bundlePath": "Scripts/QuantumConsole.cs",
+      "originalSha256": "7bffb3987abc0fd3eb914d499a98f135514657b8fc95c8700df89cc435132227",
+      "patchedSha256": "0df3b4af89b61bc743842acebfc692389bd9bc8965a56a3ffb9b6cb66ec090a4"
+    },
+    {
+      "assetPath": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/Suggestions/Suggestors/GameObjectSuggestor.cs",
+      "bundlePath": "Scripts/Suggestions/Suggestors/GameObjectSuggestor.cs",
+      "originalSha256": "bdb8937d79d8fc3495cd316c726b6fdee08b706ee65270dda29edf8f4047d7c6",
+      "patchedSha256": "35979be70528c5cb7b2634f8c8b665971625d84d6d810536cb9290cdd4817a64"
+    },
+    {
+      "assetPath": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/Suggestions/Suggestors/ComponentSuggestor.cs",
+      "bundlePath": "Scripts/Suggestions/Suggestors/ComponentSuggestor.cs",
+      "originalSha256": "9bccf9e331042a4dcc89293ca61d01d7fdb3428130274eefa7ea2db22a8767da",
+      "patchedSha256": "6f3308dbd5ebe1c7b39374bf087e12b10dc052762404be84fd8a6dcea1225e35"
+    },
+    {
+      "assetPath": "Assets/Plugins/QFSW/Quantum Console/Source/Extras/KeyBinderModule.cs",
+      "bundlePath": "Extras/KeyBinderModule.cs",
+      "originalSha256": "2211fb8eb605577c3b9a70425a1b18d4aa36ab32a41e035e2936aba5ea9bf95f",
+      "patchedSha256": "50300d677d946d92fd394c34ef45dac6ce39688d7fb2f7f46172b6b59a92f606"
+    },
+    {
+      "assetPath": "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/InjectionLoader.cs",
+      "bundlePath": "Scripts/InjectionLoader.cs",
+      "originalSha256": "1410fd1bd86f2b990053585d861665cb433d05d90fc862a71f3b169b5c187c6f",
+      "patchedSha256": "ae8eb10d069c21b58811bfb1b1736b9104a031d8ea614b7218b144f89ff0212d"
+    }
+  ],
+  "originalPreservation": {
+    "p": {
+      "checked": 227,
+      "matchesExpected": 227,
+      "changedFromOriginal": []
+    },
+    "q": {
+      "checked": 227,
+      "matchesExpected": 227,
+      "changedFromOriginal": [
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/InjectionLoader.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/QuantumConsole.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/Parsing/QuantumParser.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/QuantumConsoleProcessor.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/Suggestions/Suggestors/ComponentSuggestor.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/Suggestions/Suggestors/GameObjectSuggestor.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/InvocationTargetFactory.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Extras/KeyBinderModule.cs"
+      ]
+    },
+    "v": {
+      "checked": 227,
+      "matchesExpected": 227,
+      "changedFromOriginal": [
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/InjectionLoader.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/QuantumConsole.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/Parsing/QuantumParser.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/QuantumConsoleProcessor.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/Suggestions/Suggestors/ComponentSuggestor.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/Suggestions/Suggestors/GameObjectSuggestor.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Scripts/InvocationTargetFactory.cs",
+        "Assets/Plugins/QFSW/Quantum Console/Source/Extras/KeyBinderModule.cs"
+      ]
+    }
+  },
+  "singleInvocationSemantics": "Single may select any eligible active object; historical instance-ID-first ordering is not promised. All retains its existing name order.",
+  "testedGodCommit": "c358fc2b76169a52012823b8ae41bb2d2d0d6647",
+  "sourceFingerprint": "a75c1ac2e12489cf7d3b4bd5753fdefc99737ae37b257f4d6e3b35cf446c4426",
+  "testedPackagePins": {
+    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#705d00078f8b5bad797dd297f99296fd59476451",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#c358fc2b76169a52012823b8ae41bb2d2d0d6647"
+  },
+  "godUniqueTestsPassed": 152,
+  "godUnresolvedTestFailures": 0,
+  "godRunInterpretation": "151/152 passed in the final profile run; its one archive-download connection reset passed unchanged on a targeted retry. Both raw results are retained; this is not a single all-green 152-test run.",
+  "testRuns": [
+    {
+      "name": "GodProfile03",
+      "fixture": "q",
+      "counts": {
+        "total": 152,
+        "passed": 151,
+        "failed": 1,
+        "skipped": 0
+      },
+      "process": {
+        "project": "C:\\gfnu\\q",
+        "command": [
+          "C:/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe",
+          "-batchmode",
+          "-projectPath",
+          "C:\\gfnu\\q",
+          "-logFile",
+          "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodProfile03.log",
+          "-runTests",
+          "-testPlatform",
+          "EditMode",
+          "-testFilter",
+          "UpdateStatusTests;GroupedPackageOperationsTests;StartupMetadataTests;EditorLayoutTests;DocumentationUpdateServiceTests;DocumentationUpdateBoundaryTests;DocumentationIntegrationTests;DocumentationModuleTests;Geurts.GameForge.Documentation.Tests.CompatibilityTests;GodIntegrationRecipeTests;EveryInstalledDeclarationMatchesRealOwnerOperations",
+          "-testResults",
+          "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodProfile03.xml"
+        ],
+        "exitCode": 2,
+        "durationSeconds": 111.46,
+        "temp": "C:/gfnu/t",
+        "documentationCandidate": "681813498e7878c68c0b7f191528ce9f0cd29938"
+      },
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
+        "Geurts.GameForge.Documentation.Tests.CompatibilityTests.AdapterHasNoMenuRegistrationsOrAutomaticInitializersOrUpdater",
+        "Geurts.GameForge.Documentation.Tests.CompatibilityTests.BothPublicNamespacesShareTheGodOwnerOrTheSameMissingOwnerExplanation",
+        "Geurts.GameForge.Documentation.Tests.CompatibilityTests.LegacyConsentNeverInvokesItsCallback",
+        "Geurts.GameForge.Documentation.Tests.CompatibilityTests.RestoredHandoffReconstructionRetainsOneStatusAndReachableOwnerAction",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.CancelledPublicUpdateDoesNothing",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.LegacyAutomaticConsentCannotMutateCommandments",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.PublicCheckReusesControllerWithoutAcquisitionOrProjectWrites",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.QueuedUpdateReservesBusyAndRechecksHostBeforeStarting",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationModuleTests.ConflictingWorkBlocksPreferenceChange",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationModuleTests.DisabledModuleDoesNotCheckOrConfirmAnUpdate",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationModuleTests.PreferenceIsProjectSpecificAndEnablingStartsNoWork",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.AbsentCaptureRetainsFailureStatusWithoutFallback",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"success\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"blocked\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"warning\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ActiveCaptureReceivesExactlyOneOwnedOutcome(\"failure\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"module\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"tools\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"owner\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"package\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"compilation\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"play\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"import\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ChangedReadinessDuringDownloadPreservesEveryTarget(\"build\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.MetadataComparisonIgnoresLockedAndMissingManagedManifest",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.OptionalVersionDisplayFailureDoesNotInvalidateMatchingCommit",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateBoundaryTests.ReadyManualUpdateIsNotBlockedByItsOwnInstallation",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentEntryPointsRefuseWithoutWork(\"schema_two\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentEntryPointsRefuseWithoutWork(\"schema_three\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentEntryPointsRefuseWithoutWork(\"public\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentEntryPointsRefuseWithoutWork(\"controller\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentEntryPointsRefuseWithoutWork(\"bridge\")",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.BackslashValidationPathFailsBeforeAnyProjectMutation",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.BareProjectInstallCreatesDocumentationAndEveryDeclaredRoute",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.CommitPreferenceFailureDoesNotFailOrUndoVerifiedContentUpdate",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ConfirmedUpdateReplacesOnlyDocumentationAndDeclaredAiRoutes",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ContractAndManifestVersionMismatchFailsBeforeAnyProjectMutation",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.DocumentationUpdatePreservesRootGuidesAndDoesNotCreateThem",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.DocumentationVersionsCanDifferAndMetadataFailureDoesNotInstall",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.GitMetadataFileFailsBeforeAnyProjectMutation",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.InvalidContractFailsBeforeAnyProjectMutation",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.LastSuccessfulCommitSignalIsScopedPerUnityProject",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.LaterValidationListMayReplaceAnInitialReleaseEntry",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ManagedHardLinkCannotRedirectAWriteOutsideTheProject",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.MatchingInstalledCommitNeedsNoArchiveRequest",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.NewerPackageVersionAndAdditionalValidationEntryRemainSupported",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ReadOnlyManagedAiFileIsDirectlyReplacedAfterConfirmation",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RemoteAcquisitionFailurePreservesAllManagedTargetsAndInstallSignal",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RemoteConfirmationTargetMismatchFailsBeforeAnyProjectMutation",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RemoteManagedTargetMismatchFailsBeforeAnyProjectMutation",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RenamePreservesLegacyContentAndUserGuide",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.StartupMetadataCheckDoesNotDownloadOrMutateProjectFiles",
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.UnknownContractFieldFailsBeforeAnyProjectMutation",
+        "Geurts.GameForge.God.Tests.EditorLayoutTests.ActiveForgeOperationPreventsLayoutLoading",
+        "Geurts.GameForge.God.Tests.EditorLayoutTests.FreshAndPreviouslySavedSettingsDefaultToApplyingLayout",
+        "Geurts.GameForge.God.Tests.EditorLayoutTests.LayoutControlsStayAbovePinnedActivityAtSupportedWidths",
+        "Geurts.GameForge.God.Tests.EditorLayoutTests.ManualLayoutPreservesOpeningStateAndReportsFailure(False)",
+        "Geurts.GameForge.God.Tests.EditorLayoutTests.ManualLayoutPreservesOpeningStateAndReportsFailure(True)",
+        "Geurts.GameForge.God.Tests.EditorLayoutTests.MenuOpeningAppliesOnceAndHonoursOptOut",
+        "Geurts.GameForge.God.Tests.EditorLayoutTests.PackagedLayoutAndUnityLoaderAreAvailable",
+        "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
+        "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.GroupRejectsDuplicateIdentityAndRemovalBeforeDispatch",
+        "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.GroupRejectsUnverifiedSourcesBeforeDispatch",
+        "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.ReloadRequiresRecordedManualConfirmation(False,\"legacy\")",
+        "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.ReloadRequiresRecordedManualConfirmation(True,\"legacy\")",
+        "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.ReloadRequiresRecordedManualConfirmation(False,\"current\")",
+        "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.ReloadRequiresRecordedManualConfirmation(True,\"current\")",
+        "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.ReloadRequiresRecordedManualConfirmation(False,\"previous\")",
+        "Geurts.GameForge.God.Tests.GroupedPackageOperationsTests.ReloadRequiresRecordedManualConfirmation(True,\"previous\")",
+        "Geurts.GameForge.God.Tests.StartupMetadataTests.CatalogueFailureRespectsTheSelectedOption(False)",
+        "Geurts.GameForge.God.Tests.StartupMetadataTests.CatalogueFailureRespectsTheSelectedOption(True)",
+        "Geurts.GameForge.God.Tests.StartupMetadataTests.DisablingPendingCatalogueRefreshStartsNoUpdates",
+        "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(False,False)",
+        "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(False,True)",
+        "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(True,False)",
+        "Geurts.GameForge.God.Tests.StartupMetadataTests.OpeningOptionsAreIndependent(True,True)",
+        "Geurts.GameForge.God.Tests.StartupMetadataTests.RestoredWindowAndDefaultOpeningDoNotCheckRemotely",
+        "Geurts.GameForge.God.Tests.StartupMetadataTests.SameSessionReloadDiscardsLegacyUpdateStage",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticCheckRetainsRejectedUpdateUntilExplicitCheck",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticPreferenceDefaultsOffAndPreservesDependencySettings",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticUpdatesNeverAcceptUnverifiedOrWarningSources(VERSION_WARNING)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticUpdatesNeverAcceptUnverifiedOrWarningSources(UNKNOWN)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticUpdatesNeverAcceptUnverifiedOrWarningSources(FAILED)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticUpdatesPreserveLocalSourcesAndLeaveUninstalledBricksAlone",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.AutomaticUpdatesRefuseEvenVerifiedJobsWithoutOpeningManualDialog",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.BlockedOrNoLongerEligibleUpdateDoesNotAskOrCreateAJob",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.BusyRefreshAndDeferredCheckCoalesceAndResume",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.CancelledCheckCannotRetainAnUpdateTarget",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.CancellingGodAndDependencyUpdatePreservesPackageFilesAndSettings",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.CardSeparatesActiveQueuedCompletedAndFailedJobsAcrossRecordReload",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.CatalogueOnlyRefreshDoesNotCheckPackagesOrClaimACheckResult",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.CatalogueSourceMustMatchItsDeclaredVersionBeforeInstall",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.CompatibilityTextDoesNotDuplicateTheCardsVersionWarning",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"unverified\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"different target\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"replaced card\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmedOperationRefusalProducesRetryNotice",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.DeferredUpdateRejectsRetiredVerifiedCard",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.DependencySourceRequiringExplicitChoiceIsPreservedAndExplained(Local)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.DependencySourceRequiringExplicitChoiceIsPreservedAndExplained(Embedded)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.DependencySourceRequiringExplicitChoiceIsPreservedAndExplained(Unknown)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.DifferentCatalogueRepositoryDoesNotRedirectAnInstalledPinnedPackage",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.DisposeCancelsWaitingAndSuppressesLateInFlightProgress",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.DisposeDuringPreparingStageDoesNotStartMetadataTransport",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.ExplicitlySelectedInsufficientDependencyIsPreservedAndWarned",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.FailedRecheckClearsPreviousAvailableVersionAndAction",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataBlocksOversizedRootsAndCommandsBeforeWrites",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataCacheIsShortStableAndProjectScoped",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataFetchAndLazyManifestReadStayWithinPathBudget",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataReaderAcceptsSmallResultsAndRejectsOversizedResponses",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataReservesGeneratedPathsAt259CharacterBoundary",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.GitProcessArgumentsRetainSpacesQuotesAndTrailingSlashes(\"release branch\",\"\\\"release branch\\\"\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.GitProcessArgumentsRetainSpacesQuotesAndTrailingSlashes(\"release\\\"name\",\"\\\"release\\\\\\\"name\\\"\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.GitProcessArgumentsRetainSpacesQuotesAndTrailingSlashes(\"folder\\\\\",\"\\\"folder\\\\\\\\\\\"\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.GodOnlyUpdateQueuesVerifiedInsufficientDependencyBeforeGod",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.InstalledBranchIgnoresOlderCatalogueAndStaysConfiguredAfterUpdate(\"\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.InstalledBranchIgnoresOlderCatalogueAndStaysConfiguredAfterUpdate(\"#main\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.InstalledBranchIgnoresOlderCatalogueAndStaysConfiguredAfterUpdate(\"#release/preview\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.LocalUpdateNoticeAndButtonRefreshWhenReleaseBecomesVerified",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.MetadataWaitTimeoutRetainsExplicitWarningAndFreshCheckClearsIt",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.MissingInstalledRevisionIsExplicitlyUnverified",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.MonorepoCheckComparesThePackageFolderInsteadOfUnrelatedRepositoryChanges",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.NewerReleaseIsOrangeAndPinsVerifiedCommit",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.NonHexCommitCannotProduceAnActionableResult",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.OdinWindowCanRepaintEveryStatusAndDefersActionsUntilLayoutEnds",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.OlderPinnedCatalogueIsNeverAnUpdateOrDowngradeAction",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.PostRefreshWaitChecksTheCurrentCard",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.ProgressPublishesCheckingAndVersionStagesBeforeCompletion",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.RealUpdateButtonConfirmsOutsideOdinLayoutAndCancelStartsNoRequest",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.RebuildingUnchangedInventoryKeepsAnActiveCheckAttachedToItsCard",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.RevokedAutomaticConsentNeverQueuesWork(False)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.RevokedAutomaticConsentNeverQueuesWork(True)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.SameVersionAndSamePackageTreeIsCurrentDespiteDifferentCommits",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.SameVersionChangedContentsUsesGitHistory(\"ahead\",AVAILABLE,True)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.SameVersionChangedContentsUsesGitHistory(\"behind\",INSTALLED_NEWER,False)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.SameVersionChangedContentsUsesGitHistory(\"diverged\",VERSION_WARNING,True)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.SavedSchemaThreeConsentIsRetainedButCannotAuthorizeUpdates",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.SufficientDependencyIsNotAddedToGodOnlyUpdate(\"0.8.0\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.SufficientDependencyIsNotAddedToGodOnlyUpdate(\"0.9.0\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.TooOldDependencyTargetIsNotAutomaticallyQueued",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.UnsupportedPackagesNeverCheckOrEnableReleaseReplacement(Local)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.UnsupportedPackagesNeverCheckOrEnableReleaseReplacement(Embedded)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.UnsupportedPackagesNeverCheckOrEnableReleaseReplacement(Registry)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.UnverifiedDependencyUpdateIsNotQueuedAndHasContinueCancelWarning(UNKNOWN)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.UnverifiedDependencyUpdateIsNotQueuedAndHasContinueCancelWarning(FAILED)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.UnverifiedDependencyUpdateIsNotQueuedAndHasContinueCancelWarning(UP_TO_DATE)",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.UnverifiedUpdateExplainsHowToProceed(UNKNOWN,\"Check for Updates\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.UnverifiedUpdateExplainsHowToProceed(CHECKING,\"Wait for the check to finish\")",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.VersionMismatchAtIdenticalCommitFailsInsteadOfClaimingCurrent",
+        "Geurts.GameForge.God.Tests.UpdateStatusTests.WaitingSelectedCheckUsesCurrentInventoryAndMergesDuplicates"
+      ],
+      "failures": [
+        {
+          "test": "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+          "message": "System.Net.WebException : Unable to read data from the transport connection: An existing connection was forcibly closed by the remote host.\n\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000.\n  ----> System.IO.IOException : Unable to read data from the transport connection: An existing connection was forcibly closed by the remote host.\n\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000.\n  ----> System.Net.Sockets.SocketException : An existing connection was forcibly closed by the remote host.\n\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000"
+        }
+      ],
+      "cSharpCompilerDiagnostics": 0,
+      "evidence": [
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/GodProfile03.xml",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/GodProfile03.log",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/GodProfile03-process.json"
+      ]
+    },
+    {
+      "name": "AcquisitionRetry03",
+      "fixture": "q",
+      "counts": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "process": {
+        "project": "C:\\gfnu\\q",
+        "command": [
+          "C:/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe",
+          "-batchmode",
+          "-projectPath",
+          "C:\\gfnu\\q",
+          "-logFile",
+          "C:\\gfnu\\q\\Evidence\\PrivateQC\\AcquisitionRetry03.log",
+          "-nographics",
+          "-runTests",
+          "-testPlatform",
+          "EditMode",
+          "-testFilter",
+          "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+          "-testResults",
+          "C:\\gfnu\\q\\Evidence\\PrivateQC\\AcquisitionRetry03.xml"
+        ],
+        "exitCode": 0,
+        "durationSeconds": 91.48,
+        "temp": "C:/gfnu/t",
+        "documentationCandidate": "681813498e7878c68c0b7f191528ce9f0cd29938"
+      },
+      "passedTests": [
+        "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent"
+      ],
+      "failures": [],
+      "cSharpCompilerDiagnostics": 0,
+      "evidence": [
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/AcquisitionRetry03.xml",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/AcquisitionRetry03.log",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/AcquisitionRetry03-process.json"
+      ]
+    },
+    {
+      "name": "VendorProfile03",
+      "fixture": "v",
+      "counts": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "process": {
+        "project": "C:\\gfnu\\v",
+        "command": [
+          "C:/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe",
+          "-batchmode",
+          "-projectPath",
+          "C:\\gfnu\\v",
+          "-logFile",
+          "C:\\gfnu\\v\\Evidence\\PrivateQC\\VendorProfile03.log",
+          "-nographics",
+          "-runTests",
+          "-testPlatform",
+          "EditMode",
+          "-testFilter",
+          "PrivateQCValidation",
+          "-testResults",
+          "C:\\gfnu\\v\\Evidence\\PrivateQC\\VendorProfile03.xml"
+        ],
+        "exitCode": 0,
+        "durationSeconds": 31.62,
+        "temp": "C:/gfnu/t",
+        "documentationCandidate": "681813498e7878c68c0b7f191528ce9f0cd29938"
+      },
+      "passedTests": [
+        "PrivateQCValidation.CompatibilityTests.Discovery",
+        "PrivateQCValidation.CompatibilityTests.KeyBinding",
+        "PrivateQCValidation.CompatibilityTests.ReflectionAndParsing",
+        "PrivateQCValidation.CompatibilityTests.Suggestions",
+        "PrivateQCValidation.CompatibilityTests.SupportState",
+        "PrivateQCValidation.NativeReloadTests.CommandDiscoveryUsesCurrentContextAfterScriptReload"
+      ],
+      "failures": [],
+      "cSharpCompilerDiagnostics": 0,
+      "evidence": [
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/VendorProfile03.xml",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/VendorProfile03.log",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/VendorProfile03-process.json"
+      ]
+    }
+  ],
+  "playerBuilds": [
+    {
+      "name": "Development",
+      "backend": "Mono",
+      "stripping": "Low",
+      "build": {
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0
+      },
+      "strictGatePassed": true,
+      "buildProcessExitCode": 0,
+      "runtime": {
+        "profile": "QC-2.6.7-private-Unity6000.6-compat03",
+        "unity": "6000.6.3f1",
+        "development": true,
+        "passed": true,
+        "failure": "",
+        "completed": [
+          "discovery",
+          "reflection-and-parser",
+          "suggestions",
+          "support-state",
+          "key-binder"
+        ]
+      },
+      "runtimeExitCode": 0,
+      "warningMessages": [],
+      "runtimeScope": "Zero-warning build and runtime probe passed.",
+      "evidence": [
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildDevelopment3.log",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildDevelopment3-process.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Development/BuildResult.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Development/Runtime.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Development/Process.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Development/Player.log"
+      ]
+    },
+    {
+      "name": "Release",
+      "backend": "Mono",
+      "stripping": "Low",
+      "build": {
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 0
+      },
+      "strictGatePassed": true,
+      "buildProcessExitCode": 0,
+      "runtime": {
+        "profile": "QC-2.6.7-private-Unity6000.6-compat03",
+        "unity": "6000.6.3f1",
+        "development": false,
+        "passed": true,
+        "failure": "",
+        "completed": [
+          "discovery",
+          "reflection-and-parser",
+          "suggestions",
+          "support-state",
+          "key-binder"
+        ]
+      },
+      "runtimeExitCode": 0,
+      "warningMessages": [],
+      "runtimeScope": "Zero-warning build and runtime probe passed.",
+      "evidence": [
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildRelease3.log",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildRelease3-process.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Release/BuildResult.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Release/Runtime.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Release/Process.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Release/Player.log"
+      ]
+    },
+    {
+      "name": "ReleaseIL2CPP",
+      "backend": "IL2CPP",
+      "stripping": "High",
+      "build": {
+        "result": "Succeeded",
+        "errors": 0,
+        "warnings": 3
+      },
+      "strictGatePassed": false,
+      "buildProcessExitCode": 1,
+      "runtime": {
+        "profile": "QC-2.6.7-private-Unity6000.6-compat03",
+        "unity": "6000.6.3f1",
+        "development": false,
+        "passed": true,
+        "failure": "",
+        "completed": [
+          "discovery",
+          "reflection-and-parser",
+          "suggestions",
+          "support-state",
+          "key-binder"
+        ]
+      },
+      "runtimeExitCode": 0,
+      "warningMessages": [
+        "C:\\gfnu\\v\\Library\\Bee\\artifacts\\WinPlayerBuildProgram\\il2cppOutput\\cpp: [Unity.TextMeshPro] - System.Void TMPro.TMP_TextParsingUtilities::.cctor() - Method was given it's own cpp file because it is large and costly to compile",
+        "C:\\gfnu\\v\\Library\\Bee\\artifacts\\WinPlayerBuildProgram\\il2cppOutput\\cpp: [Unity.TextMeshPro] - System.Void TMPro.TextMeshPro::GenerateTextMesh() - Method was given it's own cpp file because it is large and costly to compile",
+        "C:\\gfnu\\v\\Library\\Bee\\artifacts\\WinPlayerBuildProgram\\il2cppOutput\\cpp: [Unity.TextMeshPro] - System.Void TMPro.TextMeshProUGUI::GenerateTextMesh() - Method was given it's own cpp file because it is large and costly to compile"
+      ],
+      "runtimeScope": "Diagnostic only; build gate failed.",
+      "evidence": [
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildIL2CPP3.log",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildIL2CPP3-process.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/ReleaseIL2CPP/BuildResult.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/ReleaseIL2CPP/Runtime.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/ReleaseIL2CPP/Process.json",
+        "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/ReleaseIL2CPP/Runtime.log"
+      ]
+    }
+  ],
+  "effectiveCompilerResponseFiles": [
+    {
+      "fixture": "q",
+      "file": "C:\\gfnu\\q\\Library\\Bee\\artifacts\\1900b0aEDbg.dag\\QFSW.QC.rsp",
+      "sha256": "e4ec01808436db0c8fce786ff477215a4b3b0fbb8a5ecca06be24735a2be555b",
+      "warningsAsErrors": true
+    },
+    {
+      "fixture": "v",
+      "file": "C:\\gfnu\\v\\Library\\Bee\\artifacts\\1900b0aEDbg.dag\\QFSW.QC.rsp",
+      "sha256": "e4ec01808436db0c8fce786ff477215a4b3b0fbb8a5ecca06be24735a2be555b",
+      "warningsAsErrors": true
+    },
+    {
+      "fixture": "v",
+      "file": "C:\\gfnu\\v\\Library\\Bee\\artifacts\\1900b0aP.dag\\QFSW.QC.rsp",
+      "sha256": "885926a4101e1e681aceeb921f8ea115c6c378b0a6aa1b2542d6187ac442d64e",
+      "warningsAsErrors": true
+    },
+    {
+      "fixture": "v",
+      "file": "C:\\gfnu\\v\\Library\\Bee\\artifacts\\1900b0aPDev.dag\\QFSW.QC.rsp",
+      "sha256": "f0f820ab9c8dec2fae0906e5bcc5f7ee50950e00bd558115e51f4c8b09fa6908",
+      "warningsAsErrors": true
+    }
+  ],
+  "privateHarness": [
+    {
+      "file": "Harness/Editor/CompatibilityTests.cs",
+      "sha256": "1299e210973f1f22c2cd4aeade77b2704641d0720669aa64f7c7b9e8b650684d"
+    },
+    {
+      "file": "Harness/Editor/CompatibilityTests.cs.meta",
+      "sha256": "d7ad974c4b6709a0a95f65a176cf1990a39d8f293d56ae219fa6b50b9a13b92d"
+    },
+    {
+      "file": "Harness/Editor/NativeReloadTests.cs",
+      "sha256": "a2b61576ad1166c2e59f41e87919772ced4b87cc4bad586f647f65381324efff"
+    },
+    {
+      "file": "Harness/Editor/NativeReloadTests.cs.meta",
+      "sha256": "8a2b28641cfa72432fb5e1fc4411bf477b5c39ffc8192ae2ca0eb6f0b2e43ef8"
+    },
+    {
+      "file": "Harness/Editor/PlayerBuild.cs",
+      "sha256": "aaed516d6b9378e438e7fc6984dc122314fc367ce63c930771e3fb62681284db"
+    },
+    {
+      "file": "Harness/Editor/PlayerBuild.cs.meta",
+      "sha256": "181d64720f77bf95f9a3626de5f57a035e039fb349f54c4ad8e110cc3dddaa1b"
+    },
+    {
+      "file": "Harness/Editor/PrivateQC.Editor.asmdef",
+      "sha256": "cea99361b2ccdd8b5a67edd04f5cb790a8fca2cdcd015608f929f66226e14d4a"
+    },
+    {
+      "file": "Harness/Editor/PrivateQC.Editor.asmdef.meta",
+      "sha256": "d0fa5d536d20d1d3c61ce36ce7ecf5f7d6d2780b9721a2144d052c1b9c99f20b"
+    },
+    {
+      "file": "Harness/Editor.meta",
+      "sha256": "31f7f65e24f2e3bcd106cd4cc1db9f9f85a23b56746188163f9ac686542337b6"
+    },
+    {
+      "file": "Harness/Probe.unity",
+      "sha256": "83e2436c6e9988fe84f2ffa3bad6e85335b49854af03a79e0e7f1f1fb63555d7"
+    },
+    {
+      "file": "Harness/Probe.unity.meta",
+      "sha256": "07eeee0728594353c0bd31ddf03a97ed31c7e7cc6bb3f3f8116cbb6d9b90fba8"
+    },
+    {
+      "file": "Harness/Runtime/CompatibilityProbe.cs",
+      "sha256": "9abbbbeb6442fcaa473607db6a2be113eceeb9b5730e4b0906fe7d5a3fa71c22"
+    },
+    {
+      "file": "Harness/Runtime/CompatibilityProbe.cs.meta",
+      "sha256": "b0d6139690e3b6c31c3cd487129df1599b39a4d0b033ab797605e616cf4de581"
+    },
+    {
+      "file": "Harness/Runtime/NativeReloadToken.cs",
+      "sha256": "44e34c506c2e23bed61705ad57e93b00713872bfe68ce2c6651f0da53e5dfa3b"
+    },
+    {
+      "file": "Harness/Runtime/NativeReloadToken.cs.meta",
+      "sha256": "0014eeac2c9f37fc7b3341e0c4c7108effeaae2ed947ef52e74febd78b1d27fa"
+    },
+    {
+      "file": "Harness/Runtime/PlayerProbe.cs",
+      "sha256": "f2a019d9ce951e5362369ebdb570649d235d9c903ad10885951718a1c4286360"
+    },
+    {
+      "file": "Harness/Runtime/PlayerProbe.cs.meta",
+      "sha256": "be2616d80c6ed31cfd4eb111b07e324d8b9f2e289f9c70d67da6f85c541e1c06"
+    },
+    {
+      "file": "Harness/Runtime/PrivateQC.Runtime.asmdef",
+      "sha256": "70d728295e66e16287a38cf40d5759590cb7556a8bf015f3f7071190f325c7ea"
+    },
+    {
+      "file": "Harness/Runtime/PrivateQC.Runtime.asmdef.meta",
+      "sha256": "6ff3308fa22f2bd5e92618685470296d6a4b3211c92d8a18af0a350ed9fa29ca"
+    },
+    {
+      "file": "Harness/Runtime/ProbeComponent.cs",
+      "sha256": "1439f859175b99d5c5c9251bee73e37f1823d3d4b28bc725e363c392f472a81c"
+    },
+    {
+      "file": "Harness/Runtime/ProbeComponent.cs.meta",
+      "sha256": "a1a656d3130108ff1754e9915b5adf8201d7c294fb8332aab437355f2214d287"
+    },
+    {
+      "file": "Harness/Runtime.meta",
+      "sha256": "8520b5610f7d5d0c53fa12c3069de2eb96a57e172f8a944a05795badd27d9964"
+    },
+    {
+      "file": "run_fixture.py",
+      "sha256": "de8c2c5549096cf27a85bdb85246b49e7559d70370e83afe938ebf00ab6825c0"
+    }
+  ],
+  "earlierAttempts": [
+    {
+      "fixture": "q",
+      "name": "Import",
+      "finding": "Revision 01: deprecated directive still diagnosed in an inactive branch.",
+      "preservedLocalArtifacts": [
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\Import.log",
+          "sha256": "1e6ac21d499ffbf366f9584afc927bf05872867e715b7048d84b536889eb98b3"
+        },
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\Import-process.json",
+          "sha256": "da580b327e1a536f31f7d99c8bb2f5c51778a5e3a3f00c5a8e14b60d66a48fa0"
+        }
+      ]
+    },
+    {
+      "fixture": "q",
+      "name": "PolicyTests",
+      "finding": "Full vendor Extras require the missing built-in screen-capture module; added the real prerequisite.",
+      "preservedLocalArtifacts": [
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\PolicyTests.log",
+          "sha256": "ed1ea248e54814feb215f7f627cf6c750a005168d11c76ef72f81ca2db890417"
+        },
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\PolicyTests-process.json",
+          "sha256": "ccaa6520d813f06056d2043d7c03605bdb0b7dbbc8ceaadec6767f424d71c4cd"
+        }
+      ]
+    },
+    {
+      "fixture": "q",
+      "name": "PolicyTests2",
+      "finding": "Fixture seed files, graphics mode, bounded Windows TEMP paths and candidate environment needed correction; God command guard correctly refused a private vendor command, so vendor behavior moved to a separate fixture.",
+      "preservedLocalArtifacts": [
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\PolicyTests2.xml",
+          "sha256": "997e44148d35cbf0e7484554143910e285f2b91c96dd30ba6dbb78e1548f1aa8"
+        },
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\PolicyTests2.log",
+          "sha256": "a24d93cabed911a0726b6d14b592f219d7ea8a6fb66c4760d8cf88cfdedb1510"
+        },
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\PolicyTests2-process.json",
+          "sha256": "c82d5b44410bfbc4a1a93cc8421b2f4a3e527a0f89d7f95f4a97406757a878c7"
+        }
+      ]
+    },
+    {
+      "fixture": "q",
+      "name": "GodGraphics",
+      "finding": "Two fixture Windows-path assertions required backslash-form TEMP; product code unchanged.",
+      "preservedLocalArtifacts": [
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodGraphics.xml",
+          "sha256": "42b978dc576f6289bee6ee79b762eeed565f33f14a72cb2a6922bed602118f73"
+        },
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodGraphics.log",
+          "sha256": "1de57e4dd969d6a964529ae0c746491d4af92973255ce78f944562d5c82bf286"
+        },
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodGraphics-process.json",
+          "sha256": "9cfb8fbd29aad9854c9b9d54027dd48b189b57a1d0932a37355181376c4f7a31"
+        }
+      ]
+    },
+    {
+      "fixture": "q",
+      "name": "GodFinal",
+      "finding": "Revision 02 passed 152/152 selected tests.",
+      "preservedLocalArtifacts": [
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodFinal.xml",
+          "sha256": "59d5df034e459ed72e53a558bacb71fb7336b3d7e7bc96e82b5dfa387e1a5de2"
+        },
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodFinal.log",
+          "sha256": "4d1a4cdf2ec98b21605b3a6355089adb767278b958181fb80d3ee2f7cb734b95"
+        },
+        {
+          "file": "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodFinal-process.json",
+          "sha256": "f1bbace35dbe088802dc4c10a7af13c993f68f549a31ccadcc86652228fb077f"
+        }
+      ]
+    },
+    {
+      "fixture": "v",
+      "name": "VendorTests",
+      "finding": "Revision 02 passed five behavior tests.",
+      "preservedLocalArtifacts": [
+        {
+          "file": "C:\\gfnu\\v\\Evidence\\PrivateQC\\VendorTests.xml",
+          "sha256": "f715d47936a3e8ae7280fc17c5c3c9c702f301d3376a84fa569ad3f94b2ffb94"
+        },
+        {
+          "file": "C:\\gfnu\\v\\Evidence\\PrivateQC\\VendorTests.log",
+          "sha256": "59c927e401d15ab9f5138c03974fd3d653482bc01e8ea7db5af22636403ffde8"
+        },
+        {
+          "file": "C:\\gfnu\\v\\Evidence\\PrivateQC\\VendorTests-process.json",
+          "sha256": "d29aa92e7d470137788b8559f2cbd83ef9907838b9ea050f87bfd8cfcf267757"
+        }
+      ]
+    },
+    {
+      "fixture": "v",
+      "name": "BuildDevelopment",
+      "finding": "Revision 02 player compilation exposed InjectionLoader UAC0005; revision 03 includes that assembly enumeration site.",
+      "preservedLocalArtifacts": [
+        {
+          "file": "C:\\gfnu\\v\\Evidence\\PrivateQC\\BuildDevelopment.log",
+          "sha256": "9a2a2debfdbf724ef6ac097944ced6b9a50fe80b1a170e5089e0cab7bc4f0b6e"
+        },
+        {
+          "file": "C:\\gfnu\\v\\Evidence\\PrivateQC\\BuildDevelopment-process.json",
+          "sha256": "f7089ed1a89c9d0a0708065a0927c07bf701025df5461bcfce985cdcffbffad6"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Authorization covers private disposable test copies only. This derivative is not a supported public dependency profile and no licensed source, patch bundle or player is redistributed.",
+    "IL2CPP High stripping runtime passed all five probes, but the build emitted three TextMeshPro method-splitting warnings. The strict zero-warning gate failed; no waiver, suppression, exclusion or compiler setting change was applied.",
+    "The QC_DISABLED compilation variant, physical keyboard input, newer Editors, other operating systems and other backends were not tested.",
+    "God native GUI regression tests ran in background graphics mode; no new settings screenshots or interactive visual acceptance was performed.",
+    "The 152 selected God/adapter/example tests cover this change, not the full repository test inventory. God runtime/player coverage is not inferred from the vendor-only player probe.",
+    "No consumer game, Dreadvault checkout or game integration queue was changed."
+  ],
+  "publicationReady": false,
+  "evidenceFiles": [
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/GodProfile03.xml",
+      "sha256": "118d127840aba95f79e695e90d8459b92a4cff2e67384dc8d0247dfa8378aa20",
+      "originalLocalPath": "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodProfile03.xml",
+      "originalSha256": "c4d2028d1964ffdf3d62cc567f19dbf930e19a557f75d2153716a46d7c857160",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/GodProfile03.log",
+      "sha256": "c0bb7f9b8d926006bdd08694b839110ed25dc4f6492445680621e1a201d3206d",
+      "originalLocalPath": "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodProfile03.log",
+      "originalSha256": "96e755736160c6b44e091d4f5a8be130699b6c1cd3845ad647acc9cf4a1c98a4",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/GodProfile03-process.json",
+      "sha256": "47a8ced9efd68d58ee300e6d66c12117eedd40966f8315c367520ee9f60523eb",
+      "originalLocalPath": "C:\\gfnu\\q\\Evidence\\PrivateQC\\GodProfile03-process.json",
+      "originalSha256": "a66b062f0d7a2b95f8ff341fd370a5ad25d3f4f7c21b9dbab7e5d122f8fcc3af",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/AcquisitionRetry03.xml",
+      "sha256": "d5a9efc75095ef5f312f0f4f2a6d4d4eec7eda946a528324be284f99416ac7e7",
+      "originalLocalPath": "C:\\gfnu\\q\\Evidence\\PrivateQC\\AcquisitionRetry03.xml",
+      "originalSha256": "56af8943580d25f4c7e43e6b872e61475bd437dc46c10190b103695ef76735c4",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/AcquisitionRetry03.log",
+      "sha256": "a47d91b20e820d030f2fb43b27963407ed0dc47e991791021ecd2f3fcb008cd7",
+      "originalLocalPath": "C:\\gfnu\\q\\Evidence\\PrivateQC\\AcquisitionRetry03.log",
+      "originalSha256": "d08449ba62ad76b269566b4d2b85a51dac0db891e83ecc30c67de667b68e7536",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/AcquisitionRetry03-process.json",
+      "sha256": "771a9f05a17a849c5b3f834d61c58a4cc39663abd3c5761b00cf8ca7de9dcf42",
+      "originalLocalPath": "C:\\gfnu\\q\\Evidence\\PrivateQC\\AcquisitionRetry03-process.json",
+      "originalSha256": "fb03577f3483abddb35718e9f96d02a6a0e4d7a0da9ff8a12e7156f60d147b5d",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/VendorProfile03.xml",
+      "sha256": "e0f05ce9377ce9acbe4dee02b29af24a2e776f60ce5e94b4a7e8c30987fb6514",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\VendorProfile03.xml",
+      "originalSha256": "f4ce46e0065930bc7a4bcc8c4110edab9dea0cec6c0a97920c3deaaed4697136",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/VendorProfile03.log",
+      "sha256": "0171cc0af0f27987614b1f0941879e1ce0f2cdc67f1e7a2cc73c83298da52345",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\VendorProfile03.log",
+      "originalSha256": "4a6038e88a535486e18354153c38cac3a34368f3e29e976f37c81d62393b04dd",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/VendorProfile03-process.json",
+      "sha256": "b8e6007090763c1243184defda026c2ba2c945c6f4fb0cb42c7af92779329fd7",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\VendorProfile03-process.json",
+      "originalSha256": "1fae00b88f08590c592ccd910321b99725a9fa466921417d6f60f1f901b0b16d",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildDevelopment3.log",
+      "sha256": "cef299ae8632f018cee1b1859939f4c54b4d62603191d09777ab1278fd5c3415",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\BuildDevelopment3.log",
+      "originalSha256": "46102fcc655528b160b7f068f201152a1e0d5294d66ee2814f54ba665f8e4f94",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildDevelopment3-process.json",
+      "sha256": "fd91fd867c40799148f83b55503ea0cc08ea8662fd68bb370a5f188121712b2b",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\BuildDevelopment3-process.json",
+      "originalSha256": "947eb190a4546cb13a537faa8c296fb3254e1955503b1bee62a69d122d8c58fc",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Development/BuildResult.json",
+      "sha256": "221ed352f2ce85852db58317ebad079445ee0196eeaa346779c0dbe7a3a78b2c",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\Development\\BuildResult.json",
+      "originalSha256": "e487e22b5882d9ea2c2a688da0bd0d82af27eff7a99c5295f7051bf20a30f927",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Development/Runtime.json",
+      "sha256": "ad1c5d068f508d53a8b3cea331d22fe3be7016d67e91234f7eec2098e2ae1969",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\Development\\Runtime.json",
+      "originalSha256": "f0e97caa6abfb876a39cf6aef8dcabf0cf5bdccd5e4093a45b8c1516e85e862c",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Development/Process.json",
+      "sha256": "5d9bbcc9e63a26b8c999e50adf188398a63a1fd78741fad6a02797fa44b971c6",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\Development\\Process.json",
+      "originalSha256": "4c832e3ee516fe36d10046a5ba8d95196f62cf16827e06fd71b9ad7530624016",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Development/Player.log",
+      "sha256": "479314d8e1f04395df008ee11cf81caf10057a36361ff9526287303951bf0ab7",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\Development\\Player.log",
+      "originalSha256": "e04f6ffa8cb968ef633a3b084ee7ae897cc62055e536d62a300b66699e4f2973",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildRelease3.log",
+      "sha256": "0ad5f04c9255cb792aa89fb7b57133c08ba3ee6fb68cde7d576da4fc186d8ce3",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\BuildRelease3.log",
+      "originalSha256": "2d8863616efdf2d6be90caef7a47710da498a3d29a74f98685ac42acbf3c4bac",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildRelease3-process.json",
+      "sha256": "25782f2c420d7af2202f499d4fe3cc05c70ffe3ad398da63bd43c119bb0937dc",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\BuildRelease3-process.json",
+      "originalSha256": "6d9fdcce0158dc95fab85f5099792e0111f6a3bf2391a47d5b9d95c148ffa0cb",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Release/BuildResult.json",
+      "sha256": "221ed352f2ce85852db58317ebad079445ee0196eeaa346779c0dbe7a3a78b2c",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\Release\\BuildResult.json",
+      "originalSha256": "e487e22b5882d9ea2c2a688da0bd0d82af27eff7a99c5295f7051bf20a30f927",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Release/Runtime.json",
+      "sha256": "0da541d923a9177ddab481254a8f96b08c41dfa360103e80e09dfeae09210b73",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\Release\\Runtime.json",
+      "originalSha256": "066e7dabe9571247e0e5b3020a04f5189d672ba7432b542d57ad15a6b18fd40d",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Release/Process.json",
+      "sha256": "5d9bbcc9e63a26b8c999e50adf188398a63a1fd78741fad6a02797fa44b971c6",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\Release\\Process.json",
+      "originalSha256": "4c832e3ee516fe36d10046a5ba8d95196f62cf16827e06fd71b9ad7530624016",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/Release/Player.log",
+      "sha256": "6e5a3143cd39a2dfb531f4c76ff872fcb11b0b54e3168ea13beaa183ca636dfa",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\Release\\Player.log",
+      "originalSha256": "6a3f3f7cb0937c4aef2fec8af72d3016114dcb9246c8fc4bf79a86f4248b39a3",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildIL2CPP3.log",
+      "sha256": "76958adf60e9c7080720f2e3d6e5052329165637fe61977466724c07c9eedb2a",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\BuildIL2CPP3.log",
+      "originalSha256": "ff6bfe51076da1f63c5b994d1a872431be8824b917582a01974d1be8fcba9c3d",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/BuildIL2CPP3-process.json",
+      "sha256": "c5c89ff29fe9d62a7af279d13d39b1e9cd2fff6b1fe7b8a653065a32f2beed17",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\BuildIL2CPP3-process.json",
+      "originalSha256": "e31bc2c7c0c3b628f03de12d361058bdaa176c5ebea89a1ca7bf199d67b94e3a",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/ReleaseIL2CPP/BuildResult.json",
+      "sha256": "674484b2c5fbcbf9e16ad2091a8cb63bc93321fc9c58b64fa44a9b4e57de270f",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\ReleaseIL2CPP\\BuildResult.json",
+      "originalSha256": "bf3eec2fe369d4ee5e700d53c834e24ac3a6e0a7bbb8b1978559302491b200a7",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/ReleaseIL2CPP/Runtime.json",
+      "sha256": "0da541d923a9177ddab481254a8f96b08c41dfa360103e80e09dfeae09210b73",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\ReleaseIL2CPP\\Runtime.json",
+      "originalSha256": "066e7dabe9571247e0e5b3020a04f5189d672ba7432b542d57ad15a6b18fd40d",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/ReleaseIL2CPP/Process.json",
+      "sha256": "7471aac453a59f59d6f93790190c68daba9c0d469b3aacab1e427d226c7a6a9c",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\ReleaseIL2CPP\\Process.json",
+      "originalSha256": "a47b8688e06cbdfb91128e9a39b96e452d7d1931b3587071e3067ba3a01ef817",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/Players/ReleaseIL2CPP/Runtime.log",
+      "sha256": "402995185ad01cdcdf1255b3d77f9ba309bee89430851c42f51d8f56e4db9aa6",
+      "originalLocalPath": "C:\\gfnu\\v\\Evidence\\PrivateQC\\Players\\ReleaseIL2CPP\\Runtime.log",
+      "originalSha256": "be787ffd6e1a13d17cd356efcd25d5f0e0d2a23eff3100a5f14cb358f54fb352",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/q/manifest.json",
+      "sha256": "fae8412e56616f57deb19adf6a1787abb19798c66ddd56a5693edde8185f214b",
+      "originalLocalPath": "C:\\gfnu\\q\\Packages\\manifest.json",
+      "originalSha256": "4a2b4d2c0dea864c4c8438b8d255202de2d46dcdf857bbf75260783950aee119",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/q/packages-lock.json",
+      "sha256": "46106117cefa6c0c4697a0d1dad9ff5357b68d14cfd9db38f68e9c383753a6b8",
+      "originalLocalPath": "C:\\gfnu\\q\\Packages\\packages-lock.json",
+      "originalSha256": "46106117cefa6c0c4697a0d1dad9ff5357b68d14cfd9db38f68e9c383753a6b8",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/v/manifest.json",
+      "sha256": "25e92dfc71cbb1a885a7ce7674f72bd61ee373b5c4af4756595650f64a0ff80f",
+      "originalLocalPath": "C:\\gfnu\\v\\Packages\\manifest.json",
+      "originalSha256": "aa09153016d3ed91c7d34d0a29ca36d83c33be7f17c53b721f1a0132c458093a",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    },
+    {
+      "file": "Documentation~/Validation/ExplicitUpdates/PrivateCompatibility/v/packages-lock.json",
+      "sha256": "6e8ba78f57d8f70dbb160d5b87640e562f8c8437aa41521ca9e16ca0b1de8522",
+      "originalLocalPath": "C:\\gfnu\\v\\Packages\\packages-lock.json",
+      "originalSha256": "6e8ba78f57d8f70dbb160d5b87640e562f8c8437aa41521ca9e16ca0b1de8522",
+      "redactions": "Local user name and licensing identity lines redacted; trailing whitespace normalized. Compiler and test diagnostics retained."
+    }
+  ],
+  "evidenceSha256Algorithm": "SHA-256 of Git-normalized LF text bytes; originalSha256 and frozenIdentitySha256 refer to raw original bytes."
+}

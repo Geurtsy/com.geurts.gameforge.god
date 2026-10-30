@@ -1,0 +1,22 @@
+{
+  "project": "C:\\gfnu\\s",
+  "command": [
+    "C:/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe",
+    "-batchmode",
+    "-projectPath",
+    "C:\\gfnu\\s",
+    "-logFile",
+    "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance01.log",
+    "-runTests",
+    "-testPlatform",
+    "EditMode",
+    "-testFilter",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests",
+    "-testResults",
+    "C:\\gfnu\\s\\Evidence\\SourceInformation\\ReleaseAcceptance01.xml"
+  ],
+  "exitCode": 2,
+  "durationSeconds": 17.77,
+  "temp": "C:/gfnu/t",
+  "documentationCandidate": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397"
+}

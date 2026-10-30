@@ -258,7 +258,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(File.ReadAllText(manifest), Does.Contain("0.10.0"));
         }
 
-        /// <summary>Verifies one project cannot inherit another project’s successful installed-commit comparison state.</summary>
+        /// <summary>Verifies one project cannot inherit another projectâ€™s successful installed-commit comparison state.</summary>
         /// <returns>The task completing this isolated asynchronous operation.</returns>
         [Test]
         public async Task LastSuccessfulCommitSignalIsScopedPerUnityProject()
@@ -456,7 +456,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Is.EqualTo("new documentation"));
         }
 
-        /// <summary>Accepts a valid later candidate’s closed validation list instead of requiring an obsolete release entry.</summary>
+        /// <summary>Accepts a valid later candidateâ€™s closed validation list instead of requiring an obsolete release entry.</summary>
         /// <returns>The task completing this isolated asynchronous operation.</returns>
         [Test]
         public async Task LaterValidationListMayReplaceAnInitialReleaseEntry()
@@ -559,83 +559,41 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(File.ReadAllText(agentsPath), Is.EqualTo("new route: copilot-instructions.md"));
         }
 
-        /// <summary>Verifies saved consent updates the four targets once and a subsequent matching check downloads nothing.</summary>
-        /// <returns>The task completing this isolated asynchronous operation.</returns>
-        [Test]
-        public async Task AutomaticContentUpdateAppliesFourTargetsThenSkipsCurrentRevision()
+        /// <summary>Every retained automatic entry point refuses before callbacks, metadata, downloads or managed-target writes.</summary>
+        /// <param name="entry">The compatibility surface under test.</param>
+        [TestCase("schema_two"), TestCase("schema_three"), TestCase("public"), TestCase("controller"), TestCase("bridge")]
+        public void AutomaticContentEntryPointsRefuseWithoutWork(string entry)
         {
-            var original = DocumentationUpdaterController.Service;
-            DocumentationUpdaterController.Service = _service;
-            DocumentationUpdaterController.ConfirmForTests = () => throw new Exception("Saved opt-in must not open the manual confirmation.");
-            try
+            var managedPaths = new[] { "GeurtsGameForgeCommandments/Guide.md" }
+                .Concat(DocumentationPackageConstants.ExpectedManagedAiRoutes.Select(route => route.Destination));
+            foreach (string relative in managedPaths)
             {
-                await DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(() => true);
-                Assert.That(_transport.DownloadCalls, Is.EqualTo(1));
-                Assert.That(ReadInstalledCommit(), Is.EqualTo(Commit('a')));
-                Assert.That(DocumentationIntegration.Failed, Is.False);
-                var before = CaptureManagedFiles(_projectRoot);
-                await DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(() => true);
-                Assert.That(_transport.DownloadCalls, Is.EqualTo(1));
-                AssertSnapshotsEqual(before, CaptureManagedFiles(_projectRoot));
+                string path = DocumentationFileOperations.GetSafeFullPath(_projectRoot, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path, "Preserve existing managed content: " + relative);
             }
-            finally { DocumentationUpdaterController.Service = original; DocumentationUpdaterController.ConfirmForTests = null; }
-        }
-
-        /// <summary>Verifies absent consent prevents automatic metadata acquisition and replacement.</summary>
-        /// <returns>The task completing this isolated asynchronous operation.</returns>
-        [Test]
-        public async Task AutomaticContentUpdateWithNoConsentDoesNotReadOrDownload()
-        {
+            var before = CaptureManagedFiles(_projectRoot);
             var original = DocumentationUpdaterController.Service;
             DocumentationUpdaterController.Service = _service;
+            Func<bool> consent = () => throw new Exception("Saved consent must never be evaluated.");
             try
             {
-                await DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(() => false);
-                Assert.That(_transport.ResolveCalls, Is.Zero);
-                Assert.That(_transport.DownloadCalls, Is.Zero);
+                var error = Assert.Throws<InvalidOperationException>(() =>
+                {
+                    switch (entry)
+                    {
+                        case "schema_two": DocumentationIntegration.UpdateDocumentationAutomaticallyAsync(consent); break;
+                        case "schema_three": DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(consent); break;
+                        case "public": CommandmentsIntegration.UpdateCommandmentsAutomaticallyAsync(consent); break;
+                        case "controller": DocumentationUpdaterController.UpdateAutomaticallyAsync(consent); break;
+                        case "bridge": DocumentationBridge.UpdateContentAutomaticallyAsync(consent); break;
+                    }
+                });
+                Assert.That(error.Message, Does.Contain("Automatic updates are unavailable"));
+                Assert.That(_transport.ResolveCalls + _transport.DownloadCalls, Is.Zero);
                 Assert.That(ReadInstalledCommit(), Is.Null.Or.Empty);
-            }
-            finally { DocumentationUpdaterController.Service = original; }
-        }
-
-        /// <summary>Verifies revocation during acquisition stops the automatic path before replacement.</summary>
-        /// <returns>The task completing this isolated asynchronous operation.</returns>
-        [Test]
-        public async Task RevokingAutomaticConsentDuringDownloadPreservesAllManagedFiles()
-        {
-            await InstallAsync(_service);
-            var before = CaptureManagedFiles(_projectRoot);
-            _transport.HeadCommit = Commit('b');
-            bool authorized = true;
-            _transport.Downloaded = () => authorized = false;
-            var original = DocumentationUpdaterController.Service;
-            DocumentationUpdaterController.Service = _service;
-            try
-            {
-                await DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(() => authorized);
                 AssertSnapshotsEqual(before, CaptureManagedFiles(_projectRoot));
-                Assert.That(ReadInstalledCommit(), Is.EqualTo(Commit('a')));
-                Assert.That(DocumentationIntegration.StatusMessage, Does.Contain("stopped before replacement"));
-            }
-            finally { DocumentationUpdaterController.Service = original; }
-        }
-
-        /// <summary>Verifies unavailable remote head metadata prevents automatic acquisition and leaves content intact.</summary>
-        /// <returns>The task completing this isolated asynchronous operation.</returns>
-        [Test]
-        public async Task FailedAutomaticMetadataNeverAcquiresOrReplacesContent()
-        {
-            await InstallAsync(_service);
-            var before = CaptureManagedFiles(_projectRoot);
-            _transport.ResetCounts(); _transport.ResolveFailure = new IOException("Offline fixture");
-            var original = DocumentationUpdaterController.Service;
-            DocumentationUpdaterController.Service = _service;
-            try
-            {
-                await DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(() => true);
-                Assert.That(_transport.DownloadCalls, Is.Zero);
-                Assert.That(DocumentationIntegration.Failed, Is.True);
-                AssertSnapshotsEqual(before, CaptureManagedFiles(_projectRoot));
+                Assert.That(DocumentationBridge.SupportsAutomaticUpdates, Is.False);
             }
             finally { DocumentationUpdaterController.Service = original; }
         }

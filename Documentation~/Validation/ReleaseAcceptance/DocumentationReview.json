@@ -1,0 +1,32 @@
+{
+  "sourceKind": "Authoritative source checkout",
+  "version": "0.64.1",
+  "commit": "f1bcddff203d60583d38bc2bd896f499b2078f16",
+  "releaseUrl": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/releases/tag/v0.64.1",
+  "publishedAtUtc": "2026-10-30T02:27:58Z",
+  "releaseVerified": {
+    "draft": false,
+    "prerelease": false,
+    "immutable": true,
+    "remoteMainAndTagMatch": true
+  },
+  "localValidation": {
+    "sourceChecksPassed": 111,
+    "sourceChecksFailed": 0,
+    "automationAssertionsPassed": 599,
+    "automationAssertionsFailed": 0,
+    "command": "Tools/ValidateGeurtsDocumentation.ps1 -RunAutomationTests",
+    "rawLog": {
+      "path": "C:\\gfnu\\docs-release-validation.log",
+      "sha256": "0af4b7996129b4472952fd72ba7e58655877f757a2c63bb4961dcf11e2d91f76",
+      "bytes": 55771
+    }
+  },
+  "reviewScope": "Entry, manifest and all applicable selected owners from this exact checkout. Technical 0.20.13 and Steam Integration 0.4.1 changes were read; unchanged selected subject blobs retain the previously reviewed content. Windows x64 remains the primary target and the Unity minimum is unchanged.",
+  "changesToCentralSource": false,
+  "testedDocumentationMetadataSnapshot": {
+    "version": "0.63.2",
+    "commit": "ce2e7c066fbb8dfd7df47be7f6728f14df6e0397",
+    "note": "Exact historical metadata/acquisition fixture, not a measurement of 0.64.1 or latest main."
+  }
+}
