@@ -35,7 +35,8 @@
     "Documentation~/PreferencesLayoutValidation.md",
     "Documentation~/StartupOfflineValidation.md",
     "Documentation~/IntegratedSetup.md",
-    "Documentation~/CommandmentsMigration.md"
+    "Documentation~/CommandmentsMigration.md",
+    "Documentation~/History/AIUsabilityValidation-0.39.4.json"
   ],
   "examples": [
     {
