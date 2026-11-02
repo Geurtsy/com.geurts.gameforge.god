@@ -59,6 +59,7 @@ namespace Geurts.GameForge.God.Editor
         public static CommandmentsPackageRegistry Parse(string manifest, Func<string, byte[]> readFile = null)
         {
             if (manifest == null) throw new ArgumentNullException(nameof(manifest));
+            if (_utf8.GetByteCount(manifest) > 4 * 1024 * 1024) throw new InvalidDataException("The manifest exceeds the 4 MiB read bound.");
             var versions = Regex.Matches(manifest, @"(?m)^\*\*Version:\*\*[ \t]+(?<version>(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))[ \t]*\r?$");
             if (versions.Count != 1) throw new InvalidDataException("The package manifest must declare one semantic version.");
             string packageVersion = versions[0].Groups["version"].Value;
