@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.42.0 - 2026-11-03
+
+- Support the explicitly declared schema-1 documentation registry and the historical Markdown inventory through God's shared validated reader.
+- Include registry changes in guidance review and naming-context identity; retain installer payload hashes and existing consent boundaries.
+
 ## 0.39.4 - 2026-10-23
 
 - Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.

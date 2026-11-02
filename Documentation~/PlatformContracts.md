@@ -31,7 +31,7 @@ Call these APIs explicitly on the owning Unity main thread. Local Save and Load 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.39.4"
+  "packageVersion": "0.42.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
