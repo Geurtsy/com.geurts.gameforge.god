@@ -316,7 +316,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             private void Fail(string message)
             {
                 throw new InvalidDataException(
-                    "The documentation companion contract is not valid schema 2.0.0 JSON at character " +
+                    "The documentation JSON does not match its closed supported shape at character " +
                     _position + ": " + message);
             }
         }

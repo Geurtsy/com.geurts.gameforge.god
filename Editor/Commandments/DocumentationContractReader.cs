@@ -201,6 +201,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Checks the selected inventory against the companion version and every actual archive file before installation.</summary>
         private static void ValidateManifestRegistry(string candidateRoot, string contractPackageVersion)
         {
             var registry = CommandmentsPackageRegistry.Parse(
