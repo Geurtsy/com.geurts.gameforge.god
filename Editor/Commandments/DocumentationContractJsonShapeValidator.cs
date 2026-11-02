@@ -7,6 +7,7 @@ using System.Text;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Strict shared JSON shape validation for the closed content contract and supporting package registry.</summary>
     internal static class DocumentationContractJsonShapeValidator
     {
         internal static void Validate(string json)
@@ -14,6 +15,13 @@ namespace Geurts.GameForge.God.Editor.Commandments
             new Parser(json).ValidateContract();
         }
 
+        /// <summary>Checks schema-1 registry fields, arrays and duplicate decoded keys without trusting Unity defaults.</summary>
+        internal static void ValidateRegistry(string json)
+        {
+            new Parser(json).ValidateRegistry();
+        }
+
+        /// <summary>Consumes the closed supported shapes and rejects unknown, duplicate, missing or mistyped fields.</summary>
         private sealed class Parser
         {
             private readonly string _json;
@@ -41,6 +49,34 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 {
                     Fail("Unexpected content follows the root object.");
                 }
+            }
+
+            /// <summary>Checks the registry's root and complete input before value-level validation.</summary>
+            internal void ValidateRegistry()
+            {
+                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
+                {
+                    ["schemaVersion"] = ReadStringValue,
+                    ["packageVersion"] = ReadStringValue,
+                    ["files"] = () => ReadArray(ReadRegistryFile),
+                    ["controlledSections"] = () => ReadArray(ReadRegistrySection)
+                });
+                SkipWhitespace();
+                if (_position != _json.Length) Fail("Unexpected content follows the registry root.");
+            }
+
+            /// <summary>Validates each exact package file record without permitting extension fields.</summary>
+            private void ReadRegistryFile()
+            {
+                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
+                { ["path"] = ReadStringValue, ["version"] = ReadStringValue, ["role"] = ReadStringValue });
+            }
+
+            /// <summary>Validates every conditional-section field, including its applicability condition.</summary>
+            private void ReadRegistrySection()
+            {
+                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
+                { ["document"] = ReadStringValue, ["id"] = ReadStringValue, ["heading"] = ReadStringValue, ["whenRequired"] = ReadStringValue });
             }
 
             private void ReadSource()
@@ -280,7 +316,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             private void Fail(string message)
             {
                 throw new InvalidDataException(
-                    "The documentation companion contract is not valid schema 2.0.0 JSON at character " +
+                    "The documentation JSON does not match its closed supported shape at character " +
                     _position + ": " + message);
             }
         }

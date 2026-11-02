@@ -1,4 +1,4 @@
-# Commandments Editor API 0.39.4
+# Commandments Editor API 0.42.0
 God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
 Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
@@ -42,7 +42,7 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.39.4"
+  "packageVersion": "0.42.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -60,3 +60,14 @@ Update outcomes use the registered Commandments topic through God's capture-only
 Both the compact God card and standalone/embedded Commandments view show the actual compressed archive size. A supplied positive response length enables a measured percentage. When GitHub omits it, show received bytes and an animated activity bar; the exact total becomes known at the end of that one download. No HEAD/range probe or second archive request is added. Length mismatches fail before extraction.
 
 Subscribe to Changed and read DownloadProgress alongside StatusMessage, Progress, IsBusy and Failed. The snapshot remains available through extraction, validation and the final outcome. A new check or started update clears it. Complete describes only the archive transfer; validation and four-target replacement may still fail. Later stages use their own status and indeterminate bar, rather than retaining the download percentage. A download total is compressed archive bytes, not installed documentation size or a local-integrity certificate. The snapshot is in-memory only and adds no project file or preference.
+
+## Explicit package registry support
+
+God 0.42.0 provides `CommandmentsPackageRegistry.Read(projectRoot)` for the explicitly selected local Commandments copy. It accepts the historical manifest inventory or the exact schema-1 declaration and JSON data used by documentation 0.67.0. Unsupported, missing, conflicting or malformed declared data fails without fallback, network access or writes. `GetVersion(relativePath)` returns only a registered document version. `SourcePaths` identifies the manifest and, when selected, registry bytes that review fingerprints must capture.
+
+```csharp
+var index = Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.Read(projectRoot);
+string version = index.GetVersion("GeurtsTechniques/GeurtsAgentTechnique.md");
+```
+
+`GetSelectedMetadataJson(selectedPaths)` projects only already selected document records and conditional-section metadata. It never classifies tasks, grants section omissions or substitutes metadata for reading rule prose. Catch `InvalidDataException`/`IOException` at the calling review boundary and request a complete compatible documentation copy; preserve existing user files on failure. Angels 0.10.0 uses this shared reader for setup and naming context.

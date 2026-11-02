@@ -11,8 +11,6 @@ namespace Geurts.GameForge.God.Editor.Commandments
 {
     internal static class DocumentationContractReader
     {
-        private const string PackageFilesBegin = "<!-- GEURTS-PACKAGE-FILES:BEGIN -->";
-        private const string PackageFilesEnd = "<!-- GEURTS-PACKAGE-FILES:END -->";
 
         internal static DocumentationCompanionContract LoadAndValidate(string candidateRoot)
         {
@@ -203,56 +201,18 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Checks the selected inventory against the companion version and every actual archive file before installation.</summary>
         private static void ValidateManifestRegistry(string candidateRoot, string contractPackageVersion)
         {
-            string manifestPath = DocumentationFileOperations.GetSafeFullPath(candidateRoot, "GeurtsTechniqueManifest.md");
-            string manifest = File.ReadAllText(manifestPath);
-            Match manifestVersion = Regex.Match(
-                manifest,
-                @"(?m)^\*\*Version:\*\*\s*((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\s*$");
-            if (!manifestVersion.Success)
-            {
-                throw new InvalidDataException("The documentation manifest does not declare a valid package version.");
-            }
-
-            if (!string.Equals(
-                    contractPackageVersion,
-                    manifestVersion.Groups[1].Value,
-                    StringComparison.Ordinal))
-            {
+            var registry = CommandmentsPackageRegistry.Parse(
+                File.ReadAllText(DocumentationFileOperations.GetSafeFullPath(candidateRoot, "GeurtsTechniqueManifest.md")),
+                path => File.ReadAllBytes(DocumentationFileOperations.GetSafeFullPath(candidateRoot, path)));
+            if (registry.PackageVersion != contractPackageVersion)
                 throw new InvalidDataException("The contract packageVersion does not match the archive manifest.");
-            }
-
-            int begin = manifest.IndexOf(PackageFilesBegin, StringComparison.Ordinal);
-            int end = manifest.IndexOf(PackageFilesEnd, StringComparison.Ordinal);
-            if (begin < 0 || end <= begin)
-            {
-                throw new InvalidDataException("The documentation manifest package-file registry is missing.");
-            }
-
-            string registry = manifest.Substring(begin + PackageFilesBegin.Length, end - begin - PackageFilesBegin.Length);
-            MatchCollection matches = Regex.Matches(registry, @"(?m)^\|\s*`([^`]+)`\s*\|");
-            if (matches.Count == 0)
-            {
-                throw new InvalidDataException("The documentation manifest package-file registry is empty.");
-            }
-
-            HashSet<string> registered = new HashSet<string>(StringComparer.Ordinal);
-            foreach (Match match in matches)
-            {
-                string relativePath = match.Groups[1].Value;
-                DocumentationFileOperations.ValidateRelativePath(relativePath);
-                if (!registered.Add(relativePath))
-                {
-                    throw new InvalidDataException("The documentation manifest repeats a package path: " + relativePath);
-                }
-
-                string path = DocumentationFileOperations.GetSafeFullPath(candidateRoot, relativePath);
-                if (!File.Exists(path))
-                {
-                    throw new InvalidDataException("The documentation manifest references a missing package file: " + relativePath);
-                }
-            }
+            var registered = new HashSet<string>(registry.Paths, StringComparer.Ordinal);
+            foreach (string relativePath in registry.Paths)
+                if (!File.Exists(DocumentationFileOperations.GetSafeFullPath(candidateRoot, relativePath)))
+                    throw new InvalidDataException("The registry references a missing package file: " + relativePath);
 
             HashSet<string> candidateFiles = new HashSet<string>(
                 Directory.EnumerateFiles(candidateRoot, "*", SearchOption.AllDirectories)

@@ -192,13 +192,14 @@ namespace Geurts.GameForge.God.Editor
             var paths = new List<string> { Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/AI_READ_FIRST.md"),
                 Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"),
                 Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsCommandmentsCompanionContract.json"),
+                Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/" + CommandmentsPackageRegistry.RegistryPath),
                 Path.Combine(ProjectRoot, ForgeProjectLayout.DefinitionPath), Path.Combine(ProjectRoot, BuildForgeSetup.BootScenePath),
                 Path.Combine(ProjectRoot, BuildForgeSetup.DevelopmentScenePath), Path.Combine(ProjectRoot, "ProjectSettings/EditorBuildSettings.asset") };
             try
             {
-                string manifest = System.Text.Encoding.UTF8.GetString(CommandmentsIntegration.ReadLocalBytes(ProjectRoot, "GeurtsTechniqueManifest.md"));
-                foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(manifest, @"(?m)^\| `(?<path>[^`]+)` \|"))
-                    paths.Add(ForgeProjectLayout.SafePath(ProjectRoot, "GeurtsGameForgeCommandments/" + match.Groups["path"].Value));
+                var registry = CommandmentsPackageRegistry.Read(ProjectRoot);
+                foreach (string path in registry.Paths)
+                    paths.Add(ForgeProjectLayout.SafePath(ProjectRoot, "GeurtsGameForgeCommandments/" + path));
             }
             catch { /* Foundation reports the validation failure. */ }
             return paths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();

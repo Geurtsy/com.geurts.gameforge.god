@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.39.4",
+  "packageVersion": "0.42.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -128,14 +128,15 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "473 God Editor passes plus one literal integration recipe, zero failures and seven named conditional skips. Includes two new neutral platform service tests; canonical theme unchanged.",
+    "scope": "77 owning registry/setup/context/recipe checks passed with zero failures/skips on Unity 6000.6.3f1 using QC-2.6.7-private-Unity6000.6-compat03. Full final run: 198 passed; all twelve earlier failures resolved. Unrelated feature acceptance retains its historical scope.",
     "unverified": [
       "Real game AppID/account entitlement, Steam launch/init/identity/callback/shutdown and rendered overlay input.",
       "Published achievement/stat definitions and actual server acknowledgement.",
       "Actual Remote Storage quotas, offline/cloud conflicts, account switching, another device and game-owned restoration.",
       "Real customer player artifact, SteamPipe upload, depot installation, private branch and clean-machine acceptance.",
       "Automatic Save and Load slot synchronization, matchmaking, IL2CPP and non-Windows platforms.",
-      "Physical input hardware and docking; normal desktop inputs were injected, and 150% evidence covers rendering only."
+      "Physical input hardware and docking; normal desktop inputs were injected, and 150% evidence covers rendering only.",
+      "Stock Quantum Console 2.6.7 fails the zero-warning compiler gate on Unity 6000.6.3f1 and 6000.6.7f1. The private disposable compatibility profile establishes scoped registry acceptance, not supported-stock compatibility or vendor distribution."
     ]
   }
 }
