@@ -145,7 +145,7 @@ namespace Geurts.GameForge.God
             if (!lease.Available) throw new InvalidOperationException(lease.Reason);
             if (entry.Pumping || entry.HasFrame && entry.Frame == frame) return;
             entry.Frame = frame; entry.HasFrame = true; entry.Pumping = true;
-            var failures = new List<Exception>();
+            List<Exception> failures = null;
             try
             {
                 entry.Source.Pump();
@@ -153,13 +153,13 @@ namespace Geurts.GameForge.God
                 {
                     var next = entry.Source.Context;
                     if (next == null || next.ProviderId != entry.Provider || next.ApplicationId != entry.Application || next.AccountId != entry.Context.AccountId)
-                        Close(entry, "The native application or account changed; reconnect explicitly.", failures);
+                        Close(entry, "The native application or account changed; reconnect explicitly.", failures ??= new List<Exception>());
                     else entry.Context = next;
                 }
             }
-            catch (Exception error) { failures.Add(error); Close(entry, "The native callback pump failed.", failures); }
-            finally { entry.Pumping = false; if (entry.Closing) Finish(entry, failures); }
-            if (failures.Count > 0) throw new AggregateException("Native session pump or cleanup failed.", failures);
+            catch (Exception error) { (failures ??= new List<Exception>()).Add(error); Close(entry, "The native callback pump failed.", failures); }
+            finally { entry.Pumping = false; if (entry.Closing) Finish(entry, failures ??= new List<Exception>()); }
+            if (failures?.Count > 0) throw new AggregateException("Native session pump or cleanup failed.", failures);
             if (!lease.Available) throw new InvalidOperationException(lease.Reason);
         }
         /// <summary>Releases only one borrower, or withdraws the owner's complete dependent set.</summary>
