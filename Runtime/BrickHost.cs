@@ -75,11 +75,16 @@ namespace Geurts.GameForge.God
         {
             public string Id => GodId;
             public string DisplayName => "Geurts Game Forge God";
-            public string Version => "0.42.0";
+            public string Version => "0.43.0";
             public string[] Dependencies => Array.Empty<string>();
             /// <summary>Starts the owned brick through its existing God lifecycle context.</summary>
             /// <param name="context">The God-owned lifetime, settings and capability context.</param>
-            public void Start(BrickContext context) { ForgeLog.RegisterTopics("GameForge"); GodHealthChecks.Register(context); GodLog.Info("Geurts Game Forge God started."); }
+            public void Start(BrickContext context)
+            {
+                var nativeSessions = new ForgeNativeSessionRegistry();
+                context.Own(nativeSessions); context.Provide<IForgeNativeSessionRegistry>(nativeSessions);
+                ForgeLog.RegisterTopics("GameForge"); GodHealthChecks.Register(context); GodLog.Info("Geurts Game Forge God started.");
+            }
             /// <summary>Releases the owned brick lifecycle state through the existing stop boundary.</summary>
             public void Stop() { }
         }

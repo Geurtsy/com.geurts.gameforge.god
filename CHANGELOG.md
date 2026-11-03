@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.43.0 — 2026-11-04
+
+- Add vendor-neutral shared native ownership, revocable consumers, frame-deduplicated callbacks and dependent-first shutdown.
+- Preserve AppID-free local development. Native Steam, accounts/devices and rendered overlay remain unverified.
+
+
 ## 0.42.0 - 2026-11-03
 
 - Support the explicitly declared schema-1 documentation registry and the historical Markdown inventory through God's shared validated reader.
