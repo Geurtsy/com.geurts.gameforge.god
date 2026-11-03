@@ -109,5 +109,17 @@ namespace Geurts.GameForge.God.Tests
             Assert.Throws<InvalidOperationException>(() => owner.Activate()); Assert.That(owner.Available, Is.False);
             owner.Dispose(); Assert.That(source.Calls, Is.EqualTo(new[] { "shutdown" }));
         }
+        /// <summary>Checks warmed managed arbitration adds no per-frame allocation while the native context is stable.</summary>
+        [Test]
+        public void StableSharedPumpHasNoManagedArbitrationAllocation()
+        {
+            using var registry = new ForgeNativeSessionRegistry(); var source = new Source(); source.Calls.Capacity = 2048;
+            using var owner = registry.Reserve("owner", "steam", "42", source); owner.Activate();
+            for (int frame = 0; frame < 32; frame++) owner.Pump(frame);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int frame = 32; frame < 1032; frame++) owner.Pump(frame);
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.That(allocated, Is.Zero, "The managed coordinator must not allocate a new error list per normal frame.");
+        }
     }
 }
