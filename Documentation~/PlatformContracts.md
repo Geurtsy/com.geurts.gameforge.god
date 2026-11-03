@@ -21,6 +21,14 @@ Cloud reads carry defensive byte copies and a provider/account/file-qualified `F
 Call these APIs explicitly on the owning Unity main thread. Local Save and Load remains its own storage owner. God settings are configuration and are never game save data. Games choose their data schema, restore validation, conflict UI and account policy; the optional cloud contract does not scan local files, apply gameplay, merge accounts or upload settings.
 
 
+## Shared native lifetimes
+
+`IForgeNativeSessionRegistry` is provided by the ordinary God brick lifetime. It contains no vendor SDK types or initialization calls. A module first calls `TryAcquire(providerId, applicationId, out lease)`. If absent, it creates a passive `IForgeNativeSessionSource`, calls `Reserve(ownerId, providerId, applicationId, source)`, initializes its own driver, then calls `lease.Activate()` to verify its cached observed context. Dispose a failed reservation. A pending, stopping or mismatched owner blocks another initializer.
+
+Use `lease.Own(resource)` for callback and transport owners. Borrower disposal closes only that borrower's dependents. Native-owner withdrawal closes every dependent before disposing the source. `lease.Pump(frame)` deduplicates shared callbacks per frame and rejects reentrant dispatch. Account/application changes or pump failures revoke all leases. Shutdown requested inside a pump is deferred until it returns. All operations run on their creating main thread. God shutdown withdraws any remaining providers. `ForgeNativeSessions.RequireRegistry()` resolves the existing bootstrap capability and never creates a second host.
+
+These managed contracts and simulated drivers need no Steam AppID. They do not prove real native Steam startup, overlay, P2P or cross-device acceptance.
+
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
@@ -31,7 +39,7 @@ Call these APIs explicitly on the owning Unity main thread. Local Save and Load 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.42.0"
+  "packageVersion": "0.43.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

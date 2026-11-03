@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.42.0",
+  "packageVersion": "0.43.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -108,6 +108,17 @@
       ],
       "id": "platform_contracts",
       "maturity": "pre_release"
+    },
+    {
+      "id": "shared_native_lifetime",
+      "description": "Managed revocable native-session leases, single-frame pump arbitration and dependent-first shutdown; native Steam acceptance remains unverified.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "appid_free_managed_lifetime_protocol_and_loopback_tests_passed"
+      ]
     }
   ],
   "operations": [
@@ -128,7 +139,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "77 owning registry/setup/context/recipe checks passed with zero failures/skips on Unity 6000.6.3f1 using QC-2.6.7-private-Unity6000.6-compat03. Full final run: 198 passed; all twelve earlier failures resolved. Unrelated feature acceptance retains its historical scope.",
+    "scope": "AppID-free managed lifecycle/protocol, real loopback sockets and generated bootstrap reload tests. Publication readiness is limited to these source changes; no native Steam, player-build or distribution acceptance. Owning tests passed: 512. Full cohort: {'edit': {'total': 612, 'passed': 612, 'failed': 0, 'skipped': 0}, 'play': {'total': 8, 'passed': 8, 'failed': 0, 'skipped': 0}}",
     "unverified": [
       "Real game AppID/account entitlement, Steam launch/init/identity/callback/shutdown and rendered overlay input.",
       "Published achievement/stat definitions and actual server acknowledgement.",
@@ -136,7 +147,9 @@
       "Real customer player artifact, SteamPipe upload, depot installation, private branch and clean-machine acceptance.",
       "Automatic Save and Load slot synchronization, matchmaking, IL2CPP and non-Windows platforms.",
       "Physical input hardware and docking; normal desktop inputs were injected, and 150% evidence covers rendering only.",
-      "Stock Quantum Console 2.6.7 fails the zero-warning compiler gate on Unity 6000.6.3f1 and 6000.6.7f1. The private disposable compatibility profile establishes scoped registry acceptance, not supported-stock compatibility or vendor distribution."
+      "Stock Quantum Console 2.6.7 fails the zero-warning compiler gate on Unity 6000.6.3f1 and 6000.6.7f1. The private disposable compatibility profile establishes scoped registry acceptance, not supported-stock compatibility or vendor distribution.",
+      "Real Steam initialization, both native owner orders, callback shutdown, P2P/lobby/invites, separate accounts/devices, overlay and distribution.",
+      "Player builds, stripping, IL2CPP and non-Windows acceptance for these changed sources."
     ]
   }
 }
