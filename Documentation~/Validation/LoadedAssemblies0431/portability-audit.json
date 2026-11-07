@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.43.1",
+  "auditBaseCommit": "c7cda0e48f56a29f49c6d4b4adf8500b2edec54c",
+  "authorityCommit": "282d508e83485b34863afcc4a156043067a0b41d",
+  "scope": "Tracked Runtime/Editor C# and serialized assets, asmdefs/link.xml, package/capability/release metadata, all12 current guides, owner tools/publication workflows, tests and retained release evidence/history. Search plus source-flow inspection, not another native execution.",
+  "textFilesScannedByCategory": {
+    "releaseEvidenceOrHistory": 163,
+    "ownerToolsAndPublication": 13,
+    "currentGuides": 12,
+    "runtimeEditorAndPackageMetadata": 227,
+    "tests": 102
+  },
+  "sourceFindings": [
+    {
+      "files": [
+        "Runtime/BrickHost.cs",
+        "Editor/CatalogueService.cs",
+        "Editor/BuildForgeStatus.cs",
+        "Editor/Commandments/DocumentationPackageConstants.cs"
+      ],
+      "finding": "Project roots derive from active Application.dataPath; runtime persistence uses Application.persistentDataPath. ProjectSettings and Library state are project-local, not paths into a named game."
+    },
+    {
+      "files": [
+        "Editor/ForgeEditorLayout.cs",
+        "Editor/PackageOperations.cs",
+        "Editor/UpdateChecker.cs",
+        "Editor/GitCredentialMetadata.cs"
+      ],
+      "finding": "Package assets resolve through PackageInfo.resolvedPath; installs/updates use caller/catalogue-selected verified immutable Git identity and actual installed package metadata. Credential metadata cache derives from the active project and selected repository, not a game-specific checkout."
+    },
+    {
+      "files": [
+        "package.json",
+        "Runtime/Geurts.GameForge.God.asmdef",
+        "Editor/Geurts.GameForge.God.Editor.asmdef",
+        "link.xml"
+      ],
+      "finding": "No named-game assembly, project reference or mandatory optional-peer brick. Stable Forge/Unity/vendor identities are framework dependencies, not game bindings."
+    }
+  ],
+  "layoutCache": {
+    "path": "Editor/Layouts/GeurtsGameForgeLayout.wlt",
+    "sha256": "82c22cf24218074978c1c85d581d1599ed7e3d48be76c3c332d19aa56fb4cd7d",
+    "changed": false,
+    "field": "m_LastProjectPath",
+    "classification": "Inert historical ProjectBrowser cache, not a lookup path or dependency on that old project. Unity detects a different current directory, clears project-specific search/folder state and stores the current directory. Leave Unity-owned serialized window graph unchanged.",
+    "referenceRepository": "Unity-Technologies/UnityCsReference",
+    "referenceRevision": "cf583fbe6da6b9fb11e3a1ac03f23df4eb120e9b",
+    "referenceBlob": "77fde3217cc23b29b92b7aa45e368ba2095fffe4",
+    "referenceUrl": "https://github.com/Unity-Technologies/UnityCsReference/blob/cf583fbe6da6b9fb11e3a1ac03f23df4eb120e9b/Editor/Mono/ProjectBrowser/ProjectBrowser.cs#L764-L787",
+    "method": "UnityEditor.ProjectBrowser.EnsureValidSetup",
+    "evidenceKind": "Official source inspection; not a native layout-load execution or claim that this reference revision exactly equals the installed Editor source.",
+    "nativeLayoutExecution": "Not run; remains unverified."
+  },
+  "releaseArtifactBoundary": "Only compact provenance, small native results and notes ship. Complete raw scripts/logs/rsp/input identities are retained in the authorized local archive; none are runtime/update prerequisites. Historical fixture paths do not bind supported installation to a game.",
+  "profileLimits": "Reusable does not mean dependency-free. Unity 6000.6.3f1 minimum and compatible separately licensed Odin Inspector/Quantum Console remain prerequisites. Fixture used Input System 1.20.1, uGUI 2.6.0 and tested vendor input hashes; arbitrary vendor versions, target platforms, player/IL2CPP and every game combination are not certified. These vendor/profile requirements are not dependencies on the project from which authorized local validation inputs were supplied.",
+  "evidenceReuse": {
+    "nativeExecutedCommit": "227ee4a1af353e516ff0bbee459c432d291c983e",
+    "nativeSourceFingerprint": "1f5038362397371b7d30b22c0f22fcd5befde1b4e88d6596a54b9c44f3bbd399",
+    "finalCSharpFingerprint": "94a325ddead91c35d9785220dc2f67ae855c3c5bc4df21e6b06de65397901fa8",
+    "genericFixture": "Independent isolated task project, not the user game checkout. Its historical task paths are validation provenance only.",
+    "nativePassed": 3,
+    "nativeFailed": 0,
+    "requiredCompilerAssembliesPassed": 15,
+    "requiredCompilerAssembliesFailed": 0,
+    "basis": "C# sources, resolved compiler inputs, layout asset and executed discovery/bridge/recipe paths unchanged by portability documentation. Existing real optional GitFlow provider/no-domain-reload evidence is reusable for that scope. No new game/native/layout/UI run claimed."
+  },
+  "changes": "README generic reuse/profile clarification and current-version banner correction; changelog and this audit record only. No runtime, Editor code, layout, installer, dependency or consumer change."
+}

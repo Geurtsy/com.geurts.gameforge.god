@@ -306,7 +306,9 @@ namespace Geurts.GameForge.God.Tests
         }
         private sealed class ToolkitSectionWindow : EditorWindow
         {
-            public Draft Value; public ForgeAuthoringValidation Cache; public ForgeAuthoringSection Section;
+            public Draft Value;
+            [NonSerialized] public ForgeAuthoringValidation Cache;
+            [NonSerialized] public ForgeAuthoringSection Section;
             public void CreateGUI()
             {
                 ForgeEditorTheme.ApplyToolkit(rootVisualElement);
