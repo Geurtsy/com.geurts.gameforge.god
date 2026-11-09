@@ -52,6 +52,7 @@ namespace Geurts.GameForge.God.Editor
         internal Action<Rect, Rect, Rect, string, int, bool> PinnedActivityDrawnForTests;
         internal Action<Rect, float?, string> PinnedProgressDrawnForTests;
         internal Action<Rect, string, bool> ActivityActionDrawnForTests;
+        internal Action<bool, Rect> CompatibilityDetailsDrawnForTests;
         internal Action<string> ActivityActionForTests;
         internal Func<ForgeActivityStatus> ActivityStatusForTests;
         internal Func<OperationRecord> ActivityRecordForTests;
@@ -375,7 +376,11 @@ namespace Geurts.GameForge.God.Editor
             string details = BrickManagerController.CompatibilityDetails;
             if (string.IsNullOrEmpty(details)) return;
             _showCompatibilityDetails = EditorGUILayout.Foldout(_showCompatibilityDetails, "Compatibility details", true, _theme.Foldout);
-            if (!_showCompatibilityDetails) return;
+            if (!_showCompatibilityDetails)
+            {
+                if (Event.current.type == EventType.Repaint) CompatibilityDetailsDrawnForTests?.Invoke(false, default);
+                return;
+            }
             float width = Mathf.Max(100, position.width - 75);
             if (!ReferenceEquals(_measuredCompatibilityDetails, details) || !Mathf.Approximately(_compatibilityDetailsWidth, width))
             {
@@ -388,6 +393,7 @@ namespace Geurts.GameForge.God.Editor
                 _compatibilityScroll = scroll.scrollPosition;
                 EditorGUILayout.SelectableLabel(details, _body, GUILayout.Height(_compatibilityDetailsHeight));
             }
+            if (Event.current.type == EventType.Repaint) CompatibilityDetailsDrawnForTests?.Invoke(true, GUILayoutUtility.GetLastRect());
         }
 
         private void DrawInstalledBrickMenus()

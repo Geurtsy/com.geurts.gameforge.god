@@ -1180,6 +1180,40 @@ namespace Geurts.GameForge.God.Tests
     /// <summary>Protects readable dashboard failures without losing the underlying prerequisite findings.</summary>
     public sealed class CompatibilityFindingsTests
     {
+        /// <summary>Checks the real collapsed and expanded report geometry at normal and narrow supported widths.</summary>
+        [UnityTest]
+        public IEnumerator DetailsStayCollapsedAndBoundedAtNormalAndNarrowWidths()
+        {
+            var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            try
+            {
+                window.Show();
+                typeof(BrickManagerWindow).GetField("_showInstalledMenus", flags).SetValue(window, false);
+                typeof(BrickManagerWindow).GetField("_showForgeStatus", flags).SetValue(window, false);
+                typeof(BrickManagerWindow).GetField("_showDocumentationDetails", flags).SetValue(window, false);
+                BrickManagerController.CacheCompatibilityStatus(false, Enumerable.Range(0, 30).Select(index => "Dependency " + index + ": source requires preparation. " + new string('x', 100)).ToArray());
+                typeof(BrickManagerController).GetField("_compatibilityChecked", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, true);
+                foreach (int width in new[] { 760, 560 })
+                {
+                    window.position = new Rect(40, 40, width, 1100);
+                    foreach (bool expanded in new[] { false, true })
+                    {
+                        typeof(BrickManagerWindow).GetField("_showCompatibilityDetails", flags).SetValue(window, expanded);
+                        bool drawn = false; Rect details = default;
+                        window.CompatibilityDetailsDrawnForTests = (actual, rect) => { if (actual == expanded) { drawn = true; details = rect; } };
+                        for (int frame = 0; frame < 30 && !drawn; frame++) { window.Repaint(); yield return null; }
+                        Assert.That(drawn, Is.True, "The native dashboard must draw its current report state.");
+                        if (expanded) Assert.That(details.height, Is.InRange(175f, 185f));
+                        else Assert.That(details.height, Is.EqualTo(0f));
+                        Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.Capture(window, width, "compatibility_" + (expanded ? "expanded" : "collapsed"));
+                    }
+                }
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally { window.Close(); BrickManagerController.ToolProblem(); }
+        }
+
         /// <summary>Large dependency reports remain available while the action explanation stays bounded.</summary>
         [Test]
         public void LargeReportRetainsAllDetailsBehindShortSummary()
