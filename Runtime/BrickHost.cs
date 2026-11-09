@@ -35,7 +35,7 @@ namespace Geurts.GameForge.God
 #endif
             Current = new BrickRegistry(new BrickSettingsStore(root, defaults));
             Current.Register(new GodBrick());
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
             {
                 Type[] types;
                 try { types = assembly.GetTypes(); }

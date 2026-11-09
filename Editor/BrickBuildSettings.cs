@@ -30,7 +30,7 @@ namespace Geurts.GameForge.God.Editor
             var packages = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Where(package => BrickSettingsStore.ValidId(package.name)).ToArray();
             var installed = packages.Select(package => package.name).ToHashSet(StringComparer.Ordinal);
             // Batch builds may run before the Editor registry starts. Discover inert validators without starting providers or changing their enabled state.
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies().Where(value => value.GetName().Name.StartsWith("Geurts.GameForge.", StringComparison.Ordinal)))
+            foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Where(value => value.GetName().Name.StartsWith("Geurts.GameForge.", StringComparison.Ordinal)))
                 foreach (var type in assembly.GetTypes().Where(value => !value.IsAbstract && typeof(IBrick).IsAssignableFrom(value) && typeof(IBrickSettingsValidation).IsAssignableFrom(value) && value.IsDefined(typeof(BrickAttribute), false)))
                 {
                     var brick = (IBrick)Activator.CreateInstance(type);

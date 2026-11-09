@@ -1,0 +1,230 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.43.1",
+  "authorityCommit": "282d508e83485b34863afcc4a156043067a0b41d",
+  "sourceBaseCommit": "5bab056bd33c873ccd3edce2814ae7870cdfb119",
+  "nativeExecutedCommit": "227ee4a1af353e516ff0bbee459c432d291c983e",
+  "nativeExecutedFingerprint": "1f5038362397371b7d30b22c0f22fcd5befde1b4e88d6596a54b9c44f3bbd399",
+  "finalSourceCommit": "b4d9b5f905fcdd3aedaaab6eb0e0a5abf7fa6be9",
+  "finalSourceFingerprint": "94a325ddead91c35d9785220dc2f67ae855c3c5bc4df21e6b06de65397901fa8",
+  "unityVersion": "6000.6.3f1",
+  "native": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "report": "Results-attempt5.xml",
+    "reportSha256": "c2ba825b08fc6768bc7b9e8d29822f78df738e2a65d45be993daba2928b48a63",
+    "optionalProviders": [
+      "com.geurts.gameforge.gitflow"
+    ]
+  },
+  "compiler": {
+    "requiredPassed": 15,
+    "requiredFailed": 0,
+    "coverage": [
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "QFSW.QC",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "Geurts.GameForge.GitFlow.Editor",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor.Tests",
+        "passed": true,
+        "basis": "Affected test assembly recompile"
+      },
+      {
+        "assembly": "GodFixExamples.Tests",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "Geurts.GameForge.GitFlow.Editor.Tests",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      },
+      {
+        "assembly": "GitFlowExample",
+        "passed": true,
+        "basis": "Original required-closure replay"
+      }
+    ],
+    "firstAudit": {
+      "passed": 14,
+      "failed": 1,
+      "diagnostics": "Two UAC1001 findings on existing nonserializable runtime-only test-window Cache/Section fields. Original failure logs preserved in local archive.",
+      "summarySha256": "316520debe3a3d0c87d234b7d09ab0c064c22dec3f6d026a8c0dbf6a80fc847d",
+      "inputFiles": 1960,
+      "changedInputs": 0
+    },
+    "repair": {
+      "sourceCommit": "b4d9b5f905fcdd3aedaaab6eb0e0a5abf7fa6be9",
+      "change": "Exactly two NonSerialized annotations on transient test-window fields; no production change.",
+      "recompiledAssembly": "Geurts.GameForge.God.Editor.Tests",
+      "passed": true,
+      "exitCode": 0,
+      "diagnostics": [],
+      "inputFiles": 368,
+      "changedInputs": 0,
+      "summarySha256": "c152559b3cacf5ba19ff1c6212f8d86397a62087db62a9a50130096c9e56ebff",
+      "sourceOverrideSha256": "ce322a0202f00b0a044ecff8517f8000cfe9aa65c8107582171a0481a5ee4bf7",
+      "retainedDependenciesVerified": true
+    },
+    "warningFlags": [
+      "-warn:4",
+      "-warnaserror+"
+    ],
+    "existingUnityNoWarnDefaultsRetained": [
+      "0169",
+      "0649",
+      "0282",
+      "1701",
+      "1702"
+    ],
+    "newSuppressions": false,
+    "ancillaryFinding": "Prior two UAC0009 in unused Unity.InputSystem.TestFramework remain outside the required closure; no vendor edits, suppression or redundant rerun.",
+    "inputsBeforeSha256": "54760a74de3ea32773ce9e778919373c5ad48971f43525ed185c2c828e21dc25",
+    "inputsAfterSha256": "54760a74de3ea32773ce9e778919373c5ad48971f43525ed185c2c828e21dc25"
+  },
+  "dependencyIdentities": {
+    "godResolvedHash": "227ee4a1af353e516ff0bbee459c432d291c983e",
+    "gitflowResolvedHash": "ae40ebbfd8d1dc3deeeaf5bd9f11bcc42be592df",
+    "resolvedVersions": {
+      "com.unity.ext.nunit": "2.1.0",
+      "com.unity.inputsystem": "1.20.1",
+      "com.unity.nuget.newtonsoft-json": "3.2.2",
+      "com.unity.test-framework": "1.8.0",
+      "com.unity.ugui": "2.6.0",
+      "com.unity.modules.animation": "1.0.0",
+      "com.unity.modules.audio": "1.0.0",
+      "com.unity.modules.hierarchycore": "1.0.0",
+      "com.unity.modules.imageconversion": "1.0.0",
+      "com.unity.modules.imgui": "1.0.0",
+      "com.unity.modules.jsonserialize": "1.0.0",
+      "com.unity.modules.physics": "1.0.0",
+      "com.unity.modules.physics2d": "1.0.0",
+      "com.unity.modules.physicscore2d": "1.0.0",
+      "com.unity.modules.screencapture": "1.0.0",
+      "com.unity.modules.ui": "1.0.0",
+      "com.unity.modules.uielements": "1.0.0",
+      "com.unity.modules.unitywebrequest": "1.0.0"
+    },
+    "manifestSha256": "2981bc13128716ed866bea8f74b760e41eb66b42cc7bdd325b2c25a53632ce24",
+    "lockSha256": "dfa9341c301f6ea57c244b88f3f35b1ea8239b48c4e87ef60f3c1e5443995439",
+    "fixture": "Isolated standalone Unity test project; no game checkout/runtime dependency. Historical fixture URLs/paths remain only in retained local proof.",
+    "vendorProfile": "Separately acquired compatible licensed Odin Inspector and Quantum Console; exact referenced binary/source identities retained in archived input inventories, not redistributed."
+  },
+  "exampleHashes": [
+    {
+      "source": "Tools~/Examples/AutomationExample.cs",
+      "sha256": "bfeeea90e2479d24be8554271ad1fd7937283c061bf19649a03b4d6a8651cf9e",
+      "fixtureSha256": "bfeeea90e2479d24be8554271ad1fd7937283c061bf19649a03b4d6a8651cf9e"
+    },
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "sha256": "85b41df9efe0fb456b4b55ca5b8828c0f5951555025490bab6baf89ad7f66975",
+      "fixtureSha256": "85b41df9efe0fb456b4b55ca5b8828c0f5951555025490bab6baf89ad7f66975"
+    },
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "sha256": "f80bbd32915ba330bb7392da5c8f76d9922ed1916fb5303252c5b21077a7e6ca",
+      "fixtureSha256": "f80bbd32915ba330bb7392da5c8f76d9922ed1916fb5303252c5b21077a7e6ca"
+    }
+  ],
+  "reuse": {
+    "nativeImpactBasis": "Exactly two [NonSerialized] attributes in unrelated ToolkitSectionWindow fixture; no production change. Recompiled only affected assembly. Unity already skipped these nonserializable fields. None of the three executed native test paths use this window. Original native result is not relabeled as a run of final test source.",
+    "gitflow20Tests": {
+      "sourceCommit": "ae40ebbfd8d1dc3deeeaf5bd9f11bcc42be592df",
+      "sourceFingerprint": "df2d84af4916f7840bacc2f0ad65add6748c1ad20845589511031f5476d41cb6",
+      "originalReportSha256": "a2987702624d94eb18b500b35edac06a608325f7d88c2e54eae2b301b9c05889",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "reusedNotRerun": true,
+      "basis": "Unchanged GitFlow auth/read-only implementation; God discovery boundary separately exercised with real GitFlow provider and fresh dependency compilation. Prior overlap disclosure remains applicable."
+    },
+    "ownerReleaseGateHarness": {
+      "passed": 30,
+      "failed": 0,
+      "reusedNotRerun": true,
+      "basis": "Unchanged gate implementation; prior result retained as previously recorded."
+    }
+  },
+  "cleanup": {
+    "unityExited": true,
+    "unityExitCode": 0,
+    "remainingOwnedProcessCount": 0,
+    "remainingTaskListenerOrConnectionCount": 0,
+    "completedUtc": "2026-11-07T02:13:01.6344282Z",
+    "userEditorPreserved": true,
+    "detailsSha256": "2941bcf3469db895191840511039ced072bc4437f2be1b384677c3406cb46148"
+  },
+  "localArchive": {
+    "id": "God-0.43.1-full-validation",
+    "fileName": "God-0.43.1-full-validation.zip",
+    "sha256": "3940f632ffa3b76745941df6d0ab46b39f1cc894eb3b10c38e94f552f74de365",
+    "bytes": 1867873,
+    "manifestSha256": "68c8db847376cee6d78ede99520c9218f938b999ff6ec9e4bdf35b9829e011e4",
+    "memberFiles": 297,
+    "availability": "Complete actual evidence retained in the authorized local release-evidence archive; not shipped/uploaded and not a runtime or update prerequisite. Stable directory is supplied in the local handoff locator."
+  },
+  "notRun": [
+    "Player build",
+    "IL2CPP/player discovery",
+    "Full historical God suite",
+    "Repeated GitFlow20-test auth/read-only suite",
+    "Real credential access",
+    "Interactive Editor rendering"
+  ],
+  "publication": "Current compact tree only, pending ordinary review. Do not publish ancestor history containing raw or denied records."
+}

@@ -524,8 +524,8 @@ namespace Geurts.GameForge.God.Editor
         /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string ToolProblem()
         {
-            bool odin = AppDomain.CurrentDomain.GetAssemblies().Any(assembly => assembly.GetName().Name == "Sirenix.OdinInspector.Editor");
-            bool quantum = AppDomain.CurrentDomain.GetAssemblies().Any(assembly => assembly.GetName().Name == "QFSW.QC");
+            bool odin = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Any(assembly => assembly.GetName().Name == "Sirenix.OdinInspector.Editor");
+            bool quantum = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Any(assembly => assembly.GetName().Name == "QFSW.QC");
             return odin && quantum ? null : "Required tools are missing: " + (!odin ? "Odin Inspector. " : "") + (!quantum ? "Quantum Console. " : "") + "Import your licensed tools before installing or compiling Geurts packages. These commercial assets are installed separately.";
         }
 
@@ -554,8 +554,12 @@ namespace Geurts.GameForge.God.Editor
                 : ("Missing or unavailable", unavailable);
         }
 
+        /// <summary>Checks the named tool type only in assemblies loaded in Unity's current context.</summary>
+        /// <param name="assemblyName">Exact installed tool assembly name.</param>
+        /// <param name="typeName">Fully qualified tool type required by the existing integration.</param>
+        /// <returns>Whether the current tool assembly contains the required type.</returns>
         private static bool HasToolType(string assemblyName, string typeName) =>
-            AppDomain.CurrentDomain.GetAssemblies().Any(assembly => assembly.GetName().Name == assemblyName &&
+            UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Any(assembly => assembly.GetName().Name == assemblyName &&
                 assembly.GetType(typeName, false) != null);
 
         /// <summary>Explains version concerns without treating compatibility alone as an automatic block.</summary>
