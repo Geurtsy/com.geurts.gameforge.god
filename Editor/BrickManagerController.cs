@@ -40,6 +40,7 @@ namespace Geurts.GameForge.God.Editor
         internal Func<string> ExternalBusyReasonForTests;
         internal Func<CancellationToken, Task> IdleDelayForTests;
         internal Func<IEnumerable<PackageJob>, bool, bool> BeginForTests;
+        internal Func<string> RequiredToolProblemForTests = null;
         internal TimeSpan MetadataIdleTimeoutForTests = TimeSpan.FromSeconds(30);
         // Keep the visible explanation and the update controls on the same availability policy.
         internal string UpdateDisabledReason(BrickEntry entry) => UpdateBusyReason ?? PackageUpdateDisabledReason(entry);
@@ -349,7 +350,9 @@ namespace Geurts.GameForge.God.Editor
                 var ordered = BrickInventory.Order(chosen.Values);
                 if (ordered.Count == 0)
                 { ReportActionNotice(action + " Not Started", action + " not started: no selected package has a verified actionable source. Check for Updates, then select the package action again."); return false; }
-                string tools = ToolProblem();
+                // Core owns recovery and has no vendor dependency. A mixed/dependent batch still needs full admission.
+                bool requiresDependentAdmission = ordered.Any(item => item.Id != "com.geurts.gameforge.compatibility");
+                string tools = requiresDependentAdmission ? RequiredToolProblemForTests != null ? RequiredToolProblemForTests() : ToolProblem() : null;
                 if (tools != null) { ReportActionNotice(action + " Not Started", action + " not started: " + tools); return false; }
                 if (ordered.Any(item => string.IsNullOrEmpty(item.TargetSource) || string.IsNullOrEmpty(item.AvailableVersion)))
                 { ReportActionNotice(action + " Not Started", action + " not started: the selected source is no longer verified. Check for Updates, then select the action again."); return false; }
@@ -371,6 +374,12 @@ namespace Geurts.GameForge.God.Editor
                 { ReportActionNotice(action + " Not Started", action + " not started: " + blocked + " Select " + action + " again when ready."); return false; }
                 if (confirmed && targets.Any(target => !target.Matches(Entries.FirstOrDefault(item => item.Id == target.Id))))
                 { ReportActionNotice(action + " Not Started", action + " not started: package availability or the confirmed source changed while confirmation was open. Check for Updates and review the action again."); return false; }
+                if (confirmed && requiresDependentAdmission)
+                {
+                    string currentTools = RequiredToolProblemForTests != null ? RequiredToolProblemForTests() : ToolProblem();
+                    if (currentTools != null)
+                    { ReportActionNotice(action + " Not Started", action + " not started: required compatibility changed during review. " + currentTools + " Review the current prerequisites before trying again."); return false; }
+                }
                 ClearActionNotice();
                 var jobs = targets.Select(target => target.Job).ToArray();
                 bool started = BeginForTests != null ? BeginForTests(jobs, confirmed) : PackageOperations.instance.Begin(jobs, confirmed);

@@ -619,6 +619,42 @@ namespace Geurts.GameForge.God.Tests
             finally { if (Directory.Exists(path)) Directory.Delete(path, true); }
         }
 
+        /// <summary>Allows the independent recovery owner to update explicitly while dependent source admission needs repair.</summary>
+        [Test] public void CoreOnlyRepairRemainsAvailableWithIncompatibleVendorSources()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                const string core = "com.geurts.gameforge.compatibility";
+                var entry = fixture.Controller.Entries.Single();
+                entry.Catalogue.id = core; Set(entry.Installed, "m_Name", core);
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2";
+                entry.TargetSource = "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#" + _new;
+                entry.TargetCommit = _new;
+                int checks = 0, confirmations = 0, dispatches = 0;
+                fixture.Controller.RequiredToolProblemForTests = () => { checks++; return "Vendor source needs preparation."; };
+                fixture.Controller.Confirm = (title, message, yes, no) => { confirmations++; return true; };
+                fixture.Controller.BeginForTests = (jobs, confirmed) => { Assert.That(confirmed, Is.True); Assert.That(jobs.Single().id, Is.EqualTo(core)); dispatches++; return true; };
+                fixture.Controller.InstallOrUpdate(new[] { entry }, true);
+                Assert.That(checks, Is.Zero); Assert.That(confirmations, Is.EqualTo(1)); Assert.That(dispatches, Is.EqualTo(1));
+            }
+        }
+        /// <summary>Requires fresh dependent admission after the review and refuses dispatch when the source context changes.</summary>
+        [Test] public void CompatibilityLossDuringConfirmationPreventsDependentDispatch()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                var entry = fixture.Controller.Entries.Single();
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2";
+                entry.TargetSource = Url + "#" + _new; entry.TargetCommit = _new;
+                bool admitted = true; int checks = 0, dispatches = 0;
+                fixture.Controller.RequiredToolProblemForTests = () => { checks++; return admitted ? null : "Vendor source changed."; };
+                fixture.Controller.Confirm = (title, message, yes, no) => { admitted = false; return true; };
+                fixture.Controller.BeginForTests = (jobs, confirmed) => { dispatches++; return true; };
+                fixture.Controller.InstallOrUpdate(new[] { entry }, true);
+                Assert.That(checks, Is.EqualTo(2)); Assert.That(dispatches, Is.Zero);
+                Assert.That(fixture.Controller.ActionNoticeMessage, Does.Contain("compatibility changed during review"));
+            }
+        }
         private sealed class MetadataFixture : IDisposable
         {
             private readonly string _path = Path.Combine(Path.GetTempPath(), "GeurtsMetadataWait-" + Guid.NewGuid().ToString("N"));
