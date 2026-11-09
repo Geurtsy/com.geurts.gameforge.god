@@ -32,6 +32,10 @@ namespace Geurts.GameForge.God.Editor
         [SerializeField, HideInInspector, Tooltip("Expansion of the installed-menu content section.")] private bool _showInstalledMenus = true;
         [SerializeField, HideInInspector, Tooltip("Expansion of the setup explanation; verification and setup actions remain visible.")] private bool _showForgeStatus = true;
         [SerializeField, HideInInspector, Tooltip("Expansion of guidance version details; content action outcomes remain visible.")] private bool _showDocumentationDetails = true;
+        [SerializeField, HideInInspector, Tooltip("Expansion of the complete compatibility findings; the action summary stays visible.")] private bool _showCompatibilityDetails;
+        private Vector2 _compatibilityScroll;
+        private string _measuredCompatibilityDetails;
+        private float _compatibilityDetailsWidth, _compatibilityDetailsHeight;
         private double _nextDependencyRefresh;
         private double _nextFurnaceRetry;
         private Vector2 _scroll, _activityScroll;
@@ -335,7 +339,7 @@ namespace Geurts.GameForge.God.Editor
             if (_controller.Catalogue.Failed && !_controller.Busy && GUILayout.Button("Retry catalogue refresh", GUILayout.Height(25))) Defer(RefreshOnOpen);
             if (EditorApplication.isPlayingOrWillChangePlaymode) Notice("Play Mode: lifecycle toggles are available. Exit Play Mode before installing, updating or removing packages.", _amber);
             string tools = BrickManagerController.ToolProblem(false);
-            if (tools != null) Notice(tools, _red);
+            DrawCompatibilityStatus(tools);
             using (new EditorGUILayout.HorizontalScope())
             {
                 if (GUILayout.Button("Open Compatibility")) Defer(Geurts.GameForge.Compatibility.Editor.CompatibilityWindow.Open);
@@ -361,6 +365,29 @@ namespace Geurts.GameForge.God.Editor
             if (_controller.Entries.Count == 0) GUILayout.Label("No Geurts packages detected. Refresh the catalogue or install God through Unity Package Manager.", _body);
             GUILayout.Space(12);
             GUILayout.Label("God tools: Odin Inspector + Quantum Console · installed separately", _small);
+        }
+
+        /// <summary>Keeps prerequisite failures actionable while containing the complete selectable report in an optional scroll area.</summary>
+        private void DrawCompatibilityStatus(string problem)
+        {
+            if (problem == null) return;
+            Notice(problem, _red);
+            string details = BrickManagerController.CompatibilityDetails;
+            if (string.IsNullOrEmpty(details)) return;
+            _showCompatibilityDetails = EditorGUILayout.Foldout(_showCompatibilityDetails, "Compatibility details", true, _theme.Foldout);
+            if (!_showCompatibilityDetails) return;
+            float width = Mathf.Max(100, position.width - 75);
+            if (!ReferenceEquals(_measuredCompatibilityDetails, details) || !Mathf.Approximately(_compatibilityDetailsWidth, width))
+            {
+                _measuredCompatibilityDetails = details;
+                _compatibilityDetailsWidth = width;
+                _compatibilityDetailsHeight = Mathf.Max(180, _body.CalcHeight(new GUIContent(details), width));
+            }
+            using (var scroll = new EditorGUILayout.ScrollViewScope(_compatibilityScroll, GUILayout.Height(180)))
+            {
+                _compatibilityScroll = scroll.scrollPosition;
+                EditorGUILayout.SelectableLabel(details, _body, GUILayout.Height(_compatibilityDetailsHeight));
+            }
         }
 
         private void DrawInstalledBrickMenus()

@@ -1176,4 +1176,32 @@ namespace Geurts.GameForge.God.Tests
             finally { window.Close(); }
         }
     }
+
+    /// <summary>Protects readable dashboard failures without losing the underlying prerequisite findings.</summary>
+    public sealed class CompatibilityFindingsTests
+    {
+        /// <summary>Large dependency reports remain available while the action explanation stays bounded.</summary>
+        [Test]
+        public void LargeReportRetainsAllDetailsBehindShortSummary()
+        {
+            string[] findings = Enumerable.Range(0, 30).Select(index => "Dependency " + index + ": " + new string('x', 400)).ToArray();
+            try
+            {
+                string summary = BrickManagerController.CacheCompatibilityStatus(false, findings);
+                Assert.That(summary.Length, Is.LessThan(160));
+                Assert.That(summary, Does.Contain("Compatibility needs action"));
+                Assert.That(BrickManagerController.CompatibilityDetails, Does.Contain(findings[0]).And.Contain(findings[29]));
+            }
+            finally { BrickManagerController.CacheCompatibilityStatus(true, null); }
+        }
+
+        /// <summary>A successful recheck clears stale failures and expanded report content.</summary>
+        [Test]
+        public void SuccessfulRecheckClearsOldReport()
+        {
+            BrickManagerController.CacheCompatibilityStatus(false, new[] { "Old prerequisite failure" });
+            Assert.That(BrickManagerController.CacheCompatibilityStatus(true, Array.Empty<string>()), Is.Null);
+            Assert.That(BrickManagerController.CompatibilityDetails, Is.Null);
+        }
+    }
 }

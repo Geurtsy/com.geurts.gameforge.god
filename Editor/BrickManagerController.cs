@@ -541,7 +541,7 @@ namespace Geurts.GameForge.God.Editor
             if (refreshCompatibility || !_compatibilityChecked)
             {
                 var report = Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.InspectInstalledPrerequisites();
-                _compatibilityProblem = report.Admitted ? null : "Compatibility needs action: " + string.Join(" ", report.Findings ?? Array.Empty<string>()) + " Open Compatibility to validate or prepare source explicitly.";
+                CacheCompatibilityStatus(report.Admitted, report.Findings);
                 _compatibilityChecked = true;
             }
             if (_compatibilityProblem != null) return _compatibilityProblem;
@@ -552,6 +552,17 @@ namespace Geurts.GameForge.God.Editor
 
         private static bool _compatibilityChecked = false;
         private static string _compatibilityProblem = null;
+
+        /// <summary>Retains the complete findings separately from the bounded dashboard and action explanation.</summary>
+        internal static string CompatibilityDetails { get; private set; }
+
+        /// <summary>Caches one inspection without expanding every dependency finding into the main dashboard.</summary>
+        internal static string CacheCompatibilityStatus(bool admitted, string[] findings)
+        {
+            CompatibilityDetails = admitted ? null : string.Join("\n\n", findings ?? Array.Empty<string>());
+            _compatibilityProblem = admitted ? null : "Compatibility needs action. Review compiler settings and installed dependency sources in Compatibility.";
+            return _compatibilityProblem;
+        }
 
         // Keep status local to God so older Commandments Companion packages remain compatible.
         private static readonly bool _odinAvailable = HasToolType("Sirenix.OdinInspector.Editor", "Sirenix.OdinInspector.Editor.OdinEditorWindow") &&
