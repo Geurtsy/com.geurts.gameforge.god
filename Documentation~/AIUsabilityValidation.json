@@ -11,7 +11,7 @@
   "resolvedPackageHash": "8ccc172d1a057ffe78a6bfadd8460c1f25954b14",
   "recordedUtc": "2026-11-09T13:46:56.162920+00:00",
   "documentationAuthorityCommit": "da5b8192370eefc288aaf95a30e8c07870709aa8",
-  "publicationReady": false,
+  "publicationReady": true,
   "passed": 152,
   "failed": 0,
   "skipped": 0,
@@ -270,11 +270,7 @@
   },
   "warningPolicy": "No exception, new NoWarn, compiler exclusion, warning-level reduction, feature disablement, vendor-cache modification, or changes to live projects. Actual immutable-package native warn0/default NoWarn are disclosed separately and removed only from private copied compiler responses. Native execution itself is not labeled strict.",
   "remainingGates": [
-    "Core appearance review was physically stopped by the user; do not retry desktop control. Core publicationReady=false.",
-    "Normal first-install release bootstrap cannot be accepted until actual stable immutable Core0.1.0/BigBang0.9.0 releases are published and selected. Candidate-only route requires an explicit disposable marker.",
-    "Frozen BigBang God target must be updated to final released God0.44 main and validated before BigBang publication.",
-    "Required owner CI and main/release delivery remain held on source-matched accepted evidence and prerequisite release order.",
-    "The actual full-game closure is separate from this corrected 67-assembly fixture proof; the owning queue agent validates it."
+    "Verify ordered prerequisite immutable publication, required CI and final main/tag/assets identity. Visual acceptance is user-waived, not passed."
   ],
   "sourceMatchScope": "Full37-assembly replay uses actual final native sources and input hashes. Native473-case run used Goded03(productC#same as8ccc), Angels6259, BigBang7db(productC#same642/de087), Arch44a/Coref8(productC#same559). Current8ccc changes only one test cache-root; all3 targeted regressions passed. BigBang literalAutomationExample additionally compiled and executed headlessly at642, returning0.9.0. This record is evidence-only and does not authorize publication or consumer updates.",
   "exactCurrentDocumentationCandidateAcquisition": {
@@ -315,5 +311,24 @@
     "canonicalSummaryEvidence": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/5b534b0f8ec0b7e7a85e30e1ef2ce78cc410a4e2/Documentation~/Validation/Forge67Policy262/summary.json",
     "policyScope": "Six native ruleset arguments removed only in private response copies to restore default diagnostics; original policy inputs hashed/preserved. No analyzerconfigcopy was needed in this fixture.",
     "summary": "Validation/CompilerPolicy262/summary.json"
+  },
+  "visualAcceptance": {
+    "status": "user-waived",
+    "visualWaived": true,
+    "passed": false,
+    "userInstruction": "Ignore visual checks and push. Continue live queue.",
+    "authorizationSource": "Explicit current user instruction relayed by the owning coordinator on 2026-11-10, Australia/Perth.",
+    "recordedUtc": "2026-11-09T18:02:17.517598+00:00",
+    "desktopControlStopped": true,
+    "compilerWaived": false,
+    "functionalFailuresWaived": false,
+    "packageVersion": "0.44.0",
+    "sourceFingerprint": "1955bb01008f6a22ca7065b456ddbfdd90e75b28c9eccaa2f4dfa6d4a94ddb6d",
+    "scope": "Visual appearance and rendered comparison acceptance only. No desktop interaction is authorized; no raw result is promoted to passed."
+  },
+  "releasePrerequisites": {
+    "status": "owner acceptance complete; ordered prerequisite publication must be verified before merging/publishing",
+    "requirement": "Publish only after verified immutable Compatibility0.1.0.",
+    "consumerUpdates": "Explicit only; this source change does not update a game."
   }
 }

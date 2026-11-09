@@ -143,6 +143,16 @@ if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
     Require ($evidence.packageVersion -eq $package.version -and $evidence.sourceFingerprint -eq $fingerprint -and
         (Test-UnityMinimum $evidence.unityVersion ($package.unity + '.' + $package.unityRelease))) 'Unity evidence does not match the current source/version or minimum Editor requirement.'
+    if ($evidence.PSObject.Properties.Name -contains 'visualAcceptance') {
+        $visual = $evidence.visualAcceptance
+        Require ($visual.status -ceq 'user-waived' -and $visual.visualWaived -eq $true -and $visual.passed -eq $false -and
+            $visual.userInstruction -ceq 'Ignore visual checks and push. Continue live queue.' -and $visual.desktopControlStopped -eq $true -and
+            $visual.compilerWaived -eq $false -and $visual.functionalFailuresWaived -eq $false -and
+            $visual.packageVersion -eq $package.version -and $visual.sourceFingerprint -eq $fingerprint) 'Visual waiver is absent, broader than authorized, or stale.'
+    }
+    Require ($evidence.compilerQualification.diagnosticPolicyVersion -ceq 'native-default-diagnostics-v1' -and
+        $evidence.compilerQualification.diagnostics -eq 0 -and $evidence.compilerQualification.inputsUnchanged -eq $true -and
+        $evidence.compilerQualification.owningCSharpSourceFingerprint -eq $fingerprint) 'Default diagnostic-policy compiler proof is missing or does not match source.'
     Require ($evidence.failed -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }
