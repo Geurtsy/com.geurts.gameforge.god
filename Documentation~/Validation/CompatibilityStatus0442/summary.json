@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.44.2",
+  "sourceCommit": "90fceac",
+  "sourceFingerprint": "15b80d50cc98b79234bd6af7c80c0984d9672223a875ea2e8c31314be333b6e6",
+  "unityVersion": "6000.6.3f1",
+  "nativeTests": {
+    "passed": 17,
+    "failed": 0,
+    "skipped": 0,
+    "resultsSha256": "903809568bc9e265a0935f87575d1c5e56f1a67593c84ade2953ab068d198764",
+    "passedTests": [
+      "Geurts.GameForge.God.Editor.Tests.CompatibilityPrerequisiteTests.ActualPreparedFixturePassesFreshRequiredToolAdmission",
+      "Geurts.GameForge.God.Tests.CompatibilityFindingsTests.DetailsStayCollapsedAndBoundedAtNormalAndNarrowWidths",
+      "Geurts.GameForge.God.Tests.CompatibilityFindingsTests.LargeReportRetainsAllDetailsBehindShortSummary",
+      "Geurts.GameForge.God.Tests.CompatibilityFindingsTests.SuccessfulRecheckClearsOldReport",
+      "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.AtlasFramesCoverAllTilesInReadingOrder",
+      "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.DashboardRecoversTexturesMissingDuringPackageImport",
+      "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.DashboardShowsOutlinedIdleAndWorkingAtlasAndReleasesObservers",
+      "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.PinnedActivityChangesStagesAndKeepsHistoryAndActionsReachable",
+      "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.PinnedActivitySurvivesScrollingAndStopsWhenIdle",
+      "Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.WorkTransitionsControlFrameTimingAndIdleDoesNotRepaint",
+      "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
+      "Geurts.GameForge.God.Tests.ModuleToggleTests.AbsentOrUnregisteredModuleHasAnExplanation",
+      "Geurts.GameForge.God.Tests.ModuleToggleTests.BusyOperationAndCoreCannotBeDisabled",
+      "Geurts.GameForge.God.Tests.ModuleToggleTests.CheckboxActionStopsAndResumesWithSettingsRetained",
+      "Geurts.GameForge.God.Tests.ModuleToggleTests.FoldedCatalogueAndInstalledMenuBothExposeTheCheckbox",
+      "Geurts.GameForge.God.Tests.ModuleToggleTests.PresentationReusesSettingsAndInvalidatesLifecycleAndFailures",
+      "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+    ]
+  },
+  "compiler": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "assemblies": 31,
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "qualificationSha256": "3ed5d659f0ec7099871a0181affff1fe2683161916bc52f187ab25781f46a875"
+  },
+  "visualReview": {
+    "status": "passed",
+    "method": "Native isolated Direct3D11 window render targets reviewed at 560 and 760 points, collapsed and expanded; report viewport measured at 180 points.",
+    "images": [
+      {
+        "path": "Documentation~/Validation/CompatibilityStatus0442/commandments_560_compatibility_collapsed.png",
+        "sha256": "1f32702d8ff24e37fe2778041550a6f2ecb2996bef585175838668cd3c3fcaf4"
+      },
+      {
+        "path": "Documentation~/Validation/CompatibilityStatus0442/commandments_560_compatibility_expanded.png",
+        "sha256": "aa956e868e102e7ef9736f08f1abde69fe4bb57d4b5eec1cb7e4c25e350e66ad"
+      },
+      {
+        "path": "Documentation~/Validation/CompatibilityStatus0442/commandments_760_compatibility_collapsed.png",
+        "sha256": "569cf50b8f8517fe3f9a4de299a7739c8c74c578073cbf8f476cbc6c15f6d770"
+      },
+      {
+        "path": "Documentation~/Validation/CompatibilityStatus0442/commandments_760_compatibility_expanded.png",
+        "sha256": "390285f299467b8e23c7a7021b4dc7b4ae71b12faf9d4638f8942c83182a121d"
+      }
+    ],
+    "limits": [
+      "Only this host display scale and host skin were observed.",
+      "No player or native-service behavior changed."
+    ]
+  }
+}

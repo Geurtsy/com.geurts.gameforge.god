@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.44.1",
-  "documentationAuthorityCommit": "da5b8192370eefc288aaf95a30e8c07870709aa8",
+  "packageVersion": "0.44.2",
+  "documentationAuthorityCommit": "01d857b09d1ed7853ebffe703c2e5fa5d2adc4ec",
   "unityVersion": "6000.6.3f1",
   "publicationReady": true,
-  "publicationStatus": "Current user explicitly requested publication; mandatory nonvisual/compiler gates pass. Graphical acceptance remains unverified and is not labeled passed.",
-  "passed": 8,
+  "publicationStatus": "Focused native dashboard, source admission, integration recipe and complete default-policy fixture compiler checks passed. Consumer migration is verified separately.",
+  "passed": 17,
   "failed": 0,
   "skipped": 0,
   "examplesCompiled": true,
@@ -22,33 +22,45 @@
     }
   ],
   "notRun": [
-    "Rendered appearance and physical scrolling; two GUI cases failed to initialize in headless mode.",
-    "Player/native-service tests: no runtime behavior changed."
+    "Other host display scales/skins and player/native-service behavior."
   ],
-  "sourceFingerprint": "fa7e1c5337d3a2b6c78f9accc0745ca95d463af96506dcb1ae8a80c850add68a",
+  "sourceFingerprint": "15b80d50cc98b79234bd6af7c80c0984d9672223a875ea2e8c31314be333b6e6",
   "sourceKind": "git",
-  "resolvedPackageHash": "e328c7d4cb00b2aa90145b6ac4a0a07b482459f4",
+  "resolvedPackageHash": "90fceac",
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "diagnostics": 0,
     "assemblies": 31,
+    "diagnostics": 0,
     "inputsUnchanged": true,
     "diagnosticPolicyCopiesUnchanged": true,
-    "owningCSharpSourceFingerprint": "fa7e1c5337d3a2b6c78f9accc0745ca95d463af96506dcb1ae8a80c850add68a",
-    "qualificationSha256": "beee8142d3da2c4531dc58127bb48ec2b01e1763bc173cd51037e5689d0e811d",
-    "summary": "Validation/DashboardPerformance0441/summary.json"
+    "qualificationSha256": "3ed5d659f0ec7099871a0181affff1fe2683161916bc52f187ab25781f46a875",
+    "owningCSharpSourceFingerprint": "15b80d50cc98b79234bd6af7c80c0984d9672223a875ea2e8c31314be333b6e6",
+    "summary": "Validation/CompatibilityStatus0442/summary.json"
   },
-  "visualAcceptance": {
-    "status": "user-waived",
-    "visualWaived": true,
-    "passed": false,
-    "userInstruction": "Publish now please",
-    "authorizationSource": "Current user requested publication of both updates after the headless graphical-check limitation had been reported in this chat.",
-    "desktopControlStopped": true,
-    "compilerWaived": false,
-    "functionalFailuresWaived": false,
-    "packageVersion": "0.44.1",
-    "sourceFingerprint": "fa7e1c5337d3a2b6c78f9accc0745ca95d463af96506dcb1ae8a80c850add68a",
-    "scope": "Remaining rendered/physical graphical acceptance only; no compiler or nonvisual functional failure waiver."
+  "visualReview": {
+    "status": "passed",
+    "method": "Native isolated Direct3D11 window render targets reviewed at 560 and 760 points, collapsed and expanded; report viewport measured at 180 points.",
+    "images": [
+      {
+        "path": "Documentation~/Validation/CompatibilityStatus0442/commandments_560_compatibility_collapsed.png",
+        "sha256": "1f32702d8ff24e37fe2778041550a6f2ecb2996bef585175838668cd3c3fcaf4"
+      },
+      {
+        "path": "Documentation~/Validation/CompatibilityStatus0442/commandments_560_compatibility_expanded.png",
+        "sha256": "aa956e868e102e7ef9736f08f1abde69fe4bb57d4b5eec1cb7e4c25e350e66ad"
+      },
+      {
+        "path": "Documentation~/Validation/CompatibilityStatus0442/commandments_760_compatibility_collapsed.png",
+        "sha256": "569cf50b8f8517fe3f9a4de299a7739c8c74c578073cbf8f476cbc6c15f6d770"
+      },
+      {
+        "path": "Documentation~/Validation/CompatibilityStatus0442/commandments_760_compatibility_expanded.png",
+        "sha256": "390285f299467b8e23c7a7021b4dc7b4ae71b12faf9d4638f8942c83182a121d"
+      }
+    ],
+    "limits": [
+      "Only this host display scale and host skin were observed.",
+      "No player or native-service behavior changed."
+    ]
   }
 }
