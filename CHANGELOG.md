@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.43.2 - 2026-11-10
+
+- Reuse validated module preferences across menu and catalogue draws; refresh after lifecycle, controller, project and focus changes while retaining settings failures.
+- Stop repeated idle dashboard repaints and hidden furnace animation work. Keep Unity state transitions and operation changes visible.
+- Reuse sorted installed menu rows and avoid rebuilding a filtered card array on every GUI event.
+- No changes to package installation, confirmation, runtime settings storage or existing user data.
+
 ## 0.43.1 - 2026-11-07
 
 - Replace seven AppDomain assembly scans with Unity's current loaded-assembly API at runtime and in Editor dependency/settings discovery. Preserve reflection filters, partial-type-load handling and lifecycle resets.

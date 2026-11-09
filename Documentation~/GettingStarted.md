@@ -167,7 +167,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.43.1"
+  "packageVersion": "0.43.2"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -181,3 +181,7 @@ Git update checks use a short, project/repository-scoped cache under the operati
 ### Build Forge setup states
 
 Build Forge uses BigBang-style bordered cards and boxed explanations: red for required action or failure, orange for checking/waiting or active work, and green for verified readiness. Each box states its meaning in text; green readiness uses informational severity. Pending local verification withdraws prior ready ticks. The bootstrap action explains missing Commandments before it can run. Optional recommendations describe only their owning tool and do not affect foundation readiness. The same presentation appears in standalone Build Forge and its owned view inside God. Opening either view stays offline and starts no setup operation.
+
+## Dashboard performance
+
+Module checkboxes share a window-owned validated preference snapshot instead of rereading settings during each menu/card draw. Lifecycle/controller/project changes and window focus invalidate it; failures remain visible until refreshed. Deferred actions still use the existing live guards and settings services. Installed menu ordering is cached until the package list changes. Unity transitions and real operations refresh status; an unchanged idle dashboard does not request continuous repaints. The hidden furnace does not animate while a brick panel is open.
