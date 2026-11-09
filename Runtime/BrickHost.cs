@@ -35,7 +35,7 @@ namespace Geurts.GameForge.God
 #endif
             Current = new BrickRegistry(new BrickSettingsStore(root, defaults));
             Current.Register(new GodBrick());
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
             {
                 Type[] types;
                 try { types = assembly.GetTypes(); }
@@ -75,7 +75,7 @@ namespace Geurts.GameForge.God
         {
             public string Id => GodId;
             public string DisplayName => "Geurts Game Forge God";
-            public string Version => "0.43.0";
+            public string Version => "0.43.1";
             public string[] Dependencies => Array.Empty<string>();
             /// <summary>Starts the owned brick through its existing God lifecycle context.</summary>
             /// <param name="context">The God-owned lifetime, settings and capability context.</param>

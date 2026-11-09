@@ -60,10 +60,13 @@ namespace Geurts.GameForge.God.Editor
             return Expression.Lambda(delegateType, Expression.Invoke(Expression.Constant(callback), Expression.Convert(argument, typeof(object))), argument).Compile();
         }
 
+        /// <summary>Reads current assembly presence and Unity's local asset metadata without checking purchases.</summary>
+        /// <param name="dependency">Tracked tool identity and optional exact assembly name.</param>
+        /// <returns>Local installation/download status with separately retained ownership verification.</returns>
         internal DependencyStatus Read(AssetDependency dependency)
         {
             bool assemblyPresent = string.IsNullOrEmpty(dependency.assemblyName) ? false :
-                AppDomain.CurrentDomain.GetAssemblies().Any(item => item.GetName().Name == dependency.assemblyName);
+                UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Any(item => item.GetName().Name == dependency.assemblyName);
             var status = new DependencyStatus { Installed = assemblyPresent, Ownership = _ownership.TryGetValue(dependency.productId, out var ownership) ? ownership : ASSET_OWNERSHIP.NOT_CHECKED };
             try
             {

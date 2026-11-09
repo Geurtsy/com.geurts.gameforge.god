@@ -2,7 +2,7 @@
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-**Package:** com.geurts.gameforge.god · **Version:** 0.39.3 · **Unity minimum:** 6000.6.3f1 or newer
+**Package:** com.geurts.gameforge.god · **Version:** 0.43.1 · **Unity minimum:** 6000.6.3f1 or newer
 
 God is the required framework brick. It owns package management, lifecycle, shared runtime contracts, the Commandments Editor service and minimal BigBang bootstrap. Optional peers supply their own capabilities and setup recommendations. God has no dependency on Angels or Diagnostics.
 
@@ -25,6 +25,8 @@ Supported Editor integrations use CommandmentsIntegration 1.1, IForgeSetupProvid
 ## Development and installation
 
 The UPM package lives at this repository root. Use the [current Commandments catalogue](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsBrickCatalogue.json) to select the current compatible God release and its immutable commit URL. Unity resolves declared Input System, uGUI/TMP and built-in module dependencies; licensed tools remain separate.
+
+God is reusable across Unity projects. Installation and updates use the shared catalogue's published immutable source, then resolve package paths and settings from the active project. No particular game, developer checkout or local validation server is required. Each project supplies compatible, separately licensed Odin Inspector and Quantum Console; project settings, generated bootstrap assets and Library caches remain local to that project.
 
 Develop and publish in this owning repository. Validate immutable Git candidates in disposable projects; users update consumers manually. Read the consuming project's exact documentation entry and manifest-selected techniques before changes. Preserve historical evidence as historical evidence. See CHANGELOG.md for release history and IntegratedSetup.md for current evidence and limitations.
 
@@ -49,7 +51,7 @@ Toolkit surfaces use the canonical spacious rhythm by default: 12-point content 
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0"
   },
-  "packageVersion": "0.43.0"
+  "packageVersion": "0.43.1"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

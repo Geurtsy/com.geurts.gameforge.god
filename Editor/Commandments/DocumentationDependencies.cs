@@ -41,8 +41,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
             ? "Required for the clearer layout, styled controls and enhanced documentation dashboard."
             : "Required for Geurts Game Forge's console integration and documentation status command.";
 
+        /// <summary>Checks the named tool type only in assemblies loaded in Unity's current context.</summary>
+        /// <param name="assemblyName">Exact installed tool assembly name.</param>
+        /// <param name="typeName">Fully qualified tool type required by the existing integration.</param>
+        /// <returns>Whether the current tool assembly contains the required type.</returns>
         private static bool HasType(string assemblyName, string typeName) =>
-            AppDomain.CurrentDomain.GetAssemblies().Any(assembly => assembly.GetName().Name == assemblyName &&
+            UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Any(assembly => assembly.GetName().Name == assemblyName &&
                 assembly.GetType(typeName, false) != null);
 
         internal const string OdinGuideUrl = "https://odininspector.com/tutorials/getting-started/installing-odin-inspector";
