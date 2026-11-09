@@ -89,7 +89,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 foreach (ManagedAiRoute route in DocumentationPackageConstants.ExpectedManagedAiRoutes)
                 {
                     string target = DocumentationFileOperations.GetSafeFullPath(_projectRoot, route.Destination);
-                    Assert.That(File.ReadAllText(target), Does.Contain("GeurtsGameForgeCommandments/AI_READ_FIRST.md"));
+                    Assert.That(File.ReadAllText(target), Does.Contain("GeurtsGameForgeCommandments/" + (new Version(contract.PackageVersion) >= new Version(0, 68, 0) ? "AGENTS.md" : "AI_READ_FIRST.md")));
                     Assert.That(DocumentationFileOperations.FilesEqual(target, DocumentationFileOperations.GetSafeFullPath(download.CandidateRoot, route.Source)), Is.True);
                 }
                 Assert.That(DocumentationContractReader.LoadAndValidate(Path.Combine(_projectRoot, "GeurtsGameForgeCommandments")).PackageVersion, Is.EqualTo(contract.PackageVersion));
@@ -258,7 +258,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(File.ReadAllText(manifest), Does.Contain("0.10.0"));
         }
 
-        /// <summary>Verifies one project cannot inherit another project’s successful installed-commit comparison state.</summary>
+        /// <summary>Verifies one project cannot inherit another projectâ€™s successful installed-commit comparison state.</summary>
         /// <returns>The task completing this isolated asynchronous operation.</returns>
         [Test]
         public async Task LastSuccessfulCommitSignalIsScopedPerUnityProject()
@@ -456,7 +456,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Is.EqualTo("new documentation"));
         }
 
-        /// <summary>Accepts a valid later candidate’s closed validation list instead of requiring an obsolete release entry.</summary>
+        /// <summary>Accepts a valid later candidateâ€™s closed validation list instead of requiring an obsolete release entry.</summary>
         /// <returns>The task completing this isolated asynchronous operation.</returns>
         [Test]
         public async Task LaterValidationListMayReplaceAnInitialReleaseEntry()

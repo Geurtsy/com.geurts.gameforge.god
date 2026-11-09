@@ -208,15 +208,15 @@ namespace Geurts.GameForge.God.Editor
                         (_checkAllRequested || _requestedIds.Contains(item.Id)) && !checkedEntries.Contains(item));
                     if (entry == null) break;
                     Checking = true;
-                    entry.UpdateState = UPDATE_STATE.CHECKING; entry.CheckMessage = "Preparing the update check…";
+                    entry.UpdateState = UPDATE_STATE.CHECKING; entry.CheckMessage = "Preparing the update checkâ€¦";
                     void PublishStage()
                     {
                         if (_disposed || cancellation.IsCancellationRequested || !Entries.Contains(entry)) return;
                         CheckCompletedCount = checkedEntries.Count;
                         CheckTotalCount = checkedEntries.Count + Entries.Count(item => !item.IsPlanned &&
                             (_checkAllRequested || _requestedIds.Contains(item.Id)) && !checkedEntries.Contains(item));
-                        Message = entry.Name + " · installed " + (entry.Installed?.version ?? "not installed") +
-                            (string.IsNullOrEmpty(entry.AvailableVersion) ? "" : " · available " + entry.AvailableVersion) + "\n" + entry.CheckMessage;
+                        Message = entry.Name + " Â· installed " + (entry.Installed?.version ?? "not installed") +
+                            (string.IsNullOrEmpty(entry.AvailableVersion) ? "" : " Â· available " + entry.AvailableVersion) + "\n" + entry.CheckMessage;
                         Changed?.Invoke();
                     }
                     PublishStage();
@@ -355,7 +355,7 @@ namespace Geurts.GameForge.God.Editor
                 { ReportActionNotice(action + " Not Started", action + " not started: the selected source is no longer verified. Check for Updates, then select the action again."); return false; }
                 var targets = ordered.Select(item => new ConfirmedTarget(item)).ToArray();
                 string warnings = string.Join("\n", dependencyWarnings.Concat(ordered.Select(item => Compatibility(item, true, ordered))).Where(text => text.Length > 0));
-                string details = string.Join("\n", ordered.Select(item => item.Name + ": " + (item.Installed?.version ?? "not installed") + " → " + (item.AvailableVersion ?? item.Catalogue.version)));
+                string details = string.Join("\n", ordered.Select(item => item.Name + ": " + (item.Installed?.version ?? "not installed") + " â†’ " + (item.AvailableVersion ?? item.Catalogue.version)));
                 if (automaticAuthorization != null && (warnings.Length > 0 || ordered.Any(item => item.UpdateState == UPDATE_STATE.VERSION_WARNING)))
                 {
                     ReportActionNotice("Automatic packages need review", "Use Update All to review compatibility differences before updating.\n" + warnings);
@@ -540,9 +540,9 @@ namespace Geurts.GameForge.God.Editor
             Color waiting = ForgeEditorTheme.Warning;
             Color unavailable = ForgeEditorTheme.Error;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
-                return ("Checking — Unity is compiling or importing", waiting);
+                return ("Checking â€” Unity is compiling or importing", waiting);
             if (EditorUtility.scriptCompilationFailed)
-                return ("Unavailable — fix Unity script errors", unavailable);
+                return ("Unavailable â€” fix Unity script errors", unavailable);
             bool available;
             switch (tool)
             {

@@ -72,8 +72,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             if (!Directory.Exists(directory)) return "Not installed";
             try
             {
-                // Only the manifest is read. No tree traversal or local-content integrity scan.
-                string file = Path.Combine(directory, ManifestPath);
+                // Only the selected authority's metadata is read; no traversal, acquisition or integrity claim.
+                string file = Path.Combine(directory, CommandmentsPackageRegistry.GetEntryPath(projectRoot));
                 if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0 ||
                     (File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0)
                     return "Unknown (linked manifest)";

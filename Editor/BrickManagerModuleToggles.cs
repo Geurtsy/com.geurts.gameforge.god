@@ -22,7 +22,7 @@ namespace Geurts.GameForge.God.Editor
                 if (Event.current.type == EventType.Repaint) ModuleToggleDrawnForTests?.Invoke(entry, current, reason == null, reason, rect);
                 if (next != current) Defer(() => { _controller.Toggle(entry, next); ClearSettingsTrees(); Repaint(); });
                 if (reason != null) GUILayout.Label(reason, _small);
-                else if (!current) GUILayout.Label("Off · package and settings retained", _small);
+                else if (!current) GUILayout.Label("Off Â· package and settings retained", _small);
             }
             catch (Exception error) { Notice("Module toggle unavailable: " + error.Message, _amber); }
         }

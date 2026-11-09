@@ -47,8 +47,8 @@ namespace Geurts.GameForge.God.Editor
         {
             _fraction = Normalize(fraction); _working = working;
             _stage.text = stage ?? ""; _percentage.text = Percentage(_fraction, working);
-            tooltip = _fraction.HasValue ? stage + " · " + _percentage.text :
-                working ? stage + " · Percentage unavailable for this stage." : stage;
+            tooltip = _fraction.HasValue ? stage + " Â· " + _percentage.text :
+                working ? stage + " Â· Percentage unavailable for this stage." : stage;
             _fill.style.backgroundColor = color;
             UpdateFill(); UpdateAnimation();
         }
@@ -76,7 +76,7 @@ namespace Geurts.GameForge.God.Editor
         internal static string Percentage(float? fraction, bool working)
         {
             var measured = Normalize(fraction);
-            return measured.HasValue ? Mathf.FloorToInt(measured.Value * 100) + "%" : working ? "Working" : "—";
+            return measured.HasValue ? Mathf.FloorToInt(measured.Value * 100) + "%" : working ? "Working" : "â€”";
         }
 
         internal static string DocumentationStage(string message)
@@ -106,7 +106,7 @@ namespace Geurts.GameForge.God.Editor
             string value = Percentage(fraction, working);
             var labelRect = new Rect(rect.x, rect.y, Mathf.Max(0, rect.width - valueWidth - 6), 18);
             GUI.Label(labelRect, new GUIContent(stage, stage), textStyle);
-            var valueContent = new GUIContent(value, Normalize(fraction).HasValue ? stage + " · " + value : "Percentage unavailable for this stage.");
+            var valueContent = new GUIContent(value, Normalize(fraction).HasValue ? stage + " Â· " + value : "Percentage unavailable for this stage.");
             float measuredWidth = Mathf.Min(valueWidth, textStyle.CalcSize(valueContent).x);
             GUI.Label(new Rect(rect.xMax - measuredWidth, rect.y, measuredWidth, 18), valueContent, textStyle);
             var track = new Rect(rect.x, rect.y + 23, rect.width, 10);

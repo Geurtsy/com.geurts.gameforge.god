@@ -120,11 +120,11 @@ namespace Geurts.GameForge.God.Editor
         internal string InstalledVersion, DownloadedVersion, Message;
         internal ASSET_OWNERSHIP Ownership;
         internal bool Downloaded;
-        internal string Installation => Installed ? "Installed" : ImportedAssets ? "Partially imported · assembly missing" : "Not installed";
-        internal string PurchaseLabel => Ownership == ASSET_OWNERSHIP.PURCHASED ? "Purchased · in My Assets" :
+        internal string Installation => Installed ? "Installed" : ImportedAssets ? "Partially imported Â· assembly missing" : "Not installed";
+        internal string PurchaseLabel => Ownership == ASSET_OWNERSHIP.PURCHASED ? "Purchased Â· in My Assets" :
             Ownership == ASSET_OWNERSHIP.NOT_IN_MY_ASSETS ? "Not found in My Assets" :
             Ownership == ASSET_OWNERSHIP.SIGN_IN_REQUIRED ? "Sign in to Unity to check ownership" :
-            Ownership == ASSET_OWNERSHIP.CHECKING ? "Checking My Assets…" :
+            Ownership == ASSET_OWNERSHIP.CHECKING ? "Checking My Assetsâ€¦" :
             Ownership == ASSET_OWNERSHIP.UNAVAILABLE ? "Ownership check unavailable" : "Ownership not checked";
         internal bool CanImport => Downloaded && Ownership == ASSET_OWNERSHIP.PURCHASED;
     }

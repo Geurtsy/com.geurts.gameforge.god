@@ -78,7 +78,7 @@ namespace Geurts.GameForge.God.Editor
             {
             bool missing = _dependencies.Any(item => item.Required && (!_dependencyStatuses.TryGetValue(item.productId, out var state) || !state.Installed));
             var severity = missing ? FORGE_AUTHORING_SEVERITY.ERROR : FORGE_AUTHORING_SEVERITY.INFORMATION;
-            var heading = new GUIContent("Dependencies · " + ForgeAuthoringPresentation.SeverityLabel(severity) + " · " + _dependencyStatuses.Values.Count(item => item.Installed) + "/" + _dependencies.Length + " installed · ownership checked separately", ForgeAuthoringPresentation.Icon(severity));
+            var heading = new GUIContent("Dependencies Â· " + ForgeAuthoringPresentation.SeverityLabel(severity) + " Â· " + _dependencyStatuses.Values.Count(item => item.Installed) + "/" + _dependencies.Length + " installed Â· ownership checked separately", ForgeAuthoringPresentation.Icon(severity));
             Rect headingRect = GUILayoutUtility.GetRect(heading, _theme.Foldout, GUILayout.ExpandWidth(true));
             _expandedDependencies = EditorGUI.Foldout(headingRect, _expandedDependencies, heading, true, _theme.Foldout);
             if (!string.IsNullOrEmpty(_dependencyMessage)) Notice(_dependencyMessage, _amber);
@@ -89,7 +89,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 if (GUILayout.Button("Refresh installed status", GUILayout.Height(27))) DependencyAction(RefreshDependencies);
                 using (new EditorGUI.DisabledScope(_assetStore.Checking))
-                    if (GUILayout.Button(_assetStore.Checking ? "Checking My Assets…" : "Check My Assets", GUILayout.Height(27)))
+                    if (GUILayout.Button(_assetStore.Checking ? "Checking My Assetsâ€¦" : "Check My Assets", GUILayout.Height(27)))
                         DependencyAction(() => _assetStore.CheckPurchases(_dependencies.Select(item => item.productId)));
                 if (GUILayout.Button("Add dependency", GUILayout.Height(27))) _addDependency = !_addDependency;
             }
@@ -101,23 +101,23 @@ namespace Geurts.GameForge.God.Editor
                 using (new EditorGUILayout.VerticalScope(_card))
                 {
                     var rowSeverity = status.Installed ? FORGE_AUTHORING_SEVERITY.INFORMATION : dependency.Required ? FORGE_AUTHORING_SEVERITY.ERROR : FORGE_AUTHORING_SEVERITY.WARNING;
-                    var rowHeading = new GUIContent(dependency.name + (dependency.Required ? " · required by God" : " · tracked optional tool") + " · " + ForgeAuthoringPresentation.SeverityLabel(rowSeverity) + " · " + status.Installation, ForgeAuthoringPresentation.Icon(rowSeverity));
+                    var rowHeading = new GUIContent(dependency.name + (dependency.Required ? " Â· required by God" : " Â· tracked optional tool") + " Â· " + ForgeAuthoringPresentation.SeverityLabel(rowSeverity) + " Â· " + status.Installation, ForgeAuthoringPresentation.Icon(rowSeverity));
                     bool expanded = EditorGUILayout.Foldout(!_collapsedDependencyRows.Contains(dependency.productId), rowHeading, true, _theme.Foldout);
                     if (expanded) _collapsedDependencyRows.Remove(dependency.productId); else { _collapsedDependencyRows.Add(dependency.productId); continue; }
                     var color = GUI.contentColor; GUI.contentColor = status.Installed ? _green : _amber;
-                    GUILayout.Label(status.Installation + (status.Installed ? "  ·  " + (string.IsNullOrEmpty(status.InstalledVersion) ? "Version not recorded" : status.InstalledVersion) : ""), _body);
+                    GUILayout.Label(status.Installation + (status.Installed ? "  Â·  " + (string.IsNullOrEmpty(status.InstalledVersion) ? "Version not recorded" : status.InstalledVersion) : ""), _body);
                     GUI.contentColor = color;
                     GUILayout.Label(status.PurchaseLabel, _small);
-                    GUILayout.Label(status.Downloaded ? "Downloaded in Unity cache  ·  " + status.DownloadedVersion : "No downloaded package found in Unity's cache", _small);
+                    GUILayout.Label(status.Downloaded ? "Downloaded in Unity cache  Â·  " + status.DownloadedVersion : "No downloaded package found in Unity's cache", _small);
                     if (!string.IsNullOrEmpty(status.Message)) GUILayout.Label(status.Message, _body);
                     using (new EditorGUI.DisabledScope(_controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling))
-                        if (status.CanImport && GUILayout.Button(status.Installed ? "Reimport downloaded…" : "Import downloaded…", GUILayout.Height(26)))
+                        if (status.CanImport && GUILayout.Button(status.Installed ? "Reimport downloadedâ€¦" : "Import downloadedâ€¦", GUILayout.Height(26)))
                             DependencyAction(() => _assetStore.Import(dependency));
                     using (new EditorGUILayout.HorizontalScope())
                     {
                         using (new EditorGUI.DisabledScope(_controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling))
                         {
-                            if (GUILayout.Button(status.Ownership == ASSET_OWNERSHIP.PURCHASED ? "Download / Install in My Assets…" : "Open My Assets…", GUILayout.Height(26)))
+                            if (GUILayout.Button(status.Ownership == ASSET_OWNERSHIP.PURCHASED ? "Download / Install in My Assetsâ€¦" : "Open My Assetsâ€¦", GUILayout.Height(26)))
                                 DependencyAction(() => UnityAssetStoreBridge.OpenMyAssets(dependency.productId));
                         }
                         if (GUILayout.Button("Asset Store", GUILayout.Width(85), GUILayout.Height(26)))
@@ -128,7 +128,7 @@ namespace Geurts.GameForge.God.Editor
                     if (Event.current.type == EventType.Repaint) DependencyDrawnForTests?.Invoke(dependency, status);
                 }
             }
-            GUILayout.Label("Already own a publisher download? Import your licensed .unitypackage through Assets → Import Package → Custom Package, then refresh. My Assets only verifies purchases linked to your Unity account.", _small);
+            GUILayout.Label("Already own a publisher download? Import your licensed .unitypackage through Assets â†’ Import Package â†’ Custom Package, then refresh. My Assets only verifies purchases linked to your Unity account.", _small);
             }
         }
 

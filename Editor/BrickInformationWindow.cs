@@ -57,7 +57,7 @@ namespace Geurts.GameForge.God.Editor
             var eyebrow = new Label("GEURTS GAME FORGE"); eyebrow.AddToClassList("forge-eyebrow"); scroll.Add(eyebrow);
             _heading = new Label { name = "brick-name", enableRichText = false };
             _heading.AddToClassList("forge-title"); scroll.Add(_heading);
-            var card = new Foldout { text = "Package metadata · Information", name = "brick-metadata", value = true, viewDataKey = "ForgeBrickMetadata" }; card.AddToClassList("forge-card"); scroll.Add(card);
+            var card = new Foldout { text = "Package metadata Â· Information", name = "brick-metadata", value = true, viewDataKey = "ForgeBrickMetadata" }; card.AddToClassList("forge-card"); scroll.Add(card);
             _metadata = card; _metadataIcon = new Image(); _metadataIcon.style.width = 20; _metadataIcon.style.height = 20;
             _metadataIcon.style.marginRight = 6; card.Q<Toggle>().Add(_metadataIcon);
             var headerLabel = card.Q<Toggle>().Q<Label>(); if (headerLabel != null) { headerLabel.style.whiteSpace = WhiteSpace.Normal; headerLabel.style.flexShrink = 1; }
@@ -82,17 +82,17 @@ namespace Geurts.GameForge.God.Editor
             if (installed == null)
             {
                 _status.text = "Not installed";
-                _metadata.text = "Package metadata · Warning · no longer installed"; _metadataIcon.image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.WARNING);
+                _metadata.text = "Package metadata Â· Warning Â· no longer installed"; _metadataIcon.image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.WARNING);
                 _notice.messageType = HelpBoxMessageType.Warning;
-                _notice.text = "Warning · This brick is no longer installed. Refresh Game Forge God's catalogue to see the current package list.";
+                _notice.text = "Warning Â· This brick is no longer installed. Refresh Game Forge God's catalogue to see the current package list.";
                 return;
             }
             var registration = BrickHost.Current?.Find(_packageId);
-            _metadata.text = "Package metadata · Information · authoring not checked"; _metadataIcon.image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION);
+            _metadata.text = "Package metadata Â· Information Â· authoring not checked"; _metadataIcon.image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION);
             _status.text = registration == null ? "Installed" :
-                "Installed · " + registration.Status.ToString().Replace('_', ' ') + (string.IsNullOrEmpty(registration.Message) ? "" : "\n" + registration.Message);
+                "Installed Â· " + registration.Status.ToString().Replace('_', ' ') + (string.IsNullOrEmpty(registration.Message) ? "" : "\n" + registration.Message);
             _notice.messageType = HelpBoxMessageType.Info;
-            _notice.text = "Information · " + (_reason ?? "Package information is available here.");
+            _notice.text = "Information Â· " + (_reason ?? "Package information is available here.");
         }
 
         private static TextField ReadOnlyField(VisualElement parent, string title, string name)

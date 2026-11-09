@@ -152,14 +152,14 @@ namespace Geurts.GameForge.God.Editor
         {
             if (_displayedActivity == null) return;
             const float padding = 12, inset = 16, iconSize = 112, gap = 16;
-            string message = _displayedActivity.Heading + " · " + _displayedActivity.Detail;
-            string title = "Activity · " + _displayedActivity.Heading;
+            string message = _displayedActivity.Heading + " Â· " + _displayedActivity.Detail;
+            string title = "Activity Â· " + _displayedActivity.Heading;
             float textWidth = Mathf.Max(1, position.width - inset * 2 - iconSize - gap);
             float headingHeight = _section.CalcHeight(new GUIContent(title), textWidth);
             float contentWidth = Mathf.Max(1, textWidth - 16);
             bool hasDetails = !string.IsNullOrWhiteSpace(_displayedActivity.Detail);
             float detailHeight = hasDetails && _showActivityDetails ? _body.CalcHeight(new GUIContent(_displayedActivity.Detail), contentWidth) + 4 : 0;
-            string history = _showActivity ? string.Join("\n", _displayedHistory.Select(line => "• " + line)) : "";
+            string history = _showActivity ? string.Join("\n", _displayedHistory.Select(line => "â€¢ " + line)) : "";
             float historyHeight = history.Length > 0 ? _body.CalcHeight(new GUIContent(history), contentWidth) + 4 : 0;
             float contentHeight = (hasDetails ? 22 : 0) + detailHeight + (_displayedHistory.Length > 0 ? 22 : 0) + historyHeight;
             int jobCount = _displayedOperation?.jobs?.Count ?? 0;
@@ -315,8 +315,8 @@ namespace Geurts.GameForge.God.Editor
             int available = _controller.Entries.Count(item => item.PackageState == PACKAGE_STATE.AVAILABLE);
             int planned = _controller.Entries.Count(item => item.IsPlanned);
             int running = BrickHost.Current?.Registrations.Count(item => item.Status == BRICK_STATUS.RUNNING) ?? 0;
-            GUILayout.Label(installed + " INSTALLED     ·     " + available + " AVAILABLE     ·     " + planned + " PLANNED", _small);
-            GUILayout.Label(running + " RUNNING     ·     UNITY " + Application.unityVersion, _small);
+            GUILayout.Label(installed + " INSTALLED     Â·     " + available + " AVAILABLE     Â·     " + planned + " PLANNED", _small);
+            GUILayout.Label(running + " RUNNING     Â·     UNITY " + Application.unityVersion, _small);
             GUILayout.Space(14);
             DrawDocumentationContent(null);
             GUILayout.Space(10);
@@ -348,14 +348,14 @@ namespace Geurts.GameForge.God.Editor
             foreach (var entry in _controller.Entries.Where(item => item.Installed != null || item.Catalogue?.compatibilityOnly != true).Where(item => string.IsNullOrEmpty(_search) || (item.Name + " " + item.Description).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0).ToArray()) DrawCard(entry);
             if (_controller.Entries.Count == 0) GUILayout.Label("No Geurts packages detected. Refresh the catalogue or install God through Unity Package Manager.", _body);
             GUILayout.Space(12);
-            GUILayout.Label("God tools: Odin Inspector + Quantum Console · installed separately", _small);
+            GUILayout.Label("God tools: Odin Inspector + Quantum Console Â· installed separately", _small);
         }
 
         private void DrawInstalledBrickMenus()
         {
             using (new EditorGUILayout.VerticalScope(_card))
             {
-                _showInstalledMenus = EditorGUILayout.Foldout(_showInstalledMenus, new GUIContent("Installed brick menus · Information", ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION)), true, _theme.Foldout);
+                _showInstalledMenus = EditorGUILayout.Foldout(_showInstalledMenus, new GUIContent("Installed brick menus Â· Information", ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION)), true, _theme.Foldout);
                 if (!_showInstalledMenus) return;
                 GUILayout.Label("Open your installed bricks' tools and information.", _small);
                 GUILayout.Space(6);
@@ -426,7 +426,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("↻  Refresh Catalogue", GUILayout.Height(30))) Defer(RefreshOnOpen);
+                    if (GUILayout.Button("â†»  Refresh Catalogue", GUILayout.Height(30))) Defer(RefreshOnOpen);
                     if (GUILayout.Button("Check All for Updates", GUILayout.Height(30))) Defer(RefreshOnOpen);
                 }
                 using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
@@ -445,8 +445,8 @@ namespace Geurts.GameForge.God.Editor
         {
             bool current = BuildForgeStatus.IsCurrent;
             bool ready = BuildForgeStatus.IsComplete;
-            string heading = ready ? "✓ Foundation and bootstrap ready" : current ? "Forge setup needs attention" :
-                BuildForgeStatus.WaitingReason != null ? "Forge verification paused" : "Checking forge setup…";
+            string heading = ready ? "âœ“ Foundation and bootstrap ready" : current ? "Forge setup needs attention" :
+                BuildForgeStatus.WaitingReason != null ? "Forge verification paused" : "Checking forge setupâ€¦";
             string detail;
             if (!current) detail = BuildForgeStatus.WaitingReason ?? "Checking local Commandments and the saved bootstrap. Optional recommendations are shown in Build Forge.";
             else if (ready) detail = "Local Commandments and bootstrap are ready. Optional tools have their own scoped status in Build Forge.";
@@ -459,12 +459,12 @@ namespace Geurts.GameForge.God.Editor
             using (var card = new EditorGUILayout.VerticalScope(_card))
             {
                 var severity = current && !ready ? FORGE_AUTHORING_SEVERITY.WARNING : FORGE_AUTHORING_SEVERITY.INFORMATION;
-                var header = new GUIContent(heading + " · " + (!current ? "Not checked" : ready ? "Checked · complete" : "Warning"), ForgeAuthoringPresentation.Icon(severity));
+                var header = new GUIContent(heading + " Â· " + (!current ? "Not checked" : ready ? "Checked Â· complete" : "Warning"), ForgeAuthoringPresentation.Icon(severity));
                 _showForgeStatus = EditorGUILayout.Foldout(_showForgeStatus, header, true, _theme.Foldout);
                 if (_showForgeStatus) Notice(detail, ready ? _green : current ? _amber : _blue);
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button(new GUIContent(ready ? "Open Build Forge" : "Build Forge — complete setup",
+                    if (GUILayout.Button(new GUIContent(ready ? "Open Build Forge" : "Build Forge â€” complete setup",
                         "Review foundation, bootstrap and recommendations from installed owners."), GUILayout.Height(30))) OpenForgeSetup();
                     using (new EditorGUI.DisabledScope(BuildForgeStatus.WaitingReason != null))
                         if (GUILayout.Button("Recheck", GUILayout.Width(85), GUILayout.Height(30))) BuildForgeStatus.RequestRefresh();
@@ -505,7 +505,7 @@ namespace Geurts.GameForge.God.Editor
             if (action == "Retry failed operation")
             {
                 if (record.state != OPERATION_STATE.FAILED || record.jobs == null || record.jobs.Any(job => job == null) || record.index < 0 || record.jobs.Count <= record.index || _controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode) return;
-                bool confirmed = EditorUtility.DisplayDialog("Retry package operation", string.Join("\n", record.jobs.Skip(record.index).Select(job => job.name + (job.remove ? " — remove package and its saved settings" : " — " + job.source))), "Retry", "Cancel");
+                bool confirmed = EditorUtility.DisplayDialog("Retry package operation", string.Join("\n", record.jobs.Skip(record.index).Select(job => job.name + (job.remove ? " â€” remove package and its saved settings" : " â€” " + job.source))), "Retry", "Cancel");
                 try { PackageOperations.instance.Retry(confirmed); } catch (Exception error) { ShowNotification(new GUIContent(error.Message)); }
             }
             else if (action == "Cancel remaining queued operations") PackageOperations.instance.CancelRemaining();
@@ -549,16 +549,16 @@ namespace Geurts.GameForge.God.Editor
                 }
                 if (Event.current.type == EventType.Repaint) CatalogueCardDrawnForTests?.Invoke(entry, headingRect, next);
                 string state = entry.PackageState.ToString();
-                if (entry.Id == BrickHost.GodId && entry.Installed != null) state += "  ·  ALWAYS ENABLED";
-                else if (registration != null) state += "  ·  " + registration.Status.ToString().Replace('_', ' ');
-                if (entry.Catalogue?.developmentOnly == true) state += "  ·  LOCAL TEST SOURCE";
+                if (entry.Id == BrickHost.GodId && entry.Installed != null) state += "  Â·  ALWAYS ENABLED";
+                else if (registration != null) state += "  Â·  " + registration.Status.ToString().Replace('_', ' ');
+                if (entry.Catalogue?.developmentOnly == true) state += "  Â·  LOCAL TEST SOURCE";
                 Color previous = GUI.contentColor;
                 GUI.contentColor = summaryColor; GUILayout.Label(state, _small); GUI.contentColor = previous;
                 if (entry.Installed != null) DrawModuleToggle(entry);
                 if (!entry.IsPlanned)
                 {
                     if (entry.Catalogue?.released == true)
-                        GUILayout.Label("Catalogue release: " + entry.Catalogue.version + "  ·  Installed: " + (entry.Installed?.version ?? "Not installed"), _small);
+                        GUILayout.Label("Catalogue release: " + entry.Catalogue.version + "  Â·  Installed: " + (entry.Installed?.version ?? "Not installed"), _small);
                     GUILayout.Label(status.Label, _small);
                 }
                 if (next) DrawCardContent(entry, registration, status, color, updateDisabledReason);
@@ -589,7 +589,7 @@ namespace Geurts.GameForge.God.Editor
                 foreach (string tool in tools)
                 {
                     var dependencyStatus = BrickManagerController.ToolStatus(tool);
-                    var content = new GUIContent(tool + " — Required · " + dependencyStatus.Message);
+                    var content = new GUIContent(tool + " â€” Required Â· " + dependencyStatus.Message);
                     Rect box = GUILayoutUtility.GetRect(content, _dependency, GUILayout.ExpandWidth(true));
                     if (Event.current.type == EventType.Repaint)
                     {
@@ -606,8 +606,8 @@ namespace Geurts.GameForge.God.Editor
             {
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    VersionLabel("INSTALLED", entry.Installed?.version ?? "—");
-                    VersionLabel(entry.IsLocal ? "PUBLISHED VERSION" : "AVAILABLE FROM SOURCE", entry.AvailableVersion ?? (entry.UpdateState == UPDATE_STATE.CHECKING ? "Checking…" : "Unknown"));
+                    VersionLabel("INSTALLED", entry.Installed?.version ?? "â€”");
+                    VersionLabel(entry.IsLocal ? "PUBLISHED VERSION" : "AVAILABLE FROM SOURCE", entry.AvailableVersion ?? (entry.UpdateState == UPDATE_STATE.CHECKING ? "Checkingâ€¦" : "Unknown"));
                 }
                 if (!entry.IsLocal && (entry.Installed?.git != null || entry.TargetCommit != null))
                     GUILayout.Label("Installed Git: " + UpdateChecker.Short(entry.Installed?.git?.hash) + "     Available Git: " + UpdateChecker.Short(entry.TargetCommit), _small);
@@ -670,7 +670,7 @@ namespace Geurts.GameForge.God.Editor
             using (new EditorGUILayout.VerticalScope(_card, GUILayout.Width(cardWidth)))
             {
             var severity = DocumentationBridge.ContentFailed ? FORGE_AUTHORING_SEVERITY.ERROR : FORGE_AUTHORING_SEVERITY.INFORMATION;
-            var heading = new GUIContent("Commandments · " + ForgeAuthoringPresentation.SeverityLabel(severity) + " · local integrity not checked", ForgeAuthoringPresentation.Icon(severity));
+            var heading = new GUIContent("Commandments Â· " + ForgeAuthoringPresentation.SeverityLabel(severity) + " Â· local integrity not checked", ForgeAuthoringPresentation.Icon(severity));
             var headingRect = GUILayoutUtility.GetRect(heading, _catalogueFoldout, GUILayout.ExpandWidth(true));
             float previousLabelWidth = EditorGUIUtility.labelWidth;
             try
@@ -758,7 +758,7 @@ namespace Geurts.GameForge.God.Editor
                 if (dependents.Length > 0) GUILayout.Label("Required by: " + string.Join(", ", dependents) + ". Remove these first to remove this package.", _body);
             }
             else foreach (var dependency in entry.Catalogue?.dependencies ?? Array.Empty<CatalogueDependency>())
-                GUILayout.Label("Requires " + dependency.id + (string.IsNullOrEmpty(dependency.minimumVersion) ? " (version selected on release)" : " ≥ " + dependency.minimumVersion), _body);
+                GUILayout.Label("Requires " + dependency.id + (string.IsNullOrEmpty(dependency.minimumVersion) ? " (version selected on release)" : " â‰¥ " + dependency.minimumVersion), _body);
             if (entry.Id != BrickHost.DocumentationId)
                 GUILayout.Label("God's Editor tools require Odin Inspector and Quantum Console (installed separately).", _body);
             if (entry.IsLocal) GUILayout.Label("Only Git installations are supported. Publish existing changes before switching to a verified Git release; source folders are preserved.", _body);

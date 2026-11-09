@@ -49,13 +49,13 @@ namespace Geurts.GameForge.God.Editor
         public async Task Refresh(CancellationToken cancellation = default)
         {
             if (Busy) return;
-            Progress = null; Busy = true; Failed = Cancelled = false; Message = "Contacting the authoritative Geurts Game Forge Commandments catalogue…"; Changed?.Invoke();
+            Progress = null; Busy = true; Failed = Cancelled = false; Message = "Contacting the authoritative Geurts Game Forge Commandments catalogueâ€¦"; Changed?.Invoke();
             try
             {
                 string json = await _readText(RemoteUrl, cancellation);
-                Progress = null; Message = "Validating the downloaded package catalogue…"; Changed?.Invoke();
+                Progress = null; Message = "Validating the downloaded package catalogueâ€¦"; Changed?.Invoke();
                 var candidate = BrickCatalogue.Parse(json);
-                Message = "Saving the verified catalogue for offline use…"; Changed?.Invoke();
+                Message = "Saving the verified catalogue for offline useâ€¦"; Changed?.Invoke();
                 Directory.CreateDirectory(Path.GetDirectoryName(_cachePath));
                 File.WriteAllText(_cachePath, json);
                 Catalogue = candidate; Progress = 1;

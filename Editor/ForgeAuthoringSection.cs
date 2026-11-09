@@ -51,7 +51,7 @@ namespace Geurts.GameForge.God.Editor
         public void Refresh()
         {
             if (_disposed) return;
-            var summary = _validation.Summary(_section); Root.text = _title + " — " + summary.Text; _icon.image = ForgeAuthoringPresentation.Icon(summary.Severity);
+            var summary = _validation.Summary(_section); Root.text = _title + " â€” " + summary.Text; _icon.image = ForgeAuthoringPresentation.Icon(summary.Severity);
             _findings.Clear();
             foreach (var result in _validation.Results)
             {

@@ -97,9 +97,9 @@ namespace Geurts.GameForge.God.Editor
 
         private static float? PackageFraction(OperationRecord record) => record.jobs != null && record.jobs.Count > 0 && record.index >= 0 && record.index <= record.jobs.Count
             ? (float)record.index / record.jobs.Count : (float?)null;
-        private static string PackageLabel(OperationRecord record) => "Packages verified · " + record.index + " of " + (record.jobs?.Count ?? 0);
+        private static string PackageLabel(OperationRecord record) => "Packages verified Â· " + record.index + " of " + (record.jobs?.Count ?? 0);
         private static float? CheckFraction(ForgeActivitySnapshot state) => state.CheckTotalCount > 0 ? (float)state.CheckCompletedCount / state.CheckTotalCount : (float?)null;
-        private static string CheckLabel(ForgeActivitySnapshot state) => state.CheckTotalCount > 0 ? "Packages checked · " + state.CheckCompletedCount + " of " + state.CheckTotalCount : "Checking packages";
+        private static string CheckLabel(ForgeActivitySnapshot state) => state.CheckTotalCount > 0 ? "Packages checked Â· " + state.CheckCompletedCount + " of " + state.CheckTotalCount : "Checking packages";
         private static ForgeActivityStatus Working(string heading, string detail, float? progress = null, string progressLabel = null) => new ForgeActivityStatus(heading,
             string.IsNullOrWhiteSpace(detail) ? "Waiting for the current operation to report its next stage." : detail, true, CARD_TONE.BLUE, progress, progressLabel);
     }

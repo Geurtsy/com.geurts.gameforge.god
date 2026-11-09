@@ -75,7 +75,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             HashSet<string> readableEntries = new HashSet<string>(
                 contract.RequiredCandidateEntries,
                 StringComparer.Ordinal);
-            foreach (string entry in DocumentationPackageConstants.RequiredRoutingEntries)
+            bool singleEntry = new Version(contract.PackageVersion) >= new Version(0, 68, 0);
+            foreach (string entry in singleEntry ? new[] { CommandmentsPackageRegistry.EntryPath, "GeurtsTechniques/GeurtsAgentTechnique.md" } : DocumentationPackageConstants.RequiredRoutingEntries)
             {
                 readableEntries.Add(entry);
             }
@@ -204,9 +205,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
         /// <summary>Checks the selected inventory against the companion version and every actual archive file before installation.</summary>
         private static void ValidateManifestRegistry(string candidateRoot, string contractPackageVersion)
         {
+            string entryPath = File.Exists(DocumentationFileOperations.GetSafeFullPath(candidateRoot, CommandmentsPackageRegistry.EntryPath))
+                ? CommandmentsPackageRegistry.EntryPath : "GeurtsTechniqueManifest.md";
             var registry = CommandmentsPackageRegistry.Parse(
-                File.ReadAllText(DocumentationFileOperations.GetSafeFullPath(candidateRoot, "GeurtsTechniqueManifest.md")),
-                path => File.ReadAllBytes(DocumentationFileOperations.GetSafeFullPath(candidateRoot, path)));
+                File.ReadAllText(DocumentationFileOperations.GetSafeFullPath(candidateRoot, entryPath)),
+                path => File.ReadAllBytes(DocumentationFileOperations.GetSafeFullPath(candidateRoot, path)), entryPath);
             if (registry.PackageVersion != contractPackageVersion)
                 throw new InvalidDataException("The contract packageVersion does not match the archive manifest.");
             var registered = new HashSet<string>(registry.Paths, StringComparer.Ordinal);

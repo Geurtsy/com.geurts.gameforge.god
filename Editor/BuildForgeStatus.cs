@@ -46,7 +46,7 @@ namespace Geurts.GameForge.God.Editor
         internal static bool IsComplete => IsCurrent && Foundation.Ready && CompletedCount == StepCount;
         internal static int CompletedCount => Steps.Count(step => step.Complete);
         internal static int NextStep => Array.FindIndex(Steps, step => !step.Complete);
-        internal static string ProgressText => _waitingReason != null ? "Setup verification paused" : !IsCurrent ? "Checking setup…" :
+        internal static string ProgressText => _waitingReason != null ? "Setup verification paused" : !IsCurrent ? "Checking setupâ€¦" :
             IsComplete ? "Foundation and bootstrap ready" : !Foundation.Ready ? "Local Commandments need attention" : "Bootstrap needs setup";
 
         internal static IDisposable Subscribe(Action changed)
@@ -189,7 +189,7 @@ namespace Geurts.GameForge.God.Editor
 
         private static string[] WatchedPaths()
         {
-            var paths = new List<string> { Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/AI_READ_FIRST.md"),
+            var paths = new List<string> { Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/AGENTS.md"), Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/AI_READ_FIRST.md"),
                 Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"),
                 Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsCommandmentsCompanionContract.json"),
                 Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/" + CommandmentsPackageRegistry.RegistryPath),

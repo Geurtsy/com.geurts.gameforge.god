@@ -53,7 +53,7 @@ namespace Geurts.GameForge.God.Editor
                 changed?.Invoke(); return;
             }
             entry.UpdateState = UPDATE_STATE.CHECKING;
-            Stage(entry, "Checking the configured package source…", changed);
+            Stage(entry, "Checking the configured package sourceâ€¦", changed);
             try
             {
                 string source = SelectSource(entry, out bool catalogueSource);
@@ -67,12 +67,12 @@ namespace Geurts.GameForge.God.Editor
                 if (source.StartsWith("https://github.com/", StringComparison.Ordinal))
                 {
                     var target = GitSource.Parse(source);
-                    Stage(entry, "Resolving Git reference " + target.Revision + "…", changed);
+                    Stage(entry, "Resolving Git reference " + target.Revision + "â€¦", changed);
                     // SHA media type avoids the large commit response, including unrelated file patches.
                     string commit = (await read("https://api.github.com/repos/" + target.Repository + "/commits/" +
                         Uri.EscapeDataString(target.Revision), cancellation, "application/vnd.github.sha")).Trim();
                     if (!IsCommit(commit)) throw new InvalidDataException("Git source returned no exact commit.");
-                    Stage(entry, "Reading package version from Git revision " + Short(commit) + "…", changed);
+                    Stage(entry, "Reading package version from Git revision " + Short(commit) + "â€¦", changed);
                     var manifest = JsonUtility.FromJson<Manifest>(await read("https://raw.githubusercontent.com/" + target.Repository +
                         "/" + commit + "/" + (target.PackagePath.Length > 0 ? target.PackagePath + "/" : "") + "package.json",
                         cancellation, "application/json"));
@@ -90,7 +90,7 @@ namespace Geurts.GameForge.God.Editor
                         SemanticVersion.TryParse(manifest.version, out var available) && installed.CompareTo(available) == 0 &&
                         IsCommit(entry.Installed.git?.hash) && entry.Installed.git.hash != commit)
                     {
-                        Stage(entry, "Comparing package contents for the two Git revisions…", changed);
+                        Stage(entry, "Comparing package contents for the two Git revisionsâ€¦", changed);
                         string oldTree = await PackageTree(target, entry.Installed.git.hash, read, cancellation);
                         string newTree = await PackageTree(target, commit, read, cancellation);
                         if (oldTree == newTree)
@@ -99,7 +99,7 @@ namespace Geurts.GameForge.God.Editor
                             entry.CheckMessage = "The package contents and version match Git. Only repository history changed.";
                             return;
                         }
-                        Stage(entry, "Checking whether the Git revision is newer than the installed revision…", changed);
+                        Stage(entry, "Checking whether the Git revision is newer than the installed revisionâ€¦", changed);
                         var comparison = JsonUtility.FromJson<Comparison>(await read("https://api.github.com/repos/" +
                             target.Repository + "/compare/" + entry.Installed.git.hash + "..." + commit + "?per_page=1",
                             cancellation, "application/vnd.github+json"));
@@ -170,7 +170,7 @@ namespace Geurts.GameForge.God.Editor
             entry.UpdateState = comparison > 0 || (entry.TargetCommit != null && !sameCommit) ? UPDATE_STATE.AVAILABLE : UPDATE_STATE.UP_TO_DATE;
             entry.CheckMessage = comparison > 0 ? "An update is available." :
                 sameCommit ? "The configured Git version and revision are installed." :
-                entry.TargetCommit != null ? "New package contents are available at the same version. Installed Git " + Short(entry.Installed.git?.hash) + " → " + Short(entry.TargetCommit) + "." :
+                entry.TargetCommit != null ? "New package contents are available at the same version. Installed Git " + Short(entry.Installed.git?.hash) + " â†’ " + Short(entry.TargetCommit) + "." :
                 "The released version is installed.";
         }
 

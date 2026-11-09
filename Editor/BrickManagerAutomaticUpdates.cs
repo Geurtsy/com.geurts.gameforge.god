@@ -53,7 +53,7 @@ namespace Geurts.GameForge.God.Editor
             bool refresh = EditorGUILayout.ToggleLeft(new GUIContent("Automatically refresh the catalogue", "Refreshes catalogue data when you open God from its menu. Does not install updates. Saved separately for this project; off by default."), _autoRefreshCatalogueEnabled);
             AutoRefreshToggleDrawnForTests?.Invoke(_autoRefreshCatalogueEnabled, GUILayoutUtility.GetLastRect());
             if (refresh != _autoRefreshCatalogueEnabled) Defer(() => SetAutomaticCatalogueRefresh(refresh));
-            GUILayout.Label("Applies on the next God menu opening • Unity startup stays offline", _small);
+            GUILayout.Label("Applies on the next God menu opening â€¢ Unity startup stays offline", _small);
         }
 
         internal void SetAutomaticCatalogueRefresh(bool enabled)
