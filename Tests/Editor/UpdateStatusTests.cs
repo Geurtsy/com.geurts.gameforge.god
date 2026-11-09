@@ -1073,7 +1073,12 @@ namespace Geurts.GameForge.God.Tests
             string root = Path.Combine(Path.GetTempPath(), "g" + Guid.NewGuid().ToString("N").Substring(0, 6));
             string source = Path.Combine(root, "source");
             string deepProject = Path.Combine(Path.GetPathRoot(root), new string('p', 200));
-            string cache = GitCredentialMetadata.CacheDirectory(deepProject, "Geurtsy/fixture", root);
+            // Exercise the supported default cache root. Nesting it under another fixture parent can exceed
+            // the deliberately conservative GCM reserve even when the real production location fits.
+            string cache = GitCredentialMetadata.CacheDirectory(deepProject, "Geurtsy/fixture-" + Guid.NewGuid().ToString("N"));
+            string cacheParent = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "GGF", "g2")) + Path.DirectorySeparatorChar;
+            Assert.That(cache.StartsWith(cacheParent, StringComparison.OrdinalIgnoreCase), Is.True);
+            Assert.That(Directory.Exists(cache), Is.False, "Never reuse another fixture's scoped cache.");
             Assert.That(Directory.Exists(root), Is.False, "Never reuse another fixture's temporary content.");
             Directory.CreateDirectory(source);
             Directory.CreateDirectory(cache);
@@ -1113,6 +1118,11 @@ namespace Geurts.GameForge.God.Tests
                 foreach (string file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
                     File.SetAttributes(file, FileAttributes.Normal);
                 Directory.Delete(root, true);
+                GitCredentialMetadata.ValidateCachePath(cache);
+                Assert.That(Path.GetFullPath(cache).StartsWith(cacheParent, StringComparison.OrdinalIgnoreCase), Is.True);
+                foreach (string file in Directory.EnumerateFiles(cache, "*", SearchOption.AllDirectories))
+                    File.SetAttributes(file, FileAttributes.Normal);
+                Directory.Delete(cache, true);
             }
         }
 
