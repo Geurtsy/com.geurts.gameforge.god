@@ -18,6 +18,11 @@ function Check-Rejection([string]$Name, [string]$Relative, [scriptblock]$Change,
     }
     finally { if ($null -eq $before) { if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force } } else { [IO.File]::WriteAllBytes($path, $before) } }
 }
+# Negative waiver tests construct their own waiver even when the real release passed visual review.
+function Add-WaiverFixture($Data) {
+    $waiver = [pscustomobject]@{ status='user-waived'; visualWaived=$true; passed=$false; userInstruction='Ignore visual checks and push. Continue live queue.'; desktopControlStopped=$true; compilerWaived=$false; functionalFailuresWaived=$false; packageVersion=$Data.packageVersion; sourceFingerprint=$Data.sourceFingerprint }
+    $Data | Add-Member -MemberType NoteProperty -Name visualAcceptance -Value $waiver -Force
+}
 try {
     & $gate -RepositoryRoot $fixture | Out-Null; $passed++
     Check-Rejection 'stale capability version' 'ForgeCapabilities.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.packageVersion='0.0.1'; $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
@@ -36,8 +41,8 @@ try {
     Check-Rejection 'stale current banner' 'README.md' { param($p) [IO.File]::AppendAllText($p,"`r`n**Version:** 0.0.1`r`n") }
     Check-Rejection 'missing recipe tests' 'ReleaseDocumentation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.integrationRecipes[0].testSource='Tools~/Examples/Missing.cs'; $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
     Check-Rejection 'compile-only recipe evidence' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.integrationRecipes=@(); $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
-    Check-Rejection 'visual waiver cannot waive compiler diagnostics' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.visualAcceptance.compilerWaived=$true; $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
-    Check-Rejection 'unrecognized visual authorization remains blocking' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.visualAcceptance.userInstruction='Unverified invented consent'; $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
+    Check-Rejection 'visual waiver cannot waive compiler diagnostics' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; Add-WaiverFixture $data; $data.visualAcceptance.compilerWaived=$true; $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
+    Check-Rejection 'unrecognized visual authorization remains blocking' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; Add-WaiverFixture $data; $data.visualAcceptance.userInstruction='Unverified invented consent'; $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
     Check-Rejection 'default compiler diagnostics remain blocking' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.compilerQualification.diagnostics=1; $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
     $documents = Get-Content -LiteralPath (Join-Path $fixture 'ReleaseDocumentation.json') -Raw | ConvertFrom-Json
     $evidencePath = Join-Path $fixture 'Documentation~/AIUsabilityValidation.json'

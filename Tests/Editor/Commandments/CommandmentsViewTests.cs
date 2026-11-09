@@ -135,7 +135,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
-        private static void Capture(EditorWindow window, int width, string suffix = null)
+        /// <summary>Captures the isolated native window's own render target for optional appearance review.</summary>
+        internal static void Capture(EditorWindow window, int width, string suffix = null)
         {
             string output = Environment.GetEnvironmentVariable("GGF_COMMANDMENTS_RENDER");
             if (string.IsNullOrEmpty(output)) return;

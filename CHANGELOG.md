@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.44.2
+
+- Keep Compatibility failures readable with a concise action summary and collapsed, bounded, selectable diagnostic details.
+- Cache diagnostic text measurements and retain every prerequisite check and complete finding.
+
+
 ## 0.44.1 - 2026-11-10
 
 - Reuse validated module preferences across menu and catalogue draws; refresh on lifecycle, controller, project and focus changes while retaining settings failures.

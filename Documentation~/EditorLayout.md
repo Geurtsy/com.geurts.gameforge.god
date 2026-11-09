@@ -1,6 +1,6 @@
 # God Editor layout
 
-**Version:** 0.44.1
+**Version:** 0.44.2
 
 ## Help
 
@@ -12,6 +12,8 @@ Resize or dock the window normally. Expand Help or a step to read its local inst
 
 Roots already marked with the Forge theme also respond to width changes. Reapplying the theme preserves one stylesheet and the edited values while fields switch between narrow and wide layouts.
 
+Compatibility failures show a short action summary. Complete findings remain selectable in the collapsed **Compatibility details** section, with a bounded scroll area when expanded. Recheck refreshes the report; successful admission removes stale findings. No prerequisite guard is weakened.
+
 ## Validation
 
 The release's [current evidence](AIUsabilityValidation.json) records the exact candidate sources, Editor checks, native appearance environments and remaining limits. Prior releases remain historical. The current catalogue selects published installation sources; consumer adoption remains manual.
@@ -20,7 +22,7 @@ The release's [current evidence](AIUsabilityValidation.json) records the exact c
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.44.1",
+  "packageVersion": "0.44.2",
   "dependencies": {
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",
