@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Passed" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-09 18:50:13Z" end-time="2026-11-09 18:50:27Z" duration="13.7013228">
+  <test-suite type="TestSuite" id="1000" name="gfrv" fullname="gfrv" runstate="Runnable" testcasecount="525" result="Passed" start-time="2026-11-09 18:50:13Z" end-time="2026-11-09 18:50:27Z" duration="13.701323" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1632" name="Geurts.GameForge.God.Editor.Tests.dll" fullname="C:/gfperf-test2/Library/ScriptAssemblies/Geurts.GameForge.God.Editor.Tests.dll" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-11-09 18:50:13Z" end-time="2026-11-09 18:50:27Z" duration="13.626566" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="41988" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1633" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-11-09 18:50:14Z" end-time="2026-11-09 18:50:27Z" duration="13.607796" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1634" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-11-09 18:50:14Z" end-time="2026-11-09 18:50:27Z" duration="13.587891" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1635" name="God" fullname="Geurts.GameForge.God" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-11-09 18:50:14Z" end-time="2026-11-09 18:50:27Z" duration="13.569995" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1636" name="Editor" fullname="Geurts.GameForge.God.Editor" runstate="Runnable" testcasecount="154" result="Passed" start-time="2026-11-09 18:50:14Z" end-time="2026-11-09 18:50:26Z" duration="12.463104" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestSuite" id="1637" name="Tests" fullname="Geurts.GameForge.God.Editor.Tests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-09 18:50:14Z" end-time="2026-11-09 18:50:26Z" duration="12.409924" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="TestFixture" id="1001" name="CompatibilityPrerequisiteTests" fullname="Geurts.GameForge.God.Editor.Tests.CompatibilityPrerequisiteTests" classname="Geurts.GameForge.God.Editor.Tests.CompatibilityPrerequisiteTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 18:50:14Z" end-time="2026-11-09 18:50:26Z" duration="12.398779" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1002" name="ActualPreparedFixturePassesFreshRequiredToolAdmission" fullname="Geurts.GameForge.God.Editor.Tests.CompatibilityPrerequisiteTests.ActualPreparedFixturePassesFreshRequiredToolAdmission" methodname="ActualPreparedFixturePassesFreshRequiredToolAdmission" classname="Geurts.GameForge.God.Editor.Tests.CompatibilityPrerequisiteTests" runstate="Runnable" seed="946095280" result="Passed" start-time="2026-11-09 18:50:14Z" end-time="2026-11-09 18:50:26Z" duration="12.380119" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1640" name="Tests" fullname="Geurts.GameForge.God.Tests" runstate="Runnable" testcasecount="370" result="Passed" start-time="2026-11-09 18:50:26Z" end-time="2026-11-09 18:50:27Z" duration="1.046176" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1345" name="ForgeActivityAnimationTests" fullname="Geurts.GameForge.God.Tests.ForgeActivityAnimationTests" classname="Geurts.GameForge.God.Tests.ForgeActivityAnimationTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-09 18:50:26Z" end-time="2026-11-09 18:50:26Z" duration="0.016200" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1348" name="WorkTransitionsControlFrameTimingAndIdleDoesNotRepaint" fullname="Geurts.GameForge.God.Tests.ForgeActivityAnimationTests.WorkTransitionsControlFrameTimingAndIdleDoesNotRepaint" methodname="WorkTransitionsControlFrameTimingAndIdleDoesNotRepaint" classname="Geurts.GameForge.God.Tests.ForgeActivityAnimationTests" runstate="Runnable" seed="74281979" result="Passed" start-time="2026-11-09 18:50:26Z" end-time="2026-11-09 18:50:26Z" duration="0.003575" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1387" name="ForgeAutomationTests" fullname="Geurts.GameForge.God.Tests.ForgeAutomationTests" classname="Geurts.GameForge.God.Tests.ForgeAutomationTests" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-11-09 18:50:26Z" end-time="2026-11-09 18:50:26Z" duration="0.077096" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1402" name="EveryInstalledDeclarationMatchesRealOwnerOperations" fullname="Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations" methodname="EveryInstalledDeclarationMatchesRealOwnerOperations" classname="Geurts.GameForge.God.Tests.ForgeAutomationTests" runstate="Runnable" seed="1734433343" result="Passed" start-time="2026-11-09 18:50:26Z" end-time="2026-11-09 18:50:26Z" duration="0.031800" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1474" name="ModuleToggleTests" fullname="Geurts.GameForge.God.Tests.ModuleToggleTests" classname="Geurts.GameForge.God.Tests.ModuleToggleTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-09 18:50:26Z" end-time="2026-11-09 18:50:27Z" duration="0.753218" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1477" name="AbsentOrUnregisteredModuleHasAnExplanation" fullname="Geurts.GameForge.God.Tests.ModuleToggleTests.AbsentOrUnregisteredModuleHasAnExplanation" methodname="AbsentOrUnregisteredModuleHasAnExplanation" classname="Geurts.GameForge.God.Tests.ModuleToggleTests" runstate="Runnable" seed="12539302" result="Passed" start-time="2026-11-09 18:50:26Z" end-time="2026-11-09 18:50:26Z" duration="0.015154" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1476" name="BusyOperationAndCoreCannotBeDisabled" fullname="Geurts.GameForge.God.Tests.ModuleToggleTests.BusyOperationAndCoreCannotBeDisabled" methodname="BusyOperationAndCoreCannotBeDisabled" classname="Geurts.GameForge.God.Tests.ModuleToggleTests" runstate="Runnable" seed="61843315" result="Passed" start-time="2026-11-09 18:50:26Z" end-time="2026-11-09 18:50:26Z" duration="0.004655" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1475" name="CheckboxActionStopsAndResumesWithSettingsRetained" fullname="Geurts.GameForge.God.Tests.ModuleToggleTests.CheckboxActionStopsAndResumesWithSettingsRetained" methodname="CheckboxActionStopsAndResumesWithSettingsRetained" classname="Geurts.GameForge.God.Tests.ModuleToggleTests" runstate="Runnable" seed="2081797257" result="Passed" start-time="2026-11-09 18:50:26Z" end-time="2026-11-09 18:50:26Z" duration="0.058345" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1478" name="PresentationReusesSettingsAndInvalidatesLifecycleAndFailures" fullname="Geurts.GameForge.God.Tests.ModuleToggleTests.PresentationReusesSettingsAndInvalidatesLifecycleAndFailures" methodname="PresentationReusesSettingsAndInvalidatesLifecycleAndFailures" classname="Geurts.GameForge.God.Tests.ModuleToggleTests" runstate="Runnable" seed="354213876" result="Passed" start-time="2026-11-09 18:50:26Z" end-time="2026-11-09 18:50:27Z" duration="0.668107" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[200 module preference reads: direct=5592041; retained=41166 stopwatch ticks; frequency=10000000
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1643" name="GodPerformanceExamples.Tests.dll" fullname="C:/gfperf-test2/Library/ScriptAssemblies/GodPerformanceExamples.Tests.dll" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 18:50:27Z" end-time="2026-11-09 18:50:27Z" duration="0.047764" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="41988" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1644" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 18:50:27Z" end-time="2026-11-09 18:50:27Z" duration="0.045107" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1645" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 18:50:27Z" end-time="2026-11-09 18:50:27Z" duration="0.043062" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1646" name="Examples" fullname="Geurts.GameForge.Examples" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 18:50:27Z" end-time="2026-11-09 18:50:27Z" duration="0.041118" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1647" name="Tests" fullname="Geurts.GameForge.Examples.Tests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 18:50:27Z" end-time="2026-11-09 18:50:27Z" duration="0.038481" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1641" name="GodIntegrationRecipeTests" fullname="Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests" classname="Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 18:50:27Z" end-time="2026-11-09 18:50:27Z" duration="0.034538" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1642" name="CapabilityLifecycleReleasesBorrowedReferences" fullname="Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences" methodname="CapabilityLifecycleReleasesBorrowedReferences" classname="Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests" runstate="Runnable" seed="604511481" result="Passed" start-time="2026-11-09 18:50:27Z" end-time="2026-11-09 18:50:27Z" duration="0.031400" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:\gfperf-evidence\final-results.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

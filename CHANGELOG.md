@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.44.1 - 2026-11-10
+
+- Reuse validated module preferences across menu and catalogue draws; refresh on lifecycle, controller, project and focus changes while retaining settings failures.
+- Stop repeated idle dashboard repaints and hidden furnace animation work. Preserve Unity state transitions and actual operation reporting.
+- Cache installed menu ordering and avoid rebuilding a filtered card array on every GUI event.
+- Preserve the required Compatibility prerequisite and current compiler repairs. No live consumer update is implied.
+
 ## 0.44.0
 
 - Require the independent Compatibility core and delegate fresh prerequisite admission before package mutations; explicit source preparation stays centrally owned.

@@ -89,6 +89,44 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_controller.ModuleToggleUnavailableReason(absent), Does.Contain("Install"));
             Assert.That(_controller.ModuleToggleUnavailableReason(Entry("com.geurts.gameforge.unknown")), Does.Contain("No module lifecycle"));
         }
+        /// <summary>Repeated presentation reads avoid disk validation, but lifecycle changes and errors invalidate retained state.</summary>
+        [Test] public void PresentationReusesSettingsAndInvalidatesLifecycleAndFailures()
+        {
+            var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
+            var field = typeof(BrickManagerWindow).GetField("_controller", BindingFlags.Instance | BindingFlags.NonPublic);
+            ((BrickManagerController)field.GetValue(window)).Dispose(); field.SetValue(window, _controller);
+            string path = Path.Combine(_root, _module.Id + ".json");
+            try
+            {
+                _registry.Settings.SaveJson(_module.Id, "{\"description\":\"" + new string('x', 16384) + "\"}");
+                int validations = 0;
+                _registry.Settings.RegisterValidation(_module.Id, value => validations++);
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                for (int index = 0; index < 200; index++) Assert.That(_controller.ModuleEnabled(_entry), Is.True);
+                long directTicks = timer.ElapsedTicks;
+                Assert.That(validations, Is.EqualTo(200));
+                validations = 0; timer.Restart();
+                for (int index = 0; index < 200; index++) Assert.That(window.ReadModuleDisplay(_entry).Enabled, Is.True);
+                long retainedTicks = timer.ElapsedTicks;
+                Assert.That(validations, Is.EqualTo(1), "The menu and catalogue must share one validated settings read.");
+                TestContext.WriteLine("200 module preference reads: direct=" + directTicks + "; retained=" + retainedTicks +
+                    " stopwatch ticks; frequency=" + System.Diagnostics.Stopwatch.Frequency);
+                _registry.SetEnabled(_module.Id, false);
+                Assert.That(window.ReadModuleDisplay(_entry).Enabled, Is.False, "Lifecycle changes must invalidate the displayed preference.");
+                File.WriteAllText(path, "broken"); window.DashboardChanged();
+                Assert.That(window.ReadModuleDisplay(_entry).Error, Does.Contain("Settings were retained unchanged"));
+                Assert.That(File.ReadAllText(path), Is.EqualTo("broken"), "Drawing must never repair damaged settings.");
+                Assert.That(window.ReadModuleDisplay(_entry).Error, Is.Not.Null);
+                File.Delete(path); window.DashboardChanged();
+                Assert.That(window.ReadModuleDisplay(_entry).Error, Is.Null);
+                Assert.That(window.ReadModuleDisplay(_entry).Enabled, Is.True);
+                window.EditorStateChanged();
+                for (int index = 0; index < 200; index++) Assert.That(window.EditorStateChanged(), Is.False,
+                    "An unchanged idle Unity state must not request repeated dashboard repaints.");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(window); }
+        }
+
         /// <summary>Asserts folded Catalogue And Installed Menu Both Expose The Checkbox using isolated fixture state.</summary>
         /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator FoldedCatalogueAndInstalledMenuBothExposeTheCheckbox()

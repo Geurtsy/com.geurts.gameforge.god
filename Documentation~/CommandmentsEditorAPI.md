@@ -1,4 +1,4 @@
-# Commandments Editor API 0.44.0
+# Commandments Editor API 0.44.1
 God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
 Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
@@ -41,9 +41,9 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.ugui": "2.6.0",
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0",
-    "com.geurts.gameforge.compatibility": "0.1.0"
+    "com.geurts.gameforge.compatibility": "0.1.1"
   },
-  "packageVersion": "0.44.0"
+  "packageVersion": "0.44.1"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

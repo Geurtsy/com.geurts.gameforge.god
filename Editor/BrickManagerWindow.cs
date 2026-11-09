@@ -82,7 +82,9 @@ namespace Geurts.GameForge.God.Editor
             TryLoadFurnaceTextures();
             _controller = new BrickManagerController();
             InitializeDependencies();
-            _controller.Changed += Repaint;
+            _controller.Changed += DashboardChanged;
+            EditorApplication.projectChanged += DashboardChanged;
+            ObserveDashboardRegistry();
             PackageOperations.Changed += OperationChanged;
             Events.registeredPackages += PackagesChanged;
             EditorApplication.update += Tick;
@@ -105,7 +107,9 @@ namespace Geurts.GameForge.God.Editor
             // These are imported shared assets; release our references, never destroy the assets.
             _furnace = _workingFurnace = null;
             DisposeDependencies();
-            if (_controller != null) { _controller.Changed -= Repaint; _controller.Dispose(); }
+            DisposeDashboardPresentation();
+            EditorApplication.projectChanged -= DashboardChanged;
+            if (_controller != null) { _controller.Changed -= DashboardChanged; _controller.Dispose(); }
             PackageOperations.Changed -= OperationChanged;
             Events.registeredPackages -= PackagesChanged;
             EditorApplication.update -= Tick;
@@ -233,7 +237,7 @@ namespace Geurts.GameForge.God.Editor
             try { if (this != null) await _controller.RefreshAndCheck(); }
             catch (Exception) { /* The controller retains the failure and retry guidance in Activity. */ }
         }
-        private void OnFocus() => BuildForgeStatus.RequestRefresh();
+        private void OnFocus() { DashboardChanged(); BuildForgeStatus.RequestRefresh(); }
         private void PackagesChanged(PackageRegistrationEventArgs args) { ClearSettingsTrees(); _controller.Rebuild(); }
         private void OperationChanged()
         {
@@ -242,17 +246,18 @@ namespace Geurts.GameForge.God.Editor
                 _needsCheck = true;
             Repaint();
         }
-        private void DocumentationChanged() { BuildForgeStatus.RequestRefresh(); Repaint(); }
+        private void DocumentationChanged() { BuildForgeStatus.RequestRefresh(); DashboardChanged(); }
         private void Tick()
         {
             if (_controller == null) return;
-            if (TryLoadFurnaceTextures()) Repaint();
-            if (_furnaceAnimation.Advance(_displayedActivity?.IsWorking == true, EditorApplication.timeSinceStartup)) Repaint();
-            // Refresh the displayed state even during compile/import or other work without a Changed event.
+            ObserveDashboardRegistry();
+            if (!ViewingBrickPanel && TryLoadFurnaceTextures()) Repaint();
+            if (!ViewingBrickPanel && _furnaceAnimation.Advance(_displayedActivity?.IsWorking == true, EditorApplication.timeSinceStartup)) Repaint();
+            // Observe Unity transitions without continuously repainting an unchanged dashboard.
             if (EditorApplication.timeSinceStartup >= _nextDependencyRefresh)
             {
                 _nextDependencyRefresh = EditorApplication.timeSinceStartup + .25;
-                Repaint();
+                if (EditorStateChanged()) Repaint();
             }
             if (TickAutomaticUpdates()) return;
             if (_controller.Busy || DocumentationBridge.IsBusy) return;
@@ -350,7 +355,9 @@ namespace Geurts.GameForge.God.Editor
                 _search = EditorGUILayout.TextField(_search, EditorStyles.toolbarSearchField, GUILayout.Width(Mathf.Clamp(position.width * 0.35f, 150, 280)));
             }
             GUILayout.Space(8);
-            foreach (var entry in _controller.Entries.Where(item => item.Installed != null || item.Catalogue?.compatibilityOnly != true).Where(item => string.IsNullOrEmpty(_search) || (item.Name + " " + item.Description).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0).ToArray()) DrawCard(entry);
+            foreach (var entry in _controller.Entries)
+                if ((entry.Installed != null || entry.Catalogue?.compatibilityOnly != true) &&
+                    (string.IsNullOrEmpty(_search) || (entry.Name + " " + entry.Description).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0)) DrawCard(entry);
             if (_controller.Entries.Count == 0) GUILayout.Label("No Geurts packages detected. Refresh the catalogue or install God through Unity Package Manager.", _body);
             GUILayout.Space(12);
             GUILayout.Label("God tools: Odin Inspector + Quantum Console · installed separately", _small);
@@ -368,8 +375,9 @@ namespace Geurts.GameForge.God.Editor
                 const float actionWidth = 112;
                 // Reserve the action and scrollbar before Unity measures a wrapped name.
                 float nameWidth = Mathf.Max(100, position.width - _frame.padding.horizontal - _card.padding.horizontal - actionWidth - 24);
-                foreach (var entry in BrickEditorMenus.Installed(_controller.Entries).Where(item => item.Id != BrickHost.DocumentationId))
+                foreach (var entry in InstalledMenuEntries())
                 {
+                    if (entry.Id == BrickHost.DocumentationId) continue;
                     any = true;
                     using (new EditorGUILayout.HorizontalScope())
                     {

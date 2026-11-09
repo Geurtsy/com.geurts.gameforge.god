@@ -510,7 +510,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         internal Func<BrickRegistry> ModuleRegistryForTests;
-        private BrickRegistry ModuleRegistry => ModuleRegistryForTests?.Invoke() ?? BrickHost.Current;
+        internal BrickRegistry ModuleRegistry => ModuleRegistryForTests?.Invoke() ?? BrickHost.Current;
         internal bool ModuleEnabled(BrickEntry entry) => entry.Id == BrickHost.GodId ||
             (entry.Id == BrickHost.DocumentationId ? DocumentationBridge.ModuleEnabled :
                 ModuleRegistry?.Settings.Read(entry.Id).enabled ?? true);

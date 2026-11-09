@@ -13,7 +13,9 @@ namespace Geurts.GameForge.God.Editor
         {
             try
             {
-                bool current = _controller.ModuleEnabled(entry);
+                var display = ReadModuleDisplay(entry);
+                if (display.Error != null) { Notice("Module toggle unavailable: " + display.Error, _amber); return; }
+                bool current = display.Enabled;
                 string reason = _controller.ModuleToggleUnavailableReason(entry);
                 bool next;
                 using (new EditorGUI.DisabledScope(reason != null))
