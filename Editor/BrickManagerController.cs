@@ -522,12 +522,27 @@ namespace Geurts.GameForge.God.Editor
 
         /// <summary>Returns a plain-language explanation for required tools that Unity cannot resolve from package.json.</summary>
         /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
-        public static string ToolProblem()
+        public static string ToolProblem() => ToolProblem(true);
+
+        /// <summary>Displays cached local compatibility status or revalidates immediately before a package action.</summary>
+        /// <param name="refreshCompatibility">Whether to obtain fresh source/profile evidence for this operation.</param>
+        /// <returns>An actionable prerequisite reason, or null when the required local checks pass.</returns>
+        internal static string ToolProblem(bool refreshCompatibility)
         {
+            if (refreshCompatibility || !_compatibilityChecked)
+            {
+                var report = Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.InspectInstalledPrerequisites();
+                _compatibilityProblem = report.Admitted ? null : "Compatibility needs action: " + string.Join(" ", report.Findings ?? Array.Empty<string>()) + " Open Compatibility to validate or prepare source explicitly.";
+                _compatibilityChecked = true;
+            }
+            if (_compatibilityProblem != null) return _compatibilityProblem;
             bool odin = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Any(assembly => assembly.GetName().Name == "Sirenix.OdinInspector.Editor");
             bool quantum = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Any(assembly => assembly.GetName().Name == "QFSW.QC");
             return odin && quantum ? null : "Required tools are missing: " + (!odin ? "Odin Inspector. " : "") + (!quantum ? "Quantum Console. " : "") + "Import your licensed tools before installing or compiling Geurts packages. These commercial assets are installed separately.";
         }
+
+        private static bool _compatibilityChecked = false;
+        private static string _compatibilityProblem = null;
 
         // Keep status local to God so older Commandments Companion packages remain compatible.
         private static readonly bool _odinAvailable = HasToolType("Sirenix.OdinInspector.Editor", "Sirenix.OdinInspector.Editor.OdinEditorWindow") &&

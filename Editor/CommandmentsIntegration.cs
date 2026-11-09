@@ -126,7 +126,7 @@ namespace Geurts.GameForge.God.Editor
         }
         [Serializable] private sealed class SetupContract
         {
-            public string schemaVersion = null, packageVersion = null, minimumGodVersion = null, minimumEditorApiVersion = null, bootstrapProfile = null, bootstrapOwner = null, projectToolsOwner = null, consoleOwner = null, confirmationDefault = null;
+            public string schemaVersion = null, packageVersion = null, minimumGodVersion = null, minimumEditorApiVersion = null, bootstrapProfile = null, bootstrapOwner = null, projectToolsOwner = null, consoleOwner = null, confirmationDefault = null, compatibilityOwner = null, minimumCompatibilityVersion = null;
             public int setupContributionVersion = 0;
             public bool commandmentsRequiredForEditorMutation = false, commandmentsRuntimeDependency = false;
             public string[] statuses = null;
@@ -143,6 +143,15 @@ namespace Geurts.GameForge.God.Editor
                 !System.Version.TryParse(contract.minimumEditorApiVersion, out var api) || api > new System.Version(ApiVersion) || api.Major != 1 ||
                 contract.statuses == null || !contract.statuses.SequenceEqual(new[] { "unknown", "available", "in-progress", "ready", "needs-action", "blocked", "disabled", "failed", "not-applicable" }))
                 throw new InvalidDataException("The local setup contract is incompatible with this God release. Update God and Commandments as a compatible cohort.");
+            if (new Version(packageVersion) >= new Version("0.68.0"))
+            {
+                var compatibility = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight).Assembly);
+                if (contract.compatibilityOwner != "com.geurts.gameforge.compatibility" ||
+                    !Version.TryParse(contract.minimumCompatibilityVersion, out var minimumCompatibility) ||
+                    minimumCompatibility < new Version("0.1.0") || compatibility == null ||
+                    !Version.TryParse(compatibility.version, out var installedCompatibility) || installedCompatibility < minimumCompatibility)
+                    throw new InvalidDataException("The local setup contract requires the published independent Compatibility prerequisite. Install its compatible release explicitly before using this God cohort.");
+            }
             ForgeProjectLayout.Read(project, false);
         }
 

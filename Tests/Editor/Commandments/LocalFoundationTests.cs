@@ -47,7 +47,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         [Test] public void IncompatibleApiAndMalformedBootstrapDelegationAreRejected()
         {
             string contract = Path.Combine(_content, "GeurtsTechniques/GeurtsForgeSetupContract.json"); string original = File.ReadAllText(contract);
-            File.WriteAllText(contract, original.Replace("1.1.0", "2.0.0")); Assert.That(CommandmentsIntegration.InspectLocalFoundationAt(_root).Ready, Is.False);
+            File.WriteAllText(contract, System.Text.RegularExpressions.Regex.Replace(original, @"(""minimumEditorApiVersion""\s*:\s*"")[^""]+", match => match.Groups[1].Value + "2.0.0")); Assert.That(CommandmentsIntegration.InspectLocalFoundationAt(_root).Ready, Is.False);
             File.WriteAllText(contract, original);
             string folder = Path.Combine(_content, "GeurtsTechniques/GeurtsFolderStructureDefinition.json");
             File.WriteAllText(folder, File.ReadAllText(folder).Replace("god-bootstrap", "untrusted-owner"));
