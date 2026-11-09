@@ -132,8 +132,27 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(GitVersionMetadata.ReadInstalledDocumentationVersion(root), Does.StartWith("Unknown"));
                 File.WriteAllText(manifest, new string('x', DocumentationPackageConstants.MetadataLimitBytes + 1));
                 Assert.That(GitVersionMetadata.ReadInstalledDocumentationVersion(root), Does.Contain("too large"));
+                File.WriteAllText(Path.Combine(docs, "AGENTS.md"), "**Version:** 0.68.0\r\n");
+                Assert.That(GitVersionMetadata.ReadInstalledDocumentationVersion(root), Is.EqualTo("0.68.0"));
+                File.WriteAllText(Path.Combine(docs, "AGENTS.md"), "Malformed authority");
+                File.WriteAllText(manifest, "**Version:** 0.67.5\r\n");
+                Assert.That(GitVersionMetadata.ReadInstalledDocumentationVersion(root), Does.StartWith("Unknown"));
             }
             finally { DocumentationFileOperations.DeleteDirectoryBestEffort(root); }
+        }
+
+        /// <summary>A valid authority is the sole remote version source, while malformed authority never triggers another request.</summary>
+        [TestCase("**Version:** 0.68.0\n", true)] [TestCase("Malformed authority", false)]
+        public async Task RemoteAuthorityMetadataHasNoMalformedFallback(string body, bool valid)
+        {
+            var handler = new FixtureHandler(body, "**Version:** 0.67.5\n");
+            using (var metadata = new GitVersionMetadata(handler))
+            {
+                if (valid) Assert.That(await metadata.ReadDocumentationVersionAsync(new string('a', 40), CancellationToken.None), Is.EqualTo("0.68.0"));
+                else Assert.ThrowsAsync<InvalidDataException>(async () => await metadata.ReadDocumentationVersionAsync(new string('a', 40), CancellationToken.None));
+                Assert.That(handler.Urls.Count, Is.EqualTo(1));
+                Assert.That(handler.Urls[0], Does.EndWith("/AGENTS.md"));
+            }
         }
 
         /// <summary>Unknown totals do not invent fractions, while completed archives retain exact sizes.</summary>

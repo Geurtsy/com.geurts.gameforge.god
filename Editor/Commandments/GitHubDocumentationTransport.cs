@@ -60,15 +60,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
-        /// <summary>Reads only the documentation version from the manifest at the resolved commit.</summary>
+        /// <summary>Reads bounded authority version metadata at the resolved commit, retaining a missing-entry fallback for historical packages.</summary>
         public async Task<string> ReadVersionAsync(string commit, CancellationToken cancellationToken)
         {
             using (var metadata = new GitVersionMetadata())
             {
-                string manifest = await metadata.ReadTextAsync(
-                    "https://raw.githubusercontent.com/Geurtsy/GeurtsGameForge_Commandments/" +
-                    Uri.EscapeDataString(commit) + "/" + GitVersionMetadata.ManifestPath, cancellationToken);
-                return GitVersionMetadata.ParseDocumentationVersion(manifest);
+                return await metadata.ReadDocumentationVersionAsync(commit, cancellationToken);
             }
         }
 

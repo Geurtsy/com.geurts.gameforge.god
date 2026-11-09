@@ -2,6 +2,7 @@
 
 using System;
 using System.IO;
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -64,6 +65,21 @@ namespace Geurts.GameForge.God.Editor.Commandments
             if (!match.Success || !IsVersion(match.Groups[1].Value))
                 throw new InvalidDataException("The documentation manifest has no valid version number.");
             return match.Groups[1].Value;
+        }
+
+        /// <summary>Reads bounded metadata from the exact remote authority; only a missing historical AGENTS path permits the legacy alias.</summary>
+        internal async Task<string> ReadDocumentationVersionAsync(string commit, CancellationToken token)
+        {
+            string source = "https://raw.githubusercontent.com/Geurtsy/GeurtsGameForge_Commandments/" + Uri.EscapeDataString(commit) + "/";
+            using (var request = new HttpRequestMessage(HttpMethod.Get, source + CommandmentsPackageRegistry.EntryPath))
+            using (var response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token))
+            {
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                    return ParseDocumentationVersion(await ReadTextAsync(source + ManifestPath, token));
+                response.EnsureSuccessStatusCode();
+                return ParseDocumentationVersion(Encoding.UTF8.GetString(await GitHubDocumentationTransport.ReadBoundedAsync(
+                    response, DocumentationPackageConstants.MetadataLimitBytes, token)));
+            }
         }
 
         internal static string ReadInstalledDocumentationVersion(string projectRoot)
