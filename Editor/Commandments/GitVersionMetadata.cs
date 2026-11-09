@@ -2,6 +2,7 @@
 
 using System;
 using System.IO;
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -58,6 +59,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return new GitPackageVersion(metadata.version, commit);
         }
 
+        /// <summary>Parses the declared package version from one selected metadata source.</summary>
         internal static string ParseDocumentationVersion(string manifest)
         {
             Match match = Regex.Match(manifest ?? "", @"(?m)^\*\*Version:\*\*[ \t]+([^\s]+)[ \t]*\r?$", RegexOptions.CultureInvariant);
@@ -66,14 +68,30 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return match.Groups[1].Value;
         }
 
+        /// <summary>Reads bounded metadata from the exact remote authority; only a missing historical AGENTS path permits the legacy alias.</summary>
+        internal async Task<string> ReadDocumentationVersionAsync(string commit, CancellationToken token)
+        {
+            string source = "https://raw.githubusercontent.com/Geurtsy/GeurtsGameForge_Commandments/" + Uri.EscapeDataString(commit) + "/";
+            using (var request = new HttpRequestMessage(HttpMethod.Get, source + CommandmentsPackageRegistry.EntryPath))
+            using (var response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token))
+            {
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                    return ParseDocumentationVersion(await ReadTextAsync(source + ManifestPath, token));
+                response.EnsureSuccessStatusCode();
+                return ParseDocumentationVersion(Encoding.UTF8.GetString(await GitHubDocumentationTransport.ReadBoundedAsync(
+                    response, DocumentationPackageConstants.MetadataLimitBytes, token)));
+            }
+        }
+
+        /// <summary>Reads bounded local authority metadata without scanning content or acquiring anything.</summary>
         internal static string ReadInstalledDocumentationVersion(string projectRoot)
         {
             string directory = Path.Combine(projectRoot, DocumentationPackageConstants.ManagedDocumentationDirectory);
             if (!Directory.Exists(directory)) return "Not installed";
             try
             {
-                // Only the manifest is read. No tree traversal or local-content integrity scan.
-                string file = Path.Combine(directory, ManifestPath);
+                // Only the selected authority's metadata is read; no traversal, acquisition or integrity claim.
+                string file = Path.Combine(directory, CommandmentsPackageRegistry.GetEntryPath(projectRoot));
                 if ((File.GetAttributes(directory) & FileAttributes.ReparsePoint) != 0 ||
                     (File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0)
                     return "Unknown (linked manifest)";
@@ -101,8 +119,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
         [Serializable]
         private sealed class PackageVersionJson
         {
-            public string name;
-            public string version;
+            public string name = null;
+            public string version = null;
         }
     }
 

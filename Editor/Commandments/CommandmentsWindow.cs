@@ -66,7 +66,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             card.Add(Text("Opening or restoring this view starts no network work. A package update does not update this content. Local file integrity is not certified by a commit match."));
             var reader = new Foldout { text = "Read local Commandments · Information · document integrity not checked", value = false, name = "commandments_reader", viewDataKey = "ForgeCommandmentsReader" };
             reader.AddToClassList("forge-card"); AddHeaderIcon(reader).image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION);
-            var path = new TextField("Document") { value = "AI_READ_FIRST.md", name = "commandments_document_path" };
+            var path = new TextField("Document") { value = CommandmentsPackageRegistry.GetEntryPath(CatalogueService.ProjectRoot), name = "commandments_document_path" };
             reader.Add(path);
             reader.Add(new Button(() => Run(() => _document.value = CommandmentsIntegration.ReadLocalDocument(path.value)))
                 { text = "Read selected document", name = "commandments_read" });
@@ -77,7 +77,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             source.AddToClassList("forge-card"); AddHeaderIcon(source).image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION);
             source.Add(Text(DocumentationPackageConstants.RepositoryUrl));
             source.Add(Text(DocumentationPackageConstants.BuildConfirmationMessage()));
-            source.Add(Text("AI tools must support the native route files or explicitly read AI_READ_FIRST.md and its manifest. Local Markdown remains readable without God."));
+            source.Add(Text("AI tools must support the native route files or explicitly read the installed AGENTS.md startup authority. Local Markdown remains readable without God."));
             scroll.Add(source);
             var setup = new Button(() => EditorApplication.delayCall += () =>
             {

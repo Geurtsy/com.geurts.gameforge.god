@@ -1,11 +1,20 @@
 # Changelog
 
-## 0.43.2 - 2026-11-10
+## 0.44.1 - 2026-11-10
 
-- Reuse validated module preferences across menu and catalogue draws; refresh after lifecycle, controller, project and focus changes while retaining settings failures.
-- Stop repeated idle dashboard repaints and hidden furnace animation work. Keep Unity state transitions and operation changes visible.
-- Reuse sorted installed menu rows and avoid rebuilding a filtered card array on every GUI event.
-- No changes to package installation, confirmation, runtime settings storage or existing user data.
+- Reuse validated module preferences across menu and catalogue draws; refresh on lifecycle, controller, project and focus changes while retaining settings failures.
+- Stop repeated idle dashboard repaints and hidden furnace animation work. Preserve Unity state transitions and actual operation reporting.
+- Cache installed menu ordering and avoid rebuilding a filtered card array on every GUI event.
+- Preserve the required Compatibility prerequisite and current compiler repairs. No live consumer update is implied.
+
+## 0.44.0
+
+- Require the independent Compatibility core and delegate fresh prerequisite admission before package mutations; explicit source preparation stays centrally owned.
+
+- Support Commandments 0.68.0 single AGENTS.md startup authority while retaining validated historical package formats.
+- Bind registry metadata, archive validation, local readiness and offline reading to the selected entry; malformed new authority never falls back.
+- Give JSON/reflection-populated owned fields explicit identical default values so visible compiler warnings do not require a blanket suppression.
+- Consumer package and documentation updates remain explicit user actions.
 
 ## 0.43.1 - 2026-11-07
 

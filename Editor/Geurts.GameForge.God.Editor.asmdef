@@ -6,7 +6,8 @@
     "QFSW.QC",
     "Unity.InputSystem",
     "Unity.ugui",
-    "Unity.TextMeshPro"
+    "Unity.TextMeshPro",
+    "Geurts.GameForge.Compatibility.Editor"
   ],
   "includePlatforms": [
     "Editor"

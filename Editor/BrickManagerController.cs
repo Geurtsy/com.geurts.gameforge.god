@@ -40,6 +40,7 @@ namespace Geurts.GameForge.God.Editor
         internal Func<string> ExternalBusyReasonForTests;
         internal Func<CancellationToken, Task> IdleDelayForTests;
         internal Func<IEnumerable<PackageJob>, bool, bool> BeginForTests;
+        internal Func<string> RequiredToolProblemForTests = null;
         internal TimeSpan MetadataIdleTimeoutForTests = TimeSpan.FromSeconds(30);
         // Keep the visible explanation and the update controls on the same availability policy.
         internal string UpdateDisabledReason(BrickEntry entry) => UpdateBusyReason ?? PackageUpdateDisabledReason(entry);
@@ -349,7 +350,9 @@ namespace Geurts.GameForge.God.Editor
                 var ordered = BrickInventory.Order(chosen.Values);
                 if (ordered.Count == 0)
                 { ReportActionNotice(action + " Not Started", action + " not started: no selected package has a verified actionable source. Check for Updates, then select the package action again."); return false; }
-                string tools = ToolProblem();
+                // Core owns recovery and has no vendor dependency. A mixed/dependent batch still needs full admission.
+                bool requiresDependentAdmission = ordered.Any(item => item.Id != "com.geurts.gameforge.compatibility");
+                string tools = requiresDependentAdmission ? RequiredToolProblemForTests != null ? RequiredToolProblemForTests() : ToolProblem() : null;
                 if (tools != null) { ReportActionNotice(action + " Not Started", action + " not started: " + tools); return false; }
                 if (ordered.Any(item => string.IsNullOrEmpty(item.TargetSource) || string.IsNullOrEmpty(item.AvailableVersion)))
                 { ReportActionNotice(action + " Not Started", action + " not started: the selected source is no longer verified. Check for Updates, then select the action again."); return false; }
@@ -371,6 +374,12 @@ namespace Geurts.GameForge.God.Editor
                 { ReportActionNotice(action + " Not Started", action + " not started: " + blocked + " Select " + action + " again when ready."); return false; }
                 if (confirmed && targets.Any(target => !target.Matches(Entries.FirstOrDefault(item => item.Id == target.Id))))
                 { ReportActionNotice(action + " Not Started", action + " not started: package availability or the confirmed source changed while confirmation was open. Check for Updates and review the action again."); return false; }
+                if (confirmed && requiresDependentAdmission)
+                {
+                    string currentTools = RequiredToolProblemForTests != null ? RequiredToolProblemForTests() : ToolProblem();
+                    if (currentTools != null)
+                    { ReportActionNotice(action + " Not Started", action + " not started: required compatibility changed during review. " + currentTools + " Review the current prerequisites before trying again."); return false; }
+                }
                 ClearActionNotice();
                 var jobs = targets.Select(target => target.Job).ToArray();
                 bool started = BeginForTests != null ? BeginForTests(jobs, confirmed) : PackageOperations.instance.Begin(jobs, confirmed);
@@ -522,12 +531,27 @@ namespace Geurts.GameForge.God.Editor
 
         /// <summary>Returns a plain-language explanation for required tools that Unity cannot resolve from package.json.</summary>
         /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
-        public static string ToolProblem()
+        public static string ToolProblem() => ToolProblem(true);
+
+        /// <summary>Displays cached local compatibility status or revalidates immediately before a package action.</summary>
+        /// <param name="refreshCompatibility">Whether to obtain fresh source/profile evidence for this operation.</param>
+        /// <returns>An actionable prerequisite reason, or null when the required local checks pass.</returns>
+        internal static string ToolProblem(bool refreshCompatibility)
         {
+            if (refreshCompatibility || !_compatibilityChecked)
+            {
+                var report = Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.InspectInstalledPrerequisites();
+                _compatibilityProblem = report.Admitted ? null : "Compatibility needs action: " + string.Join(" ", report.Findings ?? Array.Empty<string>()) + " Open Compatibility to validate or prepare source explicitly.";
+                _compatibilityChecked = true;
+            }
+            if (_compatibilityProblem != null) return _compatibilityProblem;
             bool odin = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Any(assembly => assembly.GetName().Name == "Sirenix.OdinInspector.Editor");
             bool quantum = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Any(assembly => assembly.GetName().Name == "QFSW.QC");
             return odin && quantum ? null : "Required tools are missing: " + (!odin ? "Odin Inspector. " : "") + (!quantum ? "Quantum Console. " : "") + "Import your licensed tools before installing or compiling Geurts packages. These commercial assets are installed separately.";
         }
+
+        private static bool _compatibilityChecked = false;
+        private static string _compatibilityProblem = null;
 
         // Keep status local to God so older Commandments Companion packages remain compatible.
         private static readonly bool _odinAvailable = HasToolType("Sirenix.OdinInspector.Editor", "Sirenix.OdinInspector.Editor.OdinEditorWindow") &&

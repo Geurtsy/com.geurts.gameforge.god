@@ -21,7 +21,7 @@ namespace Geurts.GameForge.God.Editor
         private static readonly string _generatedPathSuffix = Path.Combine("system-commandline-sentinel-files",
             "dotnet-suggest-registration-git-credential-manager, Version=" + new string('9', 32) +
             ", Culture=neutral, PublicKeyToken=null");
-        [Serializable] private sealed class Manifest { public string name; public string version; }
+        [Serializable] private sealed class Manifest { public string name = null; public string version = null; }
 
         internal static async Task Check(BrickEntry entry, Action changed, CancellationToken cancellation)
         {

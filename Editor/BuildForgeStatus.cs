@@ -189,7 +189,7 @@ namespace Geurts.GameForge.God.Editor
 
         private static string[] WatchedPaths()
         {
-            var paths = new List<string> { Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/AI_READ_FIRST.md"),
+            var paths = new List<string> { Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/AGENTS.md"), Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/AI_READ_FIRST.md"),
                 Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"),
                 Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsCommandmentsCompanionContract.json"),
                 Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/" + CommandmentsPackageRegistry.RegistryPath),

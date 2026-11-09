@@ -16,6 +16,8 @@ namespace Geurts.GameForge.God.Editor
     {
         /// <summary>Exact archive-relative path of the manifest-owned schema-1 registry.</summary>
         public const string RegistryPath = "GeurtsTechniques/GeurtsDocumentationRegistry.json";
+        /// <summary>Single startup authority used by Commandments 0.68.0 and newer.</summary>
+        public const string EntryPath = "AGENTS.md";
         private const string ManifestPath = "GeurtsTechniqueManifest.md";
         private const string InventoryBegin = "<!-- GEURTS-PACKAGE-FILES:BEGIN -->";
         private const string InventoryEnd = "<!-- GEURTS-PACKAGE-FILES:END -->";
@@ -32,15 +34,18 @@ namespace Geurts.GameForge.God.Editor
         public IReadOnlyList<string> Paths { get; }
         /// <summary>Files that define this index and must be included in guidance fingerprints.</summary>
         public IReadOnlyList<string> SourcePaths { get; }
+        /// <summary>The selected startup/registry source, retained for exact context and stale-review checks.</summary>
+        public string EntryRelativePath { get; }
 
         /// <summary>Creates an immutable view after complete shape, identity and record validation.</summary>
-        private CommandmentsPackageRegistry(RegistryData data, bool usesJson)
+        private CommandmentsPackageRegistry(RegistryData data, bool usesJson, string entryPath)
         {
             _data = data;
             UsesJsonRegistry = usesJson;
             _files = data.files.ToDictionary(file => file.path, StringComparer.Ordinal);
             Paths = Array.AsReadOnly(data.files.Select(file => file.path).ToArray());
-            SourcePaths = Array.AsReadOnly(usesJson ? new[] { ManifestPath, RegistryPath } : new[] { ManifestPath });
+            EntryRelativePath = entryPath;
+            SourcePaths = Array.AsReadOnly(usesJson ? new[] { entryPath, RegistryPath } : new[] { entryPath });
         }
 
         /// <summary>Reads the explicit project's managed copy through God's existing bounded, regular-path byte reader.</summary>
@@ -48,16 +53,38 @@ namespace Geurts.GameForge.God.Editor
         /// <returns>A validated local index, or an actionable exception without changing any file.</returns>
         public static CommandmentsPackageRegistry Read(string projectRoot)
         {
-            return Parse(Decode(CommandmentsIntegration.ReadLocalBytes(projectRoot, ManifestPath)),
-                path => CommandmentsIntegration.ReadLocalBytes(projectRoot, path));
+            string entryPath = GetEntryPath(projectRoot);
+            var registry = Parse(Decode(CommandmentsIntegration.ReadLocalBytes(projectRoot, entryPath)),
+                path => CommandmentsIntegration.ReadLocalBytes(projectRoot, path), entryPath);
+            if (entryPath != EntryPath && new Version(registry.PackageVersion) >= new Version(0, 68, 0))
+                throw new InvalidDataException("Commandments 0.68.0 and newer require their complete AGENTS.md startup authority.");
+            return registry;
+        }
+
+        /// <summary>Selects the local authority without network work; an existing invalid AGENTS entry never falls back.</summary>
+        /// <param name="projectRoot">Explicit project root containing the managed documentation copy.</param>
+        /// <returns>AGENTS.md when present, otherwise the historical manifest for older complete packages.</returns>
+        public static string GetEntryPath(string projectRoot)
+        {
+            string relative = CommandmentsIntegration.ManagedContentDirectory + "/" + EntryPath;
+            DocumentationFileOperations.EnsureManagedTargetIsRegular(projectRoot, relative, false);
+            return File.Exists(DocumentationFileOperations.GetSafeFullPath(projectRoot, relative)) ? EntryPath : ManifestPath;
         }
 
         /// <summary>Resolves an explicitly supplied manifest, using a caller-owned bounded regular-package reader only when JSON is declared.</summary>
         /// <param name="manifest">Complete manifest from the selected package copy.</param>
         /// <param name="readFile">Same-copy, read-only guarded byte reader; required for declared JSON data.</param>
         /// <returns>The sole selected inventory; conflicting, unsupported and malformed formats fail visibly.</returns>
-        public static CommandmentsPackageRegistry Parse(string manifest, Func<string, byte[]> readFile = null)
+        public static CommandmentsPackageRegistry Parse(string manifest, Func<string, byte[]> readFile = null) => Parse(manifest, readFile, ManifestPath);
+
+        /// <summary>Parses the explicitly selected startup source without substituting a legacy source after failure.</summary>
+        /// <param name="manifest">Complete selected entry text.</param>
+        /// <param name="readFile">Guarded read-only same-copy byte reader.</param>
+        /// <param name="entryPath">AGENTS.md or the historical manifest identity.</param>
+        /// <returns>Validated metadata bound to its exact authority source.</returns>
+        public static CommandmentsPackageRegistry Parse(string manifest, Func<string, byte[]> readFile, string entryPath)
         {
+            if (entryPath != ManifestPath && entryPath != EntryPath) throw new InvalidDataException("Unsupported documentation entry path.");
             if (manifest == null) throw new ArgumentNullException(nameof(manifest));
             if (_utf8.GetByteCount(manifest) > 4 * 1024 * 1024) throw new InvalidDataException("The manifest exceeds the 4 MiB read bound.");
             var versions = Regex.Matches(manifest, @"(?m)^\*\*Version:\*\*[ \t]+(?<version>(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))[ \t]*\r?$");
@@ -79,8 +106,9 @@ namespace Geurts.GameForge.God.Editor
                     throw new InvalidDataException("Unsupported registry schema or package version mismatch; update the complete compatible copy.");
             }
             else data = ReadLegacyInventory(manifest, packageVersion);
-            ValidateRecords(data, jsonSelected);
-            return new CommandmentsPackageRegistry(data, jsonSelected);
+            if (entryPath == EntryPath && !jsonSelected) throw new InvalidDataException("AGENTS.md must declare the supported JSON registry.");
+            ValidateRecords(data, jsonSelected, entryPath);
+            return new CommandmentsPackageRegistry(data, jsonSelected, entryPath);
         }
 
         /// <summary>Returns the registered document version and refuses unknown paths.</summary>
@@ -128,7 +156,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Checks complete record shape, safe identities, uniqueness and protected-section boundaries before exposing metadata.</summary>
-        private static void ValidateRecords(RegistryData data, bool jsonSelected)
+        private static void ValidateRecords(RegistryData data, bool jsonSelected, string entryPath)
         {
             if (data.files == null || data.files.Length == 0 || data.files.Length > 10000 || data.controlledSections == null || data.controlledSections.Length > 10000)
                 throw new InvalidDataException("Registry arrays are absent, empty or exceed the supported record bound.");
@@ -141,7 +169,7 @@ namespace Geurts.GameForge.God.Editor
                     throw new InvalidDataException("Duplicate path or invalid file version/role: " + file.path);
             }
             if (jsonSelected)
-                foreach (string required in new[] { "AI_READ_FIRST.md", ManifestPath, RegistryPath })
+                foreach (string required in entryPath == EntryPath ? new[] { EntryPath, RegistryPath } : new[] { "AI_READ_FIRST.md", ManifestPath, RegistryPath })
                     if (!data.files.Any(file => file.path == required && file.version == data.packageVersion))
                         throw new InvalidDataException("Missing or mismatched registry bootstrap record: " + required);
             var identifiers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -171,7 +199,7 @@ namespace Geurts.GameForge.God.Editor
         private static bool IsDocumentVersion(string value) => value != null && Regex.IsMatch(value, @"^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*))?$");
 
         /// <summary>Identifies entries and exact installer payloads that never permit partial selection.</summary>
-        private static bool IsProtected(string path) => path == "AI_READ_FIRST.md" || path == ManifestPath ||
+        private static bool IsProtected(string path) => path == EntryPath || path == "AI_READ_FIRST.md" || path == ManifestPath ||
             path == "GeurtsTechniques/GeurtsAgentTechnique.md" || path == "GeurtsTechniques/GeurtsGitIgnoreTechnique.md" ||
             path == "GeurtsTechniques/GeurtsGitAttributesTechnique.md" || path.StartsWith("Tools/AIAgentInstructionTemplates/", StringComparison.Ordinal);
 

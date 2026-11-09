@@ -1,21 +1,20 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.43.2",
-  "sourceFingerprint": "ff92e36fbacfc49d078d375cc7b3cb8bbe80cf848c5d3b2d49a6e7c64e0892e1",
-  "documentationAuthorityCommit": "3ba7b00",
+  "packageVersion": "0.44.1",
+  "documentationAuthorityCommit": "da5b8192370eefc288aaf95a30e8c07870709aa8",
   "unityVersion": "6000.6.3f1",
   "publicationReady": false,
-  "publicationStatus": "Candidate validation pending; consumer remains unchanged.",
+  "publicationStatus": "Combined performance candidate awaiting fresh native/compiler acceptance.",
   "passed": 0,
   "failed": 0,
   "skipped": 0,
   "examplesCompiled": false,
   "integrationRecipes": [],
-  "validationScope": "Editor presentation caching, lifecycle invalidation, preserved failure visibility and idle repaint suppression. Existing required owner recipe remains selected.",
   "notRun": [
-    "Focused native tests pending",
-    "Unsuppressed compiler gate pending",
-    "Normal/narrow native scrolling and visual acceptance pending"
-  ]
+    "Combined native tests",
+    "Combined strict compiler qualification",
+    "Visual/scroll acceptance for performance changes"
+  ],
+  "sourceFingerprint": "fa7e1c5337d3a2b6c78f9accc0745ca95d463af96506dcb1ae8a80c850add68a"
 }

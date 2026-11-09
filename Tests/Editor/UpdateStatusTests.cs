@@ -619,6 +619,42 @@ namespace Geurts.GameForge.God.Tests
             finally { if (Directory.Exists(path)) Directory.Delete(path, true); }
         }
 
+        /// <summary>Allows the independent recovery owner to update explicitly while dependent source admission needs repair.</summary>
+        [Test] public void CoreOnlyRepairRemainsAvailableWithIncompatibleVendorSources()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                const string core = "com.geurts.gameforge.compatibility";
+                var entry = fixture.Controller.Entries.Single();
+                entry.Catalogue.id = core; Set(entry.Installed, "m_Name", core);
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2";
+                entry.TargetSource = "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#" + _new;
+                entry.TargetCommit = _new;
+                int checks = 0, confirmations = 0, dispatches = 0;
+                fixture.Controller.RequiredToolProblemForTests = () => { checks++; return "Vendor source needs preparation."; };
+                fixture.Controller.Confirm = (title, message, yes, no) => { confirmations++; return true; };
+                fixture.Controller.BeginForTests = (jobs, confirmed) => { Assert.That(confirmed, Is.True); Assert.That(jobs.Single().id, Is.EqualTo(core)); dispatches++; return true; };
+                fixture.Controller.InstallOrUpdate(new[] { entry }, true);
+                Assert.That(checks, Is.Zero); Assert.That(confirmations, Is.EqualTo(1)); Assert.That(dispatches, Is.EqualTo(1));
+            }
+        }
+        /// <summary>Requires fresh dependent admission after the review and refuses dispatch when the source context changes.</summary>
+        [Test] public void CompatibilityLossDuringConfirmationPreventsDependentDispatch()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                var entry = fixture.Controller.Entries.Single();
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2";
+                entry.TargetSource = Url + "#" + _new; entry.TargetCommit = _new;
+                bool admitted = true; int checks = 0, dispatches = 0;
+                fixture.Controller.RequiredToolProblemForTests = () => { checks++; return admitted ? null : "Vendor source changed."; };
+                fixture.Controller.Confirm = (title, message, yes, no) => { admitted = false; return true; };
+                fixture.Controller.BeginForTests = (jobs, confirmed) => { dispatches++; return true; };
+                fixture.Controller.InstallOrUpdate(new[] { entry }, true);
+                Assert.That(checks, Is.EqualTo(2)); Assert.That(dispatches, Is.Zero);
+                Assert.That(fixture.Controller.ActionNoticeMessage, Does.Contain("compatibility changed during review"));
+            }
+        }
         private sealed class MetadataFixture : IDisposable
         {
             private readonly string _path = Path.Combine(Path.GetTempPath(), "GeurtsMetadataWait-" + Guid.NewGuid().ToString("N"));
@@ -1037,7 +1073,12 @@ namespace Geurts.GameForge.God.Tests
             string root = Path.Combine(Path.GetTempPath(), "g" + Guid.NewGuid().ToString("N").Substring(0, 6));
             string source = Path.Combine(root, "source");
             string deepProject = Path.Combine(Path.GetPathRoot(root), new string('p', 200));
-            string cache = GitCredentialMetadata.CacheDirectory(deepProject, "Geurtsy/fixture", root);
+            // Exercise the supported default cache root. Nesting it under another fixture parent can exceed
+            // the deliberately conservative GCM reserve even when the real production location fits.
+            string cache = GitCredentialMetadata.CacheDirectory(deepProject, "Geurtsy/fixture-" + Guid.NewGuid().ToString("N"));
+            string cacheParent = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "GGF", "g2")) + Path.DirectorySeparatorChar;
+            Assert.That(cache.StartsWith(cacheParent, StringComparison.OrdinalIgnoreCase), Is.True);
+            Assert.That(Directory.Exists(cache), Is.False, "Never reuse another fixture's scoped cache.");
             Assert.That(Directory.Exists(root), Is.False, "Never reuse another fixture's temporary content.");
             Directory.CreateDirectory(source);
             Directory.CreateDirectory(cache);
@@ -1077,6 +1118,11 @@ namespace Geurts.GameForge.God.Tests
                 foreach (string file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
                     File.SetAttributes(file, FileAttributes.Normal);
                 Directory.Delete(root, true);
+                GitCredentialMetadata.ValidateCachePath(cache);
+                Assert.That(Path.GetFullPath(cache).StartsWith(cacheParent, StringComparison.OrdinalIgnoreCase), Is.True);
+                foreach (string file in Directory.EnumerateFiles(cache, "*", SearchOption.AllDirectories))
+                    File.SetAttributes(file, FileAttributes.Normal);
+                Directory.Delete(cache, true);
             }
         }
 

@@ -1,0 +1,57 @@
+[
+  {
+    "assembly": "Geurts.GameForge.God",
+    "exitCode": 0,
+    "diagnostics": [],
+    "warningFlags": [
+      "-warn:4",
+      "-warnaserror+"
+    ],
+    "addedExclusions": false,
+    "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+  },
+  {
+    "assembly": "Geurts.GameForge.God.Editor",
+    "exitCode": 0,
+    "diagnostics": [],
+    "warningFlags": [
+      "-warn:4",
+      "-warnaserror+"
+    ],
+    "addedExclusions": false,
+    "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+  },
+  {
+    "assembly": "Geurts.GameForge.Angels.Editor",
+    "exitCode": 0,
+    "diagnostics": [],
+    "warningFlags": [
+      "-warn:4",
+      "-warnaserror+"
+    ],
+    "addedExclusions": false,
+    "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+  },
+  {
+    "assembly": "Geurts.GameForge.God.Editor.Tests",
+    "exitCode": 0,
+    "diagnostics": [],
+    "warningFlags": [
+      "-warn:4",
+      "-warnaserror+"
+    ],
+    "addedExclusions": false,
+    "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+  },
+  {
+    "assembly": "Geurts.GameForge.Angels.Editor.Tests",
+    "exitCode": 0,
+    "diagnostics": [],
+    "warningFlags": [
+      "-warn:4",
+      "-warnaserror+"
+    ],
+    "addedExclusions": false,
+    "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+  }
+]

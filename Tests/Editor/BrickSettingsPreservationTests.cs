@@ -16,7 +16,7 @@ namespace Geurts.GameForge.God.Tests
         [Serializable] private sealed class Value : IValidatedBrickSettings
         {
             public int count = 2;
-            public bool flag;
+            public bool flag = false;
             public Child child = new Child();
             public List<Child> children = new List<Child>();
             public string ValidateSettings() => count < 0 ? "count cannot be negative." : null;

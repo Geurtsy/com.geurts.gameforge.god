@@ -47,7 +47,7 @@ namespace Geurts.GameForge.God.Tests
         private sealed class Draft : ScriptableObject
         {
             [ForgeSection("First", false), BoxGroup("First/Values", false)] public int Capacity = -1;
-            [ForgeSection("Second", false), BoxGroup("Second/Values", false)] public string Description;
+            [ForgeSection("Second", false), BoxGroup("Second/Values", false)] public string Description = null;
         }
         [Serializable]
         private sealed class NestedSettings
@@ -59,7 +59,7 @@ namespace Geurts.GameForge.God.Tests
             [ForgeSection("Presentation", false), BoxGroup("Presentation/Values", false), InlineProperty] public NestedSettings Settings = new NestedSettings();
             [ForgeSection("Other", false), BoxGroup("Other/Values", false), InlineProperty] public NestedSettings Other = new NestedSettings();
             [ForgeSection("Collection", false), BoxGroup("Collection/Values", false)] public List<NestedSettings> Collection = new List<NestedSettings> { new NestedSettings(), new NestedSettings() };
-            [ForgeSection("Explicit", false), ForgeSection("Explicit/Advanced", false), BoxGroup("Explicit/Advanced/Values", false)] public int Explicit;
+            [ForgeSection("Explicit", false), ForgeSection("Explicit/Advanced", false), BoxGroup("Explicit/Advanced/Values", false)] public int Explicit = 0;
         }
         /// <summary>Asserts native Nested Odin Groups Resolve Parent Context And Keep Sibling Findings Separate using isolated fixture state.</summary>
         [Test]
