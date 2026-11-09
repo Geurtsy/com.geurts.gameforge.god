@@ -119,8 +119,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
         [Serializable]
         private sealed class PackageVersionJson
         {
-            public string name;
-            public string version;
+            public string name = null;
+            public string version = null;
         }
     }
 

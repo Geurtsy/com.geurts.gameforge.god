@@ -13,11 +13,11 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Checks the configured Git reference or verified catalogue release without changing packages.</summary>
     public static class UpdateChecker
     {
-        [Serializable] private sealed class Manifest { public string name; public string version; }
-        [Serializable] private sealed class GitCommit { public GitObject tree; }
-        [Serializable] private sealed class GitObject { public string sha; public string path; public string type; }
-        [Serializable] private sealed class GitTree { public GitObject[] tree; public bool truncated; }
-        [Serializable] private sealed class Comparison { public string status; }
+        [Serializable] private sealed class Manifest { public string name = null; public string version = null; }
+        [Serializable] private sealed class GitCommit { public GitObject tree = null; }
+        [Serializable] private sealed class GitObject { public string sha = null; public string path = null; public string type = null; }
+        [Serializable] private sealed class GitTree { public GitObject[] tree = null; public bool truncated = false; }
+        [Serializable] private sealed class Comparison { public string status = null; }
 
         /// <summary>Checks one brick. Unknown, unreachable and development sources never become 'up to date'.</summary>
         /// <param name="entry">Caller-supplied BrickEntry input selecting the entry for this operation.</param>

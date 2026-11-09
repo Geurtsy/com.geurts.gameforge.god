@@ -4,6 +4,7 @@
 
 - Support Commandments 0.68.0 single AGENTS.md startup authority while retaining validated historical package formats.
 - Bind registry metadata, archive validation, local readiness and offline reading to the selected entry; malformed new authority never falls back.
+- Give JSON/reflection-populated owned fields explicit identical default values so visible compiler warnings do not require a blanket suppression.
 - Consumer package and documentation updates remain explicit user actions.
 
 ## 0.43.1 - 2026-11-07

@@ -126,10 +126,10 @@ namespace Geurts.GameForge.God.Editor
         }
         [Serializable] private sealed class SetupContract
         {
-            public string schemaVersion, packageVersion, minimumGodVersion, minimumEditorApiVersion, bootstrapProfile, bootstrapOwner, projectToolsOwner, consoleOwner, confirmationDefault;
-            public int setupContributionVersion;
-            public bool commandmentsRequiredForEditorMutation, commandmentsRuntimeDependency;
-            public string[] statuses;
+            public string schemaVersion = null, packageVersion = null, minimumGodVersion = null, minimumEditorApiVersion = null, bootstrapProfile = null, bootstrapOwner = null, projectToolsOwner = null, consoleOwner = null, confirmationDefault = null;
+            public int setupContributionVersion = 0;
+            public bool commandmentsRequiredForEditorMutation = false, commandmentsRuntimeDependency = false;
+            public string[] statuses = null;
         }
         private static void ValidateFoundationContract(string project, string packageVersion)
         {

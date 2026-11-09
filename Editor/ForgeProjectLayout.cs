@@ -16,31 +16,31 @@ namespace Geurts.GameForge.God.Editor
 
         [Serializable] private sealed class Definition
         {
-            public string schemaVersion;
-            public string definitionVersion;
-            public int managedFolderCount;
-            public int projectStructureFolderCount;
-            public ProfileDefinition[] creationProfiles;
-            public string[] contentCategories;
-            public Folder[] managedFolders;
+            public string schemaVersion = null;
+            public string definitionVersion = null;
+            public int managedFolderCount = 0;
+            public int projectStructureFolderCount = 0;
+            public ProfileDefinition[] creationProfiles = null;
+            public string[] contentCategories = null;
+            public Folder[] managedFolders = null;
         }
-        [Serializable] private sealed class ProfileDefinition { public string id, owner; public int folderCount; }
-        [Serializable] private sealed class DelegatedOwners { public string bootstrap; }
+        [Serializable] private sealed class ProfileDefinition { public string id = null, owner = null; public int folderCount = 0; }
+        [Serializable] private sealed class DelegatedOwners { public string bootstrap = null; }
         [Serializable] private sealed class Folder
         {
-            public string path;
-            public string requirement;
-            public string parent;
-            public string contentCategory;
-            public Automation automation;
+            public string path = null;
+            public string requirement = null;
+            public string parent = null;
+            public string contentCategory = null;
+            public Automation automation = null;
         }
         [Serializable] private sealed class Automation
         {
-            public bool mayCreate;
-            public bool mayRemove;
-            public string owner;
-            public string[] creationProfiles;
-            public DelegatedOwners delegatedOwners;
+            public bool mayCreate = false;
+            public bool mayRemove = false;
+            public string owner = null;
+            public string[] creationProfiles = null;
+            public DelegatedOwners delegatedOwners = null;
         }
 
         internal static string[] Read(string root, bool checkFolderConflicts = true)

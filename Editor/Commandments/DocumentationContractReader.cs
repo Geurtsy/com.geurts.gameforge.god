@@ -256,52 +256,52 @@ namespace Geurts.GameForge.God.Editor.Commandments
         [Serializable]
         private sealed class ContractDto
         {
-            public string schemaVersion;
-            public string packageVersion;
-            public SourceDto source;
-            public DestinationDto destination;
-            public string[] validationEntries;
-            public UpdateUiDto updateUi;
-            public RouteMappingDto[] routeMappings;
+            public string schemaVersion = null;
+            public string packageVersion = null;
+            public SourceDto source = null;
+            public DestinationDto destination = null;
+            public string[] validationEntries = null;
+            public UpdateUiDto updateUi = null;
+            public RouteMappingDto[] routeMappings = null;
         }
 
         [Serializable]
         private sealed class SourceDto
         {
-            public string repository;
-            public string branch;
-            public string selection;
+            public string repository = null;
+            public string branch = null;
+            public string selection = null;
         }
 
         [Serializable]
         private sealed class DestinationDto
         {
-            public string projectRelativePath;
-            public string replacement;
-            public string access;
+            public string projectRelativePath = null;
+            public string replacement = null;
+            public string access = null;
         }
 
         [Serializable]
         private sealed class UpdateUiDto
         {
-            public string actionLabel;
-            public string confirmationDefault;
-            public string cancelResult;
-            public ConfirmationTargetDto[] confirmationTargets;
+            public string actionLabel = null;
+            public string confirmationDefault = null;
+            public string cancelResult = null;
+            public ConfirmationTargetDto[] confirmationTargets = null;
         }
 
         [Serializable]
         private sealed class ConfirmationTargetDto
         {
-            public string path;
-            public string effect;
+            public string path = null;
+            public string effect = null;
         }
 
         [Serializable]
         private sealed class RouteMappingDto
         {
-            public string template;
-            public string target;
+            public string template = null;
+            public string target = null;
         }
     }
 }
