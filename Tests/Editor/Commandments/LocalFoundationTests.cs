@@ -53,6 +53,17 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             File.WriteAllText(folder, File.ReadAllText(folder).Replace("god-bootstrap", "untrusted-owner"));
             Assert.That(CommandmentsIntegration.InspectLocalFoundationAt(_root).Ready, Is.False);
         }
+        /// <summary>Rejects a new-cohort contract that names another compatibility owner without changing the fixture.</summary>
+        [Test] public void WrongCompatibilityOwnerRejectsTheNewSetupContract()
+        {
+            string contract = Path.Combine(_content, "GeurtsTechniques/GeurtsForgeSetupContract.json");
+            string original = File.ReadAllText(contract);
+            if (!original.Contains("compatibilityOwner")) Assert.Ignore("This regression requires the new0.68 setup contract.");
+            File.WriteAllText(contract, original.Replace("com.geurts.gameforge.compatibility", "com.other.compatibility"));
+            string before = File.ReadAllText(contract);
+            Assert.That(CommandmentsIntegration.InspectLocalFoundationAt(_root).Ready, Is.False);
+            Assert.That(File.ReadAllText(contract), Is.EqualTo(before));
+        }
         /// <summary>Verifies exact Byte Read Preserves Bom And Rejects Traversal And Oversize.</summary>
         [Test] public void ExactByteReadPreservesBomAndRejectsTraversalAndOversize()
         {
