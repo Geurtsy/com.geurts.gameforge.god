@@ -53,7 +53,7 @@ namespace Geurts.GameForge.God.Tests
         }
         private static BrickEntry Entry(string id) => new BrickEntry
         {
-                _registry.Settings.SaveJson(_module.Id, "{\"description\":\"" + new string('x', 16384) + "\"}");
+            Installed = UpdateStatusTests.Package("1.0.0", new string('a', 40)),
             Catalogue = new CatalogueEntry { id = id, name = "Test module", released = true, version = "1.0.0" }
         };
         /// <summary>Asserts checkbox Action Stops And Resumes With Settings Retained using isolated fixture state.</summary>
