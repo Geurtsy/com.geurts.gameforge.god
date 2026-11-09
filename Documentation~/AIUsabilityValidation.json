@@ -1,59 +1,106 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.43.1",
-  "sourceFingerprint": "94a325ddead91c35d9785220dc2f67ae855c3c5bc4df21e6b06de65397901fa8",
+  "packageVersion": "0.44.0",
+  "sourceFingerprint": "bb2e2b9f822731b0a48c5b38ddf7137a611ed8c979de45cc8647fb3fba88187a",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# content hashes and sorted relative paths.",
-  "documentationAuthorityCommit": "282d508e83485b34863afcc4a156043067a0b41d",
+  "documentationAuthorityCommit": "e4545c69dd4f1d529aea3e6205bd3c800c56a42a",
   "unityVersion": "6000.6.3f1",
-  "testedCandidateCommit": "227ee4a1af353e516ff0bbee459c432d291c983e",
-  "nativeExecutedSourceFingerprint": "1f5038362397371b7d30b22c0f22fcd5befde1b4e88d6596a54b9c44f3bbd399",
-  "validatedCandidateCommit": "b4d9b5f905fcdd3aedaaab6eb0e0a5abf7fa6be9",
+  "candidateCommit": "e462e3666e1be6809ed5ff70c969985e6172a394",
   "sourceKind": "git",
-  "resolvedPackageHash": "227ee4a1af353e516ff0bbee459c432d291c983e",
-  "recordedUtc": "2026-11-07T02:16:55.160961+00:00",
-  "publicationReady": true,
-  "publicationStatus": "Held for parent review; no remote publication or live consumer installation performed.",
-  "passed": 3,
+  "resolvedPackageHash": null,
+  "recordedUtc": "2026-11-09T07:33:17.978378+00:00",
+  "publicationReady": false,
+  "passed": 0,
   "failed": 0,
   "skipped": 0,
   "examplesCompiled": true,
-  "exampleSources": [
-    "Tools~/Examples/AutomationExample.cs",
-    "Tools~/Examples/GameIntegrationRecipe.cs"
+  "currentCandidateExecution": "Not completed: strict native dependency compilation blocked before final tests.",
+  "strictOwnedSourceCompilation": {
+    "assemblies": [
+      {
+        "assembly": "Geurts.GameForge.God",
+        "exitCode": 0,
+        "diagnostics": [],
+        "warningFlags": [
+          "-warn:4",
+          "-warnaserror+"
+        ],
+        "addedExclusions": false,
+        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "exitCode": 0,
+        "diagnostics": [],
+        "warningFlags": [
+          "-warn:4",
+          "-warnaserror+"
+        ],
+        "addedExclusions": false,
+        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+      },
+      {
+        "assembly": "Geurts.GameForge.Angels.Editor",
+        "exitCode": 0,
+        "diagnostics": [],
+        "warningFlags": [
+          "-warn:4",
+          "-warnaserror+"
+        ],
+        "addedExclusions": false,
+        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor.Tests",
+        "exitCode": 0,
+        "diagnostics": [],
+        "warningFlags": [
+          "-warn:4",
+          "-warnaserror+"
+        ],
+        "addedExclusions": false,
+        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+      },
+      {
+        "assembly": "Geurts.GameForge.Angels.Editor.Tests",
+        "exitCode": 0,
+        "diagnostics": [],
+        "warningFlags": [
+          "-warn:4",
+          "-warnaserror+"
+        ],
+        "addedExclusions": false,
+        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+      }
+    ],
+    "coverage": "Current package source and test assemblies, actual Unity compiler/response inputs, warn:4/warnaserror, no added exclusions. Existing dependency binaries are diagnostic inputs, not upstream acceptance."
+  },
+  "observedEarlierBehavior": {
+    "godCandidate": "0730047af3ddb2bac04820c41eeda5dfef0d6a89",
+    "angelsCandidate": "c9c3fd311db49ac475b2cdfd9932f933993709e4",
+    "total": 171,
+    "passed": 165,
+    "failed": 6,
+    "skipped": 0,
+    "limitation": "Six existing native confirmation focus tests fail with no graphic device under nographics. These earlier source results are not current final acceptance.",
+    "resultPath": "C:/gfe68/entry3-results.xml"
+  },
+  "blockers": [
+    "Native warnings enabled through PlayerSettings.suppressCommonWarnings=false.",
+    "Default .NETStandard graph exposes Unity shipped BCL CS1701; .NETFramework profile exposes uGUI/TMP CS0169 and optional Quantum Console exec UAC0005/UAC0007.",
+    "No vendor edits, added filters, lower warning level or publication-gate waiver applied."
   ],
+  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.43.1.json",
+  "localEvidenceHashes": "C:/gfe68/Evidence/SingleEntryEvidenceHashes.json",
   "integrationRecipes": [
     {
       "source": "Tools~/Examples/GameIntegrationRecipe.cs",
       "compiled": true,
       "failed": 0,
       "skipped": 0,
-      "passedTests": [
-        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
-      ]
+      "passedTests": [],
+      "execution": "Earlier source recipe passed; final source execution awaits dependency gate."
     }
-  ],
-  "validationScope": "Minimal change-relevant native tests plus mandatory recipe/examples; fresh resolved owner/dependent compiler closure with warnings-as-errors. Prior unchanged GitFlow20-test evidence reused, not counted as newly executed.",
-  "evidenceDirectory": "Documentation~/Validation/LoadedAssemblies0431",
-  "nativeReport": "Documentation~/Validation/LoadedAssemblies0431/Results-attempt5.xml",
-  "nativeReportSha256": "c2ba825b08fc6768bc7b9e8d29822f78df738e2a65d45be993daba2928b48a63",
-  "sourceDeltaAfterNativeRun": "Only two NonSerialized annotations on runtime-only ToolkitSectionWindow fixture fields. Production code and executed paths unchanged; native source identity preserved separately. Affected test assembly alone recompiled; see compact acceptance-summary.json and retained complete local archive.",
-  "compilerAcceptance": {
-    "requiredAssemblies": 15,
-    "passed": 15,
-    "failed": 0,
-    "warningLevel": 4,
-    "warningsAsErrors": true,
-    "introducedSuppressions": false
-  },
-  "unverified": [
-    "Player/IL2CPP",
-    "Full historical God suite",
-    "Real credential access",
-    "Interactive UI rendering"
-  ],
-  "apiReference": "https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/assemblies/currentassemblies/getloadedassemblies",
-  "compactEvidence": "Documentation~/Validation/LoadedAssemblies0431/acceptance-summary.json",
-  "fullEvidenceArchiveId": "God-0.43.1-full-validation",
-  "fullEvidenceArchiveSha256": "3940f632ffa3b76745941df6d0ab46b39f1cc894eb3b10c38e94f552f74de365"
+  ]
 }
