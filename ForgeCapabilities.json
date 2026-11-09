@@ -49,7 +49,7 @@
     {
       "id": "com.geurts.gameforge.compatibility",
       "kind": "package",
-      "minimumVersion": "0.1.0",
+      "minimumVersion": "0.1.1",
       "required": true,
       "detail": "Independent pre-God Editor/source compatibility owner. Explicit Validate and private Prepare; supported project API changes require separate confirmation. No vendor code or warning filters."
     }
