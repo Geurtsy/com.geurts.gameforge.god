@@ -1,4 +1,4 @@
-# Commandments Editor API 0.43.1
+# Commandments Editor API 0.44.0
 God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
 Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
@@ -40,9 +40,10 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",
     "com.unity.modules.jsonserialize": "1.0.0",
-    "com.unity.modules.unitywebrequest": "1.0.0"
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.geurts.gameforge.compatibility": "0.1.0"
   },
-  "packageVersion": "0.43.1"
+  "packageVersion": "0.44.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -71,3 +72,7 @@ string version = index.GetVersion("GeurtsTechniques/GeurtsAgentTechnique.md");
 ```
 
 `GetSelectedMetadataJson(selectedPaths)` projects only already selected document records and conditional-section metadata. It never classifies tasks, grants section omissions or substitutes metadata for reading rule prose. Catch `InvalidDataException`/`IOException` at the calling review boundary and request a complete compatible documentation copy; preserve existing user files on failure. Angels 0.10.0 uses this shared reader for setup and naming context.
+
+## Single documentation entry compatibility
+
+Commandments 0.68.0 uses `AGENTS.md` as its sole startup authority. The shared package reader selects that entry and its schema-1 registry; malformed new entries fail without legacy fallback. Historical complete packages retain their supported Markdown and JSON inventories. Reading and checking remain local/offline; source publication installs nothing. Package/content updates require their existing explicit actions and confirmations.

@@ -31,11 +31,13 @@ try {
     Check-Rejection 'guide/example drift' 'Tools~/Examples/AutomationExample.cs' { param($p) [IO.File]::AppendAllText($p,"`r`n// Changed source without updating the supported guide example.") }
     Check-Rejection 'unclassified guide' 'Documentation~/UnclassifiedGateFixture.md' { param($p) [IO.File]::WriteAllText($p,'Current guide without release classification.') }
     Check-Rejection 'unmatched Unity evidence' 'Documentation~/AIUsabilityValidation.json' { param($p) [IO.File]::WriteAllText($p,'{"packageVersion":"0.36.1","sourceFingerprint":"wrong","unityVersion":"6000.6.3f1","failed":0,"passed":1,"examplesCompiled":true}') } -UnityEvidence
-    Check-Rejection 'pending required acceptance' 'Documentation~/AIUsabilityValidation.json' { param($p) $validation = & $gate -RepositoryRoot $fixture | ConvertFrom-Json; @{ packageVersion=$validation.Version; sourceFingerprint=$validation.SourceFingerprint; unityVersion='6000.6.3f1'; failed=0; passed=1; examplesCompiled=$true; publicationReady=$false } | ConvertTo-Json | Set-Content -LiteralPath $p } -UnityEvidence
+    Check-Rejection 'pending required acceptance' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.publicationReady=$false; $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
     Check-Rejection 'stale installation tag' 'Documentation~/GameIntegration.md' { param($p) [IO.File]::AppendAllText($p,"`r`nInstall https://github.com/Geurtsy/com.geurts.gameforge.god.git#v0.0.1.`r`n") }
     Check-Rejection 'stale current banner' 'README.md' { param($p) [IO.File]::AppendAllText($p,"`r`n**Version:** 0.0.1`r`n") }
     Check-Rejection 'missing recipe tests' 'ReleaseDocumentation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.integrationRecipes[0].testSource='Tools~/Examples/Missing.cs'; $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
-    Check-Rejection 'compile-only recipe evidence' 'Documentation~/AIUsabilityValidation.json' { param($p) $validation = & $gate -RepositoryRoot $fixture | ConvertFrom-Json; @{ packageVersion=$validation.Version; sourceFingerprint=$validation.SourceFingerprint; unityVersion='6000.6.3f1'; failed=0; passed=1; examplesCompiled=$true; publicationReady=$true; integrationRecipes=@() } | ConvertTo-Json | Set-Content -LiteralPath $p } -UnityEvidence
+    Check-Rejection 'compile-only recipe evidence' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.integrationRecipes=@(); $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
+    Check-Rejection 'visual waiver cannot waive compiler diagnostics' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.visualAcceptance.compilerWaived=$true; $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
+    Check-Rejection 'default compiler diagnostics remain blocking' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.compilerQualification.diagnostics=1; $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
     $documents = Get-Content -LiteralPath (Join-Path $fixture 'ReleaseDocumentation.json') -Raw | ConvertFrom-Json
     $evidencePath = Join-Path $fixture 'Documentation~/AIUsabilityValidation.json'
     $evidenceBytes = [IO.File]::ReadAllBytes($evidencePath)
@@ -52,9 +54,9 @@ try {
             $recipes = @(foreach ($recipe in $documents.integrationRecipes) {
                 @{source=$recipe.source;compiled=$true;failed=0;skipped=0;passedTests=@($recipe.tests)}
             })
-            @{packageVersion=$validation.Version;sourceFingerprint=$validation.SourceFingerprint;unityVersion=$case.Unity;
-              failed=0;passed=1;examplesCompiled=$true;publicationReady=$true;integrationRecipes=$recipes} |
-                ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $evidencePath
+            $admission = [Text.Encoding]::UTF8.GetString($evidenceBytes) | ConvertFrom-Json
+            $admission.unityVersion = $case.Unity
+            $admission | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $evidencePath
             $accepted = $true
             try { & $gate -RepositoryRoot $fixture -RequireUnityEvidence | Out-Null } catch { $accepted = $false }
             if ($accepted -ne $case.Accepted) { throw "Unexpected Unity evidence admission: $($case.Unity)" }

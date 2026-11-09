@@ -89,7 +89,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 foreach (ManagedAiRoute route in DocumentationPackageConstants.ExpectedManagedAiRoutes)
                 {
                     string target = DocumentationFileOperations.GetSafeFullPath(_projectRoot, route.Destination);
-                    Assert.That(File.ReadAllText(target), Does.Contain("GeurtsGameForgeCommandments/AI_READ_FIRST.md"));
+                    Assert.That(File.ReadAllText(target), Does.Contain("GeurtsGameForgeCommandments/" + (new Version(contract.PackageVersion) >= new Version(0, 68, 0) ? "AGENTS.md" : "AI_READ_FIRST.md")));
                     Assert.That(DocumentationFileOperations.FilesEqual(target, DocumentationFileOperations.GetSafeFullPath(download.CandidateRoot, route.Source)), Is.True);
                 }
                 Assert.That(DocumentationContractReader.LoadAndValidate(Path.Combine(_projectRoot, "GeurtsGameForgeCommandments")).PackageVersion, Is.EqualTo(contract.PackageVersion));

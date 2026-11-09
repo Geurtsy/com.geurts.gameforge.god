@@ -15,7 +15,7 @@ namespace Geurts.GameForge.God.Editor
     public static class CommandmentsIntegration
     {
         /// <summary>Version of this public Editor API, independent of the content contract.</summary>
-        public const string ApiVersion = "1.2.0";
+        public const string ApiVersion = "1.3.0";
         /// <summary>Oldest local content containing the integrated setup contracts.</summary>
         public const string MinimumContentVersion = "0.45.0";
         /// <summary>Exact managed local content directory; package integrations must never fall back to the old name.</summary>
@@ -47,7 +47,8 @@ namespace Geurts.GameForge.God.Editor
         /// Reading this snapshot starts no network or filesystem work.</summary>
         public static CommandmentsDownloadProgress DownloadProgress => DocumentationUpdaterController.Status.Download;
         /// <summary>Exact local entry path, computed without reading project content.</summary>
-        public static string LocalEntryPath => Path.Combine(CatalogueService.ProjectRoot, DocumentationPackageConstants.ManagedDocumentationDirectory, "AI_READ_FIRST.md");
+        public static string LocalEntryPath => Path.Combine(CatalogueService.ProjectRoot, DocumentationPackageConstants.ManagedDocumentationDirectory,
+            CommandmentsPackageRegistry.GetEntryPath(CatalogueService.ProjectRoot) == CommandmentsPackageRegistry.EntryPath ? CommandmentsPackageRegistry.EntryPath : "AI_READ_FIRST.md");
         /// <summary>Shared state changes; callers must unsubscribe when their host closes.</summary>
         public static event Action Changed { add { DocumentationIntegration.Changed += value; } remove { DocumentationIntegration.Changed -= value; } }
         /// <summary>Pauses or resumes new work while retaining content and consent. Enabling starts no work.</summary>
@@ -76,7 +77,7 @@ namespace Geurts.GameForge.God.Editor
         /// <returns>A token to dispose at host teardown.</returns>
         public static IDisposable RegisterOperationGuard(Func<string> unavailableReason) => DocumentationIntegration.RegisterOperationGuard(unavailableReason);
         /// <summary>Explicitly reads one UTF-8 local Commandments file, without networking or writes.
-        /// Start with AI_READ_FIRST.md, then its manifest and selected files. This never reads game-design content.</summary>
+        /// Start with AGENTS.md and its selected files; older copies retain their legacy entry. This never reads game-design content.</summary>
         /// <param name="relativePath">Safe archive-relative file path within the local Commandments folder.</param>
         /// <returns>The file's text. Missing, linked, unsafe or oversized paths throw an actionable exception.</returns>
         public static string ReadLocalDocument(string relativePath)
@@ -125,14 +126,14 @@ namespace Geurts.GameForge.God.Editor
         }
         [Serializable] private sealed class SetupContract
         {
-            public string schemaVersion, packageVersion, minimumGodVersion, minimumEditorApiVersion, bootstrapProfile, bootstrapOwner, projectToolsOwner, consoleOwner, confirmationDefault;
-            public int setupContributionVersion;
-            public bool commandmentsRequiredForEditorMutation, commandmentsRuntimeDependency;
-            public string[] statuses;
+            public string schemaVersion = null, packageVersion = null, minimumGodVersion = null, minimumEditorApiVersion = null, bootstrapProfile = null, bootstrapOwner = null, projectToolsOwner = null, consoleOwner = null, confirmationDefault = null, compatibilityOwner = null, minimumCompatibilityVersion = null;
+            public int setupContributionVersion = 0;
+            public bool commandmentsRequiredForEditorMutation = false, commandmentsRuntimeDependency = false;
+            public string[] statuses = null;
         }
         private static void ValidateFoundationContract(string project, string packageVersion)
         {
-            foreach (string entry in new[] { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupTechnique.md" })
+            foreach (string entry in new[] { CommandmentsPackageRegistry.GetEntryPath(project), "GeurtsTechniques/GeurtsForgeSetupTechnique.md" })
                 if (string.IsNullOrWhiteSpace(ReadLocalDocumentAt(project, entry))) throw new InvalidDataException("Required foundation entry is empty: " + entry);
             var contract = UnityEngine.JsonUtility.FromJson<SetupContract>(ReadLocalDocumentAt(project, "GeurtsTechniques/GeurtsForgeSetupContract.json"));
             if (contract == null || contract.schemaVersion != "1.0.0" || contract.packageVersion != packageVersion || contract.setupContributionVersion != 1 ||
@@ -142,6 +143,15 @@ namespace Geurts.GameForge.God.Editor
                 !System.Version.TryParse(contract.minimumEditorApiVersion, out var api) || api > new System.Version(ApiVersion) || api.Major != 1 ||
                 contract.statuses == null || !contract.statuses.SequenceEqual(new[] { "unknown", "available", "in-progress", "ready", "needs-action", "blocked", "disabled", "failed", "not-applicable" }))
                 throw new InvalidDataException("The local setup contract is incompatible with this God release. Update God and Commandments as a compatible cohort.");
+            if (new Version(packageVersion) >= new Version("0.68.0"))
+            {
+                var compatibility = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight).Assembly);
+                if (contract.compatibilityOwner != "com.geurts.gameforge.compatibility" ||
+                    !Version.TryParse(contract.minimumCompatibilityVersion, out var minimumCompatibility) ||
+                    minimumCompatibility < new Version("0.1.0") || compatibility == null ||
+                    !Version.TryParse(compatibility.version, out var installedCompatibility) || installedCompatibility < minimumCompatibility)
+                    throw new InvalidDataException("The local setup contract requires the published independent Compatibility prerequisite. Install its compatible release explicitly before using this God cohort.");
+            }
             ForgeProjectLayout.Read(project, false);
         }
 

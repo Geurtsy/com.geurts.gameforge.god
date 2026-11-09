@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.43.1",
+  "packageVersion": "0.44.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -45,6 +45,13 @@
       "minimumVersion": "",
       "required": true,
       "detail": "Import licensed Quantum Console through its supported distribution; declaration does not prove vendor readiness."
+    },
+    {
+      "id": "com.geurts.gameforge.compatibility",
+      "kind": "package",
+      "minimumVersion": "0.1.0",
+      "required": true,
+      "detail": "Independent pre-God Editor/source compatibility owner. Explicit Validate and private Prepare; supported project API changes require separate confirmation. No vendor code or warning filters."
     }
   ],
   "features": [

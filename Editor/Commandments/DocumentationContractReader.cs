@@ -9,6 +9,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Validates one inert archive's closed replacement contract, selected authority and complete registered file membership.</summary>
     internal static class DocumentationContractReader
     {
 
@@ -75,7 +76,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             HashSet<string> readableEntries = new HashSet<string>(
                 contract.RequiredCandidateEntries,
                 StringComparer.Ordinal);
-            foreach (string entry in DocumentationPackageConstants.RequiredRoutingEntries)
+            bool singleEntry = new Version(contract.PackageVersion) >= new Version(0, 68, 0);
+            foreach (string entry in singleEntry ? new[] { CommandmentsPackageRegistry.EntryPath, "GeurtsTechniques/GeurtsAgentTechnique.md" } : DocumentationPackageConstants.RequiredRoutingEntries)
             {
                 readableEntries.Add(entry);
             }
@@ -204,9 +206,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
         /// <summary>Checks the selected inventory against the companion version and every actual archive file before installation.</summary>
         private static void ValidateManifestRegistry(string candidateRoot, string contractPackageVersion)
         {
+            string entryPath = File.Exists(DocumentationFileOperations.GetSafeFullPath(candidateRoot, CommandmentsPackageRegistry.EntryPath))
+                ? CommandmentsPackageRegistry.EntryPath : "GeurtsTechniqueManifest.md";
             var registry = CommandmentsPackageRegistry.Parse(
-                File.ReadAllText(DocumentationFileOperations.GetSafeFullPath(candidateRoot, "GeurtsTechniqueManifest.md")),
-                path => File.ReadAllBytes(DocumentationFileOperations.GetSafeFullPath(candidateRoot, path)));
+                File.ReadAllText(DocumentationFileOperations.GetSafeFullPath(candidateRoot, entryPath)),
+                path => File.ReadAllBytes(DocumentationFileOperations.GetSafeFullPath(candidateRoot, path)), entryPath);
             if (registry.PackageVersion != contractPackageVersion)
                 throw new InvalidDataException("The contract packageVersion does not match the archive manifest.");
             var registered = new HashSet<string>(registry.Paths, StringComparer.Ordinal);
@@ -252,52 +256,52 @@ namespace Geurts.GameForge.God.Editor.Commandments
         [Serializable]
         private sealed class ContractDto
         {
-            public string schemaVersion;
-            public string packageVersion;
-            public SourceDto source;
-            public DestinationDto destination;
-            public string[] validationEntries;
-            public UpdateUiDto updateUi;
-            public RouteMappingDto[] routeMappings;
+            public string schemaVersion = null;
+            public string packageVersion = null;
+            public SourceDto source = null;
+            public DestinationDto destination = null;
+            public string[] validationEntries = null;
+            public UpdateUiDto updateUi = null;
+            public RouteMappingDto[] routeMappings = null;
         }
 
         [Serializable]
         private sealed class SourceDto
         {
-            public string repository;
-            public string branch;
-            public string selection;
+            public string repository = null;
+            public string branch = null;
+            public string selection = null;
         }
 
         [Serializable]
         private sealed class DestinationDto
         {
-            public string projectRelativePath;
-            public string replacement;
-            public string access;
+            public string projectRelativePath = null;
+            public string replacement = null;
+            public string access = null;
         }
 
         [Serializable]
         private sealed class UpdateUiDto
         {
-            public string actionLabel;
-            public string confirmationDefault;
-            public string cancelResult;
-            public ConfirmationTargetDto[] confirmationTargets;
+            public string actionLabel = null;
+            public string confirmationDefault = null;
+            public string cancelResult = null;
+            public ConfirmationTargetDto[] confirmationTargets = null;
         }
 
         [Serializable]
         private sealed class ConfirmationTargetDto
         {
-            public string path;
-            public string effect;
+            public string path = null;
+            public string effect = null;
         }
 
         [Serializable]
         private sealed class RouteMappingDto
         {
-            public string template;
-            public string target;
+            public string template = null;
+            public string target = null;
         }
     }
 }

@@ -1,13 +1,13 @@
 # Geurts Game Forge source instructions
 
-**Instruction version:** 1.0.0
+**Instruction version:** 1.1.0
 **Owning package:** `com.geurts.gameforge.god`
 
 ## Documentation and scope
 
-Before planning or changing this source repository, use one validated checkout of the authoritative `Geurtsy/GeurtsGameForge_Commandments` repository. Read its `AI_READ_FIRST.md`, then its sibling `GeurtsTechniqueManifest.md` and every technique selected for the task in ForgeDevelopment mode. Record that documentation commit and keep selected files from that same commit. Use an existing validated local source checkout when available; report an unavailable documentation prerequisite before changing source.
+Before planning or changing this source repository, use one validated checkout of the authoritative `Geurtsy/GeurtsGameForge_Commandments` repository. Read its `AGENTS.md` single startup authority and every specialist technique it selects for the task in ForgeDevelopment mode. Record that documentation commit and keep selected files from that same commit. Use an existing validated local source checkout when available; report an unavailable documentation prerequisite before changing source.
 
-This is a package source repository. Keep source publication and installation into a Unity consumer separate, following the manifest-selected owners.
+This is a package source repository. Keep source publication and installation into a Unity consumer separate, following the AGENTS-selected owners.
 
 ## Required delivery to remote main
 

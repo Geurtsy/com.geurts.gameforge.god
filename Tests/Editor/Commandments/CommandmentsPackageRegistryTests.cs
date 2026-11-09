@@ -68,6 +68,56 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             File.WriteAllText(Path.Combine(_root, CommandmentsPackageRegistry.RegistryPath), json, new UTF8Encoding(false));
             Assert.Catch<Exception>(() => Read());
         }
+
+        /// <summary>Single-entry archives use AGENTS metadata, preserve exact route bytes and never replace the root guide.</summary>
+        [Test]
+        public void SingleEntryArchiveInstallsUsingAuthorityRatherThanLegacyRedirectMetadata()
+        {
+            ConvertToSingleEntry();
+            var contract = DocumentationContractReader.LoadAndValidate(_root);
+            string project = Path.Combine(_root, "..", "Gfp_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(project);
+            try
+            {
+                File.WriteAllText(Path.Combine(project, "AGENTS.md"), "User-owned project instructions");
+                new DocumentationInstaller(project).Apply(new PreparedDocumentationUpdate(new string('a', 40), new DocumentationDownload(_root, _root), contract));
+                var registry = CommandmentsPackageRegistry.Read(project);
+                Assert.That(registry.EntryRelativePath, Is.EqualTo("AGENTS.md"));
+                Assert.That(registry.SourcePaths, Is.EquivalentTo(new[] { "AGENTS.md", CommandmentsPackageRegistry.RegistryPath }));
+                Assert.That(registry.PackageVersion, Is.EqualTo("0.68.0"));
+                Assert.That(File.ReadAllText(Path.Combine(project, "AGENTS.md")), Is.EqualTo("User-owned project instructions"));
+                foreach (var route in contract.ManagedAiRoutes)
+                    Assert.That(File.ReadAllBytes(Path.Combine(project, route.Destination)), Is.EqualTo(File.ReadAllBytes(Path.Combine(_root, route.Source))));
+            }
+            finally { new ProjectInstallCommitStore(project).ClearForTests(); Directory.Delete(project, true); }
+        }
+
+        /// <summary>Invalid or missing new authority and partial-entry selection cannot use an intact old redirect to pass.</summary>
+        [TestCase("malformed")] [TestCase("missing")] [TestCase("partial")]
+        public void InvalidSingleAuthorityNeverFallsBack(string fault)
+        {
+            ConvertToSingleEntry();
+            string entry = Path.Combine(_root, "AGENTS.md");
+            if (fault == "missing") File.Delete(entry);
+            else if (fault == "malformed") File.WriteAllText(entry, "Malformed new authority");
+            else
+            {
+                string registry = Path.Combine(_root, CommandmentsPackageRegistry.RegistryPath);
+                File.WriteAllText(registry, File.ReadAllText(registry).Replace("\"document\":\"Guide.md\"", "\"document\":\"AGENTS.md\""));
+            }
+            Assert.Catch<Exception>(() => DocumentationContractReader.LoadAndValidate(_root));
+        }
+
+        /// <summary>Builds a complete new contract with intentionally non-normative legacy metadata to prove source selection.</summary>
+        private void ConvertToSingleEntry()
+        {
+            string json = ConvertToJson().Replace("0.11.0", "0.68.0").Replace("\"files\":[", "\"files\":[{\"path\":\"AGENTS.md\",\"version\":\"0.68.0\",\"role\":\"Sole startup authority.\"},");
+            File.WriteAllText(Path.Combine(_root, CommandmentsPackageRegistry.RegistryPath), json);
+            File.WriteAllText(Path.Combine(_root, "AGENTS.md"), "# Authority\n**Version:** 0.68.0\n" + Declaration);
+            File.WriteAllText(Path.Combine(_root, Manifest), "Compatibility redirect: read AGENTS.md.\n**Version:** 0.1.0\n" + Declaration);
+            string contract = Path.Combine(_root, DocumentationPackageConstants.ContractRelativePath);
+            File.WriteAllText(contract, File.ReadAllText(contract).Replace("0.11.0", "0.68.0").Replace("\"validationEntries\": [", "\"validationEntries\": [\n\"AGENTS.md\","));
+        }
         /// <summary>Builds the schema-1 representation of the same complete archive and a conditional guide section.</summary>
         private string ConvertToJson()
         {

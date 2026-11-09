@@ -185,7 +185,7 @@ namespace Geurts.GameForge.God
         }
 
         private static Type Element(Type type) => type?.IsArray == true ? type.GetElementType() : type?.IsGenericType == true && type.GetGenericTypeDefinition() == typeof(List<>) ? type.GetGenericArguments()[0] : null;
-        private sealed class UnityReferenceShape { public int instanceID; }
+        private sealed class UnityReferenceShape { public int instanceID = 0; }
         private static IEnumerable<FieldInfo> Fields(Type type) => type == null ? Array.Empty<FieldInfo>() : (typeof(UnityEngine.Object).IsAssignableFrom(type) ? typeof(UnityReferenceShape) : type).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
             .Where(field => !field.IsStatic && !field.IsNotSerialized && (field.IsPublic || field.IsDefined(typeof(SerializeField), true)));
 

@@ -329,8 +329,13 @@ namespace Geurts.GameForge.God.Editor
             Notice(_controller.Catalogue.Message, _controller.Catalogue.Failed ? _amber : _accent);
             if (_controller.Catalogue.Failed && !_controller.Busy && GUILayout.Button("Retry catalogue refresh", GUILayout.Height(25))) Defer(RefreshOnOpen);
             if (EditorApplication.isPlayingOrWillChangePlaymode) Notice("Play Mode: lifecycle toggles are available. Exit Play Mode before installing, updating or removing packages.", _amber);
-            string tools = BrickManagerController.ToolProblem();
+            string tools = BrickManagerController.ToolProblem(false);
             if (tools != null) Notice(tools, _red);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Open Compatibility")) Defer(Geurts.GameForge.Compatibility.Editor.CompatibilityWindow.Open);
+                if (GUILayout.Button("Recheck compatibility")) Defer(() => { BrickManagerController.ToolProblem(); Repaint(); });
+            }
             if (!string.IsNullOrEmpty(_controller.Message) && _controller.Message != _controller.Catalogue.Message) Notice(_controller.Message,
                 _controller.ActionNoticeUtcTicks > 0 || _controller.MetadataWaitReason != null ? _amber : _controller.CheckFailed ? _red : _accent);
             if (_controller.Entries.Any(item => item.IsLocal))

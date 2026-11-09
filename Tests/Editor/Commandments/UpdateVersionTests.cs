@@ -132,8 +132,42 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(GitVersionMetadata.ReadInstalledDocumentationVersion(root), Does.StartWith("Unknown"));
                 File.WriteAllText(manifest, new string('x', DocumentationPackageConstants.MetadataLimitBytes + 1));
                 Assert.That(GitVersionMetadata.ReadInstalledDocumentationVersion(root), Does.Contain("too large"));
+                File.WriteAllText(Path.Combine(docs, "AGENTS.md"), "**Version:** 0.68.0\r\n");
+                Assert.That(GitVersionMetadata.ReadInstalledDocumentationVersion(root), Is.EqualTo("0.68.0"));
+                File.WriteAllText(Path.Combine(docs, "AGENTS.md"), "Malformed authority");
+                File.WriteAllText(manifest, "**Version:** 0.67.5\r\n");
+                Assert.That(GitVersionMetadata.ReadInstalledDocumentationVersion(root), Does.StartWith("Unknown"));
             }
             finally { DocumentationFileOperations.DeleteDirectoryBestEffort(root); }
+        }
+
+        /// <summary>A valid authority is the sole remote version source, while malformed authority never triggers another request.</summary>
+        [TestCase("**Version:** 0.68.0\n", true)] [TestCase("Malformed authority", false)]
+        public async Task RemoteAuthorityMetadataHasNoMalformedFallback(string body, bool valid)
+        {
+            var handler = new FixtureHandler(body, "**Version:** 0.67.5\n");
+            using (var metadata = new GitVersionMetadata(handler))
+            {
+                if (valid) Assert.That(await metadata.ReadDocumentationVersionAsync(new string('a', 40), CancellationToken.None), Is.EqualTo("0.68.0"));
+                else Assert.ThrowsAsync<InvalidDataException>(async () => await metadata.ReadDocumentationVersionAsync(new string('a', 40), CancellationToken.None));
+                Assert.That(handler.Urls.Count, Is.EqualTo(1));
+                Assert.That(handler.Urls[0], Does.EndWith("/AGENTS.md"));
+            }
+        }
+
+        /// <summary>Only an explicit not-found response permits one historical metadata request; service failures remain visible.</summary>
+        [TestCase(HttpStatusCode.NotFound, true)] [TestCase(HttpStatusCode.ServiceUnavailable, false)]
+        public async Task RemoteHistoricalFallbackRequiresMissingAuthority(HttpStatusCode status, bool fallback)
+        {
+            var handler = new FixtureHandler("not found", "**Version:** 0.67.5\n");
+            handler.ResponseStatuses.Enqueue(status); handler.ResponseStatuses.Enqueue(HttpStatusCode.OK);
+            using (var metadata = new GitVersionMetadata(handler))
+            {
+                if (fallback) Assert.That(await metadata.ReadDocumentationVersionAsync(new string('a', 40), CancellationToken.None), Is.EqualTo("0.67.5"));
+                else Assert.ThrowsAsync<HttpRequestException>(async () => await metadata.ReadDocumentationVersionAsync(new string('a', 40), CancellationToken.None));
+                Assert.That(handler.Urls.Count, Is.EqualTo(fallback ? 2 : 1));
+                if (fallback) Assert.That(handler.Urls[1], Does.EndWith("/GeurtsTechniqueManifest.md"));
+            }
         }
 
         /// <summary>Unknown totals do not invent fractions, while completed archives retain exact sizes.</summary>
@@ -189,12 +223,13 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             internal readonly List<string> Urls = new List<string>();
             internal readonly List<string> Accept = new List<string>();
             internal HttpStatusCode ResponseStatus = HttpStatusCode.OK;
+            internal readonly Queue<HttpStatusCode> ResponseStatuses = new Queue<HttpStatusCode>();
             internal FixtureHandler(params string[] responses) { _responses = new Queue<string>(responses); }
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             {
                 Urls.Add(request.RequestUri.AbsoluteUri);
                 Accept.Add(request.Headers.Accept.ToString());
-                return Task.FromResult(new HttpResponseMessage(ResponseStatus)
+                return Task.FromResult(new HttpResponseMessage(ResponseStatuses.Count > 0 ? ResponseStatuses.Dequeue() : ResponseStatus)
                 { Content = new StringContent(_responses.Count > 0 ? _responses.Dequeue() : "") });
             }
         }

@@ -2,7 +2,7 @@
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-**Package:** com.geurts.gameforge.god · **Version:** 0.43.1 · **Unity minimum:** 6000.6.3f1 or newer
+**Package:** com.geurts.gameforge.god · **Version:** 0.44.0 · **Unity minimum:** 6000.6.3f1 or newer
 
 God is the required framework brick. It owns package management, lifecycle, shared runtime contracts, the Commandments Editor service and minimal BigBang bootstrap. Optional peers supply their own capabilities and setup recommendations. God has no dependency on Angels or Diagnostics.
 
@@ -49,9 +49,10 @@ Toolkit surfaces use the canonical spacious rhythm by default: 12-point content 
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",
     "com.unity.modules.jsonserialize": "1.0.0",
-    "com.unity.modules.unitywebrequest": "1.0.0"
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.geurts.gameforge.compatibility": "0.1.0"
   },
-  "packageVersion": "0.43.1"
+  "packageVersion": "0.44.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

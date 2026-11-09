@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.44.0
+
+- Require the independent Compatibility core and delegate fresh prerequisite admission before package mutations; explicit source preparation stays centrally owned.
+
+- Support Commandments 0.68.0 single AGENTS.md startup authority while retaining validated historical package formats.
+- Bind registry metadata, archive validation, local readiness and offline reading to the selected entry; malformed new authority never falls back.
+- Give JSON/reflection-populated owned fields explicit identical default values so visible compiler warnings do not require a blanket suppression.
+- Consumer package and documentation updates remain explicit user actions.
+
 ## 0.43.1 - 2026-11-07
 
 - Replace seven AppDomain assembly scans with Unity's current loaded-assembly API at runtime and in Editor dependency/settings discovery. Preserve reflection filters, partial-type-load handling and lifecycle resets.
