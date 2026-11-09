@@ -57,7 +57,7 @@ namespace Geurts.GameForge.God.Editor
             page.Add(Wrapped("GEURTS  /  GAME FORGE", "forge-eyebrow"));
             page.Add(Wrapped("Build Forge", "forge-title"));
             page.Add(Wrapped("Review the foundation and bootstrap, then open the relevant tools supplied by your installed packages."));
-            var key = Wrapped("Red: Action required  Â·  Orange: Waiting / checking  Â·  Green: Verified ready", "forge-secondary");
+            var key = Wrapped("Red: Action required  ·  Orange: Waiting / checking  ·  Green: Verified ready", "forge-secondary");
             key.name = "setup-status-key"; page.Add(key);
             var help = new Foldout { text = "Help", value = false, name = "build-forge-help" };
             help.Add(Wrapped("First open Commandments and explicitly update its local content if missing or incompatible. Then select Set up BigBang bootstrap. This creates only the eight approved bootstrap folders and two saved scenes; it preserves authored scenes and build entries. For example, a new project can bootstrap without a console, Git repository or game design. Recommendations come from installed packages: open Diagnostics for the optional console or Angels for independent project tools. Disabled actions explain the prerequisite; no later action runs automatically."));
@@ -134,7 +134,7 @@ namespace Geurts.GameForge.God.Editor
                 _running ? FORGE_SETUP_STATUS.IN_PROGRESS : !current ? FORGE_SETUP_STATUS.UNKNOWN :
                 bootstrap.Complete ? FORGE_SETUP_STATUS.READY : FORGE_SETUP_STATUS.NEEDS_ACTION);
             var tick = new Toggle("Saved bootstrap verified") { name = "step-tick-0" }; tick.SetValueWithoutNotify(current && bootstrap.Complete); tick.SetEnabled(false); boot.Add(tick);
-            var action = new Button(RunBootstrap) { text = _running ? "Setting up bootstrapâ€¦" : "Set up BigBang bootstrap", name = "step-action-0" };
+            var action = new Button(RunBootstrap) { text = _running ? "Setting up bootstrap…" : "Set up BigBang bootstrap", name = "step-action-0" };
             action.SetEnabled(!_running && !EditorBusy && current && foundation.Ready); boot.Add(action);
             var refresh = new Button(RefreshOwners) { text = "Recheck local setup and installed owners", name = "recheck-setup" }; refresh.SetEnabled(!_running && !EditorBusy); _body.Add(refresh);
             if (current && !EditorBusy && !_running)
@@ -144,7 +144,7 @@ namespace Geurts.GameForge.God.Editor
                 {
                     var result = ForgeSetupRegistry.Inspect(step, steps, foundation);
                     if (result.Status == FORGE_SETUP_STATUS.NOT_APPLICABLE) continue;
-                    var card = Card(_body, step.Label + " Â· " + result.Status.ToString().Replace('_', ' '), result.Detail + "\nOwner: " + step.OwnerPackageId + ". Open the owning tool for its controls and next steps.", "recommendation-" + step.Id, result.Status);
+                    var card = Card(_body, step.Label + " · " + result.Status.ToString().Replace('_', ' '), result.Detail + "\nOwner: " + step.OwnerPackageId + ". Open the owning tool for its controls and next steps.", "recommendation-" + step.Id, result.Status);
                     card.Add(new Button(step.OpenOwner) { text = "Open owning tool", name = "owner-" + step.Id });
                 }
                 foreach (string issue in ForgeSetupRegistry.Issues) _body.Add(new HelpBox(issue, HelpBoxMessageType.Error));

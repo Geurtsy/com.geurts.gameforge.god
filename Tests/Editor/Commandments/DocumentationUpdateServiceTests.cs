@@ -258,7 +258,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(File.ReadAllText(manifest), Does.Contain("0.10.0"));
         }
 
-        /// <summary>Verifies one project cannot inherit another projectâ€™s successful installed-commit comparison state.</summary>
+        /// <summary>Verifies one project cannot inherit another project’s successful installed-commit comparison state.</summary>
         /// <returns>The task completing this isolated asynchronous operation.</returns>
         [Test]
         public async Task LastSuccessfulCommitSignalIsScopedPerUnityProject()
@@ -456,7 +456,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Is.EqualTo("new documentation"));
         }
 
-        /// <summary>Accepts a valid later candidateâ€™s closed validation list instead of requiring an obsolete release entry.</summary>
+        /// <summary>Accepts a valid later candidate’s closed validation list instead of requiring an obsolete release entry.</summary>
         /// <returns>The task completing this isolated asynchronous operation.</returns>
         [Test]
         public async Task LaterValidationListMayReplaceAnInitialReleaseEntry()

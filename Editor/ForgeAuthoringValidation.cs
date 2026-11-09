@@ -95,8 +95,8 @@ namespace Geurts.GameForge.God.Editor
         {
             get
             {
-                string result = FindingCount > 0 ? SeverityLabel + " Â· " + FindingCount + " finding(s)" : Clean ? "Checked Â· clear Â· " + CheckedObjects + " object(s)" : "";
-                if (UnavailableObjects > 0) result += (result.Length > 0 ? "; " : "") + "Unavailable Â· " + UnavailableObjects + " object(s)";
+                string result = FindingCount > 0 ? SeverityLabel + " · " + FindingCount + " finding(s)" : Clean ? "Checked · clear · " + CheckedObjects + " object(s)" : "";
+                if (UnavailableObjects > 0) result += (result.Length > 0 ? "; " : "") + "Unavailable · " + UnavailableObjects + " object(s)";
                 if (UncheckedObjects > 0 || CheckedObjects + UnavailableObjects == 0) result += (result.Length > 0 ? "; " : "") + "Not checked";
                 return result;
             }

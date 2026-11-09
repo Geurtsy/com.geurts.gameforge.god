@@ -33,7 +33,7 @@ namespace Geurts.GameForge.God.Editor
                 string source = UpdateChecker.SelectSource(entry, out bool catalogueSource);
                 var target = UpdateChecker.GitSource.Parse(source);
                 entry.CheckedSource = source;
-                Stage("Checking Git using your saved Git credentialsâ€¦");
+                Stage("Checking Git using your saved Git credentials…");
                 cancellation.ThrowIfCancellationRequested();
                 string cache = CacheDirectory(CatalogueService.ProjectRoot, target.Repository);
                 Directory.CreateDirectory(cache);
@@ -43,11 +43,11 @@ namespace Geurts.GameForge.God.Editor
                 await Run(cache, cancellation, "config", "remote.origin.url", repository);
                 await Run(cache, cancellation, "config", "remote.origin.promisor", "true");
                 await Run(cache, cancellation, "config", "remote.origin.partialclonefilter", "blob:none");
-                Stage("Fetching Git revision metadata; package assets are not checked outâ€¦");
+                Stage("Fetching Git revision metadata; package assets are not checked out…");
                 await Run(cache, cancellation, "-c", "protocol.version=2", "fetch", "--filter=blob:none", "--depth=32", "--no-tags", "--", "origin", target.Revision);
                 string commit = (await Run(cache, cancellation, "rev-parse", "FETCH_HEAD")).Trim();
                 if (!UpdateChecker.IsCommit(commit)) throw new InvalidDataException("Git returned no exact revision.");
-                Stage("Reading package version at Git revision " + UpdateChecker.Short(commit) + "â€¦");
+                Stage("Reading package version at Git revision " + UpdateChecker.Short(commit) + "…");
                 string packagePath = target.PackagePath.Length > 0 ? target.PackagePath + "/" : "";
                 var manifest = JsonUtility.FromJson<Manifest>(await Run(cache, cancellation, "show", commit + ":" + packagePath + "package.json"));
                 if (manifest?.name != entry.Id || !SemanticVersion.TryParse(manifest.version, out _))
@@ -60,7 +60,7 @@ namespace Geurts.GameForge.God.Editor
                     SemanticVersion.TryParse(manifest.version, out var available) && current.CompareTo(available) == 0 &&
                     UpdateChecker.IsCommit(entry.Installed.git?.hash) && entry.Installed.git.hash != commit)
                 {
-                    Stage("Comparing installed and available package folders through Gitâ€¦");
+                    Stage("Comparing installed and available package folders through Git…");
                     string installed = entry.Installed.git.hash;
                     await Run(cache, cancellation, "-c", "protocol.version=2", "fetch", "--filter=blob:none", "--depth=32", "--no-tags", "--", "origin", installed);
                     string suffix = target.PackagePath.Length > 0 ? ":" + target.PackagePath : "^{tree}";

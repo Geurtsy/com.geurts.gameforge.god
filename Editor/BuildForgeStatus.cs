@@ -46,7 +46,7 @@ namespace Geurts.GameForge.God.Editor
         internal static bool IsComplete => IsCurrent && Foundation.Ready && CompletedCount == StepCount;
         internal static int CompletedCount => Steps.Count(step => step.Complete);
         internal static int NextStep => Array.FindIndex(Steps, step => !step.Complete);
-        internal static string ProgressText => _waitingReason != null ? "Setup verification paused" : !IsCurrent ? "Checking setupâ€¦" :
+        internal static string ProgressText => _waitingReason != null ? "Setup verification paused" : !IsCurrent ? "Checking setup…" :
             IsComplete ? "Foundation and bootstrap ready" : !Foundation.Ready ? "Local Commandments need attention" : "Bootstrap needs setup";
 
         internal static IDisposable Subscribe(Action changed)

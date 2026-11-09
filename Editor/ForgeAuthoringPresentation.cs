@@ -103,7 +103,7 @@ namespace Geurts.GameForge.God.Editor
         public static GUIContent Header(string title, ForgeAuthoringValidation validation, string section = null)
         {
             var summary = validation?.Summary(section);
-            string text = title + " â€” " + (summary?.Text ?? "Not checked");
+            string text = title + " — " + (summary?.Text ?? "Not checked");
             return new GUIContent(text, Icon(summary?.Severity ?? FORGE_AUTHORING_SEVERITY.INFORMATION));
         }
         /// <summary>Renders actionable per-object findings. Section filtering includes descendants without consulting control expansion.</summary>
@@ -116,12 +116,12 @@ namespace Geurts.GameForge.God.Editor
             foreach (var result in validation.Results)
             {
                 if (result.State != FORGE_AUTHORING_STATE.CHECKED)
-                    theme.Notice(result.Owner + " Â· " + (result.State == FORGE_AUTHORING_STATE.UNAVAILABLE ? "Unavailable" : "Not checked"), result.Detail, ForgeEditorTheme.Muted);
+                    theme.Notice(result.Owner + " · " + (result.State == FORGE_AUTHORING_STATE.UNAVAILABLE ? "Unavailable" : "Not checked"), result.Detail, ForgeEditorTheme.Muted);
                 foreach (var finding in result.Findings)
                 {
                     if (!ForgeAuthoringSummary.Includes(section, finding.Section)) continue;
                     string context = result.Owner + (finding.Field.Length > 0 ? " / " + finding.Field : "");
-                    theme.Notice(SeverityLabel(finding.Severity) + " Â· " + context, finding.Message, Accent(finding.Severity));
+                    theme.Notice(SeverityLabel(finding.Severity) + " · " + context, finding.Message, Accent(finding.Severity));
                 }
             }
         }
@@ -136,7 +136,7 @@ namespace Geurts.GameForge.God.Editor
         public static string NoticeTitle(string title, FORGE_AUTHORING_SEVERITY severity)
         {
             string level = SeverityLabel(severity); title = title ?? "";
-            return title.StartsWith(level, StringComparison.Ordinal) ? title : level + " Â· " + title;
+            return title.StartsWith(level, StringComparison.Ordinal) ? title : level + " · " + title;
         }
         /// <summary>Creates a native Toolkit callout using the canonical theme and severity icon; caller owns refresh and navigation.</summary>
         /// <param name="title">Caller-supplied string input selecting the title for this operation.</param>
@@ -148,7 +148,7 @@ namespace Geurts.GameForge.God.Editor
             var card = new VisualElement(); card.AddToClassList("forge-card");
             var heading = new VisualElement(); heading.style.flexDirection = FlexDirection.Row;
             var icon = new Image { image = Icon(severity) }; icon.style.width = 20; icon.style.height = 20; icon.style.flexShrink = 0; icon.style.marginRight = ForgeEditorTheme.RowGap; heading.Add(icon);
-            var label = new Label(SeverityLabel(severity) + " Â· " + title); label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; label.style.minWidth = 0; label.style.color = Accent(severity); heading.Add(label);
+            var label = new Label(SeverityLabel(severity) + " · " + title); label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; label.style.minWidth = 0; label.style.color = Accent(severity); heading.Add(label);
             heading.style.marginBottom = ForgeEditorTheme.RowGap;
             card.Add(heading); var body = new Label(message); body.style.whiteSpace = WhiteSpace.Normal; body.style.flexShrink = 0; card.Add(body); return card;
         }

@@ -175,7 +175,7 @@ namespace Geurts.GameForge.God.Editor
         public float? Fraction => TotalBytes.GetValueOrDefault() > 0 ? (float)((double)ReceivedBytes / TotalBytes.Value) : (float?)null;
         /// <summary>Readable binary-unit archive sizes suitable for wrapped status presentation.</summary>
         public string SizeLabel => (Complete ? "Downloaded archive: " : "Downloading archive: ") + FormatSize(ReceivedBytes) +
-            (TotalBytes.HasValue ? " / " + FormatSize(TotalBytes.Value) : " received Â· total unknown");
+            (TotalBytes.HasValue ? " / " + FormatSize(TotalBytes.Value) : " received · total unknown");
 
         internal CommandmentsDownloadProgress(long received, long? total, bool complete)
         {
