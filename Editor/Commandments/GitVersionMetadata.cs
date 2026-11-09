@@ -59,6 +59,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return new GitPackageVersion(metadata.version, commit);
         }
 
+        /// <summary>Parses the declared package version from one selected metadata source.</summary>
         internal static string ParseDocumentationVersion(string manifest)
         {
             Match match = Regex.Match(manifest ?? "", @"(?m)^\*\*Version:\*\*[ \t]+([^\s]+)[ \t]*\r?$", RegexOptions.CultureInvariant);
@@ -82,6 +83,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Reads bounded local authority metadata without scanning content or acquiring anything.</summary>
         internal static string ReadInstalledDocumentationVersion(string projectRoot)
         {
             string directory = Path.Combine(projectRoot, DocumentationPackageConstants.ManagedDocumentationDirectory);

@@ -9,6 +9,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Validates one inert archive's closed replacement contract, selected authority and complete registered file membership.</summary>
     internal static class DocumentationContractReader
     {
 
