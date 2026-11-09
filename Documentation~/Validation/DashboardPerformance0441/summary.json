@@ -1,0 +1,85 @@
+{
+  "packageVersion": "0.44.1",
+  "sourceFingerprint": "fa7e1c5337d3a2b6c78f9accc0745ca95d463af96506dcb1ae8a80c850add68a",
+  "unityVersion": "6000.6.3f1",
+  "sourcePins": {
+    "com.geurts.gameforge.compatibility": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b6549cba83031a1d855bc401aed30c54117d63c3",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0"
+      },
+      "hash": "b6549cba83031a1d855bc401aed30c54117d63c3"
+    },
+    "com.geurts.gameforge.god": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#e328c7d4cb00b2aa90145b6ac4a0a07b482459f4",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.inputsystem": "1.20.0",
+        "com.unity.ugui": "2.6.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.unitywebrequest": "1.0.0",
+        "com.geurts.gameforge.compatibility": "0.1.1"
+      },
+      "hash": "e328c7d4cb00b2aa90145b6ac4a0a07b482459f4"
+    },
+    "com.unity.inputsystem": {
+      "version": "git+file:///C:/ggf-input-compat-owner?path=/Packages/com.unity.inputsystem#8651dec2d1d1558d47b668690e6b10ab6ba7c965",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.modules.uielements": "1.0.0"
+      },
+      "hash": "8651dec2d1d1558d47b668690e6b10ab6ba7c965"
+    },
+    "com.unity.test-framework": {
+      "version": "git+file:///C:/ggf-testframework-compat-owner?path=/package#8d26b912206f12dc6638f5d85df6ae3e2d070466",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.ext.nunit": "2.1.0",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0"
+      },
+      "hash": "8d26b912206f12dc6638f5d85df6ae3e2d070466"
+    },
+    "com.unity.ugui": {
+      "version": "git+file:///C:/gfperf-u3#222c2755904c553dff8ca27583de4298c953fe0f",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.modules.ui": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.audio": "1.0.0",
+        "com.unity.modules.physics2d": "1.0.0",
+        "com.unity.modules.physics": "1.0.0"
+      },
+      "hash": "222c2755904c553dff8ca27583de4298c953fe0f"
+    }
+  },
+  "nativePassed": 8,
+  "nativeFailed": 0,
+  "nativeSkipped": 0,
+  "nativeResultSha256": "230e991e5fce148acc04d72c8bb2d5ec1e94f1d61a1c2d4126d4810b2b4b2cb4",
+  "compilerAssemblies": 31,
+  "compilerDiagnostics": 0,
+  "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+  "inputsUnchanged": true,
+  "diagnosticPolicyCopiesUnchanged": true,
+  "qualificationSha256": "beee8142d3da2c4531dc58127bb48ec2b01e1763bc173cd51037e5689d0e811d",
+  "settingsReadBenchmark": {
+    "reads": 200,
+    "directMilliseconds": 559.2041,
+    "retainedMilliseconds": 4.1166,
+    "directSettingsValidations": 200,
+    "retainedSettingsValidations": 1,
+    "scope": "Focused synchronous preference reads; not complete scrolling/frame-time performance."
+  },
+  "graphicalChecks": "Two earlier GUI cases could not initialize a view without a graphics device; no rendered or physical scrolling acceptance claimed.",
+  "publicationAuthorization": "Current user requested immediate publication: Publish now please",
+  "liveConsumerUpdated": false,
+  "documentationImpact": "Owning guides and current version/dependency contexts synchronized. Generic performance standards unchanged. Catalogue must advance after immutable owner publication."
+}
