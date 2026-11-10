@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.44.3 - 2026-11-10
+
+- Accept the independent Compatibility prerequisite in the catalogue while retaining required God dependencies for ordinary bricks.
+- Separate catalogue-only refresh, selected-card checking and explicit bulk checks. Stop after failed catalogue refresh instead of checking stale pins.
+- Add pinned metadata cancellation and bounded request deadlines; release busy state after failures and reject late abandoned check results.
+- Preserve explicit package updates, prerequisite admission and offline startup.
+
 ## 0.44.2
 
 - Keep Compatibility failures readable with a concise action summary and collapsed, bounded, selectable diagnostic details.

@@ -34,6 +34,48 @@ namespace Geurts.GameForge.God.Tests
             service.LoadLocal(); Assert.That(contacted, Is.False); Assert.That(service.Message, Does.Contain("Local catalogue"));
         }
 
+        /// <summary>Accepts the independent Compatibility prerequisite while retaining mandatory God admission for ordinary bricks.</summary>
+        [Test] public void CompatibilityCoreIsIndependentWithoutExemptingOrdinaryBricks()
+        {
+            var entry = new CatalogueEntry { id = "com.geurts.gameforge.compatibility", name = "Geurts Game Forge Compatibility",
+                description = "Independent prerequisite", website = "https://github.com/Geurtsy/com.geurts.gameforge.compatibility" };
+            var catalogue = new BrickCatalogue { schemaVersion = 1, bricks = new[] { entry } };
+            Assert.That(BrickCatalogue.Parse(JsonUtility.ToJson(catalogue)).bricks[0].dependencies, Is.Empty);
+            entry.id = "com.geurts.gameforge.example";
+            Assert.Throws<InvalidDataException>(() => BrickCatalogue.Parse(JsonUtility.ToJson(catalogue)));
+        }
+
+        /// <summary>Times out an uncooperative download, preserves cache bytes and permits a fresh retry without a late write.</summary>
+        [Test] public async Task StalledDownloadReleasesBusyAndCannotOverwriteRetry()
+        {
+            string cache = Path.Combine(_root, "cache.json"); File.WriteAllText(cache, Good);
+            var stalled = new TaskCompletionSource<string>();
+            bool retry = false;
+            var service = new CatalogueService(cache, Path.Combine(_root, "absent.json"), (url, token) => retry ? Task.FromResult(Good) : stalled.Task);
+            service.RefreshTimeoutForTests = TimeSpan.FromMilliseconds(20);
+            service.LoadLocal();
+            await service.Refresh();
+            Assert.That(service.Busy, Is.False); Assert.That(service.Failed, Is.True);
+            Assert.That(service.Message, Does.Contain("time limit"));
+            Assert.That(File.ReadAllText(cache), Is.EqualTo(Good));
+            retry = true; await service.Refresh();
+            Assert.That(service.Failed, Is.False);
+            stalled.SetResult("{\"schemaVersion\":99}"); await Task.Yield();
+            Assert.That(service.Failed, Is.False); Assert.That(File.ReadAllText(cache), Is.EqualTo(Good));
+        }
+
+        /// <summary>A failing start notification cannot leave the catalogue permanently busy.</summary>
+        [Test] public async Task NotificationFailureReleasesBusyAndAllowsRetry()
+        {
+            bool fail = true;
+            var service = new CatalogueService(Path.Combine(_root, "cache.json"), Path.Combine(_root, "absent.json"), (url, token) => Task.FromResult(Good));
+            service.Changed += () => { if (service.Busy && fail) { fail = false; throw new InvalidOperationException("Controlled observer failure"); } };
+            await service.Refresh();
+            Assert.That(service.Busy, Is.False); Assert.That(service.Failed, Is.True);
+            await service.Refresh();
+            Assert.That(service.Busy, Is.False); Assert.That(service.Failed, Is.False);
+        }
+
         /// <summary>A previous Developer Mode selection cannot divert normal loading or explicit refresh after upgrading.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task LegacyDevelopmentSelectionCannotOverrideTheCatalogue()

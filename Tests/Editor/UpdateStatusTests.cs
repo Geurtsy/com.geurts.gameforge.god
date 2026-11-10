@@ -655,6 +655,93 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(fixture.Controller.ActionNoticeMessage, Does.Contain("compatibility changed during review"));
             }
         }
+        /// <summary>Catalogue refresh changes release metadata without starting package-source checks.</summary>
+        [Test] public async Task CatalogueOnlyRefreshDoesNotCheckPackages()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                await fixture.Controller.RefreshCatalogue();
+                Assert.That(fixture.Reads, Is.EqualTo(1)); Assert.That(fixture.Checks, Is.Zero);
+                Assert.That(fixture.Controller.Busy, Is.False);
+            }
+        }
+
+        /// <summary>A failed catalogue refresh stops before stale release verification and withdraws previously staged targets.</summary>
+        [Test] public async Task FailedRefreshDoesNotCheckCachedPinsOrClaimCurrent()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                var entry = fixture.Controller.Entries.Single();
+                entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.TargetSource = Url + "#" + _new; entry.AvailableVersion = "0.5.2";
+                fixture.Read = token => Task.FromException<string>(new IOException("Controlled refresh failure"));
+                await fixture.Controller.RefreshAndCheck();
+                Assert.That(fixture.Checks, Is.Zero); Assert.That(fixture.Controller.Busy, Is.False);
+                Assert.That(fixture.Controller.CheckUnavailable, Is.True);
+                Assert.That(fixture.Controller.Entries.Single().UpdateState, Is.EqualTo(UPDATE_STATE.UNKNOWN));
+                Assert.That(fixture.Controller.Entries.Single().TargetSource, Is.Null);
+                Assert.That(fixture.Controller.ActionNoticeMessage, Does.Contain("Controlled refresh failure"));
+                fixture.Read = token => Task.FromResult(fixture.Json);
+                await fixture.Controller.RefreshAndCheck();
+                Assert.That(fixture.Checks, Is.EqualTo(1)); Assert.That(fixture.Controller.CheckFailed, Is.False);
+            }
+        }
+
+        /// <summary>A selected card refreshes release pins but never checks unrelated installed packages.</summary>
+        [Test] public async Task SelectedRefreshChecksOnlyRequestedIdentity()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                var other = Package("0.44.2", _old); Set(other, "m_Name", BrickHost.GodId);
+                fixture.Controller.InstalledPackagesForTests = () => new[] { Package("0.5.1", _old), other };
+                fixture.Controller.Rebuild();
+                await fixture.Controller.RefreshAndCheck(new[] { fixture.Controller.Entries.Single(item => item.Id == Id) });
+                Assert.That(fixture.Reads, Is.EqualTo(1)); Assert.That(fixture.Checks, Is.EqualTo(1));
+                Assert.That(fixture.Controller.Entries.Single(item => item.Id == BrickHost.GodId).LastChecked, Is.Null);
+            }
+        }
+
+        /// <summary>Timeout retires an uncooperative package check so its late result cannot restore an update target.</summary>
+        [Test] public async Task PackageTimeoutReleasesBusyAndRejectsLateProgress()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                var stalled = new TaskCompletionSource<bool>(); Action progress = null;
+                var retired = fixture.Controller.Entries.Single();
+                fixture.Controller.PackageCheckTimeoutForTests = TimeSpan.FromMilliseconds(20);
+                fixture.Controller.CheckForTests = (entry, changed, token) => { progress = changed; return stalled.Task; };
+                Task check = fixture.Controller.Check(fixture.Controller.Entries);
+                Assert.That(await Task.WhenAny(check, Task.Delay(2000)), Is.SameAs(check)); await check;
+                Assert.That(fixture.Controller.Busy, Is.False);
+                var current = fixture.Controller.Entries.Single();
+                Assert.That(current, Is.Not.SameAs(retired)); Assert.That(current.UpdateState, Is.EqualTo(UPDATE_STATE.FAILED));
+                string message = fixture.Controller.Message;
+                retired.AvailableVersion = "99.0.0"; retired.TargetSource = Url + "#" + _new;
+                progress(); stalled.SetResult(true); await Task.Yield();
+                Assert.That(current.TargetSource, Is.Null); Assert.That(current.CanUpdate, Is.False);
+                Assert.That(fixture.Controller.Message, Is.EqualTo(message));
+            }
+        }
+
+        /// <summary>Explicit cancellation releases a stalled read-only refresh without closing God or starting package work.</summary>
+        [Test] public async Task CancelRefreshReleasesBusyAndAllowsRetry()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                var stalled = new TaskCompletionSource<string>();
+                fixture.Read = token => stalled.Task;
+                Task refresh = fixture.Controller.RefreshCatalogue();
+                Assert.That(fixture.Controller.CanCancelMetadata, Is.True);
+                fixture.Controller.CancelMetadata();
+                Assert.That(await Task.WhenAny(refresh, Task.Delay(2000)), Is.SameAs(refresh)); await refresh;
+                Assert.That(fixture.Controller.Busy, Is.False); Assert.That(fixture.Controller.CanCancelMetadata, Is.False);
+                Assert.That(fixture.Controller.ActionNoticeHeading, Does.Contain("Cancelled"));
+                fixture.Read = token => Task.FromResult(fixture.Json);
+                await fixture.Controller.RefreshCatalogue();
+                stalled.SetResult("{\"schemaVersion\":99}"); await Task.Yield();
+                Assert.That(fixture.Controller.Catalogue.Failed, Is.False); Assert.That(fixture.Checks, Is.Zero);
+            }
+        }
+
         private sealed class MetadataFixture : IDisposable
         {
             private readonly string _path = Path.Combine(Path.GetTempPath(), "GeurtsMetadataWait-" + Guid.NewGuid().ToString("N"));

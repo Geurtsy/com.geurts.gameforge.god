@@ -173,7 +173,8 @@ namespace Geurts.GameForge.God.Editor
             float contentHeight = (hasDetails ? 22 : 0) + detailHeight + (_displayedHistory.Length > 0 ? 22 : 0) + historyHeight;
             int jobCount = _displayedOperation?.jobs?.Count ?? 0;
             int jobIndex = _displayedOperation?.index ?? -1;
-            string action = jobIndex >= 0 && _displayedOperation?.state == OPERATION_STATE.FAILED && jobCount > jobIndex && _displayedOperation.jobs.All(job => job != null) ? "Retry failed operation" :
+            string action = _controller.CanCancelMetadata ? "Cancel catalogue/update checks" :
+                jobIndex >= 0 && _displayedOperation?.state == OPERATION_STATE.FAILED && jobCount > jobIndex && _displayedOperation.jobs.All(job => job != null) ? "Retry failed operation" :
                 jobIndex >= 0 && _displayedOperation?.state == OPERATION_STATE.RUNNING && jobCount > jobIndex + 1 ? "Cancel remaining queued operations" : null;
             string actionUnavailable = action == "Retry failed operation" ?
                 EditorApplication.isPlayingOrWillChangePlaymode ? "Exit Play Mode before retrying the package operation." :
@@ -240,6 +241,19 @@ namespace Geurts.GameForge.God.Editor
         private async void RefreshOnOpen()
         {
             try { if (this != null) await _controller.RefreshAndCheck(); }
+            catch (Exception) { /* The controller retains the failure and retry guidance in Activity. */ }
+        }
+        /// <summary>Refreshes only the catalogue; package-source checks remain separate explicit actions.</summary>
+        private async void RefreshCatalogueOnly()
+        {
+            try { if (this != null) await _controller.RefreshCatalogue(); }
+            catch (Exception) { /* The controller retains the failure and retry guidance in Activity. */ }
+        }
+
+        /// <summary>Refreshes release pins before checking the selected card, without checking unrelated packages.</summary>
+        private async void CheckSelectedEntry(BrickEntry entry)
+        {
+            try { if (this != null) await _controller.RefreshAndCheck(new[] { entry }); }
             catch (Exception) { /* The controller retains the failure and retry guidance in Activity. */ }
         }
         private void OnFocus() { DashboardChanged(); BuildForgeStatus.RequestRefresh(); }
@@ -337,7 +351,7 @@ namespace Geurts.GameForge.God.Editor
             DrawToolbar();
             GUILayout.Space(10);
             Notice(_controller.Catalogue.Message, _controller.Catalogue.Failed ? _amber : _accent);
-            if (_controller.Catalogue.Failed && !_controller.Busy && GUILayout.Button("Retry catalogue refresh", GUILayout.Height(25))) Defer(RefreshOnOpen);
+            if (_controller.Catalogue.Failed && !_controller.Busy && GUILayout.Button("Retry catalogue refresh", GUILayout.Height(25))) Defer(RefreshCatalogueOnly);
             if (EditorApplication.isPlayingOrWillChangePlaymode) Notice("Play Mode: lifecycle toggles are available. Exit Play Mode before installing, updating or removing packages.", _amber);
             string tools = BrickManagerController.ToolProblem(false);
             DrawCompatibilityStatus(tools);
@@ -472,7 +486,7 @@ namespace Geurts.GameForge.God.Editor
             {
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("↻  Refresh Catalogue", GUILayout.Height(30))) Defer(RefreshOnOpen);
+                    if (GUILayout.Button("↻  Refresh Catalogue", GUILayout.Height(30))) Defer(RefreshCatalogueOnly);
                     if (GUILayout.Button("Check All for Updates", GUILayout.Height(30))) Defer(RefreshOnOpen);
                 }
                 using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
@@ -547,6 +561,7 @@ namespace Geurts.GameForge.God.Editor
         {
             if (ActivityActionForTests != null) { ActivityActionForTests(action); return; }
             if (ActivityRecordForTests != null) return;
+            if (action == "Cancel catalogue/update checks") { _controller.CancelMetadata(); return; }
             var record = PackageOperations.instance.Record;
             if (action == "Retry failed operation")
             {
@@ -673,14 +688,14 @@ namespace Geurts.GameForge.God.Editor
                 {
                     if (entry.PackageState == PACKAGE_STATE.AVAILABLE)
                     {
-                        if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry check" : "Check Availability", GUILayout.Height(28))) Defer(RefreshOnOpen);
+                        if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry check" : "Check Availability", GUILayout.Height(28))) Defer(() => CheckSelectedEntry(entry));
                         using (new EditorGUI.DisabledScope(!entry.IsInstallable || EditorApplication.isPlayingOrWillChangePlaymode))
                             if (GUILayout.Button(entry.Id == BrickHost.DocumentationId ? "Install Package" : "Install", GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, false));
                     }
                     else if (entry.Installed != null)
                     {
                         // Refresh release pins and dependency availability as well as the installed source.
-                        if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry update check" : "Check for Updates", GUILayout.Height(28))) Defer(RefreshOnOpen);
+                        if (GUILayout.Button(entry.UpdateState == UPDATE_STATE.FAILED ? "Retry update check" : "Check for Updates", GUILayout.Height(28))) Defer(() => CheckSelectedEntry(entry));
                         using (new EditorGUI.DisabledScope(updateDisabledReason != null))
                         {
                             if (GUILayout.Button(new GUIContent(entry.Id == BrickHost.DocumentationId ? "Update Package" : "Update", updateDisabledReason ?? "Update this brick to the verified release."), GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(new[] { entry }, true));

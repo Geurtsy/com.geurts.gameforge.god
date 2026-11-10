@@ -36,7 +36,9 @@ namespace Geurts.GameForge.God.Editor
                     throw new InvalidDataException("Invalid dependency data for " + entry.id);
                 if (entry.released && (string.IsNullOrWhiteSpace(entry.version) || !ValidSource(entry)))
                     throw new InvalidDataException("Released entry has no valid installable source: " + entry.id);
-                if (entry.id != BrickHost.GodId && entry.id != BrickHost.DocumentationId && entry.id != "com.geurts.gameforge.bigbang" && !entry.dependencies.Any(item => item.id == BrickHost.GodId))
+                if (entry.id != BrickHost.GodId && entry.id != BrickHost.DocumentationId &&
+                    entry.id != "com.geurts.gameforge.bigbang" && entry.id != "com.geurts.gameforge.compatibility" &&
+                    !entry.dependencies.Any(item => item.id == BrickHost.GodId))
                     throw new InvalidDataException("Every brick must directly require Geurts Game Forge God: " + entry.id);
             }
             return value;

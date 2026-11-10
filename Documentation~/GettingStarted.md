@@ -58,6 +58,16 @@ Commandments uses the canonical God theme directly. Its former generated copy is
 
 Review actual enabled, disabled, selected, hover, focus and operation states at normal and narrow docked sizes, with light/dark host skins and available display scaling. Source or compilation checks do not certify rendered layout. Release validation is recorded separately from this API guidance.
 
+## Help: catalogue refresh and update checks
+
+Refresh Catalogue downloads and validates catalogue data only. Check for Updates on a card refreshes the catalogue, then checks that package alone; Check All for Updates checks all eligible cards. No check installs packages or replaces Commandments. Review each result before selecting Update and its existing confirmation.
+
+The pinned Activity panel exposes Cancel catalogue/update checks while metadata work is active. Cancellation never cancels or starts a Unity package operation. Catalogue downloads are bounded to 30 seconds, individual package checks to 60 seconds, and a complete request to five minutes. Failed catalogue refreshes retain offline inventory but withdraw unverified update targets and stop before checking stale pins. Retry the catalogue or one package after resolving source access. Late cancelled/timed-out results cannot restore an old update target.
+
+Older God installations may reject the independent Compatibility catalogue entry and retain an old catalogue. Recover through Unity Package Manager: first explicitly install the released Compatibility core, then God, using their exact Git sources from the authoritative catalogue. Wait for resolution and compilation before reopening God and refreshing. Do not add a God dependency to the independent core or edit PackageCache to bypass this failure.
+
+For Editor extensions, BrickManagerController.RefreshCatalogue refreshes catalogue data; RefreshAndCheck with selected entries checks their identities against the refreshed inventory. CanCancelMetadata and CancelMetadata expose the same read-only cancellation used by the window. Dispose the controller when its owner closes.
+
 ## Moving an existing installation
 
 God 0.6.4 moved from the `Packages/com.geurts.gameforge.god` subfolder of `Geurtsy/GeurtsGameForge` into its own repository. In **Window → Package Manager → + → Install package from git URL**, enter a published source from the new repository to replace the existing God source. God 0.8.0 removes the older release's Documentation prerequisite. Keep God installed during the switch; do not use Remove, which deletes its saved settings.
@@ -171,7 +181,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.1.1"
   },
-  "packageVersion": "0.44.2"
+  "packageVersion": "0.44.3"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

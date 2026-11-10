@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.44.2",
+  "packageVersion": "0.44.3",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -68,7 +68,7 @@
     },
     {
       "id": "package_management",
-      "description": "Explicit package catalogue and operation queue.",
+      "description": "Explicit catalogue-only refresh, selected/bulk source checks, bounded cancellable metadata requests and confirmed package operations.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",
