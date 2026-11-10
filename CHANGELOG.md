@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.44.4] - 2026-11-11
+
+- Ship Unity-generated `AGENTS.md.meta` so installed Git packages import their AI instructions without immutable-folder errors.
+- Reject missing or invalid instruction metadata during release validation. Runtime behavior and existing asset GUIDs are retained.
+
 ## 0.44.3 - 2026-11-10
 
 - Accept the independent Compatibility prerequisite in the catalogue while retaining required God dependencies for ordinary bricks.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.44.3",
+  "packageVersion": "0.44.4",
   "documentationAuthorityCommit": "e2485cf362cbee066bed6f40f37b8532aba63db5",
   "unityVersion": "6000.6.3f1",
   "publicationReady": true,
@@ -25,18 +25,19 @@
     "Only the recorded dark host skin and 1.0 pixels-per-point were observed. Light/high-DPI environments and physical user interaction remain unverified.",
     "No consumer installation, Windows player or native-service acceptance was performed."
   ],
-  "sourceFingerprint": "047549db210f30cf7e14bf18c3fbae1b68f5279814e75a2b65e099bc87b42715",
+  "sourceFingerprint": "5ac12de9f2d44432220f3fcfca3951dbf03760d4e31ad0be2fb1ff330cc77e4b",
   "sourceKind": "git",
   "resolvedPackageHash": "c599aa89496b4514c076d58a17592a736079eb78",
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "assemblies": 31,
+    "assemblies": 3,
     "diagnostics": 0,
     "inputsUnchanged": true,
     "diagnosticPolicyCopiesUnchanged": true,
-    "qualificationSha256": "78c950a8c5560b1ee19a561d3256c8a8bb1da69f7b0ba0a2c4201ca3253766f8",
-    "owningCSharpSourceFingerprint": "047549db210f30cf7e14bf18c3fbae1b68f5279814e75a2b65e099bc87b42715",
-    "summary": "Documentation~/Validation/Refresh0443/compiler-qualification.json"
+    "owningCSharpSourceFingerprint": "5ac12de9f2d44432220f3fcfca3951dbf03760d4e31ad0be2fb1ff330cc77e4b",
+    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
+    "qualificationSha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
+    "unityVersion": "6000.6.3f1"
   },
   "visualReview": {
     "status": "passed",
@@ -60,5 +61,13 @@
       "No consumer installation, Windows player or native-service acceptance was performed."
     ]
   },
-  "summary": "Documentation~/Validation/Refresh0443/summary.json"
+  "summary": "Documentation~/Validation/Refresh0443/summary.json",
+  "assetMetadataPatch": {
+    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
+    "previousEvidence": "Documentation~/Validation/AssetMetadata/previous-validation.json",
+    "functionalEvidenceReused": true,
+    "freshCompilerAssemblies": 3,
+    "freshCompilerDiagnostics": 0,
+    "consumerInstalled": false
+  }
 }
