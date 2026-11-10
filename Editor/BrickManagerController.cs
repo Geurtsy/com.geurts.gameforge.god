@@ -28,6 +28,8 @@ namespace Geurts.GameForge.God.Editor
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private readonly HashSet<string> _requestedIds = new HashSet<string>();
         private Task _metadataTask;
+        private CancellationTokenSource _metadataCancellation;
+        private bool _metadataUserCancelled;
         private bool _disposed, _checkRequested, _checkAllRequested, _refreshRequested, _refreshPerformed;
         internal bool PendingMetadata => _metadataTask != null && !_metadataTask.IsCompleted;
         internal bool IsDisposed => _disposed;
@@ -42,6 +44,9 @@ namespace Geurts.GameForge.God.Editor
         internal Func<IEnumerable<PackageJob>, bool, bool> BeginForTests;
         internal Func<string> RequiredToolProblemForTests = null;
         internal TimeSpan MetadataIdleTimeoutForTests = TimeSpan.FromSeconds(30);
+        internal TimeSpan PackageCheckTimeoutForTests = TimeSpan.FromSeconds(60);
+        /// <summary>Whether this window owns a cancellable read-only catalogue or update request.</summary>
+        public bool CanCancelMetadata => PendingMetadata && _metadataCancellation != null;
         // Keep the visible explanation and the update controls on the same availability policy.
         internal string UpdateDisabledReason(BrickEntry entry) => UpdateBusyReason ?? PackageUpdateDisabledReason(entry);
 
@@ -141,6 +146,20 @@ namespace Geurts.GameForge.God.Editor
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task RefreshAndCheck() => RequestMetadata(true, true, Array.Empty<string>());
 
+        /// <summary>Refreshes release pins and checks only the requested package identities against the current inventory.</summary>
+        /// <param name="entries">Current cards whose stable package identities should be checked after refreshing.</param>
+        /// <returns>The owned metadata request; no package operation is started.</returns>
+        public Task RefreshAndCheck(IEnumerable<BrickEntry> entries)
+            => RequestMetadata(true, false, entries.Where(item => !item.IsPlanned).Select(item => item.Id).ToArray());
+
+        /// <summary>Cancels this window's read-only request without cancelling or changing a Unity package operation.</summary>
+        public void CancelMetadata()
+        {
+            if (!CanCancelMetadata) return;
+            _metadataUserCancelled = true;
+            _metadataCancellation.Cancel();
+        }
+
         /// <summary>Refreshes catalogue data alone without checking package sources or installing anything.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public Task RefreshCatalogue() => RequestMetadata(true, false, Array.Empty<string>(), check: false);
@@ -165,6 +184,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Coalesces explicit metadata requests under one bounded, cancellable owner.</summary>
         private Task RequestMetadata(bool refresh, bool all, IEnumerable<string> ids, bool clearNotice = true, bool check = true)
         {
             if (_disposed) return Task.CompletedTask;
@@ -172,6 +192,7 @@ namespace Geurts.GameForge.God.Editor
             if (!pending)
             {
                 CheckCompletedCount = CheckTotalCount = 0;
+                CheckFailed = CheckUnavailable = false;
                 _requestedIds.Clear(); _checkRequested = _checkAllRequested = _refreshRequested = _refreshPerformed = false;
             }
             if (clearNotice) ClearActionNotice();
@@ -183,13 +204,19 @@ namespace Geurts.GameForge.God.Editor
             // Publish task ownership before callbacks can request another check.
             var completion = new TaskCompletionSource<bool>();
             _metadataTask = completion.Task;
-            _ = RunMetadata(completion, _lifetime.Token);
+            _metadataUserCancelled = false;
+            _metadataCancellation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+            _metadataCancellation.CancelAfter(TimeSpan.FromMinutes(5));
+            _ = RunMetadata(completion, _metadataCancellation);
             return completion.Task;
         }
 
-        private async Task RunMetadata(TaskCompletionSource<bool> completion, CancellationToken cancellation)
+        /// <summary>Refreshes authoritative pins before bounded source checks and releases ownership on every outcome.</summary>
+        private async Task RunMetadata(TaskCompletionSource<bool> completion, CancellationTokenSource requestCancellation)
         {
+            CancellationToken cancellation = requestCancellation.Token;
             var checkedEntries = new HashSet<BrickEntry>();
+            BrickEntry activeEntry = null;
             Exception failure = null;
             try
             {
@@ -201,6 +228,15 @@ namespace Geurts.GameForge.God.Editor
                         _refreshRequested = false; _refreshPerformed = true;
                         await Catalogue.Refresh(cancellation);
                         cancellation.ThrowIfCancellationRequested();
+                        if (Catalogue.Failed || Catalogue.Cancelled)
+                        {
+                            // Cached cards remain useful inventory, but cannot verify this failed refresh.
+                            foreach (var item in Entries.Where(item => !item.IsPlanned))
+                                InvalidateAvailability(item, UPDATE_STATE.UNKNOWN, "Catalogue refresh did not succeed. Refresh Catalogue before checking this release.");
+                            CheckFailed = Catalogue.Failed; CheckUnavailable = true;
+                            ReportActionNotice("Catalogue Refresh Failed", Catalogue.Message, Catalogue.Failed ? CARD_TONE.RED : CARD_TONE.ORANGE);
+                            return;
+                        }
                         // A compilation/import may have begun while the catalogue was downloading.
                         continue;
                     }
@@ -208,11 +244,13 @@ namespace Geurts.GameForge.God.Editor
                     var entry = Entries.FirstOrDefault(item => !item.IsPlanned &&
                         (_checkAllRequested || _requestedIds.Contains(item.Id)) && !checkedEntries.Contains(item));
                     if (entry == null) break;
+                    activeEntry = entry;
                     Checking = true;
                     entry.UpdateState = UPDATE_STATE.CHECKING; entry.CheckMessage = "Preparing the update check…";
+                    BrickEntry checkingEntry = entry;
                     void PublishStage()
                     {
-                        if (_disposed || cancellation.IsCancellationRequested || !Entries.Contains(entry)) return;
+                        if (_disposed || cancellation.IsCancellationRequested || !ReferenceEquals(activeEntry, checkingEntry) || !Entries.Contains(checkingEntry)) return;
                         CheckCompletedCount = checkedEntries.Count;
                         CheckTotalCount = checkedEntries.Count + Entries.Count(item => !item.IsPlanned &&
                             (_checkAllRequested || _requestedIds.Contains(item.Id)) && !checkedEntries.Contains(item));
@@ -222,11 +260,28 @@ namespace Geurts.GameForge.God.Editor
                     }
                     PublishStage();
                     cancellation.ThrowIfCancellationRequested();
-                    await (CheckForTests != null ? CheckForTests(entry, PublishStage, cancellation) : UpdateChecker.CheckConfigured(entry, PublishStage, cancellation));
+                    using (var checkCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
+                    {
+                        try
+                        {
+                            Task check = CheckForTests != null ? CheckForTests(entry, PublishStage, checkCancellation.Token) :
+                                UpdateChecker.CheckConfigured(entry, PublishStage, checkCancellation.Token);
+                            await CatalogueService.AwaitMetadata(check, PackageCheckTimeoutForTests, cancellation);
+                        }
+                        catch (TimeoutException)
+                        {
+                            checkCancellation.Cancel();
+                            // Retire the mutable card so an uncooperative late check cannot restore stale targets.
+                            entry = RetireCheck(entry, UPDATE_STATE.FAILED, "Update check timed out. Retry this package when its source is reachable.");
+                        }
+                        finally { checkCancellation.Cancel(); }
+                    }
                     cancellation.ThrowIfCancellationRequested();
                     checkedEntries.Add(entry);
+                    CheckCompletedCount = checkedEntries.Count;
                     PublishStage();
                     Checking = false;
+                    activeEntry = null;
                 }
                 if (_checkRequested)
                 {
@@ -249,7 +304,12 @@ namespace Geurts.GameForge.God.Editor
             }
             catch (OperationCanceledException)
             {
-                ReportActionNotice("Update Check Cancelled", "Update check cancelled because the God window closed. Open God and check again.");
+                if (activeEntry != null) RetireCheck(activeEntry, UPDATE_STATE.UNKNOWN, "Update check cancelled. Availability is unknown; check again.");
+                CheckUnavailable = true;
+                bool timedOut = !_disposed && !_metadataUserCancelled;
+                ReportActionNotice(timedOut ? "Update Check Timed Out" : "Update Check Cancelled",
+                    timedOut ? "The catalogue/update request exceeded five minutes. Retry a selected package or refresh the catalogue." :
+                    "The catalogue/update request was cancelled. No package operation was started. Select Refresh Catalogue or check again.");
             }
             catch (TimeoutException error)
             {
@@ -257,15 +317,36 @@ namespace Geurts.GameForge.God.Editor
             }
             catch (Exception error)
             {
+                if (activeEntry != null) RetireCheck(activeEntry, UPDATE_STATE.FAILED, "Update check failed: " + error.Message + " Retry this package.");
                 ReportCheckFailure(error);
                 failure = error;
             }
             finally
             {
                 Checking = false; MetadataWaitReason = null;
+                if (ReferenceEquals(_metadataCancellation, requestCancellation)) _metadataCancellation = null;
+                requestCancellation.Dispose();
                 if (failure != null) completion.TrySetException(failure); else completion.TrySetResult(true);
                 if (!_disposed) Changed?.Invoke();
             }
+        }
+
+        /// <summary>Withdraws unverified install targets while retaining the installed package and catalogue identity.</summary>
+        private static void InvalidateAvailability(BrickEntry entry, UPDATE_STATE state, string message)
+        {
+            entry.AvailableVersion = entry.TargetSource = entry.TargetCommit = entry.CheckedSource = null;
+            entry.UpdateState = state; entry.CheckMessage = message; entry.LastChecked = DateTime.Now;
+        }
+
+        /// <summary>Replaces an abandoned card so late transport completion cannot change the visible inventory or its update target.</summary>
+        private BrickEntry RetireCheck(BrickEntry entry, UPDATE_STATE state, string message)
+        {
+            int index = Entries.IndexOf(entry);
+            if (index < 0) return entry;
+            var replacement = new BrickEntry { Catalogue = entry.Catalogue, Installed = entry.Installed };
+            InvalidateAvailability(replacement, state, message);
+            Entries[index] = replacement;
+            return replacement;
         }
 
         private async Task WaitForMetadataIdle(CancellationToken cancellation)

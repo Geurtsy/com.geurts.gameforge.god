@@ -25,6 +25,7 @@ namespace Geurts.GameForge.God.Editor
         public bool Failed { get; private set; }
         internal bool Cancelled { get; private set; }
         internal long CompletedUtcTicks { get; private set; }
+        internal TimeSpan RefreshTimeoutForTests = TimeSpan.FromSeconds(30);
         public event Action Changed;
 
         /// <summary>Creates a catalogue reader; explicit paths/transport support isolated failure testing.</summary>
@@ -49,12 +50,18 @@ namespace Geurts.GameForge.God.Editor
         public async Task Refresh(CancellationToken cancellation = default)
         {
             if (Busy) return;
-            Progress = null; Busy = true; Failed = Cancelled = false; Message = "Contacting the authoritative Geurts Game Forge Commandments catalogue…"; Changed?.Invoke();
+            Progress = null; Busy = true; Failed = Cancelled = false;
+            using var requestCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
             try
             {
-                string json = await _readText(RemoteUrl, cancellation);
+                Message = "Contacting the authoritative Geurts Game Forge Commandments catalogue…"; Changed?.Invoke();
+                var download = _readText(RemoteUrl, requestCancellation.Token);
+                await AwaitMetadata(download, RefreshTimeoutForTests, cancellation);
+                string json = await download;
+                cancellation.ThrowIfCancellationRequested();
                 Progress = null; Message = "Validating the downloaded package catalogue…"; Changed?.Invoke();
                 var candidate = BrickCatalogue.Parse(json);
+                cancellation.ThrowIfCancellationRequested();
                 Message = "Saving the verified catalogue for offline use…"; Changed?.Invoke();
                 Directory.CreateDirectory(Path.GetDirectoryName(_cachePath));
                 File.WriteAllText(_cachePath, json);
@@ -63,7 +70,33 @@ namespace Geurts.GameForge.God.Editor
             }
             catch (OperationCanceledException) { Progress = null; Cancelled = true; Message = "Catalogue refresh cancelled. Previous catalogue retained."; }
             catch (Exception error) { Progress = null; Failed = true; Message = "Catalogue unavailable: " + error.Message + " Previous local data is retained; update availability is unknown until a check succeeds."; }
-            finally { Busy = false; CompletedUtcTicks = DateTime.UtcNow.Ticks; Changed?.Invoke(); }
+            finally
+            {
+                try { requestCancellation.Cancel(); }
+                finally { Busy = false; CompletedUtcTicks = DateTime.UtcNow.Ticks; Changed?.Invoke(); }
+            }
+        }
+
+        /// <summary>Bounds a metadata task even when its transport ignores cancellation, observing any later failure.</summary>
+        /// <param name="operation">The already-started metadata task.</param>
+        /// <param name="timeout">Maximum elapsed time allowed for this task.</param>
+        /// <param name="cancellation">Current request cancellation, independent of the deadline.</param>
+        /// <returns>A completed task only after the operation succeeds within its request lifetime.</returns>
+        internal static async Task AwaitMetadata(Task operation, TimeSpan timeout, CancellationToken cancellation)
+        {
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+            Task elapsed = Task.Delay(timeout, deadline.Token);
+            if (await Task.WhenAny(operation, elapsed) != operation)
+            {
+                // A late task has no authority to publish a result; still observe its eventual exception.
+                _ = operation.ContinueWith(completed => { _ = completed.Exception; }, CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+                cancellation.ThrowIfCancellationRequested();
+                throw new TimeoutException("The metadata request exceeded its time limit. Retry when the source is reachable.");
+            }
+            deadline.Cancel();
+            await operation;
+            cancellation.ThrowIfCancellationRequested();
         }
 
         /// <summary>Loads an explicit validation catalogue into this reader only; normal loading and refresh keep their standard sources.</summary>

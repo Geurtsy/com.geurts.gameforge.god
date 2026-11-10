@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "widths": [
+    560,
+    760
+  ],
+  "expandedHelp": true,
+  "cancelledBusy": false,
+  "skin": "dark",
+  "pixelsPerPoint": 1.0,
+  "graphics": "Direct3D11",
+  "desktopInputInjected": false
+}
