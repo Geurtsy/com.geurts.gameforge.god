@@ -1,7 +1,9 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System.Collections;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
 using UnityEditor;
@@ -164,6 +166,82 @@ namespace Geurts.GameForge.God.Tests
                 if (window) window.Close();
                 Assert.That(BuildForgeStatus.ObserverCount, Is.EqualTo(observers));
             }
+        }
+
+        /// <summary>Metadata cancellation remains reachable in the actual pinned panel at narrow and normal widths without touching package operations.</summary>
+        [UnityTest]
+        public IEnumerator MetadataCancellationIsPinnedAndRetiresTheOwnedRequest()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "GodMetadataPanel-" + System.Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            BrickManagerWindow window = null;
+            var stalled = new TaskCompletionSource<string>();
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            string operationBefore = JsonUtility.ToJson(PackageOperations.instance.Record);
+            try
+            {
+                window = CreateTestWindow();
+                var ownerField = typeof(BrickManagerWindow).GetField("_controller", fields);
+                ((BrickManagerController)ownerField.GetValue(window)).Dispose();
+                var catalogue = new CatalogueService(Path.Combine(root, "cache.json"), Path.Combine(root, "absent.json"), (url, token) => stalled.Task);
+                var controller = new BrickManagerController(catalogue, () => System.Array.Empty<UnityEditor.PackageManager.PackageInfo>());
+                controller.ExternalBusyReasonForTests = () => null;
+                ownerField.SetValue(window, controller);
+                controller.Changed += window.Repaint;
+                Task refresh = controller.RefreshCatalogue();
+                Rect header = default, action = default; string label = null; bool enabled = false;
+                window.PinnedActivityDrawnForTests = (panel, text, image, message, frame, animated) => header = panel;
+                window.ActivityActionDrawnForTests = (rectangle, text, available) => { action = rectangle; label = text; enabled = available; };
+                foreach (int width in new[] { 560, 760 })
+                {
+                    label = null;
+                    window.position = new Rect(30, 30, width, 620);
+                    yield return WaitForPaint(window, () => label == "Cancel catalogue/update checks");
+                    Assert.That(enabled, Is.True);
+                    Assert.That(action.yMin, Is.GreaterThanOrEqualTo(header.yMin));
+                    Assert.That(action.yMax, Is.LessThanOrEqualTo(header.yMax));
+                    Assert.That(action.width, Is.GreaterThanOrEqualTo(260));
+                    CaptureMetadataPanel(window, width);
+                }
+                // Invoke the owned action directly; no OS mouse/keyboard input is injected.
+                typeof(BrickManagerWindow).GetMethod("InvokeActivityAction", fields).Invoke(window, new object[] { "Cancel catalogue/update checks" });
+                double deadline = EditorApplication.timeSinceStartup + 3;
+                while (!refresh.IsCompleted && EditorApplication.timeSinceStartup < deadline) yield return null;
+                Assert.That(refresh.IsCompleted, Is.True); Assert.That(refresh.IsFaulted, Is.False);
+                Assert.That(controller.Busy, Is.False); Assert.That(controller.ActionNoticeHeading, Does.Contain("Cancelled"));
+                Assert.That(JsonUtility.ToJson(PackageOperations.instance.Record), Is.EqualTo(operationBefore));
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                if (window) window.Close();
+                stalled.TrySetResult("{\"schemaVersion\":1,\"bricks\":[]}");
+                Directory.Delete(root, true);
+            }
+        }
+
+        /// <summary>Captures the isolated native view render target only when the fixture explicitly opts into evidence output.</summary>
+        private static void CaptureMetadataPanel(BrickManagerWindow window, int width)
+        {
+            string root = CatalogueService.ProjectRoot;
+            if (!File.Exists(Path.Combine(root, "ComplianceValidation.marker"))) return;
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            object view = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
+            var capture = view.GetType().GetMethod("GrabPixels", flags);
+            Assert.That(capture, Is.Not.Null, "The selected native Editor must expose its view render-target capture.");
+            int pixelsWide = Mathf.CeilToInt(window.position.width * EditorGUIUtility.pixelsPerPoint);
+            int pixelsHigh = Mathf.CeilToInt(window.position.height * EditorGUIUtility.pixelsPerPoint);
+            var target = new RenderTexture(pixelsWide, pixelsHigh, 0, RenderTextureFormat.ARGB32);
+            var pixels = new Texture2D(pixelsWide, pixelsHigh, TextureFormat.RGBA32, false);
+            RenderTexture previous = RenderTexture.active;
+            try
+            {
+                target.Create(); capture.Invoke(view, new object[] { target, new Rect(0, 0, pixelsWide, pixelsHigh) });
+                RenderTexture.active = target; pixels.ReadPixels(new Rect(0, 0, pixelsWide, pixelsHigh), 0, 0); pixels.Apply();
+                string output = Path.Combine(root, "Evidence"); Directory.CreateDirectory(output);
+                File.WriteAllBytes(Path.Combine(output, "metadata_cancel_" + width + ".png"), pixels.EncodeToPNG());
+            }
+            finally { RenderTexture.active = previous; target.Release(); Object.DestroyImmediate(target); Object.DestroyImmediate(pixels); }
         }
 
         private static BrickManagerWindow CreateTestWindow()
