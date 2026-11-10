@@ -33,6 +33,7 @@ namespace Geurts.GameForge.God.Editor
         [SerializeField, HideInInspector, Tooltip("Expansion of the setup explanation; verification and setup actions remain visible.")] private bool _showForgeStatus = true;
         [SerializeField, HideInInspector, Tooltip("Expansion of guidance version details; content action outcomes remain visible.")] private bool _showDocumentationDetails = true;
         [SerializeField, HideInInspector, Tooltip("Expansion of the complete compatibility findings; the action summary stays visible.")] private bool _showCompatibilityDetails;
+        [SerializeField, HideInInspector, Tooltip("Expansion of local catalogue, update-check and cancellation Help.")] private bool _showUpdateHelp;
         private Vector2 _compatibilityScroll;
         private string _measuredCompatibilityDetails;
         private float _compatibilityDetailsWidth, _compatibilityDetailsHeight;
@@ -478,6 +479,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Draws separate explicit catalogue, bulk-check and package actions with local read-only Help.</summary>
         private void DrawToolbar()
         {
             DrawAutomaticUpdateSetting();
@@ -498,6 +500,11 @@ namespace Geurts.GameForge.God.Editor
                         if (GUILayout.Button(new GUIContent("Update All", updateAllDisabledReason ?? "Update all eligible bricks."), GUILayout.Height(28))) Defer(() => _controller.InstallOrUpdate(_controller.Entries, true));
                 }
             }
+            _showUpdateHelp = EditorGUILayout.Foldout(_showUpdateHelp, "Help · catalogue and update checks", true, _theme.Foldout);
+            if (_showUpdateHelp)
+                Notice("Refresh Catalogue downloads release data only. A card's Check for Updates refreshes that data and checks just that package; Check All checks every eligible card. " +
+                    "Cancel catalogue/update checks remains in the pinned Activity panel. Checks never install packages. " +
+                    "Downloads time out after 30 seconds, a package check after 60 seconds, and a full request after five minutes. Retry after resolving a reported failure.", _blue);
             if (updateAllDisabledReason != null) Notice("Update All unavailable: " + updateAllDisabledReason, _amber);
         }
 

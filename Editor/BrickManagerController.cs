@@ -147,6 +147,8 @@ namespace Geurts.GameForge.God.Editor
         public Task RefreshAndCheck() => RequestMetadata(true, true, Array.Empty<string>());
 
         /// <summary>Refreshes release pins and checks only the requested package identities against the current inventory.</summary>
+        /// <param name="entries">Current cards whose stable package identities should be checked after refreshing.</param>
+        /// <returns>The owned metadata request; no package operation is started.</returns>
         public Task RefreshAndCheck(IEnumerable<BrickEntry> entries)
             => RequestMetadata(true, false, entries.Where(item => !item.IsPlanned).Select(item => item.Id).ToArray());
 
@@ -182,6 +184,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Coalesces explicit metadata requests under one bounded, cancellable owner.</summary>
         private Task RequestMetadata(bool refresh, bool all, IEnumerable<string> ids, bool clearNotice = true, bool check = true)
         {
             if (_disposed) return Task.CompletedTask;
@@ -208,6 +211,7 @@ namespace Geurts.GameForge.God.Editor
             return completion.Task;
         }
 
+        /// <summary>Refreshes authoritative pins before bounded source checks and releases ownership on every outcome.</summary>
         private async Task RunMetadata(TaskCompletionSource<bool> completion, CancellationTokenSource requestCancellation)
         {
             CancellationToken cancellation = requestCancellation.Token;

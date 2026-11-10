@@ -74,6 +74,10 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Bounds a metadata task even when its transport ignores cancellation, observing any later failure.</summary>
+        /// <param name="operation">The already-started metadata task.</param>
+        /// <param name="timeout">Maximum elapsed time allowed for this task.</param>
+        /// <param name="cancellation">Current request cancellation, independent of the deadline.</param>
+        /// <returns>A completed task only after the operation succeeds within its request lifetime.</returns>
         internal static async Task AwaitMetadata(Task operation, TimeSpan timeout, CancellationToken cancellation)
         {
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
