@@ -70,7 +70,11 @@ namespace Geurts.GameForge.God.Editor
             }
             catch (OperationCanceledException) { Progress = null; Cancelled = true; Message = "Catalogue refresh cancelled. Previous catalogue retained."; }
             catch (Exception error) { Progress = null; Failed = true; Message = "Catalogue unavailable: " + error.Message + " Previous local data is retained; update availability is unknown until a check succeeds."; }
-            finally { requestCancellation.Cancel(); Busy = false; CompletedUtcTicks = DateTime.UtcNow.Ticks; Changed?.Invoke(); }
+            finally
+            {
+                try { requestCancellation.Cancel(); }
+                finally { Busy = false; CompletedUtcTicks = DateTime.UtcNow.Ticks; Changed?.Invoke(); }
+            }
         }
 
         /// <summary>Bounds a metadata task even when its transport ignores cancellation, observing any later failure.</summary>

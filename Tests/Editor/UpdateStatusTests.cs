@@ -722,6 +722,23 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>An unexpected transport exception releases the request, retires its checking card and permits a fresh check.</summary>
+        [Test] public async Task UnexpectedCheckFailureDoesNotLeaveACardChecking()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                fixture.Controller.CheckForTests = (entry, changed, token) => throw new IOException("Controlled unexpected transport failure");
+                try { await fixture.Controller.Check(fixture.Controller.Entries); Assert.Fail("The failing request must report its exception."); }
+                catch (IOException) { }
+                Assert.That(fixture.Controller.Busy, Is.False);
+                var entry = fixture.Controller.Entries.Single();
+                Assert.That(entry.UpdateState, Is.EqualTo(UPDATE_STATE.FAILED)); Assert.That(entry.TargetSource, Is.Null);
+                fixture.Controller.CheckForTests = (current, changed, token) => { current.UpdateState = UPDATE_STATE.UP_TO_DATE; return Task.CompletedTask; };
+                await fixture.Controller.Check(fixture.Controller.Entries);
+                Assert.That(fixture.Controller.CheckFailed, Is.False);
+            }
+        }
+
         /// <summary>Explicit cancellation releases a stalled read-only refresh without closing God or starting package work.</summary>
         [Test] public async Task CancelRefreshReleasesBusyAndAllowsRetry()
         {

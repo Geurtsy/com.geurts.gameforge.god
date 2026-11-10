@@ -317,6 +317,7 @@ namespace Geurts.GameForge.God.Editor
             }
             catch (Exception error)
             {
+                if (activeEntry != null) RetireCheck(activeEntry, UPDATE_STATE.FAILED, "Update check failed: " + error.Message + " Retry this package.");
                 ReportCheckFailure(error);
                 failure = error;
             }
