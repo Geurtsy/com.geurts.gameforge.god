@@ -2,11 +2,11 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
   "packageVersion": "0.44.3",
-  "documentationAuthorityCommit": "01d857b09d1ed7853ebffe703c2e5fa5d2adc4ec",
+  "documentationAuthorityCommit": "e2485cf362cbee066bed6f40f37b8532aba63db5",
   "unityVersion": "6000.6.3f1",
-  "publicationReady": false,
-  "publicationStatus": "Candidate; native refresh, cancellation and compiler qualification pending.",
-  "passed": 17,
+  "publicationReady": true,
+  "publicationStatus": "99 native focused cases, actual authoritative catalogue refresh, pinned cancellation/expanded Help renders and all 31 default-policy Csc assemblies passed. Consumer adoption remains separate.",
+  "passed": 99,
   "failed": 0,
   "skipped": 0,
   "examplesCompiled": true,
@@ -22,25 +22,43 @@
     }
   ],
   "notRun": [
-    "Other host display scales/skins and player/native-service behavior."
+    "Only the recorded dark host skin and 1.0 pixels-per-point were observed. Light/high-DPI environments and physical user interaction remain unverified.",
+    "No consumer installation, Windows player or native-service acceptance was performed."
   ],
-  "sourceFingerprint": "",
+  "sourceFingerprint": "047549db210f30cf7e14bf18c3fbae1b68f5279814e75a2b65e099bc87b42715",
   "sourceKind": "git",
-  "resolvedPackageHash": "90fceac",
+  "resolvedPackageHash": "c599aa89496b4514c076d58a17592a736079eb78",
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "assemblies": 31,
     "diagnostics": 0,
     "inputsUnchanged": true,
     "diagnosticPolicyCopiesUnchanged": true,
-    "qualificationSha256": "3ed5d659f0ec7099871a0181affff1fe2683161916bc52f187ab25781f46a875",
-    "owningCSharpSourceFingerprint": "15b80d50cc98b79234bd6af7c80c0984d9672223a875ea2e8c31314be333b6e6",
-    "summary": "Validation/CompatibilityStatus0442/summary.json"
+    "qualificationSha256": "78c950a8c5560b1ee19a561d3256c8a8bb1da69f7b0ba0a2c4201ca3253766f8",
+    "owningCSharpSourceFingerprint": "047549db210f30cf7e14bf18c3fbae1b68f5279814e75a2b65e099bc87b42715",
+    "summary": "Documentation~/Validation/Refresh0443/compiler-qualification.json"
   },
   "visualReview": {
-    "status": "pending",
+    "status": "passed",
+    "method": "Owned native Direct3D11 God view at 560 and 760 Editor points, expanded local Help and pending/cancelled metadata states; view render targets encoded with GPU row origin normalized. No OS input injection.",
+    "images": [
+      {
+        "path": "Documentation~/Validation/Refresh0443/help_cancel_560.png",
+        "sha256": "d9e7db81755a24d27f6b339fb208a3ea9bd4111ebb98000fde7c6c0b3a0dbd70"
+      },
+      {
+        "path": "Documentation~/Validation/Refresh0443/help_cancel_760.png",
+        "sha256": "8aaa18e5c68a93365d7be6a1c63f9063753c8cb4c7f268855180f9d462ca82ef"
+      },
+      {
+        "path": "Documentation~/Validation/Refresh0443/help_cancelled_760.png",
+        "sha256": "5c6e50c1b859af3db9d2487fe39a118f390a3b93efbcd3c0354d25b6874dc533"
+      }
+    ],
     "limits": [
-      "Native metadata controls have not been rendered for this candidate."
+      "Only the recorded dark host skin and 1.0 pixels-per-point were observed. Light/high-DPI environments and physical user interaction remain unverified.",
+      "No consumer installation, Windows player or native-service acceptance was performed."
     ]
-  }
+  },
+  "summary": "Documentation~/Validation/Refresh0443/summary.json"
 }
