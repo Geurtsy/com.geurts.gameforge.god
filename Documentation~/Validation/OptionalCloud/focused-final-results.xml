@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="17" result="Passed" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:42Z" duration="3.9158848">
+  <test-suite type="TestSuite" id="1000" name="gfsc-t" fullname="gfsc-t" runstate="Runnable" testcasecount="108" result="Passed" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:42Z" duration="3.915885" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1056" name="Geurts.GameForge.SaveLoad.Editor.Tests.dll" fullname="C:/gfsc-t/Library/ScriptAssemblies/Geurts.GameForge.SaveLoad.Editor.Tests.dll" runstate="Runnable" testcasecount="45" result="Passed" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:42Z" duration="3.783203" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="73896" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1057" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="45" result="Passed" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:42Z" duration="3.781220" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1058" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="45" result="Passed" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:42Z" duration="3.780123" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1059" name="SaveLoad" fullname="Geurts.GameForge.SaveLoad" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:42Z" duration="3.778267" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1060" name="Tests" fullname="Geurts.GameForge.SaveLoad.Tests" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:42Z" duration="3.776861" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1001" name="SaveCloudTests" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:42Z" duration="3.769361" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="ParameterizedMethod" id="1014" name="IdentityAndLifetimeChangesRejectReview" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:39Z" duration="0.448862" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1011" name="IdentityAndLifetimeChangesRejectReview(&quot;account&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(&quot;account&quot;)" methodname="IdentityAndLifetimeChangesRejectReview" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="549131543" result="Passed" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:38Z" duration="0.228007" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1012" name="IdentityAndLifetimeChangesRejectReview(&quot;provider&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(&quot;provider&quot;)" methodname="IdentityAndLifetimeChangesRejectReview" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1598520247" result="Passed" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:38Z" duration="0.109574" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1013" name="IdentityAndLifetimeChangesRejectReview(&quot;generation&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(&quot;generation&quot;)" methodname="IdentityAndLifetimeChangesRejectReview" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="154731293" result="Passed" start-time="2026-11-11 03:35:38Z" end-time="2026-11-11 03:35:39Z" duration="0.098593" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1021" name="ImportCommitFencePreservesLocal" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ImportCommitFencePreservesLocal" methodname="ImportCommitFencePreservesLocal" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="143129250" result="Passed" start-time="2026-11-11 03:35:39Z" end-time="2026-11-11 03:35:39Z" duration="0.296801" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1018" name="InvalidCloudPayloadNeverChangesLocalFiles" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-11 03:35:39Z" end-time="2026-11-11 03:35:39Z" duration="0.598788" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1015" name="InvalidCloudPayloadNeverChangesLocalFiles(&quot;checksum&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(&quot;checksum&quot;)" methodname="InvalidCloudPayloadNeverChangesLocalFiles" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="2032355808" result="Passed" start-time="2026-11-11 03:35:39Z" end-time="2026-11-11 03:35:39Z" duration="0.198033" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1016" name="InvalidCloudPayloadNeverChangesLocalFiles(&quot;slot&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(&quot;slot&quot;)" methodname="InvalidCloudPayloadNeverChangesLocalFiles" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="450604680" result="Passed" start-time="2026-11-11 03:35:39Z" end-time="2026-11-11 03:35:39Z" duration="0.199321" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1017" name="InvalidCloudPayloadNeverChangesLocalFiles(&quot;cheats&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(&quot;cheats&quot;)" methodname="InvalidCloudPayloadNeverChangesLocalFiles" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="2118781302" result="Passed" start-time="2026-11-11 03:35:39Z" end-time="2026-11-11 03:35:39Z" duration="0.198603" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1019" name="MigrationValidationAndProvenanceStayInOrdinaryLoad" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MigrationValidationAndProvenanceStayInOrdinaryLoad" methodname="MigrationValidationAndProvenanceStayInOrdinaryLoad" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1527886891" result="Passed" start-time="2026-11-11 03:35:39Z" end-time="2026-11-11 03:35:40Z" duration="0.502220" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1004" name="MissingLocalCanImportAndConsumedReviewCannotReplay" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingLocalCanImportAndConsumedReviewCannotReplay" methodname="MissingLocalCanImportAndConsumedReviewCannotReplay" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="21980910" result="Passed" start-time="2026-11-11 03:35:40Z" end-time="2026-11-11 03:35:40Z" duration="0.247057" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1002" name="MissingOrUnselectedCloudDoesNotAffectLocalSaving" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingOrUnselectedCloudDoesNotAffectLocalSaving" methodname="MissingOrUnselectedCloudDoesNotAffectLocalSaving" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1868106893" result="Passed" start-time="2026-11-11 03:35:40Z" end-time="2026-11-11 03:35:40Z" duration="0.050082" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1003" name="ReviewedSlotRoundTripPreservesBackupAndExplicitLoad" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewedSlotRoundTripPreservesBackupAndExplicitLoad" methodname="ReviewedSlotRoundTripPreservesBackupAndExplicitLoad" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="364519547" result="Passed" start-time="2026-11-11 03:35:40Z" end-time="2026-11-11 03:35:41Z" duration="0.349648" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1007" name="StaleLocalReviewPreservesBothCopies" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-11 03:35:41Z" end-time="2026-11-11 03:35:41Z" duration="0.601851" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1005" name="StaleLocalReviewPreservesBothCopies(True)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(True)" methodname="StaleLocalReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1927364926" result="Passed" start-time="2026-11-11 03:35:41Z" end-time="2026-11-11 03:35:41Z" duration="0.300045" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1006" name="StaleLocalReviewPreservesBothCopies(False)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(False)" methodname="StaleLocalReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1000451707" result="Passed" start-time="2026-11-11 03:35:41Z" end-time="2026-11-11 03:35:41Z" duration="0.299723" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="1010" name="StaleRemoteReviewPreservesBothCopies" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-11 03:35:41Z" end-time="2026-11-11 03:35:42Z" duration="0.451110" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1008" name="StaleRemoteReviewPreservesBothCopies(True)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(True)" methodname="StaleRemoteReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1430139429" result="Passed" start-time="2026-11-11 03:35:41Z" end-time="2026-11-11 03:35:41Z" duration="0.247558" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1009" name="StaleRemoteReviewPreservesBothCopies(False)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(False)" methodname="StaleRemoteReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="641005597" result="Passed" start-time="2026-11-11 03:35:41Z" end-time="2026-11-11 03:35:42Z" duration="0.201427" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1020" name="UnknownWriteBlocksRetryAndPreservesLocal" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.UnknownWriteBlocksRetryAndPreservesLocal" methodname="UnknownWriteBlocksRetryAndPreservesLocal" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1302456104" result="Passed" start-time="2026-11-11 03:35:42Z" end-time="2026-11-11 03:35:42Z" duration="0.197904" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1135" name="Geurts.GameForge.Steam.Editor.Tests.dll" fullname="C:/gfsc-t/Library/ScriptAssemblies/Geurts.GameForge.Steam.Editor.Tests.dll" runstate="Runnable" testcasecount="63" result="Passed" start-time="2026-11-11 03:35:42Z" end-time="2026-11-11 03:35:42Z" duration="0.105170" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="73896" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1136" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="63" result="Passed" start-time="2026-11-11 03:35:42Z" end-time="2026-11-11 03:35:42Z" duration="0.093008" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1137" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="63" result="Passed" start-time="2026-11-11 03:35:42Z" end-time="2026-11-11 03:35:42Z" duration="0.080003" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1138" name="Steam" fullname="Geurts.GameForge.Steam" runstate="Runnable" testcasecount="63" result="Passed" start-time="2026-11-11 03:35:42Z" end-time="2026-11-11 03:35:42Z" duration="0.072716" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1139" name="Editor" fullname="Geurts.GameForge.Steam.Editor" runstate="Runnable" testcasecount="63" result="Passed" start-time="2026-11-11 03:35:42Z" end-time="2026-11-11 03:35:42Z" duration="0.064814" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestSuite" id="1140" name="Tests" fullname="Geurts.GameForge.Steam.Editor.Tests" runstate="Runnable" testcasecount="63" result="Passed" start-time="2026-11-11 03:35:42Z" end-time="2026-11-11 03:35:42Z" duration="0.055767" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="TestFixture" id="1101" name="SteamServicesTests" fullname="Geurts.GameForge.Steam.Editor.Tests.SteamServicesTests" classname="Geurts.GameForge.Steam.Editor.Tests.SteamServicesTests" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-11-11 03:35:42Z" end-time="2026-11-11 03:35:42Z" duration="0.039845" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1119" name="AccountPinnedCreateRequiresSelectedRealAccount" fullname="Geurts.GameForge.Steam.Editor.Tests.SteamServicesTests.AccountPinnedCreateRequiresSelectedRealAccount" methodname="AccountPinnedCreateRequiresSelectedRealAccount" classname="Geurts.GameForge.Steam.Editor.Tests.SteamServicesTests" runstate="Runnable" seed="795090988" result="Passed" start-time="2026-11-11 03:35:42Z" end-time="2026-11-11 03:35:42Z" duration="0.016777" asserts="0">
+                    <properties>
+                      <property name="_JOINTYPE" value="UnityCombinatorial" />
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[Saving results to: C:\gfsc-t\focused-final-results.xml
+]]></output>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
