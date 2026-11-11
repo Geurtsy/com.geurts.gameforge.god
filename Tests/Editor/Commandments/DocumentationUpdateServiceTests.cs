@@ -96,7 +96,10 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(ReadInstalledCommit(), Is.EqualTo(commit));
                 Assert.That(File.ReadAllText(design), Is.EqualTo("preserve design content"));
                 Assert.That(File.ReadAllText(Path.Combine(legacy, "User.md")), Is.EqualTo("preserve legacy content"));
-                Assert.That(File.ReadAllText(Path.Combine(_projectRoot, "AGENTS.md")), Is.EqualTo("preserve user guide"));
+                string rootInstructions = File.ReadAllText(Path.Combine(_projectRoot, "AGENTS.md"));
+                if (contract.SchemaVersion == DocumentationPackageConstants.RootGuideSchemaVersion)
+                    Assert.That(rootInstructions, Does.StartWith("preserve user guide").And.Contain("./GeurtsGameForgeCommandments/AGENTS.md"));
+                else Assert.That(rootInstructions, Is.EqualTo("preserve user guide"));
             }
         }
 
@@ -804,6 +807,90 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     File.GetLastWriteTimeUtc(path),
                     File.GetAttributes(path));
             }
+        }
+
+        /// <summary>Requires first-install root routing, preservation, idempotence and complete schema-4 success.</summary>
+        /// <returns>The asynchronous prepared-install check.</returns>
+        [Test]
+        public async Task RootRoutingInstallationPreservesUserInstructionsAndIsIdempotent()
+        {
+            WriteRootRoutingCandidate();
+            string guide = Path.Combine(_projectRoot, "AGENTS.md");
+            byte[] user = new UTF8Encoding(true).GetPreamble().Concat(Encoding.UTF8.GetBytes("# User rules\nKeep these instructions.\n")).ToArray();
+            File.WriteAllBytes(guide, user);
+            await InstallAsync(_service);
+            byte[] installed = File.ReadAllBytes(guide);
+            Assert.That(installed.Take(user.Length), Is.EqualTo(user));
+            Assert.That(File.ReadAllText(guide), Does.Contain("./GeurtsGameForgeCommandments/AGENTS.md"));
+            Assert.That(File.ReadAllText(guide), Does.Not.Contain("./GeurtsGameForgeCommandments/AI_READ_FIRST.md"));
+            Assert.That(ReadInstalledCommit(), Is.EqualTo(Commit('a')));
+            await InstallAsync(_service);
+            Assert.That(File.ReadAllBytes(guide), Is.EqualTo(installed));
+        }
+
+        /// <summary>Creates the portable root guide when a confirmed installation starts from a bare project.</summary>
+        /// <returns>The asynchronous prepared-install check.</returns>
+        [Test]
+        public async Task RootRoutingInstallationCreatesMissingProjectGuide()
+        {
+            WriteRootRoutingCandidate();
+            await InstallAsync(_service);
+            string text = File.ReadAllText(Path.Combine(_projectRoot, "AGENTS.md"));
+            Assert.That(text, Does.Contain("GEURTS-CODEX-ROOT:BEGIN version=\"1.2.0\""));
+            Assert.That(text, Does.Contain("regular conversations"));
+            Assert.That(text.Replace("\r\n", ""), Does.Not.Contain("\n"));
+        }
+
+        /// <summary>Rejects malformed, unsupported and competing user routes before replacing existing documentation.</summary>
+        /// <param name="instructions">The conflicting root guide that must remain unchanged.</param>
+        /// <returns>The asynchronous preparation and rejection check.</returns>
+        [TestCase("<!-- GEURTS-CODEX-ROOT:BEGIN version=\"9.0.0\" -->\ncustom\n<!-- GEURTS-CODEX-ROOT:END -->")]
+        [TestCase("<!-- GEURTS-CODEX-ROOT:BEGIN version=\"1.2.0\" -->\nmodified\n<!-- GEURTS-CODEX-ROOT:END -->")]
+        [TestCase("Use GeurtsGameForgeCommandments/AI_READ_FIRST.md instead.")]
+        public async Task RootRoutingConflictPreservesAllExistingTargets(string instructions)
+        {
+            WriteRootRoutingCandidate();
+            string guide = Path.Combine(_projectRoot, "AGENTS.md");
+            File.WriteAllText(guide, instructions);
+            string existing = Path.Combine(_projectRoot, "GeurtsGameForgeCommandments");
+            Directory.CreateDirectory(existing);
+            File.WriteAllText(Path.Combine(existing, "User.md"), "existing snapshot");
+            using (var prepared = await _service.PrepareLatestAsync(CancellationToken.None))
+                Assert.Throws<InvalidDataException>(() => _service.Apply(prepared));
+            Assert.That(File.ReadAllText(guide), Is.EqualTo(instructions));
+            Assert.That(File.ReadAllText(Path.Combine(existing, "User.md")), Is.EqualTo("existing snapshot"));
+            Assert.That(File.Exists(Path.Combine(_projectRoot, ".github", "copilot-instructions.md")), Is.False);
+        }
+
+        /// <summary>Preserves a user edit made between root-guide preflight and the atomic write.</summary>
+        [Test]
+        public void RootRoutingConcurrentEditIsPreserved()
+        {
+            WriteRootRoutingCandidate();
+            var prepared = ProjectRootAgentRoute.Prepare(_projectRoot, _candidateTemplate);
+            string guide = Path.Combine(_projectRoot, "AGENTS.md");
+            File.WriteAllText(guide, "New instructions after review.");
+            Assert.Throws<IOException>(() => prepared.Apply());
+            Assert.That(File.ReadAllText(guide), Is.EqualTo("New instructions after review."));
+        }
+
+        /// <summary>Upgrades the isolated inert fixture to the new closed contract and direct-entry JSON registry.</summary>
+        private void WriteRootRoutingCandidate()
+        {
+            string contractPath = Path.Combine(_candidateTemplate, DocumentationPackageConstants.ContractRelativePath);
+            string contract = File.ReadAllText(contractPath).Replace("\r\n", "\n").Replace("\"schemaVersion\": \"3.0.0\"", "\"schemaVersion\": \"4.0.0\"");
+            contract = contract.Replace("\"effect\": \"replace-complete-file\" }\n    ]", "\"effect\": \"replace-complete-file\" },\n      { \"path\": \"AGENTS.md\", \"effect\": \"replace-managed-block\" }\n    ]");
+            contract = contract.Replace("\"target\": \".github/instructions/geurts-game-design.instructions.md\" }\n  ]", "\"target\": \".github/instructions/geurts-game-design.instructions.md\" },\n    { \"template\": \"GeurtsTechniques/GeurtsAgentTechnique.md\", \"target\": \"AGENTS.md\" }\n  ]");
+            File.WriteAllText(contractPath, contract);
+            File.WriteAllText(Path.Combine(_candidateTemplate, "GeurtsTechniques/GeurtsAgentTechnique.md"),
+                "# Agent technique\n**Version:** 1.5.0\n<!-- GEURTS-CODEX-ROOT-TEMPLATE:BEGIN version=\"1.2.0\" -->\n```markdown\nWhenever game design is involved, including regular conversations, resolve this route relative to the directory containing this AGENTS.md:\n\n`./GeurtsGameForgeCommandments/AGENTS.md`\n\nRead every selected specialist.\n```\n<!-- GEURTS-CODEX-ROOT-TEMPLATE:END -->\n");
+            File.WriteAllText(Path.Combine(_candidateTemplate, "AGENTS.md"), "# Entry\n**Version:** 0.11.0\n<!-- GEURTS-REGISTRY: GeurtsTechniques/GeurtsDocumentationRegistry.json -->\n");
+            string registryPath = Path.Combine(_candidateTemplate, "GeurtsTechniques/GeurtsDocumentationRegistry.json");
+            File.WriteAllText(registryPath, "");
+            string[] paths = Directory.GetFiles(_candidateTemplate, "*", SearchOption.AllDirectories)
+                .Select(path => DocumentationFileOperations.GetRelativePath(_candidateTemplate, path).Replace('\\', '/')).ToArray();
+            string files = string.Join(",", paths.Select(path => "{\"path\":\"" + path + "\",\"version\":\"0.11.0\",\"role\":\"Fixture\"}"));
+            File.WriteAllText(registryPath, "{\"schemaVersion\":\"1.0.0\",\"packageVersion\":\"0.11.0\",\"files\":[" + files + "],\"controlledSections\":[]}");
         }
 
         internal static class CandidateFixture

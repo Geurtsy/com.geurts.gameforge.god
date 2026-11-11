@@ -18,6 +18,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal const string ContractRelativePath = "GeurtsTechniques/GeurtsCommandmentsCompanionContract.json";
         internal const string ManagedDocumentationDirectory = "GeurtsGameForgeCommandments";
         internal const string ExpectedSchemaVersion = "3.0.0";
+        internal const string RootGuideSchemaVersion = "4.0.0";
+        internal static readonly ManagedAiRoute RootGuideRoute = new ManagedAiRoute(
+            "GeurtsTechniques/GeurtsAgentTechnique.md", "AGENTS.md");
         internal const string UpdateActionLabel = "Update Geurts Game Forge Commandments";
         internal const int MetadataLimitBytes = 128 * 1024;
         internal const long ArchiveLimitBytes = 64L * 1024L * 1024L;
@@ -70,6 +73,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 "- .github/instructions/geurts-unity.instructions.md\n" +
                 "- .github/instructions/geurts-game-design.instructions.md\n\n" +
                 "Existing content at those paths will be overwritten and lost. There is no backup or rollback. " +
+                "The project-root AGENTS.md will also receive a portable managed route to " +
+                "./GeurtsGameForgeCommandments/AGENTS.md when the candidate uses the root-routing contract. " +
+                "Existing instructions outside that managed block are preserved; conflicting or unsupported guides block the update before replacement. " +
                 "Docs/GameDesign/ and every unlisted project path will not be accessed or changed.";
         }
     }

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.46.0",
+  "publicationReady": true,
+  "recordedUtc": "2026-11-11T14:17:25.182140+00:00",
+  "unityVersion": "6000.6.3f1",
+  "documentationAuthorityCommit": "9c603ada1bead4ba0731450c0825bc1e8327592e",
+  "testedSourceCommit": "a2686868f42a92cec06223607d7f543771cb012f",
+  "testedPackageSources": {
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a2686868f42a92cec06223607d7f543771cb012f",
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#972f0fae8db2033b3d5bfd561ce9a0276a327c83",
+    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#088893f37eea613b27ec46a7b1b9cfc557124148"
+  },
+  "passed": 11,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.BareProjectInstallCreatesDocumentationAndEveryDeclaredRoute",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RenamePreservesLegacyContentAndUserGuide",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConcurrentEditIsPreserved",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConflictPreservesAllExistingTargets(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"9.0.0\\\" -->\\ncustom\\n<!-- GEURTS-CODEX-ROOT:END -->\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConflictPreservesAllExistingTargets(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"1.2.0\\\" -->\\nmodified\\n<!-- GEURTS-CODEX-ROOT:END -->\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConflictPreservesAllExistingTargets(\"Use GeurtsGameForgeCommandments/AI_READ_FIRST.md instead.\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingInstallationCreatesMissingProjectGuide",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingInstallationPreservesUserInstructionsAndIsIdempotent",
+    "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+      ]
+    }
+  ],
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "assemblies": 34,
+    "inputs": 1913,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "diagnostics": 0,
+    "scope": "Every discovered source-bearing native library compiler response, with default warning diagnostics and warnings-as-errors in private response copies. No native inputs or policies changed.",
+    "inputObservation": "file-size-and-mtime; no content-hash validation"
+  },
+  "visualChecks": {
+    "required": false,
+    "performed": false,
+    "policy": "Current Commandments prohibit visual checks."
+  },
+  "testScope": "Focused native root installation and portable guide checks, including the actual pushed exact-commit archive, schema-3 preservation, BOM/newline preservation, idempotence, relocation, cancellation and concurrent changes. Native acquisition passed. Unchanged unrelated workflows were not broadly rerun.",
+  "unverified": [
+    "Live consumer installation remains manual; no user project or installed Forge package was updated.",
+    "Other Editors, operating systems and unrelated gameplay/native services were not tested by this change."
+  ]
+}

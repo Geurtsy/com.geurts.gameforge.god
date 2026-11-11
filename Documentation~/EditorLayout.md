@@ -1,6 +1,6 @@
 # God Editor layout
 
-**Version:** 0.47.0
+**Version:** 0.46.0
 
 ## Help
 

@@ -89,5 +89,10 @@
     "rawHostNativeParity": true,
     "originalFileObservationsUnchanged": true,
     "existingOutputPreserved": true
+  },
+  "reusedUpstreamEvidence": {
+    "commit": "d50153193f6455fe4c16c4dbc4709c17cc020b44",
+    "record": "Documentation~/History/AIUsabilityValidation-0.46.0.json",
+    "scope": "Unchanged root-agent onboarding implementation and its existing source-bound native tests; retained during integration, not relabelled as dependency-installer tests. Combined compilation and affected installer tests are requalified separately."
   }
 }

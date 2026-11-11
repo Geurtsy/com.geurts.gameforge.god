@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.45.1",
+  "publicationReady": true,
+  "recordedUtc": "2026-11-11T04:55:48.675814+00:00",
+  "documentationAuthorityCommit": "5cebb3dbaee26a717e4fe3bae2630cb26f3a5bea",
+  "unityVersion": "6000.6.3f1",
+  "testedSourceCommit": "52800a6217ee00e410265dce96a56c852a3ea65e",
+  "testedPackageSources": {
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#c5deef57420c70790261ad61fd3638cbbf623f62",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#694ed3c68456f3162113cb0d24af0934d84d7733",
+    "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#2bce9aa337a964ba3501853378d86c1eb49e9bc7",
+    "com.geurts.gameforge.steam": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#e3ed838c7e2b01c0049d4b03b89f506bfe626c26",
+    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#04d5d48eddeca865223bc7dc61e94dd9a7b7e248"
+  },
+  "passed": 2,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.God.Tests.BrickPanelTests.MissingPackageMetadataDoesNotBreakInformationPanel",
+    "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+      ]
+    }
+  ],
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "diagnostics": 0,
+    "assemblies": 156,
+    "inputs": 5495,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "inputObservation": "file-size-and-mtime; no content-hash validation",
+    "scope": "Every discovered source-bearing native Csc response, default compiler/analyzer diagnostic severity restored only in private copies; actual native flags/policy inputs remain unchanged",
+    "privateFullReport": "Task evidence strict-current-minimum/qualification.json; private paths and licensed input inventories are not redistributed."
+  },
+  "visualChecks": {
+    "required": false,
+    "performed": false,
+    "policy": "Current Commandments prohibit visual checks; earlier private captures are not current acceptance evidence."
+  },
+  "unverified": [
+    "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
+    "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."
+  ],
+  "testScope": "Focused missing-metadata regression, actual four Steam reload modes through this owner, and the literal capability lifecycle recipe. Other existing God workflows were not broadly rerun."
+}
