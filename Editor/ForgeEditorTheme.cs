@@ -16,6 +16,7 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Revision of the shared visual contract, independent of package version.</summary>
         public const string StandardVersion = "1.3.0";
         private const string StyleSheetPath = "Packages/com.geurts.gameforge.god/Editor/ForgeEditorTheme.uss";
+        private static StyleSheet _toolkitStyleSheet;
         /// <summary>Root class that confines UI Toolkit styling to the owning Forge surface.</summary>
         public const string RootClass = "geurts-forge";
         /// <summary>Minimum inset around owned content, in Editor points.</summary>
@@ -288,7 +289,8 @@ namespace Geurts.GameForge.God.Editor
             // A preclassified root still needs resize handling; Unity ignores duplicate registrations.
             root.RegisterCallback<GeometryChangedEvent>(UpdateToolkitWidth);
             root.EnableInClassList("forge-compact", root.resolvedStyle.width > 0 && root.resolvedStyle.width < CompactWidth);
-            var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
+            if (!_toolkitStyleSheet) _toolkitStyleSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
+            var sheet = _toolkitStyleSheet;
             if (sheet != null && !root.styleSheets.Contains(sheet)) root.styleSheets.Add(sheet);
         }
 

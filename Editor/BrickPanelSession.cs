@@ -52,7 +52,9 @@ namespace Geurts.GameForge.God.Editor
                         viewport.Add(_imgui); Content = _viewport = viewport;
                     }
                     else { _imgui.style.flexGrow = 1; Content = _viewport = _imgui; }
-                    _repaint = _imgui.schedule.Execute(() => _imgui.MarkDirtyRepaint()).Every(100);
+                    // Native input still draws immediately. Bound fallback live-status redraws
+                    // for hidden Odin windows, whose Repaint cannot reach the embedded container.
+                    _repaint = _imgui.schedule.Execute(() => _imgui.MarkDirtyRepaint()).Every(250);
                 }
                 else
                 {

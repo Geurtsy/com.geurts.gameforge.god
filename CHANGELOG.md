@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.47.3 — 2026-11-12
+
+- Reuse immutable validation summaries and callouts across all dependent brick views; cache the shared stylesheet and bound embedded Odin fallback repainting to four times per second.
+- Preserve settings, authored values, consent and existing public APIs. Validate with focused nonvisual checks.
+
 ## 0.47.2 - 2026-11-11
 
 - Private Multiplayer dependency declarations use the existing saved Git credential path at the exact selected commit when public metadata returns 403/404. Other metadata failures and cancellation stop resolution before review or installation.

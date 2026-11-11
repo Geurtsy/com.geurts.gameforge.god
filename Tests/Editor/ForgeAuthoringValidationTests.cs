@@ -207,6 +207,11 @@ namespace Geurts.GameForge.God.Tests
             {
                 StringAssert.Contains("Error", section.Root.text); Assert.That(section.Root.value, Is.False);
                 Assert.That(section.Root.Q<Image>().image, Is.Not.Null); var control = new TextField("Authored label") { value = "Preserve me" }; section.Controls.Add(control);
+                var findings = section.Root.contentContainer[0];
+                Assert.That(findings.childCount, Is.GreaterThan(0));
+                var callout = findings[0];
+                for (int index = 0; index < 100; index++) section.Refresh();
+                Assert.That(findings[0], Is.SameAs(callout), "Unchanged feedback must retain its existing controls.");
                 valid = true; cache.Invalidate(); section.Refresh();
                 StringAssert.Contains("Checked", section.Root.text); Assert.That(section.Controls.Contains(control), Is.True); Assert.That(control.value, Is.EqualTo("Preserve me"));
                 Assert.That(section.Root.value, Is.False, "Refreshing findings never opens the user's section.");
@@ -221,11 +226,15 @@ namespace Geurts.GameForge.God.Tests
             {
                 using (var cache = new ForgeAuthoringValidation(() => { evaluations++; return new[] { Validate(draft) }; }))
                 {
-                    for (int index = 0; index < 20; index++) Assert.That(cache.Summary("First").FindingCount, Is.EqualTo(1));
+                    var summary = cache.Summary("First");
+                    for (int index = 0; index < 1000; index++) Assert.That(cache.Summary("First"), Is.SameAs(summary));
+                    Assert.That(summary.FindingCount, Is.EqualTo(1));
+                    Assert.That(cache.Summary(), Is.SameAs(cache.Summary("")), "Empty and omitted scope share the same aggregate.");
                     Assert.That(evaluations, Is.EqualTo(1));
                     draft.Capacity = 10; cache.Invalidate(); cache.Invalidate();
                     Assert.That(evaluations, Is.EqualTo(1), "Invalidation is lazy and coalesced.");
                     Assert.That(cache.Summary("First").Clean, Is.True); Assert.That(evaluations, Is.EqualTo(2));
+                    Assert.That(cache.Summary("First"), Is.Not.SameAs(summary), "Corrected findings must invalidate cached summaries.");
                 }
             }
             finally { Object.DestroyImmediate(draft); }

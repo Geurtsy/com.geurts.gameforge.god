@@ -1,37 +1,91 @@
 {
-  "schemaVersion": "1.0.0",
-  "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.2",
-  "publicationReady": true,
-  "recordedUtc": "2026-11-11T15:34:38.698647+00:00",
-  "documentationAuthorityCommit": "3c0c8bfa79da2c1d15ef5b34472bcb2230fde309",
   "unityVersion": "6000.6.3f1",
-  "testedSourceCommit": "966477ac9a424dc0729d5a2a2e3b4d20835cde7b",
-  "testedPackageSources": {
-    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#0d23722d5f079fb7c592d72c5339392fe339433a",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#966477ac9a424dc0729d5a2a2e3b4d20835cde7b",
-    "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#cb16f272532472db8393ddbc7eb0bdb197d337b5"
-  },
-  "passed": 14,
+  "documentationAuthorityCommit": "f64a82e6a22642a505edac2f8abe2be4ff235597",
+  "recordedUtc": "2026-11-11T23:14:30.062435+00:00",
+  "passed": 10,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ClosingControllerCancelsResolutionWithoutDispatch",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(True)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(False)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.MissingDependenciesResolveFromOfficialStableReleases",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.NewerExistingSourcesAreRetainedAndChangedReviewIsRejected",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PreparedSdkUpgradePreservesOldSourceAndRejectsUnmanagedImports",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(403)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(404)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(500)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.SdkDispatchRejectsOtherPackagesMirrorsAndRemovals",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"changed tag\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"preview\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"offline\")"
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.HiddenDescendantsAndInactiveScopesReportHighestSeverityBeforeOpening",
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.MixedUncheckedUnavailableAndCheckedObjectsNeverInventClean",
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.RepaintReadsReuseResultsAndExplicitDraftCorrectionClearsFinding",
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ScopeRestoresPreviousOwnerAfterExceptionAndDisposedCacheRejectsUse",
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ToolkitCollapsedSectionShowsEvidenceAndCorrectionRetainsOwnedControls",
+    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.UnexpectedRuleExceptionRetainsIndependentUnavailableStatusOncePerEvaluation",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
+    "UiPerformanceChecks.AudioNavigationRefreshesOnlyAfterFindingsOrTabChanges",
+    "UiPerformanceChecks.SharedSummaryReusesAllocationFreeSnapshotUntilInvalidated",
+    "UiPerformanceChecks.PoolBrowserRetainsSearchInventoryAndRefreshesCreatedRemovedAssets"
   ],
   "examplesCompiled": true,
+  "visualChecks": {
+    "performed": false,
+    "required": false
+  },
+  "consumerInstallation": "Not performed; separate explicit Git UPM update required.",
+  "compilerQualification": {
+    "passed": true,
+    "assemblies": 111,
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "source": "Documentation~/Validation/UIPerformance/qualification-summary.json"
+  },
+  "measuredSummaryReads": {
+    "queries": 10000,
+    "allocatedBytes": 0,
+    "evaluationsBeforeCorrection": 1
+  },
+  "unverified": [
+    "Rendered/physical-input behavior and native services were not checked. No visual checks are required.",
+    "No player build or new audio/device/network acceptance. This patch changes Editor presentation only.",
+    "The isolated graph reuses existing reviewed private Input System, test-framework, uGUI, URP/Core/Shader Graph, FishNet and Steamworks.NET preparations; stock sources are not certified."
+  ],
+  "attempts": [
+    {
+      "file": "focused.xml",
+      "passed": 9,
+      "failed": 1,
+      "reason": "The pool fixture initially attempted to save a DontSave draft."
+    },
+    {
+      "file": "pool.xml",
+      "passed": 0,
+      "failed": 1,
+      "reason": "The fixture incorrectly assumed CreateAsset could not synchronously raise projectChanged. Product invalidation correctly refreshed the inventory."
+    },
+    {
+      "file": "pool-corrected.xml",
+      "passed": 1,
+      "failed": 0,
+      "reason": "Corrected asset fixture verifies cached filtering and create/delete invalidation."
+    }
+  ],
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.47.3",
+  "publicationReady": true,
+  "testedSourceCommit": "8525f7621915d97a3ed058186b54bb10567fc18a",
+  "testedPackageSources": {
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dc87a2d5cc1f4b1fe4bc777512abf006883214c0",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#8525f7621915d97a3ed058186b54bb10567fc18a",
+    "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#d1dd1d7e05c6838c33fc1621a853fb9b3ca328fc",
+    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#d411efcd555416dc6281314f315ee8e7b682a38a",
+    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#51b56c2703f96e72705da9f1bbcfee6993a2b49c",
+    "com.geurts.gameforge.steam": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#ae1c6c75e46717f599be10332c324025763ba3d2",
+    "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#d4c32a1a91f35c95a4f03ba97cdd335d9661ff22",
+    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#1a32153bbd7a2d809f9a8e96bd2c2137792e342e",
+    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#14c268b89391b2b64fff0b1c0a68237a71b01da2",
+    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#63001a08d3443eb8a1417eddf5c3751dcc3953f8",
+    "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#5b59241423dbe7bda3bf910e533c8adc814e4cd3",
+    "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#e3dbe44895b7971ded42ca56594c34b99c34f171",
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#2bd0d4b96bca6ea32e537ca6f40a4bc79e903afc",
+    "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#dc0419d36fcbf69761227773c7661d80d67f9319",
+    "com.geurts.gameforge.gitflow": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#1692edbaca9c95e32c05bd645c38fede7d4b2673",
+    "com.geurts.gameforge.archangels": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#9348b0338e424f4267e6d5f543cfca66d5559f96",
+    "com.geurts.gameforge.gitlfs": "https://github.com/Geurtsy/com.geurts.gameforge.gitlfs.git#2ebc750eb259043df567a124ea2ad44fb56820fd"
+  },
   "integrationRecipes": [
     {
       "source": "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -43,75 +97,9 @@
       ]
     }
   ],
-  "compilerQualification": {
-    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "inputsUnchanged": true,
-    "diagnosticPolicyCopiesUnchanged": true,
-    "scope": "Complete native closure: changed responses requalified; unchanged assemblies reused only after exact input membership and all source/reference/analyzer/native/private-policy file observations were reverified.",
-    "inputObservation": "file-size-and-mtime; no content-hash validation",
-    "diagnostics": 0,
-    "assemblies": 84,
-    "inputs": 5101,
-    "privateFullReport": "Task-owned private-compiler-qualification.json; complete native closure with all source, reference, analyzer and policy inputs reverified.",
-    "requalifiedAssemblies": 11,
-    "reusedAssemblies": 73
+  "unchangedRecipeEvidence": {
+    "source": "Documentation~/Validation/UIPerformance/previous-release.json",
+    "reason": "Only Editor view caching/refresh, release metadata and the owning runtime version constant changed. All supported recipe and runtime behavior sources are unchanged; their recorded functional evidence retains its original tested source and scope. Every literal recipe compiles again in the current complete candidate graph."
   },
-  "visualChecks": {
-    "required": false,
-    "performed": false
-  },
-  "unverified": [
-    "Real native Steam/account/AppID/device/overlay and distribution behavior.",
-    "Windows player builds, IL2CPP and other Editors were not rerun for this dependency-installation change.",
-    "A physical click through the God window was not performed; nonvisual tests execute the same controller with frozen metadata and controlled dispatch."
-  ],
-  "dependencies": {
-    "fishNet": {
-      "release": "4.7.3",
-      "upmVersion": "4.7.2",
-      "commit": "73f30cf2425dc808a4f463f0a233d386010810b3",
-      "preparedVersion": "4.7.3-geurts.1"
-    },
-    "fishySteamworks": {
-      "release": "4.1.1",
-      "commit": "21e858249249e2c322365fe9fefbe865f290b0d9",
-      "included": true
-    },
-    "steamworksNet": {
-      "release": "2025.165.0",
-      "sdk": "1.65",
-      "commit": "ea51b029a5dbcb47a99d3c1fac930b811672ed32",
-      "preparedVersion": "2025.165.1-geurts.1"
-    }
-  },
-  "selectionPolicy": "Newest verified compatible stable releases; unqualified newer upstream versions are reported and not installed.",
-  "rejectedLatest": {
-    "fishNet": "4.7.4",
-    "reason": "Official Yak transport references missing IterateIncoming, SendToServer, SendToClient and OnLocalServerConnectionState members; actual native import failed."
-  },
-  "nativePreparation": {
-    "profiles": 2,
-    "fishNetMembers": 2016,
-    "steamworksMembers": 284,
-    "rawHostNativeParity": true,
-    "originalFileObservationsUnchanged": true,
-    "existingOutputPreserved": true
-  },
-  "reusedUpstreamEvidence": {
-    "commit": "d50153193f6455fe4c16c4dbc4709c17cc020b44",
-    "record": "Documentation~/History/AIUsabilityValidation-0.46.0.json",
-    "scope": "Unchanged root-agent onboarding implementation and its existing source-bound native tests; retained during integration, not relabelled as dependency-installer tests. Combined compilation and affected installer tests are requalified separately."
-  },
-  "testScope": "Fourteen God cases pass, including official SDK dispatch, preserved prepared-source upgrades, private declaration 403/404 fallback, failure and cancellation. Nine unchanged Multiplayer cases retain their original source evidence; total 23 distinct focused Unity cases plus 21 host safety checks.",
-  "nativeGroupedInstallation": {
-    "passed": true,
-    "detail": "One native grouped UPM transaction installed all three targets. Compatibility then prepared both SDKs through its normal native owner; Multiplayer remains the published Git package.",
-    "testedSourceCommit": "c8a35211a223a85d05a180c8947f2a3691c68db3"
-  },
-  "nativePrivateDeclarationRead": {
-    "passed": true,
-    "exactSelectedCommit": "d1dd1d7e05c6838c33fc1621a853fb9b3ca328fc",
-    "privateRepository": true,
-    "testedSourceCommit": "ee592fc687b1e2f865c3d051252a049973375b59"
-  }
+  "rawEvidence": "Documentation~/Validation/UIPerformance/execution-evidence.zip (complete unmodified logs, test XML and native compiler proof; contains no binaries)"
 }

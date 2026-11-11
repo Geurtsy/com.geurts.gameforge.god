@@ -1,5 +1,9 @@
 # Geurts Game Forge God
 
+## Editor performance
+
+Reuse immutable validation summaries and callouts across all dependent brick views; cache the shared stylesheet and bound embedded Odin fallback repainting to four times per second. Live status, validation after edits and explicit action checks remain available. Consumer adoption requires a separate explicit Git package update.
+
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
 **Package:** com.geurts.gameforge.god · **Version:** 0.44.3 · **Unity minimum:** 6000.6.3f1 or newer
@@ -52,7 +56,7 @@ Toolkit surfaces use the canonical spacious rhythm by default: 12-point content 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.47.2"
+  "packageVersion": "0.47.3"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

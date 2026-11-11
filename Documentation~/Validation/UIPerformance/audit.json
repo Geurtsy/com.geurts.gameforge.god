@@ -1,0 +1,212 @@
+{
+  "documentationCommit": "f64a82e6a22642a505edac2f8abe2be4ff235597",
+  "owners": [
+    {
+      "packageId": "com.geurts.gameforge.bigbang",
+      "reviewedCommit": "d411efcd555416dc6281314f315ee8e7b682a38a",
+      "reviewedVersion": "0.9.2",
+      "sharedPresentationFiles": [],
+      "directChange": null,
+      "disposition": "Independent installer: existing idle prerequisite gate and bounded view scheduling retained; no God/vendor dependency added."
+    },
+    {
+      "packageId": "com.geurts.gameforge.documentation",
+      "reviewedCommit": "fbf7392978df339300c5aceb1b912ab0a5639106",
+      "reviewedVersion": "0.16.1",
+      "sharedPresentationFiles": [
+        "Editor/DocumentationUpdaterWindow.cs"
+      ],
+      "directChange": null,
+      "disposition": "Passive adapter: no independent dashboard or periodic work; delegated God views use the shared improvements."
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "reviewedCommit": "d2c985b1f11454a5917edc2a6729deb2bfaf0f5d",
+      "reviewedVersion": "0.47.2",
+      "sharedPresentationFiles": [
+        "Editor/BrickInformationWindow.cs",
+        "Editor/BrickManagerController.cs",
+        "Editor/BrickManagerDependencies.cs",
+        "Editor/BrickManagerEditorLayout.cs",
+        "Editor/BrickManagerPanels.cs",
+        "Editor/BrickManagerWindow.cs",
+        "Editor/BuildForgeWindow.cs",
+        "Editor/ForgeAuthoringPresentation.cs",
+        "Editor/ForgeAuthoringSection.cs",
+        "Editor/ForgeAuthoringSpacing.cs",
+        "Editor/ForgeAuthoringValidation.cs",
+        "Editor/ForgeEditorTheme.cs",
+        "Editor/ForgeProgressBar.cs",
+        "Editor/ForgeThemedEditor.cs",
+        "Editor/Commandments/CommandmentsWindow.cs",
+        "Editor/Commandments/DashboardColours.cs",
+        "Editor/Commandments/DocumentationUpdateConfirmation.cs"
+      ],
+      "directChange": "Reuse immutable validation summaries and callouts across all dependent brick views; cache the shared stylesheet and bound embedded Odin fallback repainting to four times per second.",
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.steam",
+      "reviewedCommit": "ae1c6c75e46717f599be10332c324025763ba3d2",
+      "reviewedVersion": "0.6.1",
+      "sharedPresentationFiles": [
+        "Editor/SteamDistribution.cs",
+        "Editor/SteamSettingsView.cs",
+        "Editor/SteamWindow.cs"
+      ],
+      "directChange": null,
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.multiplayer",
+      "reviewedCommit": "d1dd1d7e05c6838c33fc1621a853fb9b3ca328fc",
+      "reviewedVersion": "0.5.0",
+      "sharedPresentationFiles": [
+        "Editor/MultiplayerAuthoringEditors.cs",
+        "Editor/MultiplayerWindow.cs"
+      ],
+      "directChange": null,
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.diagnostics",
+      "reviewedCommit": "d4c32a1a91f35c95a4f03ba97cdd335d9661ff22",
+      "reviewedVersion": "0.11.8",
+      "sharedPresentationFiles": [
+        "Editor/ConsoleSetupConfirmation.cs",
+        "Editor/DiagnosticsConsoleAuthoring.cs",
+        "Editor/DiagnosticsConsoleSetupWindow.cs",
+        "Editor/DiagnosticsThemedEditors.cs",
+        "Editor/DiagnosticsWindow.cs"
+      ],
+      "directChange": null,
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.angels",
+      "reviewedCommit": "1a32153bbd7a2d809f9a8e96bd2c2137792e342e",
+      "reviewedVersion": "0.12.1",
+      "sharedPresentationFiles": [
+        "Editor/AngelsConfirmation.cs",
+        "Editor/AngelsWindow.Audio.cs",
+        "Editor/AngelsWindow.AutoSort.cs",
+        "Editor/AngelsWindow.cs",
+        "Editor/CodexGuideConfirmation.cs",
+        "Editor/GameDesignOverwriteConfirmation.cs",
+        "Editor/GitIgnoreInstallConfirmation.cs"
+      ],
+      "directChange": null,
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.settings",
+      "reviewedCommit": "14c268b89391b2b64fff0b1c0a68237a71b01da2",
+      "reviewedVersion": "0.9.1",
+      "sharedPresentationFiles": [
+        "Editor/SettingsBuildValidation.cs",
+        "Editor/SettingsPanelView.cs",
+        "Editor/SettingsPreviewController.cs",
+        "Editor/SettingsWindow.cs"
+      ],
+      "directChange": null,
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.sceneloading",
+      "reviewedCommit": "d8b16939cb7f99d983ebe1a3fcd1863cb1f380a2",
+      "reviewedVersion": "0.7.6",
+      "sharedPresentationFiles": [
+        "Editor/SceneLoadingValidationEditor.cs",
+        "Editor/SceneLoadingWindow.cs"
+      ],
+      "directChange": null,
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.saveload",
+      "reviewedCommit": "5b59241423dbe7bda3bf910e533c8adc814e4cd3",
+      "reviewedVersion": "0.6.0",
+      "sharedPresentationFiles": [
+        "Editor/SaveLoadAuthoring.cs",
+        "Editor/SaveLoadWindow.cs"
+      ],
+      "directChange": null,
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.audio",
+      "reviewedCommit": "3fac421f7ef12d088301e5598979e92fde8025e7",
+      "reviewedVersion": "0.9.7",
+      "sharedPresentationFiles": [
+        "Editor/AudioInspectors.cs",
+        "Editor/AudioWindow.cs"
+      ],
+      "directChange": "Refresh workflow tab summaries after actual navigation or finding changes instead of rebuilding them on each live-status poll.",
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.userinterface",
+      "reviewedCommit": "2bd0d4b96bca6ea32e537ca6f40a4bc79e903afc",
+      "reviewedVersion": "0.14.1",
+      "sharedPresentationFiles": [
+        "Editor/UiCreationDraftView.cs",
+        "Editor/UserInterfaceEditors.cs",
+        "Editor/UserInterfaceWindow.cs"
+      ],
+      "directChange": null,
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.objectpooling",
+      "reviewedCommit": "6f89155a47affcd348299218939749ba2b0b35d5",
+      "reviewedVersion": "0.8.5",
+      "sharedPresentationFiles": [
+        "Editor/ObjectPoolAuthoring.cs",
+        "Editor/ObjectPoolingWindow.cs"
+      ],
+      "directChange": "Filter a cached definition inventory while typing; refresh it after project changes and explicit creation, and release it with the window.",
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.gitflow",
+      "reviewedCommit": "1692edbaca9c95e32c05bd645c38fede7d4b2673",
+      "reviewedVersion": "0.5.3",
+      "sharedPresentationFiles": [
+        "Editor/GitFlowControls.cs",
+        "Editor/GitFlowHelp.cs",
+        "Editor/GitFlowWindow.cs"
+      ],
+      "directChange": null,
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "reviewedCommit": "dc87a2d5cc1f4b1fe4bc777512abf006883214c0",
+      "reviewedVersion": "0.4.1",
+      "sharedPresentationFiles": [
+        "Editor/CompatibilityWindow.cs"
+      ],
+      "directChange": null,
+      "disposition": "Independent retained UI: its one-second status refresh retained; no source preparation or repair behavior changed."
+    },
+    {
+      "packageId": "com.geurts.gameforge.archangels",
+      "reviewedCommit": "9348b0338e424f4267e6d5f543cfca66d5559f96",
+      "reviewedVersion": "0.1.0",
+      "sharedPresentationFiles": [
+        "Editor/ArchangelsWindow.cs"
+      ],
+      "directChange": null,
+      "disposition": "Uses the canonical God presentation; ordinary actions, operation guards, runtime behavior and its existing refresh triggers are retained."
+    },
+    {
+      "packageId": "com.geurts.gameforge.gitlfs",
+      "reviewedCommit": "2ebc750eb259043df567a124ea2ad44fb56820fd",
+      "reviewedVersion": "0.1.1",
+      "sharedPresentationFiles": [],
+      "directChange": null,
+      "disposition": "Settings-only Editor surface is drawn by God; shared validation and embedded view changes apply without changing scans."
+    }
+  ],
+  "scope": "Editor UI performance; no game content, native service or player UI redesign."
+}

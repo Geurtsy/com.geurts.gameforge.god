@@ -91,17 +91,9 @@ namespace Geurts.GameForge.God.Editor
         public int FindingCount { get; }
         public FORGE_AUTHORING_SEVERITY Severity { get; }
         public bool Clean => CheckedObjects > 0 && UnavailableObjects == 0 && UncheckedObjects == 0 && FindingCount == 0;
-        public string Text
-        {
-            get
-            {
-                string result = FindingCount > 0 ? SeverityLabel + " · " + FindingCount + " finding(s)" : Clean ? "Checked · clear · " + CheckedObjects + " object(s)" : "";
-                if (UnavailableObjects > 0) result += (result.Length > 0 ? "; " : "") + "Unavailable · " + UnavailableObjects + " object(s)";
-                if (UncheckedObjects > 0 || CheckedObjects + UnavailableObjects == 0) result += (result.Length > 0 ? "; " : "") + "Not checked";
-                return result;
-            }
-        }
+        public string Text { get; }
         public string SeverityLabel => Severity == FORGE_AUTHORING_SEVERITY.ERROR ? "Error" : Severity == FORGE_AUTHORING_SEVERITY.WARNING ? "Warning" : "Information";
+        /// <summary>Aggregates one immutable evaluation and retains its display text for repeated drawing.</summary>
         internal ForgeAuthoringSummary(IReadOnlyList<ForgeAuthoringObjectResult> results, string section)
         {
             foreach (var result in results)
@@ -116,7 +108,12 @@ namespace Geurts.GameForge.God.Editor
                     if ((int)finding.Severity > (int)Severity) Severity = finding.Severity;
                 }
             }
+            string text = FindingCount > 0 ? SeverityLabel + " · " + FindingCount + " finding(s)" : Clean ? "Checked · clear · " + CheckedObjects + " object(s)" : "";
+            if (UnavailableObjects > 0) text += (text.Length > 0 ? "; " : "") + "Unavailable · " + UnavailableObjects + " object(s)";
+            if (UncheckedObjects > 0 || CheckedObjects + UnavailableObjects == 0) text += (text.Length > 0 ? "; " : "") + "Not checked";
+            Text = text;
         }
+        /// <summary>Matches a complete scope or its descendants without confusing similar name prefixes.</summary>
         internal static bool Includes(string section, string findingSection) => string.IsNullOrEmpty(section) || section == findingSection || findingSection.StartsWith(section + "/", StringComparison.Ordinal);
     }
 
@@ -124,6 +121,7 @@ namespace Geurts.GameForge.God.Editor
     public sealed class ForgeAuthoringValidation : IDisposable
     {
         private readonly Func<IEnumerable<ForgeAuthoringObjectResult>> _evaluate;
+        private readonly Dictionary<string, ForgeAuthoringSummary> _summaries = new Dictionary<string, ForgeAuthoringSummary>(StringComparer.Ordinal);
         private ReadOnlyCollection<ForgeAuthoringObjectResult> _results = Array.AsReadOnly(Array.Empty<ForgeAuthoringObjectResult>());
         private bool _dirty = true, _disposed;
         public event Action Invalidated;
@@ -147,6 +145,7 @@ namespace Geurts.GameForge.God.Editor
             if (_disposed) throw new ObjectDisposedException(nameof(ForgeAuthoringValidation));
             if (!_dirty) return;
             _dirty = false;
+            _summaries.Clear();
             try
             {
                 var result = _evaluate();
@@ -163,11 +162,22 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Refreshes invalidated source results and returns the summary for the requested section.</summary>
         /// <param name="section">Caller-supplied string input selecting the section for this operation.</param>
         /// <returns>The ForgeAuthoringSummary result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
-        public ForgeAuthoringSummary Summary(string section = null) { Refresh(); return new ForgeAuthoringSummary(_results, section); }
+        public ForgeAuthoringSummary Summary(string section = null)
+        {
+            Refresh();
+            string key = section ?? "";
+            if (!_summaries.TryGetValue(key, out var summary))
+            {
+                summary = new ForgeAuthoringSummary(_results, key);
+                _summaries.Add(key, summary);
+            }
+            return summary;
+        }
         /// <summary>Releases cached validation results and observers when the owning Editor surface closes.</summary>
         public void Dispose()
         {
             if (_disposed) return; _disposed = true;
+            _summaries.Clear();
             Undo.undoRedoPerformed -= Invalidate;
             Selection.selectionChanged -= Invalidate;
             EditorApplication.projectChanged -= Invalidate;
