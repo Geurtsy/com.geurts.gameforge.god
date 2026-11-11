@@ -548,4 +548,3 @@ Draw shared authoring foldout headings across their measured section width, then
 - Provide runtime registration, dependency-aware start/stop, retained settings, scoped capabilities and events.
 - Require the Documentation package, Odin Inspector and Quantum Console; add explicit developer-console setup without distributing third-party assets.
 - Add behaviour tests, controlled private package fixtures and actual integration/player validation tooling.
-
