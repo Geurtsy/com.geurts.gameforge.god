@@ -142,10 +142,7 @@ namespace Geurts.GameForge.God.Editor
         {
             if (installed?.source != PackageSource.Local || string.IsNullOrEmpty(installed.resolvedPath) || job.id != installed.name)
                 return false;
-            var target = UpdateChecker.GitSource.Parse(job.source);
-            bool official = job.id == "com.firstgeargames.fishnet" && target.Repository == "FirstGearGames/FishNet" && target.PackagePath == "Assets/FishNet" ||
-                job.id == "com.rlabrecque.steamworks.net" && target.Repository == "rlabrecque/Steamworks.NET" && target.PackagePath == "com.rlabrecque.steamworks.net";
-            if (!official) return false;
+            if (!IsOfficialSdkTarget(job)) return false;
             string managed = Path.GetFullPath(Path.Combine(CatalogueService.ProjectRoot, "Packages/GeurtsCompatibility"));
             string root = Path.GetFullPath(installed.resolvedPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             if (!string.Equals(Path.GetDirectoryName(root), managed, StringComparison.OrdinalIgnoreCase) ||
@@ -160,6 +157,23 @@ namespace Geurts.GameForge.God.Editor
             var source = Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.Validate(profile.identifier, root);
             return source.Admitted && source.AlreadyCompatible &&
                 Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.InspectNativeRequirements(profile.identifier).Satisfied;
+        }
+
+        /// <summary>Restricts external package dispatch to the two official SDK repositories and exact UPM subpaths.</summary>
+        internal static bool IsOfficialSdkTarget(PackageJob job)
+        {
+            if (job == null || string.IsNullOrWhiteSpace(job.source) ||
+                job.id != "com.firstgeargames.fishnet" && job.id != "com.rlabrecque.steamworks.net") return false;
+            try
+            {
+                var target = UpdateChecker.GitSource.Parse(job.source);
+                return job.id == "com.firstgeargames.fishnet" && target.Repository == "FirstGearGames/FishNet" && target.PackagePath == "Assets/FishNet" ||
+                    job.id == "com.rlabrecque.steamworks.net" && target.Repository == "rlabrecque/Steamworks.NET" && target.PackagePath == "com.rlabrecque.steamworks.net";
+            }
+            catch (ArgumentException) { return false; }
+            catch (FormatException) { return false; }
+            catch (InvalidOperationException) { return false; }
+            catch (InvalidDataException) { return false; }
         }
 
         /// <summary>Selects the release-qualified stable dependency instead of installing an untested newer upstream revision.</summary>

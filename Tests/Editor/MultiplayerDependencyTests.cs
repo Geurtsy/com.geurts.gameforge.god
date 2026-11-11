@@ -49,7 +49,20 @@ namespace Geurts.GameForge.God.Tests
             var plan = await MultiplayerInstallDependencies.Resolve(Entry(), Array.Empty<PackageInfo>(), Read, null, default);
             Assert.That(plan.Jobs.Select(item => item.id), Is.EquivalentTo(new[] { "com.firstgeargames.fishnet", "com.rlabrecque.steamworks.net" }));
             Assert.That(plan.Jobs.All(item => item.commit == DependencyCommit && item.source.EndsWith("#" + DependencyCommit, StringComparison.Ordinal)), Is.True);
+            Assert.That(plan.Jobs.All(PackageOperations.ValidJobIdentity), Is.True, "The real package queue must admit the SDK plan.");
+            foreach (var job in plan.Jobs) PackageOperations.ValidateInstall(job, null);
             Assert.That(plan.Summary, Does.Contain("FishySteamworks 4.1.1").And.Contain("included").And.Contain("2025.165.0"));
+        }
+
+        /// <summary>Rejects external removals and foreign mirrors at the same identity gate used by single and grouped dispatch.</summary>
+        [Test] public void SdkDispatchRejectsOtherPackagesMirrorsAndRemovals()
+        {
+            var job = new PackageJob { id = "com.rlabrecque.steamworks.net", source = "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#" + DependencyCommit };
+            Assert.That(PackageOperations.ValidJobIdentity(job), Is.True);
+            job.remove = true; Assert.That(PackageOperations.ValidJobIdentity(job), Is.False);
+            job.remove = false; job.source = job.source.Replace("rlabrecque/Steamworks.NET", "other/Steamworks.NET");
+            Assert.That(PackageOperations.ValidJobIdentity(job), Is.False);
+            job.id = "com.other.package"; Assert.That(PackageOperations.ValidJobIdentity(job), Is.False);
         }
 
         /// <summary>Rejects stale bundled transport, preview metadata and unreachable sources before a plan can authorize mutation.</summary>
