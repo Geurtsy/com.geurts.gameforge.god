@@ -91,8 +91,7 @@ namespace Geurts.GameForge.God.Editor
             var target = UpdateChecker.GitSource.Parse(entry.TargetSource);
             if (!UpdateChecker.IsCommit(entry.TargetCommit) || target.Revision != entry.TargetCommit)
                 throw new InvalidDataException("Check Multiplayer's exact Git target before installing dependencies.");
-            var transport = JsonUtility.FromJson<BundledTransport>(await read("https://raw.githubusercontent.com/" + target.Repository +
-                "/" + entry.TargetCommit + "/" + target.PackagePath + "/MultiplayerDependencies.json", cancellation, "application/json"));
+            var transport = JsonUtility.FromJson<BundledTransport>(await ReadDeclaration(target, read, cancellation));
             if (transport == null || transport.packageVersion != entry.AvailableVersion)
                 throw new InvalidDataException("The Multiplayer dependency declaration does not match the selected release.");
 
@@ -135,6 +134,25 @@ namespace Geurts.GameForge.God.Editor
             plan.Jobs = jobs.ToArray();
             plan.Summary = string.Join("\n", summaries);
             return plan;
+        }
+
+        /// <summary>Uses saved Git access for a private declaration while preserving its exact selected revision.</summary>
+        internal static async Task<string> ReadDeclaration(UpdateChecker.GitSource target,
+            Func<string, CancellationToken, string, Task<string>> read, CancellationToken cancellation,
+            Func<UpdateChecker.GitSource, CancellationToken, Task<string>> privateRead = null)
+        {
+            if (!UpdateChecker.IsCommit(target.Revision)) throw new InvalidDataException("An exact Multiplayer revision is required.");
+            cancellation.ThrowIfCancellationRequested();
+            try
+            {
+                return await read("https://raw.githubusercontent.com/" + target.Repository + "/" + target.Revision + "/" +
+                    (target.PackagePath.Length > 0 ? target.PackagePath + "/" : "") + "MultiplayerDependencies.json", cancellation, "application/json");
+            }
+            catch (IOException error) when (error.Message.Contains("(404)") || error.Message.Contains("(403)"))
+            {
+                cancellation.ThrowIfCancellationRequested();
+                return await (privateRead ?? GitCredentialMetadata.ReadMultiplayerDeclaration)(target, cancellation);
+            }
         }
 
         /// <summary>Allows an explicitly reviewed SDK upgrade from an exact Compatibility-managed output while retaining its folder.</summary>

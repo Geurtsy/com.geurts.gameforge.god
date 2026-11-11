@@ -54,6 +54,30 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(plan.Summary, Does.Contain("FishySteamworks 4.1.1").And.Contain("included").And.Contain("2025.165.0"));
         }
 
+        /// <summary>Private metadata uses the same frozen revision; unrelated failures never invoke saved Git access.</summary>
+        [TestCase(403)]
+        [TestCase(404)]
+        [TestCase(500)]
+        public async Task PrivateDeclarationFallbackPreservesSelectedRevision(int status)
+        {
+            var target = UpdateChecker.GitSource.Parse(Entry().TargetSource);
+            int fallbacks = 0;
+            Task<string> Unavailable(string url, CancellationToken token, string accept) => throw new IOException("Unavailable (" + status + ")");
+            Task<string> SavedGit(UpdateChecker.GitSource selected, CancellationToken token)
+            {
+                fallbacks++; Assert.That(selected.Revision, Is.EqualTo(Commit));
+                Assert.That(selected.PackagePath, Is.EqualTo("Packages/com.geurts.gameforge.multiplayer"));
+                return Task.FromResult("selected declaration");
+            }
+            if (status == 500)
+                Assert.ThrowsAsync<IOException>(async () => await MultiplayerInstallDependencies.ReadDeclaration(target, Unavailable, default, SavedGit));
+            else Assert.That(await MultiplayerInstallDependencies.ReadDeclaration(target, Unavailable, default, SavedGit), Is.EqualTo("selected declaration"));
+            Assert.That(fallbacks, Is.EqualTo(status == 500 ? 0 : 1));
+            using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
+            Assert.ThrowsAsync<OperationCanceledException>(async () => await MultiplayerInstallDependencies.ReadDeclaration(target, Unavailable, cancelled.Token, SavedGit));
+            Assert.That(fallbacks, Is.EqualTo(status == 500 ? 0 : 1));
+        }
+
         /// <summary>Rejects external removals and foreign mirrors at the same identity gate used by single and grouped dispatch.</summary>
         [Test] public void SdkDispatchRejectsOtherPackagesMirrorsAndRemovals()
         {
