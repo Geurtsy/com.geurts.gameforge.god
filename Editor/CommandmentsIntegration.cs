@@ -57,13 +57,13 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Explicit metadata-only check; never downloads an archive or writes project content.</summary>
         /// <returns>The shared check operation, whose outcome is also available in status.</returns>
         public static Task CheckForUpdatesAsync() => DocumentationIntegration.CheckForUpdatesAsync();
-        /// <summary>Shows the one cancel-default four-target confirmation before any acquisition.</summary>
+        /// <summary>Shows the one cancel-default confirmation including portable root routing before any acquisition.</summary>
         public static void UpdateCommandments() => DocumentationIntegration.UpdateDocumentation();
         /// <summary>Compatibility spelling for the same confirmed action.</summary>
         public static void UpdateDocumentation() => UpdateCommandments();
         /// <summary>Uses explicit saved schema-3 consent only during a deliberate opted-in host opening.
         /// Never call from startup/restoration. Closing the host or withdrawing consent stops pending replacement.</summary>
-        /// <param name="stillAuthorized">Live check for the explained four-target consent and open host.</param>
+        /// <param name="stillAuthorized">Live check for the explained confirmed-target consent and open host.</param>
         /// <returns>The bounded shared check/update operation; no retry loop.</returns>
         public static Task UpdateCommandmentsAutomaticallyAsync(Func<bool> stillAuthorized) => DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(stillAuthorized);
         /// <summary>Opens God's Commandments view offline.</summary>
@@ -171,7 +171,7 @@ namespace Geurts.GameForge.God.Editor
 
     /// <summary>Immutable archive-transfer measurements, independent of installation success or local content integrity.</summary>
     /// <remarks>A missing total uses activity rather than a percentage. Complete means the download ended,
-    /// not that extraction, validation or the four-target update succeeded.</remarks>
+    /// not that extraction, validation or all confirmed installation targets succeeded.</remarks>
     public sealed class CommandmentsDownloadProgress
     {
         /// <summary>Actual compressed archive bytes received in the current transfer.</summary>
@@ -211,7 +211,7 @@ namespace Geurts.GameForge.God.Editor
         public CommandmentsReadiness(bool ready, string version, string reason) { Ready = ready; Version = version; Reason = reason; }
     }
 
-    /// <summary>Supported Editor setup helpers, separate from the four-target content-update permission.</summary>
+    /// <summary>Supported Editor setup helpers, separate from the confirmed-target content-update permission.</summary>
     public static class CommandmentsSetupIntegration
     {
         private static IForgeProjectTools Owner => ForgeSetupRegistry.FindOwner<IForgeProjectTools>("com.geurts.gameforge.angels") ??

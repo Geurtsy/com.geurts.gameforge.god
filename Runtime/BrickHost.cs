@@ -75,7 +75,7 @@ namespace Geurts.GameForge.God
         {
             public string Id => GodId;
             public string DisplayName => "Geurts Game Forge God";
-            public string Version => "0.45.1";
+            public string Version => "0.46.0";
             public string[] Dependencies => Array.Empty<string>();
             /// <summary>Starts the owned brick through its existing God lifecycle context.</summary>
             /// <param name="context">The God-owned lifetime, settings and capability context.</param>

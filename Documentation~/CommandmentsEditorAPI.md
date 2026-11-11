@@ -1,4 +1,4 @@
-# Commandments Editor API 0.45.1
+# Commandments Editor API 0.46.0
 God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
 Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
@@ -22,7 +22,7 @@ Normal use needs no code: God's Commandments view exposes local reading, module 
 
 BigBang keeps its independent assembly and supported menu handoff. Do not add God to BigBang's package/assembly dependencies. Optional future discovery may use `Type.GetType("Geurts.GameForge.God.Editor.CommandmentsIntegration, Geurts.GameForge.God.Editor")` after verification, handle absence/version mismatch visibly, and call only these public surfaces. Angels 0.1.0 supplies the optional tools through these contracts.
 
-For existing Companion callers, retain adapter 0.15.0 while changing assembly references and namespace imports, then remove it through UPM. Never auto-rewrite custom code, AGENTS.md, legacy content or project design. See [migration](CommandmentsMigration.md).
+For existing Companion callers, retain adapter 0.15.0 while changing assembly references and namespace imports, then remove it through UPM. Never auto-rewrite custom code, legacy content or project design. Confirmed schema-4 content installation preserves root AGENTS.md outside its managed block. See [migration](CommandmentsMigration.md).
 
 ## Help for local foundation API 1.1
 
@@ -43,7 +43,7 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.1.1"
   },
-  "packageVersion": "0.45.1"
+  "packageVersion": "0.46.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -76,3 +76,7 @@ string version = index.GetVersion("GeurtsTechniques/GeurtsAgentTechnique.md");
 ## Single documentation entry compatibility
 
 Commandments 0.68.0 uses `AGENTS.md` as its sole startup authority. The shared package reader selects that entry and its schema-1 registry; malformed new entries fail without legacy fallback. Historical complete packages retain their supported Markdown and JSON inventories. Reading and checking remain local/offline; source publication installs nothing. Package/content updates require their existing explicit actions and confirmations.
+
+## Project-root agent routing
+
+God 0.46.0 accepts the schema-4 content contract. The same cancel-default Commandments confirmation installs the portable managed block in project-root AGENTS.md, routing to `./GeurtsGameForgeCommandments/AGENTS.md`. This covers ordinary game-design conversations and development. Existing UTF-8 BOM, newlines and instructions outside the block are preserved. Conflicting guides fail before managed content is replaced; concurrent root edits are retained and reported as installation failure. All five targets must verify before success. Schema-3 archives retain their original four-target authority. No Angels installation or separate guide action is needed for schema-4 onboarding. The optional Angels selected-folder action remains independent.

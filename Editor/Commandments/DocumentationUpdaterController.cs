@@ -107,7 +107,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             try
             {
                 prepared = await Service.PrepareLatestAsync(CancellationToken.None, ReportProgress);
-                ReportProgress(new UpdateProgress("Checking current readiness before replacing the four confirmed managed targets..."));
+                ReportProgress(new UpdateProgress("Checking current readiness before replacing the confirmed managed targets..."));
                 await Task.Yield();
 
                 // Both confirmed paths recheck current owners and Unity immediately before writes.

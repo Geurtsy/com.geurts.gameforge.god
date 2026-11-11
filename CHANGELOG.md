@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.46.0
+
+- Include and verify portable project-root AGENTS.md routing in confirmed schema-4 Commandments installation, preserving user instructions and schema-3 compatibility.
+
 ## 0.45.1
 
 - Keep information panels readable while catalogue/installed metadata is unavailable during reload. Add a null-metadata regression.

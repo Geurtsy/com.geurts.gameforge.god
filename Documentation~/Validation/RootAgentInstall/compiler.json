@@ -1,0 +1,12 @@
+{
+  "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+  "assemblies": 34,
+  "inputs": 1913,
+  "inputsUnchanged": true,
+  "diagnosticPolicyCopiesUnchanged": true,
+  "diagnostics": 0,
+  "failedAssemblies": [],
+  "elapsedSeconds": 22.42802095413208,
+  "scope": "Every discovered source-bearing native library compiler response, with default warning diagnostics and warnings-as-errors in private response copies. No native inputs or policies changed.",
+  "inputObservation": "file-size-and-mtime; no content-hash validation"
+}

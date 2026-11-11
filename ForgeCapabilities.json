@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.45.1",
+  "packageVersion": "0.46.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -79,7 +79,7 @@
     },
     {
       "id": "commandments_content",
-      "description": "God-owned confirmed content service with measured archive bytes, totals when supplied, progress bars and offline local reading.",
+      "description": "God-owned confirmed content service with measured archive bytes, totals when supplied, progress bars and offline local reading. Confirmed schema-4 content installation also preserves and verifies portable project-root AGENTS.md routing.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",
