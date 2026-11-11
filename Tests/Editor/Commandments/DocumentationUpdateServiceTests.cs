@@ -96,7 +96,10 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(ReadInstalledCommit(), Is.EqualTo(commit));
                 Assert.That(File.ReadAllText(design), Is.EqualTo("preserve design content"));
                 Assert.That(File.ReadAllText(Path.Combine(legacy, "User.md")), Is.EqualTo("preserve legacy content"));
-                Assert.That(File.ReadAllText(Path.Combine(_projectRoot, "AGENTS.md")), Is.EqualTo("preserve user guide"));
+                string rootInstructions = File.ReadAllText(Path.Combine(_projectRoot, "AGENTS.md"));
+                if (contract.SchemaVersion == DocumentationPackageConstants.RootGuideSchemaVersion)
+                    Assert.That(rootInstructions, Does.StartWith("preserve user guide").And.Contain("./GeurtsGameForgeCommandments/AGENTS.md"));
+                else Assert.That(rootInstructions, Is.EqualTo("preserve user guide"));
             }
         }
 
