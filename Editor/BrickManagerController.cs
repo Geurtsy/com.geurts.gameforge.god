@@ -24,7 +24,9 @@ namespace Geurts.GameForge.God.Editor
         internal string CheckResultMessage { get; private set; }
         internal bool CheckFailed { get; private set; }
         internal bool CheckUnavailable { get; private set; }
-        public bool Busy => PendingMetadata || Checking || Catalogue.Busy || ExternalBusyReason != null;
+        public bool Busy => _preparingInstall || PendingMetadata || Checking || Catalogue.Busy || ExternalBusyReason != null;
+        private bool _preparingInstall;
+        internal Func<string, CancellationToken, string, Task<string>> DependencyReadForTests;
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private readonly HashSet<string> _requestedIds = new HashSet<string>();
         private Task _metadataTask;
@@ -60,6 +62,7 @@ namespace Geurts.GameForge.God.Editor
             get
             {
                 if (_disposed) return "The God window has closed. Open it again before changing packages.";
+                if (_preparingInstall) return "Resolving Multiplayer dependencies. Wait for the installation review.";
                 string external = ExternalBusyReason;
                 if (external != null) return external;
                 if (Catalogue.Busy) return "The catalogue is refreshing. Wait for the refresh to finish.";
@@ -405,7 +408,45 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Builds and confirms an install/update group, including missing mandatory catalogue dependencies.</summary>
         /// <param name="selected">Caller-supplied IEnumerable&lt;BrickEntry&gt; input selecting the selected for this operation.</param>
         /// <param name="updating">Caller-supplied bool input selecting the updating for this operation.</param>
-        public void InstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating) => TryInstallOrUpdate(selected, updating, null);
+        public void InstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating)
+        {
+            var selection = selected.ToArray();
+            if (selection.Any(MultiplayerInstallDependencies.Applies)) _ = InstallWithDependencies(selection, updating);
+            else TryInstallOrUpdate(selection, updating, null);
+        }
+
+        /// <summary>Resolves external releases for an explicit Multiplayer action, then reviews one frozen package transaction.</summary>
+        internal async Task InstallWithDependencies(BrickEntry[] selected, bool updating)
+        {
+            if (UpdateBusyReason != null) { ReportActionNotice("Install Not Started", UpdateBusyReason); return; }
+            _preparingInstall = true;
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+            cancellation.CancelAfter(TimeSpan.FromMinutes(2));
+            try
+            {
+                var multiplayer = selected.Single(MultiplayerInstallDependencies.Applies);
+                var targets = selected.Select(item => new ConfirmedTarget(item)).ToArray();
+                var installed = InstalledPackagesForTests != null ? InstalledPackagesForTests() : PackageInfo.GetAllRegisteredPackages();
+                if (InstalledPackagesForTests == null) MultiplayerInstallDependencies.CheckExistingImports(installed);
+                var plan = await MultiplayerInstallDependencies.Resolve(multiplayer, installed,
+                    DependencyReadForTests ?? CatalogueService.ReadMetadata,
+                    stage => { Message = stage; Changed?.Invoke(); }, cancellation.Token);
+                cancellation.Token.ThrowIfCancellationRequested();
+                if (targets.Any(target => !target.Matches(Entries.FirstOrDefault(item => item.Id == target.Id))))
+                    throw new InvalidOperationException("The selected package changed while resolving dependencies. Check for Updates and review again.");
+                _preparingInstall = false;
+                TryInstallOrUpdate(selected, updating, null, plan);
+            }
+            catch (OperationCanceledException)
+            {
+                if (!_disposed) ReportActionNotice("Install Not Started", "Multiplayer dependency resolution was cancelled or timed out. No package request was started; select the action again to retry.");
+            }
+            catch (Exception error)
+            {
+                if (!_disposed) ReportActionNotice("Install Not Started", "Multiplayer dependency resolution failed: " + error.Message);
+            }
+            finally { _preparingInstall = false; if (!_disposed) Changed?.Invoke(); }
+        }
 
         internal bool UpdateAutomatically(Func<bool> stillAuthorized)
         {
@@ -415,7 +456,8 @@ namespace Geurts.GameForge.God.Editor
             return TryInstallOrUpdate(eligible, true, stillAuthorized);
         }
 
-        private bool TryInstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating, Func<bool> automaticAuthorization)
+        private bool TryInstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating, Func<bool> automaticAuthorization,
+            MultiplayerInstallDependencies.Plan externalDependencies = null)
         {
             if (_disposed) return false;
             string action = updating ? "Update" : "Install";
@@ -431,6 +473,9 @@ namespace Geurts.GameForge.God.Editor
                 var ordered = BrickInventory.Order(chosen.Values);
                 if (ordered.Count == 0)
                 { ReportActionNotice(action + " Not Started", action + " not started: no selected package has a verified actionable source. Check for Updates, then select the package action again."); return false; }
+                if (ordered.Any(MultiplayerInstallDependencies.Applies) && externalDependencies == null)
+                    throw new InvalidOperationException("Select the manual Multiplayer Install or Update action to resolve and review its latest dependencies.");
+                externalDependencies?.Validate(InstalledPackagesForTests != null ? InstalledPackagesForTests() : PackageInfo.GetAllRegisteredPackages());
                 // Core owns recovery and has no vendor dependency. A mixed/dependent batch still needs full admission.
                 bool requiresDependentAdmission = ordered.Any(item => item.Id != "com.geurts.gameforge.compatibility");
                 string tools = requiresDependentAdmission ? RequiredToolProblemForTests != null ? RequiredToolProblemForTests() : ToolProblem() : null;
@@ -440,6 +485,7 @@ namespace Geurts.GameForge.God.Editor
                 var targets = ordered.Select(item => new ConfirmedTarget(item)).ToArray();
                 string warnings = string.Join("\n", dependencyWarnings.Concat(ordered.Select(item => Compatibility(item, true, ordered))).Where(text => text.Length > 0));
                 string details = string.Join("\n", ordered.Select(item => item.Name + ": " + (item.Installed?.version ?? "not installed") + " → " + (item.AvailableVersion ?? item.Catalogue.version)));
+                if (externalDependencies != null) details += "\n\nMultiplayer dependencies (newest verified compatible stable releases):\n" + externalDependencies.Summary;
                 if (automaticAuthorization != null && (warnings.Length > 0 || ordered.Any(item => item.UpdateState == UPDATE_STATE.VERSION_WARNING)))
                 {
                     ReportActionNotice("Automatic packages need review", "Use Update All to review compatibility differences before updating.\n" + warnings);
@@ -462,8 +508,13 @@ namespace Geurts.GameForge.God.Editor
                     { ReportActionNotice(action + " Not Started", action + " not started: required compatibility changed during review. " + currentTools + " Review the current prerequisites before trying again."); return false; }
                 }
                 ClearActionNotice();
-                var jobs = targets.Select(target => target.Job).ToArray();
-                bool started = BeginForTests != null ? BeginForTests(jobs, confirmed) : PackageOperations.instance.Begin(jobs, confirmed);
+                if (confirmed) externalDependencies?.Validate(InstalledPackagesForTests != null ? InstalledPackagesForTests() : PackageInfo.GetAllRegisteredPackages());
+                if (confirmed && externalDependencies != null && InstalledPackagesForTests == null)
+                    MultiplayerInstallDependencies.CheckExistingImports(PackageInfo.GetAllRegisteredPackages());
+                var jobs = (externalDependencies?.Jobs ?? Array.Empty<PackageJob>()).Concat(targets.Select(target => target.Job)).ToArray();
+                bool grouped = externalDependencies != null;
+                bool started = BeginForTests != null ? BeginForTests(jobs, confirmed) : grouped ?
+                    PackageOperations.instance.BeginTogether(jobs, confirmed) : PackageOperations.instance.Begin(jobs, confirmed);
                 if (confirmed && !started)
                     ReportActionNotice(action + " Not Started", action + " not started: " + (UpdateBusyReason ?? "Unity did not accept the package operation.") + " Select " + action + " again when ready.");
                 return confirmed && started;

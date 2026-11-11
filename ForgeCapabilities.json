@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.46.0",
+  "packageVersion": "0.47.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -49,9 +49,9 @@
     {
       "id": "com.geurts.gameforge.compatibility",
       "kind": "package",
-      "minimumVersion": "0.1.1",
+      "minimumVersion": "0.4.0",
       "required": true,
-      "detail": "Independent pre-God Editor/source compatibility owner. Explicit Validate and private Prepare; supported project API changes require separate confirmation. No vendor code or warning filters."
+      "detail": "Independent required compatibility owner, including exact installed FishNet and Steamworks.NET source preparation profiles. Preserve originals; native Steam remains separate."
     }
   ],
   "features": [
@@ -68,7 +68,7 @@
     },
     {
       "id": "package_management",
-      "description": "Explicit catalogue-only refresh, selected/bulk source checks, bounded cancellable metadata requests and confirmed package operations.",
+      "description": "Confirmed Git package management, including one reviewed transaction for Multiplayer and its newest verified compatible official dependencies.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",
@@ -79,7 +79,7 @@
     },
     {
       "id": "commandments_content",
-      "description": "God-owned confirmed content service with measured archive bytes, totals when supplied, progress bars and offline local reading. Confirmed schema-4 content installation also preserves and verifies portable project-root AGENTS.md routing.",
+      "description": "God-owned confirmed content service with measured archive bytes, totals when supplied, progress bars and offline local reading.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",
@@ -154,7 +154,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Recorded focused nonvisual native tests and complete default-diagnostic compiler qualification passed; native Steam remains unverified.",
+    "scope": "18 focused nonvisual Unity checks, 21 host safety checks and complete 84-assembly default-diagnostic qualification passed across the recorded three-owner dependency cohort. Two native preparation profiles preserve all 2300 members. Native Steam remains unverified.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."

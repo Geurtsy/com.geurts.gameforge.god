@@ -1,32 +1,30 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.46.0",
+  "packageVersion": "0.47.0",
   "publicationReady": true,
-  "recordedUtc": "2026-11-11T14:17:25.182140+00:00",
+  "recordedUtc": "2026-11-11T14:33:15.161921+00:00",
+  "documentationAuthorityCommit": "3c0c8bfa79da2c1d15ef5b34472bcb2230fde309",
   "unityVersion": "6000.6.3f1",
-  "documentationAuthorityCommit": "9c603ada1bead4ba0731450c0825bc1e8327592e",
-  "testedSourceCommit": "a2686868f42a92cec06223607d7f543771cb012f",
+  "testedSourceCommit": "b328e48f5ec67d8c564da2784570f0022879aa93",
   "testedPackageSources": {
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a2686868f42a92cec06223607d7f543771cb012f",
-    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#972f0fae8db2033b3d5bfd561ce9a0276a327c83",
-    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#088893f37eea613b27ec46a7b1b9cfc557124148"
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#0d23722d5f079fb7c592d72c5339392fe339433a",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b328e48f5ec67d8c564da2784570f0022879aa93",
+    "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#cb16f272532472db8393ddbc7eb0bdb197d337b5"
   },
-  "passed": 11,
+  "passed": 9,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.BareProjectInstallCreatesDocumentationAndEveryDeclaredRoute",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RenamePreservesLegacyContentAndUserGuide",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConcurrentEditIsPreserved",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConflictPreservesAllExistingTargets(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"9.0.0\\\" -->\\ncustom\\n<!-- GEURTS-CODEX-ROOT:END -->\")",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConflictPreservesAllExistingTargets(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"1.2.0\\\" -->\\nmodified\\n<!-- GEURTS-CODEX-ROOT:END -->\")",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConflictPreservesAllExistingTargets(\"Use GeurtsGameForgeCommandments/AI_READ_FIRST.md instead.\")",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingInstallationCreatesMissingProjectGuide",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingInstallationPreservesUserInstructionsAndIsIdempotent",
-    "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ClosingControllerCancelsResolutionWithoutDispatch",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(True)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(False)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.MissingDependenciesResolveFromOfficialStableReleases",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.NewerExistingSourcesAreRetainedAndChangedReviewIsRejected",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"changed tag\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"preview\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"offline\")"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -42,22 +40,60 @@
   ],
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "assemblies": 34,
-    "inputs": 1913,
     "inputsUnchanged": true,
     "diagnosticPolicyCopiesUnchanged": true,
+    "scope": "Every discovered source-bearing native Csc response, default compiler/analyzer diagnostic severity restored only in private copies; actual native flags/policy inputs remain unchanged",
+    "inputObservation": "file-size-and-mtime; no content-hash validation",
     "diagnostics": 0,
-    "scope": "Every discovered source-bearing native library compiler response, with default warning diagnostics and warnings-as-errors in private response copies. No native inputs or policies changed.",
-    "inputObservation": "file-size-and-mtime; no content-hash validation"
+    "assemblies": 84,
+    "inputs": 5101,
+    "privateFullReport": "Task-owned merged-compiler-qualification/qualification.json; merged God Editor input closure, default policy and all observations unchanged."
   },
   "visualChecks": {
     "required": false,
-    "performed": false,
-    "policy": "Current Commandments prohibit visual checks."
+    "performed": false
   },
-  "testScope": "Focused native root installation and portable guide checks, including the actual pushed exact-commit archive, schema-3 preservation, BOM/newline preservation, idempotence, relocation, cancellation and concurrent changes. Native acquisition passed. Unchanged unrelated workflows were not broadly rerun.",
   "unverified": [
-    "Live consumer installation remains manual; no user project or installed Forge package was updated.",
-    "Other Editors, operating systems and unrelated gameplay/native services were not tested by this change."
-  ]
+    "Real native Steam/account/AppID/device/overlay and distribution behavior.",
+    "Windows player builds, IL2CPP and other Editors were not rerun for this dependency-installation change.",
+    "A physical click through the God window was not performed; nonvisual tests execute the same controller with frozen metadata and controlled dispatch."
+  ],
+  "dependencies": {
+    "fishNet": {
+      "release": "4.7.3",
+      "upmVersion": "4.7.2",
+      "commit": "73f30cf2425dc808a4f463f0a233d386010810b3",
+      "preparedVersion": "4.7.3-geurts.1"
+    },
+    "fishySteamworks": {
+      "release": "4.1.1",
+      "commit": "21e858249249e2c322365fe9fefbe865f290b0d9",
+      "included": true
+    },
+    "steamworksNet": {
+      "release": "2025.165.0",
+      "sdk": "1.65",
+      "commit": "ea51b029a5dbcb47a99d3c1fac930b811672ed32",
+      "preparedVersion": "2025.165.1-geurts.1"
+    }
+  },
+  "selectionPolicy": "Newest verified compatible stable releases; unqualified newer upstream versions are reported and not installed.",
+  "rejectedLatest": {
+    "fishNet": "4.7.4",
+    "reason": "Official Yak transport references missing IterateIncoming, SendToServer, SendToClient and OnLocalServerConnectionState members; actual native import failed."
+  },
+  "nativePreparation": {
+    "profiles": 2,
+    "fishNetMembers": 2016,
+    "steamworksMembers": 284,
+    "rawHostNativeParity": true,
+    "originalFileObservationsUnchanged": true,
+    "existingOutputPreserved": true
+  },
+  "reusedUpstreamEvidence": {
+    "commit": "d50153193f6455fe4c16c4dbc4709c17cc020b44",
+    "record": "Documentation~/History/AIUsabilityValidation-0.46.0.json",
+    "scope": "Unchanged root-agent onboarding implementation and its existing source-bound native tests; retained during integration, not relabelled as dependency-installer tests. Combined compilation and affected installer tests are requalified separately."
+  },
+  "testScope": "Nine God-owned cases rerun after preserving published root-agent onboarding. The nine Multiplayer cases and two native-profile parity cases retain their unchanged runtime/source/dependency evidence."
 }

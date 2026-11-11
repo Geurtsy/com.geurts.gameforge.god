@@ -1,6 +1,6 @@
 # Geurts Game Forge God
 
-Install the published **Geurts Game Forge Compatibility 0.1.1** prerequisite explicitly before this package. Compatibility is independent of God and licensed vendor assemblies. Its `Documentation~/AIUsability.md` owns exact profiles, the pre-compile host route, validation, private source preparation and separately confirmed native API-profile changes. Select prepared private Git source through the vendor's supported import or Unity Package Manager flow; then compile and validate the complete dependency graph. Opening tools never updates packages or rewrites vendor files.
+Install the published **Geurts Game Forge Compatibility 0.4.0** prerequisite explicitly before this package. Compatibility is independent of God and licensed vendor assemblies. Its `Documentation~/AIUsability.md` owns exact profiles, the pre-compile host route, validation, private source preparation and separately confirmed native API-profile changes. Select prepared private Git source through the vendor's supported import or Unity Package Manager flow; then compile and validate the complete dependency graph. Opening tools never updates packages or rewrites vendor files.
 
 
 God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with the immutable Git source for the current compatible God release selected from the [Commandments catalogue](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsBrickCatalogue.json). Optional FMOD attributes belong to Angels and require compatible Commandments 0.45.1. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
@@ -10,6 +10,12 @@ Unity startup and restored windows load cached catalogue data and installed pack
 ## Unity package dependencies
 
 God 0.26.1 automatically resolves Input System 1.20.0, uGUI 2.6.0 (including TextMesh Pro), JSON serialization and Unity web-request modules through its package manifest. No preinstallation by a project template is required. Odin Inspector and Quantum Console must still be imported separately through their licensed distributions. Console setup belongs to Diagnostics and stays explicit; God bootstrap does not change Active Input Handling.
+
+## Help: install Multiplayer dependencies
+
+Select Multiplayer's Install or Update in God. God resolves the newest verified compatible stable FishNet and Steamworks.NET releases, pins their exact commits and verifies the included qualified FishySteamworks source. Review the combined plan once; Unity resolves the entire group before importing scripts. Cancel, source failure, closing God or a stale review starts no package request. Opening God and checking the catalogue do not acquire dependencies.
+
+FishySteamworks is included inside Multiplayer with its supported assembly wrapper and BSD notice; never import a second transport copy. New unqualified upstream releases are reported in the review; the newest verified compatible sources remain selected until a newer Multiplayer release qualifies them. Existing current/newer SDK versions remain installed. Manual imports, unsupported replacements, downgrades and missing compatibility/licensed prerequisites remain actionable blocks. The normal Unity Git package workflow outside God still needs explicit external dependency preparation. Installation is not evidence of compilation or real Steam service acceptance.
 
 ## Install and maintain documentation
 
@@ -179,9 +185,9 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.ugui": "2.6.0",
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0",
-    "com.geurts.gameforge.compatibility": "0.1.1"
+    "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.46.0"
+  "packageVersion": "0.47.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

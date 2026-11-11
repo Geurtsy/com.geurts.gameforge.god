@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.46.0",
-  "previousVersion": "0.45.1",
+  "packageVersion": "0.47.0",
+  "previousVersion": "0.46.0",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/AudioContracts.md",
@@ -38,7 +38,6 @@
     "Documentation~/CommandmentsMigration.md",
     "Documentation~/History/AIUsabilityValidation-0.39.4.json",
     "Documentation~/History/AIUsabilityValidation-0.42.0.json",
-    "Documentation~/AIUsabilityValidation.json",
     "Documentation~/History/AIUsabilityValidation-0.43.0.json",
     "Documentation~/History/AIUsabilityValidation-0.43.1.json",
     "Documentation~/History/AIUsabilityValidation-0.44.0.json",
@@ -46,7 +45,9 @@
     "Documentation~/History/AIUsabilityValidation-0.44.2.json",
     "Documentation~/History/AIUsabilityValidation-0.44.4.json",
     "Documentation~/History/AIUsabilityValidation-0.44.5.json",
-    "Documentation~/History/AIUsabilityValidation-0.45.0.json"
+    "Documentation~/History/AIUsabilityValidation-0.45.0.json",
+    "Documentation~/History/AIUsabilityValidation-0.45.1.json",
+    "Documentation~/History/AIUsabilityValidation-0.46.0.json"
   ],
   "examples": [
     {
