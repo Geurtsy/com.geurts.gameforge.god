@@ -15,7 +15,7 @@ God 0.26.1 automatically resolves Input System 1.20.0, uGUI 2.6.0 (including Tex
 
 Select Multiplayer's Install or Update in God. God resolves the newest verified compatible stable FishNet and Steamworks.NET releases, pins their exact commits and verifies the included qualified FishySteamworks source. Review the combined plan once; Unity resolves the entire group before importing scripts. Cancel, source failure, closing God or a stale review starts no package request. Opening God and checking the catalogue do not acquire dependencies.
 
-FishySteamworks is included inside Multiplayer with its supported assembly wrapper and BSD notice; never import a second transport copy. New unqualified upstream releases are reported in the review; the newest verified compatible sources remain selected until a newer Multiplayer release qualifies them. Existing current/newer SDK versions remain installed. Manual imports, unsupported replacements, downgrades and missing compatibility/licensed prerequisites remain actionable blocks. The normal Unity Git package workflow outside God still needs explicit external dependency preparation. Installation is not evidence of compilation or real Steam service acceptance.
+FishySteamworks is included inside Multiplayer with its supported assembly wrapper and BSD notice; never import a second transport copy. New unqualified upstream releases are reported in the review; the newest verified compatible sources remain selected until a newer Multiplayer release qualifies them. Existing current/newer SDK versions remain installed. An older SDK already prepared in a verified Compatibility-managed folder can be upgraded through this review: the old folder remains intact and only the UPM reference switches. Unknown manual imports, unsupported replacements, downgrades and missing compatibility/licensed prerequisites remain actionable blocks. The normal Unity Git package workflow outside God still needs explicit external dependency preparation. Installation is not evidence of compilation or real Steam service acceptance.
 
 ## Install and maintain documentation
 
@@ -187,7 +187,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.47.0"
+  "packageVersion": "0.47.1"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

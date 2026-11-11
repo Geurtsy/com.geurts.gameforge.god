@@ -1,6 +1,6 @@
 {
   "name": "Geurts.GameForge.God.Editor.Tests",
-  "references": ["Geurts.GameForge.God", "Geurts.GameForge.God.Editor", "QFSW.QC", "Unity.InputSystem"],
+  "references": ["Geurts.GameForge.God", "Geurts.GameForge.God.Editor", "Geurts.GameForge.Compatibility.Editor", "QFSW.QC", "Unity.InputSystem"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"],
   "autoReferenced": false,

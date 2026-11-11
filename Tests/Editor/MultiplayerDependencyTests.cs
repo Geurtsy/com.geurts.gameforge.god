@@ -118,5 +118,48 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(controller.Busy, Is.True);
             controller.Dispose(); await operation;
         }
+
+        /// <summary>Allows an explicitly reviewed upgrade of a known managed SDK, retaining its complete old folder and blocking a manual copy.</summary>
+        [Test] public async Task PreparedSdkUpgradePreservesOldSourceAndRejectsUnmanagedImports()
+        {
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-geurts-multiplayer-fixture") < 0)
+                Assert.Ignore("Requires the disposable dependency fixture and its prepared SDK.");
+            string root = Path.GetFullPath(Path.Combine(CatalogueService.ProjectRoot, "Packages/GeurtsCompatibility/c0d3c0d3c0d3"));
+            Assert.That(Directory.Exists(root), Is.False);
+            var original = PackageInfo.GetAllRegisteredPackages().Single(item => item.name == "com.rlabrecque.steamworks.net");
+            try
+            {
+                foreach (string path in Directory.GetFiles(original.resolvedPath, "*", SearchOption.AllDirectories))
+                {
+                    string destination = Path.Combine(root, path.Substring(original.resolvedPath.Length + 1));
+                    Assert.That(destination.Length, Is.LessThan(260));
+                    Directory.CreateDirectory(Path.GetDirectoryName(destination)); File.Copy(path, destination, false);
+                }
+                var package = UpdateStatusTests.Package(original.version, DependencyCommit, "file:GeurtsCompatibility/c0d3c0d3c0d3", PackageSource.Local);
+                const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                typeof(PackageInfo).GetField("m_Name", flags).SetValue(package, original.name);
+                typeof(PackageInfo).GetField("m_ResolvedPath", flags).SetValue(package, root);
+                var before = Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.Validate("steamworks_net_2025_165_0_unity66_windows_x64", root);
+                Task<string> ReadNewer(string url, CancellationToken cancellation, string accept) =>
+                    url.EndsWith("package.json", StringComparison.Ordinal) && url.Contains("Steamworks.NET") ?
+                    Task.FromResult("{\"name\":\"com.rlabrecque.steamworks.net\",\"version\":\"2025.166.0\"}") : Read(url, cancellation, accept);
+                var plan = await MultiplayerInstallDependencies.Resolve(Entry(), new[] { package }, ReadNewer, null, default);
+                var job = plan.Jobs.Single(item => item.id == original.name);
+                Assert.That(job.compatibilityPreparedSource, Is.True);
+                PackageOperations.ValidateInstall(job, package);
+                Assert.That(Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.Validate("steamworks_net_2025_165_0_unity66_windows_x64", root).SourceFingerprint,
+                    Is.EqualTo(before.SourceFingerprint));
+                job.compatibilityPreparedSource = false;
+                Assert.Throws<InvalidOperationException>(() => PackageOperations.ValidateInstall(job, package));
+                job.compatibilityPreparedSource = true;
+                typeof(PackageInfo).GetField("m_ResolvedPath", flags).SetValue(package, original.resolvedPath);
+                Assert.Throws<InvalidOperationException>(() => PackageOperations.ValidateInstall(job, package));
+            }
+            finally
+            {
+                if (Directory.Exists(root) && Path.GetDirectoryName(root) == Path.GetFullPath(Path.Combine(CatalogueService.ProjectRoot, "Packages/GeurtsCompatibility")))
+                    Directory.Delete(root, true);
+            }
+        }
     }
 }

@@ -19,6 +19,7 @@ namespace Geurts.GameForge.God.Editor
         public string id, name, source, version, commit;
         public bool remove;
         public bool updating;
+        public bool compatibilityPreparedSource;
     }
     /// <summary>Persisted progress and outcome metadata for God&apos;s owned package-operation queue.</summary>
     [Serializable]
@@ -246,7 +247,8 @@ namespace Geurts.GameForge.God.Editor
             if (!UpdateChecker.IsCommit(source.Revision) || source.Revision != job.commit)
                 throw new InvalidOperationException("Install the exact verified Git commit; moving references are not installation targets.");
             if (installed == null) return;
-            if (installed.source != PackageSource.Git)
+            if (installed.source != PackageSource.Git &&
+                !(job.compatibilityPreparedSource && MultiplayerInstallDependencies.CanReplacePreparedSource(job, installed)))
                 throw new InvalidOperationException("Only Git installations are supported. Preserve and publish local changes before switching with Unity Package Manager.");
             if (!SemanticVersion.TryParse(installed.version, out var current) || next.CompareTo(current) < 0)
                 throw new InvalidOperationException("Downgrades are blocked. Publish a version newer than the installed package before updating.");
