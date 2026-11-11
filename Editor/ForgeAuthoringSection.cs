@@ -18,6 +18,7 @@ namespace Geurts.GameForge.God.Editor
         public Foldout Root { get; }
         /// <summary>Add native controls here; findings remain beside their related group without replacing controls on refresh.</summary>
         public VisualElement Controls { get; }
+        /// <summary>Creates a foldout over the owner's shared findings without changing authored values.</summary>
         public ForgeAuthoringSection(string title, string section, ForgeAuthoringValidation validation, bool expanded = true, string viewDataKey = null)
         {
             _title = title ?? throw new ArgumentNullException(nameof(title)); _section = section; _validation = validation ?? throw new ArgumentNullException(nameof(validation));
@@ -32,18 +33,22 @@ namespace Geurts.GameForge.God.Editor
             Root.RegisterCallback<AttachToPanelEvent>(Attached); Root.RegisterCallback<DetachFromPanelEvent>(Detached);
             Refresh();
         }
+        /// <summary>Restores owned observation and refreshes findings when the view attaches.</summary>
         private void Attached(AttachToPanelEvent evt)
         {
             if (_disposed || evt.target != Root) return;
             if (!_listening) { _validation.Invalidated += ScheduleRefresh; _listening = true; }
             Refresh();
         }
+        /// <summary>Stops this section's callbacks when its root leaves the panel.</summary>
         private void Detached(DetachFromPanelEvent evt) { if (evt.target == Root) StopListening(); }
+        /// <summary>Releases the invalidation listener and any deferred refresh.</summary>
         private void StopListening()
         {
             if (_listening) { _validation.Invalidated -= ScheduleRefresh; _listening = false; }
             _scheduled?.Pause(); _scheduled = null;
         }
+        /// <summary>Coalesces invalidations into one panel-scheduled refresh.</summary>
         private void ScheduleRefresh()
         {
             if (_disposed || _scheduled != null) return;

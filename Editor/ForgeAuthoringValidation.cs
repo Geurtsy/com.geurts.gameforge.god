@@ -93,6 +93,7 @@ namespace Geurts.GameForge.God.Editor
         public bool Clean => CheckedObjects > 0 && UnavailableObjects == 0 && UncheckedObjects == 0 && FindingCount == 0;
         public string Text { get; }
         public string SeverityLabel => Severity == FORGE_AUTHORING_SEVERITY.ERROR ? "Error" : Severity == FORGE_AUTHORING_SEVERITY.WARNING ? "Warning" : "Information";
+        /// <summary>Aggregates one immutable evaluation and retains its display text for repeated drawing.</summary>
         internal ForgeAuthoringSummary(IReadOnlyList<ForgeAuthoringObjectResult> results, string section)
         {
             foreach (var result in results)
@@ -112,6 +113,7 @@ namespace Geurts.GameForge.God.Editor
             if (UncheckedObjects > 0 || CheckedObjects + UnavailableObjects == 0) text += (text.Length > 0 ? "; " : "") + "Not checked";
             Text = text;
         }
+        /// <summary>Matches a complete scope or its descendants without confusing similar name prefixes.</summary>
         internal static bool Includes(string section, string findingSection) => string.IsNullOrEmpty(section) || section == findingSection || findingSection.StartsWith(section + "/", StringComparison.Ordinal);
     }
 

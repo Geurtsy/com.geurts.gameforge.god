@@ -207,9 +207,11 @@ namespace Geurts.GameForge.God.Tests
             {
                 StringAssert.Contains("Error", section.Root.text); Assert.That(section.Root.value, Is.False);
                 Assert.That(section.Root.Q<Image>().image, Is.Not.Null); var control = new TextField("Authored label") { value = "Preserve me" }; section.Controls.Add(control);
-                var callout = section.Root.Q<HelpBox>();
+                var findings = section.Root.contentContainer[0];
+                Assert.That(findings.childCount, Is.GreaterThan(0));
+                var callout = findings[0];
                 for (int index = 0; index < 100; index++) section.Refresh();
-                Assert.That(section.Root.Q<HelpBox>(), Is.SameAs(callout), "Unchanged feedback must retain its existing controls.");
+                Assert.That(findings[0], Is.SameAs(callout), "Unchanged feedback must retain its existing controls.");
                 valid = true; cache.Invalidate(); section.Refresh();
                 StringAssert.Contains("Checked", section.Root.text); Assert.That(section.Controls.Contains(control), Is.True); Assert.That(control.value, Is.EqualTo("Preserve me"));
                 Assert.That(section.Root.value, Is.False, "Refreshing findings never opens the user's section.");
