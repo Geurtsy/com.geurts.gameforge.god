@@ -76,7 +76,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             HashSet<string> readableEntries = new HashSet<string>(
                 contract.RequiredCandidateEntries,
                 StringComparer.Ordinal);
-            bool singleEntry = new Version(contract.PackageVersion) >= new Version(0, 68, 0);
+            bool singleEntry = contract.SchemaVersion == DocumentationPackageConstants.RootGuideSchemaVersion || new Version(contract.PackageVersion) >= new Version(0, 68, 0);
             foreach (string entry in singleEntry ? new[] { CommandmentsPackageRegistry.EntryPath, "GeurtsTechniques/GeurtsAgentTechnique.md" } : DocumentationPackageConstants.RequiredRoutingEntries)
             {
                 readableEntries.Add(entry);
@@ -95,7 +95,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
         private static void ValidateContractShape(ContractDto dto)
         {
-            RequireEqual(dto.schemaVersion, DocumentationPackageConstants.ExpectedSchemaVersion, "schemaVersion");
+            bool rootGuide = dto.schemaVersion == DocumentationPackageConstants.RootGuideSchemaVersion;
+            if (!rootGuide) RequireEqual(dto.schemaVersion, DocumentationPackageConstants.ExpectedSchemaVersion, "schemaVersion");
             if (string.IsNullOrWhiteSpace(dto.packageVersion) ||
                 !Regex.IsMatch(dto.packageVersion, @"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$"))
             {
@@ -119,13 +120,14 @@ namespace Geurts.GameForge.God.Editor.Commandments
             RequireEqual(dto.updateUi.cancelResult, "no-network-or-filesystem-change", "updateUi.cancelResult");
 
             ValidateValidationEntries(dto.validationEntries, "validationEntries");
-            ValidateRouteMappings(dto.routeMappings);
-            ValidateConfirmationTargets(dto.updateUi.confirmationTargets);
+            ValidateRouteMappings(dto.routeMappings, rootGuide);
+            ValidateConfirmationTargets(dto.updateUi.confirmationTargets, rootGuide);
         }
 
-        private static void ValidateRouteMappings(RouteMappingDto[] actual)
+        private static void ValidateRouteMappings(RouteMappingDto[] actual, bool rootGuide)
         {
-            if (actual == null || actual.Length != DocumentationPackageConstants.ExpectedManagedAiRoutes.Count)
+            int count = DocumentationPackageConstants.ExpectedManagedAiRoutes.Count + (rootGuide ? 1 : 0);
+            if (actual == null || actual.Length != count)
             {
                 throw new InvalidDataException("The documentation contract must declare exactly three managed AI routes.");
             }
@@ -133,7 +135,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             for (int index = 0; index < actual.Length; index++)
             {
                 RouteMappingDto mapping = actual[index];
-                ManagedAiRoute expected = DocumentationPackageConstants.ExpectedManagedAiRoutes[index];
+                ManagedAiRoute expected = index < DocumentationPackageConstants.ExpectedManagedAiRoutes.Count
+                    ? DocumentationPackageConstants.ExpectedManagedAiRoutes[index] : DocumentationPackageConstants.RootGuideRoute;
                 if (mapping == null)
                 {
                     throw new InvalidDataException("The documentation contract contains an empty route mapping.");
@@ -146,9 +149,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
-        private static void ValidateConfirmationTargets(ConfirmationTargetDto[] actual)
+        private static void ValidateConfirmationTargets(ConfirmationTargetDto[] actual, bool rootGuide)
         {
-            if (actual == null || actual.Length != 4)
+            if (actual == null || actual.Length != (rootGuide ? 5 : 4))
             {
                 throw new InvalidDataException("The documentation contract must display exactly four confirmation targets.");
             }
@@ -161,6 +164,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 ConfirmationTargetDto target = actual[index + 1];
                 RequireEqual(target?.path, DocumentationPackageConstants.ExpectedManagedAiRoutes[index].Destination, "updateUi.confirmationTargets.path");
                 RequireEqual(target?.effect, "replace-complete-file", "updateUi.confirmationTargets.effect");
+            }
+            if (rootGuide)
+            {
+                RequireEqual(actual[4]?.path, "AGENTS.md", "updateUi.confirmationTargets.path");
+                RequireEqual(actual[4]?.effect, "replace-managed-block", "updateUi.confirmationTargets.effect");
             }
         }
 

@@ -57,7 +57,7 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Explicit metadata-only check; never downloads an archive or writes project content.</summary>
         /// <returns>The shared check operation, whose outcome is also available in status.</returns>
         public static Task CheckForUpdatesAsync() => DocumentationIntegration.CheckForUpdatesAsync();
-        /// <summary>Shows the one cancel-default four-target confirmation before any acquisition.</summary>
+        /// <summary>Shows the one cancel-default confirmation including portable root routing before any acquisition.</summary>
         public static void UpdateCommandments() => DocumentationIntegration.UpdateDocumentation();
         /// <summary>Compatibility spelling for the same confirmed action.</summary>
         public static void UpdateDocumentation() => UpdateCommandments();
@@ -171,7 +171,7 @@ namespace Geurts.GameForge.God.Editor
 
     /// <summary>Immutable archive-transfer measurements, independent of installation success or local content integrity.</summary>
     /// <remarks>A missing total uses activity rather than a percentage. Complete means the download ended,
-    /// not that extraction, validation or the four-target update succeeded.</remarks>
+    /// not that extraction, validation or all confirmed installation targets succeeded.</remarks>
     public sealed class CommandmentsDownloadProgress
     {
         /// <summary>Actual compressed archive bytes received in the current transfer.</summary>
