@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.45.0
+
+- Add optional vendor-neutral IForgeAccountCloudStorage with explicit expected-user reads and writes, including create-only uploads. Existing IForgeCloudStorage remains compatible. No Steamworks dependency or native initialization is added.
+- Use focused nonvisual validation. Real Steam server and another-device acceptance remain unverified; consumer updates remain explicit.
+
+
 ## [0.44.5] - 2026-11-11
 
 - Stop mandatory consumers before a running provider whose settings cannot be read, then release its capabilities, subscriptions and owned resources.

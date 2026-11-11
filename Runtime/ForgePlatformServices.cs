@@ -105,6 +105,25 @@ namespace Geurts.GameForge.God
         { Result = result ?? throw new ArgumentNullException(nameof(result)); _bytes = bytes == null ? null : (byte[])bytes.Clone(); Revision = revision; }
     }
 
+    /// <summary>Optional account-pinned byte transfers, including create-only uploads whose remote file has no prior revision.</summary>
+    public interface IForgeAccountCloudStorage : IForgeCloudStorage
+    {
+        /// <summary>Reads only the explicitly selected account, rechecking actual ownership around asynchronous work.</summary>
+        /// <param name="expectedUserId">Exact caller-selected account, never an inferred local-save owner.</param>
+        /// <param name="fileId">Namespace-relative file identity.</param>
+        /// <param name="cancellation">Cancels before dispatch.</param>
+        /// <returns>Account-qualified read evidence or an actionable rejection.</returns>
+        Task<ForgeCloudRead> ReadForAccountAsync(string expectedUserId, string fileId, CancellationToken cancellation = default);
+        /// <summary>Writes only the selected account, including new files; replacement also requires its reviewed content.</summary>
+        /// <param name="expectedUserId">Exact caller-selected account, checked immediately before native dispatch.</param>
+        /// <param name="fileId">Namespace-relative file identity.</param>
+        /// <param name="bytes">Complete bounded payload.</param>
+        /// <param name="expected">Null for create-only, or the exact reviewed account-qualified replacement revision.</param>
+        /// <param name="cancellation">Cancels before dispatch; dispatched writes may remain uncertain.</param>
+        /// <returns>Actual provider-cache outcome, never inferred server sync.</returns>
+        Task<ForgePlatformResult> WriteForAccountAsync(string expectedUserId, string fileId, byte[] bytes, ForgeCloudRevision expected = null, CancellationToken cancellation = default);
+    }
+
     /// <summary>Optional bounded provider cache; no automatic local save, settings upload, merge or account migration.</summary>
     public interface IForgeCloudStorage
     {

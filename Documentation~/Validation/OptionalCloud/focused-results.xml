@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="17" result="Failed(Child)" total="17" passed="10" failed="7" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:04Z" duration="2.5607502">
+  <test-suite type="TestSuite" id="1000" name="gfsc-t" fullname="gfsc-t" runstate="Runnable" testcasecount="108" result="Failed" site="Child" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:04Z" duration="2.560750" total="17" passed="10" failed="7" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1056" name="Geurts.GameForge.SaveLoad.Editor.Tests.dll" fullname="C:/gfsc-t/Library/ScriptAssemblies/Geurts.GameForge.SaveLoad.Editor.Tests.dll" runstate="Runnable" testcasecount="45" result="Failed" site="Child" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:04Z" duration="2.525992" total="17" passed="10" failed="7" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="70016" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1057" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="45" result="Failed" site="Child" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:04Z" duration="2.524739" total="17" passed="10" failed="7" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1058" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="45" result="Failed" site="Child" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:04Z" duration="2.523889" total="17" passed="10" failed="7" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1061" name="Examples" fullname="Geurts.GameForge.Examples" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:01Z" duration="0.242573" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1062" name="Tests" fullname="Geurts.GameForge.Examples.Tests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:01Z" duration="0.240671" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1054" name="SaveLoadIntegrationRecipeTests" fullname="Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests" classname="Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:01Z" duration="0.237712" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1055" name="ScoreRoundTripFailureAndCleanup" fullname="Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup" methodname="ScoreRoundTripFailureAndCleanup" classname="Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests" runstate="Runnable" seed="482990076" result="Passed" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:01Z" duration="0.217350" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestSuite" id="1059" name="SaveLoad" fullname="Geurts.GameForge.SaveLoad" runstate="Runnable" testcasecount="44" result="Failed" site="Child" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:04Z" duration="2.279278" total="16" passed="9" failed="7" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="1060" name="Tests" fullname="Geurts.GameForge.SaveLoad.Tests" runstate="Runnable" testcasecount="44" result="Failed" site="Child" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:04Z" duration="2.278227" total="16" passed="9" failed="7" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1001" name="SaveCloudTests" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" testcasecount="16" result="Failed" site="Child" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:04Z" duration="2.271312" total="16" passed="9" failed="7" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-suite type="ParameterizedMethod" id="1014" name="IdentityAndLifetimeChangesRejectReview" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:02Z" duration="0.273465" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <failure>
+                    <message><![CDATA[One or more child tests had errors]]></message>
+                  </failure>
+                  <test-case id="1011" name="IdentityAndLifetimeChangesRejectReview(&quot;account&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(&quot;account&quot;)" methodname="IdentityAndLifetimeChangesRejectReview" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="2111143279" result="Passed" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:01Z" duration="0.125309" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1012" name="IdentityAndLifetimeChangesRejectReview(&quot;provider&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(&quot;provider&quot;)" methodname="IdentityAndLifetimeChangesRejectReview" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1978828152" result="Passed" start-time="2026-11-11 03:33:01Z" end-time="2026-11-11 03:33:02Z" duration="0.089009" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1013" name="IdentityAndLifetimeChangesRejectReview(&quot;generation&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(&quot;generation&quot;)" methodname="IdentityAndLifetimeChangesRejectReview" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1996774148" result="Failed" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:02Z" duration="0.056578" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Steam cloud and current identity are unavailable. Local saving remains usable.
+  Expected: not null
+  But was:  null
+]]></message>
+                      <stack-trace><![CDATA[at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewLocal () [0x0019e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:50
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview (System.String change) [0x0002b] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:117
+at UnityEngine.TestTools.TestRunner.TestTaskWrapper+<Execute>d__2.MoveNext () [0x00074] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\TestRunner\TestTaskWrapper.cs:31
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0004e] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                </test-suite>
+                <test-case id="1021" name="ImportCommitFencePreservesLocal" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ImportCommitFencePreservesLocal" methodname="ImportCommitFencePreservesLocal" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="401090684" result="Failed" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:02Z" duration="0.041568" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Steam cloud and current identity are unavailable. Local saving remains usable.
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewLocal () [0x0019e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:50
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.Upload () [0x0005e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:55
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ImportCommitFencePreservesLocal () [0x00042] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:172
+at UnityEngine.TestTools.TestRunner.TestTaskWrapper+<Execute>d__2.MoveNext () [0x00074] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\TestRunner\TestTaskWrapper.cs:31
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0004e] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1018" name="InvalidCloudPayloadNeverChangesLocalFiles" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:02Z" duration="0.149655" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <failure>
+                    <message><![CDATA[One or more child tests had errors]]></message>
+                  </failure>
+                  <test-case id="1015" name="InvalidCloudPayloadNeverChangesLocalFiles(&quot;checksum&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(&quot;checksum&quot;)" methodname="InvalidCloudPayloadNeverChangesLocalFiles" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="586464640" result="Failed" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:02Z" duration="0.047997" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Steam cloud and current identity are unavailable. Local saving remains usable.
+  Expected: not null
+  But was:  null
+]]></message>
+                      <stack-trace><![CDATA[at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewLocal () [0x0019e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:50
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.Upload () [0x0005e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:55
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles (System.String failure) [0x0002b] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:127
+at UnityEngine.TestTools.TestRunner.TestTaskWrapper+<Execute>d__2.MoveNext () [0x00074] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\TestRunner\TestTaskWrapper.cs:31
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0004e] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="1016" name="InvalidCloudPayloadNeverChangesLocalFiles(&quot;slot&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(&quot;slot&quot;)" methodname="InvalidCloudPayloadNeverChangesLocalFiles" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="624439710" result="Failed" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:02Z" duration="0.050198" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Steam cloud and current identity are unavailable. Local saving remains usable.
+  Expected: not null
+  But was:  null
+]]></message>
+                      <stack-trace><![CDATA[at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewLocal () [0x0019e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:50
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.Upload () [0x0005e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:55
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles (System.String failure) [0x0002b] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:127
+at UnityEngine.TestTools.TestRunner.TestTaskWrapper+<Execute>d__2.MoveNext () [0x00074] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\TestRunner\TestTaskWrapper.cs:31
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0004e] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                  <test-case id="1017" name="InvalidCloudPayloadNeverChangesLocalFiles(&quot;cheats&quot;)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(&quot;cheats&quot;)" methodname="InvalidCloudPayloadNeverChangesLocalFiles" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1809831718" result="Failed" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:02Z" duration="0.049344" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  Steam cloud and current identity are unavailable. Local saving remains usable.
+  Expected: not null
+  But was:  null
+]]></message>
+                      <stack-trace><![CDATA[at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewLocal () [0x0019e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:50
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.Upload () [0x0005e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:55
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles (System.String failure) [0x0002b] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:127
+at UnityEngine.TestTools.TestRunner.TestTaskWrapper+<Execute>d__2.MoveNext () [0x00074] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\TestRunner\TestTaskWrapper.cs:31
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0004e] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+                    </failure>
+                  </test-case>
+                </test-suite>
+                <test-case id="1019" name="MigrationValidationAndProvenanceStayInOrdinaryLoad" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MigrationValidationAndProvenanceStayInOrdinaryLoad" methodname="MigrationValidationAndProvenanceStayInOrdinaryLoad" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="508308692" result="Failed" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:02Z" duration="0.049684" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Steam cloud and current identity are unavailable. Local saving remains usable.
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewLocal () [0x0019e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:50
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.Upload () [0x0005e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:55
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MigrationValidationAndProvenanceStayInOrdinaryLoad () [0x00049] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:144
+at UnityEngine.TestTools.TestRunner.TestTaskWrapper+<Execute>d__2.MoveNext () [0x00074] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\TestRunner\TestTaskWrapper.cs:31
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0004e] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1004" name="MissingLocalCanImportAndConsumedReviewCannotReplay" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingLocalCanImportAndConsumedReviewCannotReplay" methodname="MissingLocalCanImportAndConsumedReviewCannotReplay" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="2116583677" result="Failed" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:02Z" duration="0.049603" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Steam cloud and current identity are unavailable. Local saving remains usable.
+  Expected: not null
+  But was:  null
+]]></message>
+                    <stack-trace><![CDATA[at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewLocal () [0x0019e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:50
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.Upload () [0x0005e] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:55
+at Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingLocalCanImportAndConsumedReviewCannotReplay () [0x00042] in C:\gfsc-t\Library\PackageCache\com.geurts.gameforge.saveload@b5e688bedd6a\Tests\Editor\SaveCloudTests.cs:87
+at UnityEngine.TestTools.TestRunner.TestTaskWrapper+<Execute>d__2.MoveNext () [0x00074] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\TestRunner\TestTaskWrapper.cs:31
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__8.MoveNext () [0x0004e] in .\Library\PackageCache\com.unity.test-framework@dff56e04d359\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:52
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-case id="1002" name="MissingOrUnselectedCloudDoesNotAffectLocalSaving" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingOrUnselectedCloudDoesNotAffectLocalSaving" methodname="MissingOrUnselectedCloudDoesNotAffectLocalSaving" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1947178586" result="Passed" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:02Z" duration="0.048642" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1003" name="ReviewedSlotRoundTripPreservesBackupAndExplicitLoad" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewedSlotRoundTripPreservesBackupAndExplicitLoad" methodname="ReviewedSlotRoundTripPreservesBackupAndExplicitLoad" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="766634752" result="Passed" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:02Z" duration="0.400478" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1007" name="StaleLocalReviewPreservesBothCopies" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:03Z" duration="0.602258" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1005" name="StaleLocalReviewPreservesBothCopies(True)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(True)" methodname="StaleLocalReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="455366099" result="Passed" start-time="2026-11-11 03:33:02Z" end-time="2026-11-11 03:33:03Z" duration="0.300215" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1006" name="StaleLocalReviewPreservesBothCopies(False)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(False)" methodname="StaleLocalReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="1339815037" result="Passed" start-time="2026-11-11 03:33:03Z" end-time="2026-11-11 03:33:03Z" duration="0.300658" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="1010" name="StaleRemoteReviewPreservesBothCopies" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-11 03:33:03Z" end-time="2026-11-11 03:33:03Z" duration="0.451371" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1008" name="StaleRemoteReviewPreservesBothCopies(True)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(True)" methodname="StaleRemoteReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="2012639605" result="Passed" start-time="2026-11-11 03:33:03Z" end-time="2026-11-11 03:33:03Z" duration="0.248176" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1009" name="StaleRemoteReviewPreservesBothCopies(False)" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(False)" methodname="StaleRemoteReviewPreservesBothCopies" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="612314381" result="Passed" start-time="2026-11-11 03:33:03Z" end-time="2026-11-11 03:33:03Z" duration="0.201680" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1020" name="UnknownWriteBlocksRetryAndPreservesLocal" fullname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.UnknownWriteBlocksRetryAndPreservesLocal" methodname="UnknownWriteBlocksRetryAndPreservesLocal" classname="Geurts.GameForge.SaveLoad.Tests.SaveCloudTests" runstate="Runnable" seed="44660012" result="Passed" start-time="2026-11-11 03:33:03Z" end-time="2026-11-11 03:33:04Z" duration="0.197514" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:\gfsc-t\focused-results.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
