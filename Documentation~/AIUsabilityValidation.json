@@ -30,7 +30,7 @@
     "inputsUnchanged": true,
     "diagnosticPolicyCopiesUnchanged": true,
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "source": "Documentation~/Validation/UIPerformance/qualification.json"
+    "source": "Documentation~/Validation/UIPerformance/qualification-summary.json"
   },
   "measuredSummaryReads": {
     "queries": 10000,
@@ -100,5 +100,6 @@
   "unchangedRecipeEvidence": {
     "source": "Documentation~/Validation/UIPerformance/previous-release.json",
     "reason": "Only Editor view caching/refresh, release metadata and the owning runtime version constant changed. All supported recipe and runtime behavior sources are unchanged; their recorded functional evidence retains its original tested source and scope. Every literal recipe compiles again in the current complete candidate graph."
-  }
+  },
+  "rawEvidence": "Documentation~/Validation/UIPerformance/execution-evidence.zip (complete unmodified logs, test XML and native compiler proof; contains no binaries)"
 }
