@@ -2,6 +2,8 @@
 
 ## 0.47.2 - 2026-11-11
 
+- Private Multiplayer dependency declarations use the existing saved Git credential path at the exact selected commit when public metadata returns 403/404. Other metadata failures and cancellation stop resolution before review or installation.
+
 - Admit the two official networking SDK identities at the real package queue boundary, including grouped dispatch and reload validation. Foreign external packages/mirrors and SDK removals remain excluded.
 
 ## 0.47.1 - 2026-11-11
@@ -547,4 +549,3 @@ Draw shared authoring foldout headings across their measured section width, then
 - Require the Documentation package, Odin Inspector and Quantum Console; add explicit developer-console setup without distributing third-party assets.
 - Add behaviour tests, controlled private package fixtures and actual integration/player validation tooling.
 
-Private Multiplayer dependency declarations use the existing saved Git credential path at the exact selected commit when public metadata returns 403/404. Other metadata failures and cancellation stop resolution before review or installation.

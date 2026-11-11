@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.1",
+  "packageVersion": "0.47.2",
   "publicationReady": true,
-  "recordedUtc": "2026-11-11T14:33:15.161921+00:00",
+  "recordedUtc": "2026-11-11T15:34:38.698647+00:00",
   "documentationAuthorityCommit": "3c0c8bfa79da2c1d15ef5b34472bcb2230fde309",
   "unityVersion": "6000.6.3f1",
-  "testedSourceCommit": "97d55e3f46d21ae25e97aa6a04a78ab007cb7725",
+  "testedSourceCommit": "966477ac9a424dc0729d5a2a2e3b4d20835cde7b",
   "testedPackageSources": {
     "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#0d23722d5f079fb7c592d72c5339392fe339433a",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#97d55e3f46d21ae25e97aa6a04a78ab007cb7725",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#966477ac9a424dc0729d5a2a2e3b4d20835cde7b",
     "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#cb16f272532472db8393ddbc7eb0bdb197d337b5"
   },
-  "passed": 10,
+  "passed": 14,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -23,6 +23,10 @@
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.MissingDependenciesResolveFromOfficialStableReleases",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.NewerExistingSourcesAreRetainedAndChangedReviewIsRejected",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PreparedSdkUpgradePreservesOldSourceAndRejectsUnmanagedImports",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(403)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(404)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(500)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.SdkDispatchRejectsOtherPackagesMirrorsAndRemovals",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"changed tag\")",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"preview\")",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"offline\")"
@@ -48,7 +52,7 @@
     "diagnostics": 0,
     "assemblies": 84,
     "inputs": 5101,
-    "privateFullReport": "Task-owned patch-compiler-qualification.json with changed native responses and complete unchanged-input observations.",
+    "privateFullReport": "Task-owned private-compiler-qualification.json; complete native closure with all source, reference, analyzer and policy inputs reverified.",
     "requalifiedAssemblies": 11,
     "reusedAssemblies": 73
   },
@@ -98,5 +102,16 @@
     "record": "Documentation~/History/AIUsabilityValidation-0.46.0.json",
     "scope": "Unchanged root-agent onboarding implementation and its existing source-bound native tests; retained during integration, not relabelled as dependency-installer tests. Combined compilation and affected installer tests are requalified separately."
   },
-  "testScope": "Ten God cases pass, including known managed SDK source upgrade, unchanged old source observations, absent opt-in rejection and unmanaged-copy rejection. Nine earlier Multiplayer cases retain unchanged runtime/source evidence. Combined cohort: 19 distinct Unity cases plus 21 host safety checks."
+  "testScope": "Fourteen God cases pass, including official SDK dispatch, preserved prepared-source upgrades, private declaration 403/404 fallback, failure and cancellation. Nine unchanged Multiplayer cases retain their original source evidence; total 23 distinct focused Unity cases plus 21 host safety checks.",
+  "nativeGroupedInstallation": {
+    "passed": true,
+    "detail": "One native grouped UPM transaction installed all three targets. Compatibility then prepared both SDKs through its normal native owner; Multiplayer remains the published Git package.",
+    "testedSourceCommit": "c8a35211a223a85d05a180c8947f2a3691c68db3"
+  },
+  "nativePrivateDeclarationRead": {
+    "passed": true,
+    "exactSelectedCommit": "d1dd1d7e05c6838c33fc1621a853fb9b3ca328fc",
+    "privateRepository": true,
+    "testedSourceCommit": "ee592fc687b1e2f865c3d051252a049973375b59"
+  }
 }
