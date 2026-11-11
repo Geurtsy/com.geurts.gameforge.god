@@ -126,7 +126,7 @@ namespace Geurts.GameForge.God.Editor
                 }
                 var job = new PackageJob { id = dependency.Id, name = dependency.Name, version = manifest.version, commit = release.Commit,
                     source = "https://github.com/" + dependency.Repository + ".git?path=/" + dependency.Path + "#" + release.Commit,
-                    updating = current != null };
+                    updating = current != null, compatibilityPreparedSource = current?.source == PackageSource.Local };
                 PackageOperations.ValidateInstall(job, current);
                 jobs.Add(job);
                 summaries.Add(dependency.Name + ": " + (current?.version ?? "not installed") + " → " + manifest.version + " (" + release.Commit + ")" + release.Reason);
@@ -135,6 +135,31 @@ namespace Geurts.GameForge.God.Editor
             plan.Jobs = jobs.ToArray();
             plan.Summary = string.Join("\n", summaries);
             return plan;
+        }
+
+        /// <summary>Allows an explicitly reviewed SDK upgrade from an exact Compatibility-managed output while retaining its folder.</summary>
+        internal static bool CanReplacePreparedSource(PackageJob job, PackageInfo installed)
+        {
+            if (installed?.source != PackageSource.Local || string.IsNullOrEmpty(installed.resolvedPath) || job.id != installed.name)
+                return false;
+            var target = UpdateChecker.GitSource.Parse(job.source);
+            bool official = job.id == "com.firstgeargames.fishnet" && target.Repository == "FirstGearGames/FishNet" && target.PackagePath == "Assets/FishNet" ||
+                job.id == "com.rlabrecque.steamworks.net" && target.Repository == "rlabrecque/Steamworks.NET" && target.PackagePath == "com.rlabrecque.steamworks.net";
+            if (!official) return false;
+            string managed = Path.GetFullPath(Path.Combine(CatalogueService.ProjectRoot, "Packages/GeurtsCompatibility"));
+            string root = Path.GetFullPath(installed.resolvedPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (!string.Equals(Path.GetDirectoryName(root), managed, StringComparison.OrdinalIgnoreCase) ||
+                !System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(root), "^[a-f0-9]{12}$")) return false;
+            // Native UPM changes only the selected reference. The prior prepared folder is never overwritten or deleted.
+            for (var directory = new DirectoryInfo(root); directory != null; directory = directory.Parent)
+                if ((directory.Attributes & FileAttributes.ReparsePoint) != 0) return false;
+            var profiles = Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.Profiles().Where(item =>
+                !item.privateLicensedSource && item.optionalInstalledPackageIdentity == installed.name && item.outputVersion == installed.version).ToArray();
+            if (profiles.Length != 1) return false;
+            var profile = profiles[0];
+            var source = Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.Validate(profile.identifier, root);
+            return source.Admitted && source.AlreadyCompatible &&
+                Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.InspectNativeRequirements(profile.identifier).Satisfied;
         }
 
         /// <summary>Selects the release-qualified stable dependency instead of installing an untested newer upstream revision.</summary>
