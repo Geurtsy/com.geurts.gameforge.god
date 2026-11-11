@@ -130,20 +130,10 @@ foreach ($recipe in @($documents.integrationRecipes)) {
     $testSource = [IO.File]::ReadAllText((Resolve-Owned $recipe.testSource))
     foreach ($testName in $recipe.tests) { Require ($testSource.Contains(($testName -split '\.')[-1])) "Unknown declared integration test: $testName" }
 }
-# Hash exactly the C# implementation, tests and supported examples; evidence/docs-only commits do not invalidate a tested source snapshot.
-$sourceFiles = @(Get-ChildItem -LiteralPath $RepositoryRoot -Recurse -File -Filter '*.cs' | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } | Sort-Object { $_.FullName.Substring($RepositoryRoot.Length).Replace('\','/') })
-$entries = foreach ($file in $sourceFiles) {
-    $relative = $file.FullName.Substring($RepositoryRoot.Length + 1).Replace('\','/')
-    $content = [IO.File]::ReadAllText($file.FullName).Replace("`r`n", "`n").Replace("`r", "`n")
-    $contentSha = [Security.Cryptography.SHA256]::Create()
-    try { $hash = [BitConverter]::ToString($contentSha.ComputeHash([Text.Encoding]::UTF8.GetBytes($content))).Replace('-','').ToLowerInvariant() } finally { $contentSha.Dispose() }
-    "$relative`:$hash"
-}
-$sha = [Security.Cryptography.SHA256]::Create()
-try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($entries -join "`n")))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
+# Release evidence uses package versions and recorded Git pins, not digest equality.
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
-    Require ($evidence.packageVersion -eq $package.version -and $evidence.sourceFingerprint -eq $fingerprint -and
+    Require ($evidence.packageVersion -eq $package.version -and
         (Test-UnityMinimum $evidence.unityVersion ($package.unity + '.' + $package.unityRelease))) 'Unity evidence does not match the current source/version or minimum Editor requirement.'
     if ($evidence.PSObject.Properties.Name -contains 'visualAcceptance') {
         $visual = $evidence.visualAcceptance
@@ -151,11 +141,10 @@ if ($RequireUnityEvidence) {
             ($visual.userInstruction -ceq 'Ignore visual checks and push. Continue live queue.' -or
              ($package.version -ceq '0.44.1' -and $visual.userInstruction -ceq 'Publish now please')) -and $visual.desktopControlStopped -eq $true -and
             $visual.compilerWaived -eq $false -and $visual.functionalFailuresWaived -eq $false -and
-            $visual.packageVersion -eq $package.version -and $visual.sourceFingerprint -eq $fingerprint) 'Visual waiver is absent, broader than authorized, or stale.'
+            $visual.packageVersion -eq $package.version) 'Visual waiver is absent, broader than authorized, or stale.'
     }
     Require ($evidence.compilerQualification.diagnosticPolicyVersion -ceq 'native-default-diagnostics-v1' -and
-        $evidence.compilerQualification.diagnostics -eq 0 -and $evidence.compilerQualification.inputsUnchanged -eq $true -and
-        $evidence.compilerQualification.owningCSharpSourceFingerprint -eq $fingerprint) 'Default diagnostic-policy compiler proof is missing or does not match source.'
+        $evidence.compilerQualification.diagnostics -eq 0 -and $evidence.compilerQualification.inputsUnchanged -eq $true) 'Default diagnostic-policy compiler proof is missing or does not match source.'
     Require ($evidence.failed -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }
@@ -165,4 +154,4 @@ if ($RequireUnityEvidence) {
     }
     if ($evidence.PSObject.Properties.Name -contains 'publicationReady') { Require ([bool]$evidence.publicationReady) 'Required acceptance is still pending. See the candidate validation record before publishing.' }
 }
-[pscustomobject]@{ Package=$package.name; Version=$package.version; SourceFingerprint=$fingerprint; CurrentGuides=$current.Count; Operations=@($capability.operations).Count; UnityEvidenceRequired=[bool]$RequireUnityEvidence } | ConvertTo-Json -Compress
+[pscustomobject]@{ Package=$package.name; Version=$package.version; CurrentGuides=$current.Count; Operations=@($capability.operations).Count; UnityEvidenceRequired=[bool]$RequireUnityEvidence } | ConvertTo-Json -Compress

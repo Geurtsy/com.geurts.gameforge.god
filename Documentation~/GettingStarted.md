@@ -3,7 +3,7 @@
 Install the published **Geurts Game Forge Compatibility 0.1.1** prerequisite explicitly before this package. Compatibility is independent of God and licensed vendor assemblies. Its `Documentation~/AIUsability.md` owns exact profiles, the pre-compile host route, validation, private source preparation and separately confirmed native API-profile changes. Select prepared private Git source through the vendor's supported import or Unity Package Manager flow; then compile and validate the complete dependency graph. Opening tools never updates packages or rewrites vendor files.
 
 
-God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with the immutable Git source for the current compatible God release selected from the [Commandments catalogue](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsBrickCatalogue.json). Optional FMOD attributes belong to Angels and require compatible Commandments 0.45.0. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
+God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with the immutable Git source for the current compatible God release selected from the [Commandments catalogue](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsBrickCatalogue.json). Optional FMOD attributes belong to Angels and require compatible Commandments 0.45.1. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
 
 Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.
 
@@ -96,7 +96,7 @@ Install optional Angels 0.1.0 for full create-only folders, selected asset revie
 
 Enable optional Diagnostics 0.10.0 and open **Diagnostics Console Setup** for the console. Missing TMP resources use its separate confirmed prerequisite action. Existing incomplete resources require native vendor review. Its explicit implant targets saved SCN_BigBang, preserves other scenes and input references, and reports conflicts or partial changes for review. No console or TMP import is part of God bootstrap.
 
-See [integrated migration and current validation](IntegratedSetup.md), [bootstrap ownership](BootstrapOwnership.md) and the authoritative Commandments 0.45.0 manual transition guide. Historical six-step setup records describe earlier releases only.
+See [integrated migration and current validation](IntegratedSetup.md), [bootstrap ownership](BootstrapOwnership.md) and the authoritative Commandments 0.45.1 manual transition guide. Historical six-step setup records describe earlier releases only.
 
 ## Scene startup, input and network cooperation
 
@@ -181,7 +181,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.1.1"
   },
-  "packageVersion": "0.45.0"
+  "packageVersion": "0.45.1"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

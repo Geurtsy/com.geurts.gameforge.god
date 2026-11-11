@@ -15,9 +15,9 @@ namespace Geurts.GameForge.God.Editor
     {
         public CatalogueEntry Catalogue;
         public PackageInfo Installed;
-        public string Id => Catalogue?.id ?? Installed.name;
-        public string Name => Catalogue?.name ?? Installed.displayName;
-        public string Description => Catalogue?.description ?? Installed.description;
+        public string Id => Catalogue?.id ?? Installed?.name ?? string.Empty;
+        public string Name => Catalogue?.name ?? Installed?.displayName ?? Id;
+        public string Description => Catalogue?.description ?? Installed?.description ?? string.Empty;
         public string Website => Catalogue?.website ?? "https://github.com/Geurtsy";
         public string AvailableVersion;
         public string TargetSource;
