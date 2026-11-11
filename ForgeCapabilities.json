@@ -146,7 +146,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Candidate 0.44.5: four strict compiler assemblies and six host lifecycle cases pass. Unity regression execution is blocked; source-matched current evidence records limits. No release/player sign-off.",
+    "scope": "God 0.44.5 cleanup: 29 focused native Unity tests pass, including damaged settings, shutdown/owned cleanup failures, retry, existing lifecycle and the literal integration recipe. The full 30-assembly native compiler-response closure qualifies with zero diagnostics; see source-matched current evidence.",
     "unverified": [
       "Real game AppID/account entitlement, Steam launch/init/identity/callback/shutdown and rendered overlay input.",
       "Published achievement/stat definitions and actual server acknowledgement.",
@@ -156,8 +156,7 @@
       "Physical input hardware and docking; normal desktop inputs were injected, and 150% evidence covers rendering only.",
       "Stock Quantum Console 2.6.7 fails the zero-warning compiler gate on Unity 6000.6.3f1 and 6000.6.7f1. The private disposable compatibility profile establishes scoped registry acceptance, not supported-stock compatibility or vendor distribution.",
       "Real Steam initialization, both native owner orders, callback shutdown, P2P/lobby/invites, separate accounts/devices, overlay and distribution.",
-      "Player builds, stripping, IL2CPP and non-Windows acceptance for these changed sources.",
-      "Unity Test Framework execution of the 0.44.5 settings-failure regressions and integration recipe."
+      "Player builds, stripping, IL2CPP and non-Windows acceptance for these changed sources."
     ]
   }
 }
