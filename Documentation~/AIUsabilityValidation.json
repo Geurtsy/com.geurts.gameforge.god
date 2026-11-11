@@ -1,73 +1,57 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.44.4",
-  "documentationAuthorityCommit": "e2485cf362cbee066bed6f40f37b8532aba63db5",
+  "packageVersion": "0.44.5",
+  "documentationAuthorityCommit": "59aa1ec30014168cafcc0b26ba1cf3ac775773bd",
   "unityVersion": "6000.6.3f1",
+  "unityTestsExecuted": true,
   "publicationReady": true,
-  "publicationStatus": "99 native focused cases, actual authoritative catalogue refresh, pinned cancellation/expanded Help renders and all 31 default-policy Csc assemblies passed. Consumer adoption remains separate.",
-  "passed": 99,
+  "publicationStatus": "29 focused native Unity tests passed; all 30 source-bearing native compiler responses qualified with zero default-policy diagnostics and unchanged inputs. Validated for the focused cleanup source merge; no consumer installation.",
+  "passed": 29,
   "failed": 0,
   "skipped": 0,
   "examplesCompiled": true,
   "integrationRecipes": [
     {
-      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
-      "compiled": true,
       "failed": 0,
+      "compiled": true,
       "skipped": 0,
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "executed": true,
       "passedTests": [
         "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
       ]
     }
   ],
   "notRun": [
-    "Only the recorded dark host skin and 1.0 pixels-per-point were observed. Light/high-DPI environments and physical user interaction remain unverified.",
-    "No consumer installation, Windows player or native-service acceptance was performed."
+    "Windows player/build acceptance and complete foundation validation are not claimed by this focused cleanup check.",
+    "No Merchant's Gambit or other game was inspected, updated or tested in this follow-up."
   ],
-  "sourceFingerprint": "5ac12de9f2d44432220f3fcfca3951dbf03760d4e31ad0be2fb1ff330cc77e4b",
+  "sourceFingerprint": "ea6a8a23b529035577a3898ee1aa04e3d59eb10125a82ec764003799beb2f8e9",
   "sourceKind": "git",
-  "resolvedPackageHash": "c599aa89496b4514c076d58a17592a736079eb78",
+  "resolvedPackageHash": "b6a8ae94aae29b7010fcf8061b81cefc05ea61ba",
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "assemblies": 3,
-    "diagnostics": 0,
+    "scope": "Every discovered source-bearing native Csc response, default compiler/analyzer diagnostic severity restored only in private copies; actual native flags/policy inputs remain unchanged",
+    "summary": "Documentation~/Validation/SettingsFailureCleanup/native-qualification.json",
     "inputsUnchanged": true,
     "diagnosticPolicyCopiesUnchanged": true,
-    "owningCSharpSourceFingerprint": "5ac12de9f2d44432220f3fcfca3951dbf03760d4e31ad0be2fb1ff330cc77e4b",
-    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
-    "qualificationSha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
-    "unityVersion": "6000.6.3f1"
+    "assemblies": 30,
+    "owningCSharpSourceFingerprint": "ea6a8a23b529035577a3898ee1aa04e3d59eb10125a82ec764003799beb2f8e9",
+    "diagnostics": 0,
+    "qualificationSha256": "04efe4a1cbefb6d48f53d75e28a4c88148979050033a56dd59ff85018d552e16"
   },
-  "visualReview": {
-    "status": "passed",
-    "method": "Owned native Direct3D11 God view at 560 and 760 Editor points, expanded local Help and pending/cancelled metadata states; view render targets encoded with GPU row origin normalized. No OS input injection.",
-    "images": [
-      {
-        "path": "Documentation~/Validation/Refresh0443/help_cancel_560.png",
-        "sha256": "d9e7db81755a24d27f6b339fb208a3ea9bd4111ebb98000fde7c6c0b3a0dbd70"
-      },
-      {
-        "path": "Documentation~/Validation/Refresh0443/help_cancel_760.png",
-        "sha256": "8aaa18e5c68a93365d7be6a1c63f9063753c8cb4c7f268855180f9d462ca82ef"
-      },
-      {
-        "path": "Documentation~/Validation/Refresh0443/help_cancelled_760.png",
-        "sha256": "5c6e50c1b859af3db9d2487fe39a118f390a3b93efbcd3c0354d25b6874dc533"
-      }
-    ],
-    "limits": [
-      "Only the recorded dark host skin and 1.0 pixels-per-point were observed. Light/high-DPI environments and physical user interaction remain unverified.",
-      "No consumer installation, Windows player or native-service acceptance was performed."
-    ]
+  "hostValidation": {
+    "actualSettingsStoreAndParser": true,
+    "releasedNegativeControlsFailed": 4,
+    "failed": 0,
+    "unitySerializationUsed": false,
+    "unityTypeAndLoggingStubs": true,
+    "passed": 6,
+    "runnerSha256": "fe63c78ee17772931041288abbf6a1c11f6a8417efafaad4d5ff086f4da2d13d",
+    "report": "host-lifecycle.json",
+    "runner": "C:/gfc-evidence/HostLifecycle.ps1"
   },
-  "summary": "Documentation~/Validation/Refresh0443/summary.json",
-  "assetMetadataPatch": {
-    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
-    "previousEvidence": "Documentation~/Validation/AssetMetadata/previous-validation.json",
-    "functionalEvidenceReused": true,
-    "freshCompilerAssemblies": 3,
-    "freshCompilerDiagnostics": 0,
-    "consumerInstalled": false
-  }
+  "previousEvidence": "Documentation~/History/AIUsabilityValidation-0.44.4.json",
+  "summary": "Documentation~/Validation/SettingsFailureCleanup/summary.json"
 }

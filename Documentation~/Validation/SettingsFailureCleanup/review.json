@@ -1,0 +1,20 @@
+{
+  "sourceCommit": "b6a8ae94aae29b7010fcf8061b81cefc05ea61ba",
+  "reviewKind": "Codex code review; not an independent human approval",
+  "findings": [],
+  "checks": [
+    "Settings admission failure stops mandatory consumers before their provider.",
+    "Existing Stop finally blocks release owned context even if provider Stop or individual resource cleanup throws.",
+    "Failure status retains the original settings error and cleanup failure; damaged file bytes and unrelated running bricks are preserved.",
+    "Retry starts a fresh context only after repair; capability and subscription counts remain singular.",
+    "Production API and serialized identities are unchanged; package/runtime/owning documentation versions agree."
+  ],
+  "unityResult": {
+    "skipped": 0,
+    "passed": 29,
+    "integrationRecipePassed": true,
+    "total": 29,
+    "failed": 0
+  },
+  "scope": "God cleanup only; no game project or installed consumer modified."
+}

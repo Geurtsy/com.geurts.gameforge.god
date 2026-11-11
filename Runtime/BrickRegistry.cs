@@ -83,7 +83,15 @@ namespace Geurts.GameForge.God
                     }
                     else if (item.Status == BRICK_STATUS.DISABLED) item.Status = BRICK_STATUS.WAITING_FOR_DEPENDENCY;
                 }
-                catch (Exception error) { item.Status = BRICK_STATUS.FAILED; item.Message = error.Message; }
+                catch (Exception error)
+                {
+                    // Consumers release borrowed services before their provider and its old context stop.
+                    // A retry must never replace a still-owned context after configuration admission fails.
+                    StopDependents(item.Brick.Id);
+                    Stop(item);
+                    item.Status = BRICK_STATUS.FAILED;
+                    item.Message = error.Message + (item.ShutdownFailure == null ? "" : " " + item.ShutdownFailure);
+                }
             }
             for (int pass = 0; pass < _bricks.Count; pass++)
             {

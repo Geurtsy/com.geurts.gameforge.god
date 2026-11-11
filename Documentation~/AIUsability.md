@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge God
 
-Release 0.44.4. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.44.5. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -72,7 +72,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.1.1"
   },
-  "packageVersion": "0.44.4"
+  "packageVersion": "0.44.5"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -80,6 +80,8 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 Capability validation rejects incomplete fields, duplicate feature/action links and unsafe source declarations. `ForgeProjectReport.ValidateDeclaredOperations` compares a validated release declaration with `ForgeOperations.Discover(ownerPackageId)` without invoking inspection/execution. Missing/extra actions or changed confirmation flags fail. The package's `EveryInstalledDeclarationMatchesRealOwnerOperations` Editor test checks all installed Forge owners, including independent packages with no actions. Run it with the current catalogue owners in an isolated Git-resolved fixture before publication; this does not prove runtime or native readiness.
 
 ## Supported module settings
+
+If a running module's settings become unreadable, God stops its mandatory consumers before stopping the module and withdrawing its owned capabilities and subscriptions. The module remains failed with the exact settings error and any cleanup failures; unrelated valid modules keep running. Repair the retained file using the owner instructions below, then select Retry. Retry starts a fresh context and resumes waiting consumers; it never silently resets the file.
 
 This release supports God's legacy `{id, enabled, json}` envelope and optional integer `formatVersion: 1` markers in the envelope or object payload. Malformed JSON, wrong identities, unsupported versions and incompatible known field types/values block configuration-dependent use or writes with the exact file and reason. No automatic migration/reset occurs. Supported unknown members are retained; edits to collections containing unknown element fields are blocked when safe identity retention cannot be established. Older packages may discard newer fields, so use the owning newer package for those files.
 

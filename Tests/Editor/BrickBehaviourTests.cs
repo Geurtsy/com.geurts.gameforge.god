@@ -21,6 +21,7 @@ namespace Geurts.GameForge.God.Tests
         [TearDown] public void TearDown() { _registry.Dispose(); if (Directory.Exists(_directory)) Directory.Delete(_directory, true); }
         /// <summary>Exercises Value behavior with isolated inputs and owned fixture cleanup.</summary>
         [Serializable] public sealed class Value { public string message = "fresh default"; }
+        /// <summary>Counts lifecycle calls and permits controlled acquisition and shutdown failures.</summary>
         private sealed class TestBrick : IBrick
         {
             public string Id { get; set; } = "com.geurts.gameforge.test";
@@ -30,9 +31,24 @@ namespace Geurts.GameForge.God.Tests
             public int starts, stops, events;
             public bool fail;
             public Action<BrickContext> onStart;
+            public Action onStop;
             public BrickContext context;
+            /// <summary>Acquires configured resources before an optional partial-start failure.</summary>
+            /// <param name="value">The registry-owned context for this start attempt.</param>
             public void Start(BrickContext value) { context = value; starts++; onStart?.Invoke(value); if (fail) throw new InvalidOperationException("Controlled startup failure"); }
-            public void Stop() { stops++; context = null; }
+            /// <summary>Records shutdown before invoking the optional failure callback.</summary>
+            public void Stop() { stops++; context = null; onStop?.Invoke(); }
+        }
+
+        /// <summary>Runs a controlled disposal callback through real context ownership.</summary>
+        private sealed class TestResource : IDisposable
+        {
+            private readonly Action _release;
+            /// <summary>Retains the callback used to observe or fail cleanup.</summary>
+            /// <param name="release">The callback invoked when the context releases this resource.</param>
+            public TestResource(Action release) { _release = release; }
+            /// <summary>Invokes the controlled cleanup callback.</summary>
+            public void Dispose() { _release(); }
         }
 
         /// <summary>Asserts duplicate Registration Does Not Start Second Instance using isolated fixture state.</summary>
@@ -62,16 +78,106 @@ namespace Geurts.GameForge.God.Tests
             _registry.SetEnabled(provider.Id, true); Assert.That(consumer.starts, Is.EqualTo(2));
         }
 
+        /// <summary>Damaged settings stop consumers before their provider and permit a clean retry.</summary>
+        /// <param name="shutdownThrows">Whether provider shutdown throws.</param>
+        /// <param name="ownedCleanupThrows">Whether an owned resource throws during cleanup.</param>
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(true, true)]
+        public void SettingsReadFailureStopsDependentsAndReleasesContextBeforeRetry(bool shutdownThrows, bool ownedCleanupThrows)
+        {
+            var order = new List<string>();
+            var contexts = new List<BrickContext>();
+            int released = 0;
+            bool providerAvailableWhenConsumerStopped = false;
+            var provider = new TestBrick { Id = "com.geurts.gameforge.provider" };
+            var consumer = new TestBrick { Id = "com.geurts.gameforge.consumer", Dependencies = new[] { provider.Id } };
+            var unrelated = new TestBrick { Id = "com.geurts.gameforge.unrelated" };
+            provider.onStart = context =>
+            {
+                contexts.Add(context);
+                context.Provide<string>("owned");
+                context.Subscribe<int>(number => provider.events += number);
+                context.Own(new TestResource(() =>
+                {
+                    released++;
+                    if (ownedCleanupThrows && released == 1) throw new InvalidOperationException("Controlled owned cleanup failure");
+                }));
+            };
+            provider.onStop = () =>
+            {
+                order.Add("provider");
+                if (shutdownThrows && provider.stops == 1) throw new InvalidOperationException("Controlled shutdown failure");
+            };
+            consumer.onStart = context => context.Subscribe<int>(number => consumer.events += number);
+            consumer.onStop = () =>
+            {
+                order.Add("consumer");
+                providerAvailableWhenConsumerStopped = _registry.TryGet<string>(out _);
+            };
+            // Discovery order must not supply the shutdown ordering.
+            _registry.Register(consumer); _registry.Register(unrelated); _registry.Register(provider);
+            _settings.Save(provider.Id, new Value { message = "retained" });
+            string path = Path.Combine(_directory, provider.Id + ".json");
+            string validSettings = File.ReadAllText(path);
+            const string damagedSettings = "{damaged settings";
+            unrelated.context.Publish(1);
+            File.WriteAllText(path, damagedSettings);
+
+            _registry.Reconcile();
+
+            Assert.That(order, Is.EqualTo(new[] { "consumer", "provider" }));
+            Assert.That(providerAvailableWhenConsumerStopped, Is.True);
+            Assert.That(provider.context, Is.Null); Assert.That(consumer.context, Is.Null);
+            Assert.That(provider.stops, Is.EqualTo(1)); Assert.That(consumer.stops, Is.EqualTo(1));
+            Assert.That(released, Is.EqualTo(1)); Assert.That(_registry.TryGet<string>(out _), Is.False);
+            Assert.That(_registry.Find(provider.Id).Status, Is.EqualTo(BRICK_STATUS.FAILED));
+            Assert.That(_registry.Find(provider.Id).Message, Does.Contain(path));
+            Assert.That(_registry.Find(consumer.Id).Status, Is.EqualTo(BRICK_STATUS.WAITING_FOR_DEPENDENCY));
+            Assert.That(_registry.Find(unrelated.Id).Status, Is.EqualTo(BRICK_STATUS.RUNNING));
+            Assert.That(unrelated.starts, Is.EqualTo(1)); Assert.That(unrelated.stops, Is.Zero);
+            Assert.That(File.ReadAllText(path), Is.EqualTo(damagedSettings));
+            if (shutdownThrows) Assert.That(_registry.Find(provider.Id).ShutdownFailure, Does.Contain("Controlled shutdown failure"));
+            if (ownedCleanupThrows) Assert.That(_registry.Find(provider.Id).ShutdownFailure, Does.Contain("Owned cleanup failed"));
+            unrelated.context.Publish(2);
+            Assert.That(provider.events, Is.EqualTo(1)); Assert.That(consumer.events, Is.EqualTo(1));
+            _registry.Reconcile();
+            Assert.That(provider.stops, Is.EqualTo(1)); Assert.That(released, Is.EqualTo(1));
+
+            File.WriteAllText(path, validSettings);
+            _registry.Retry(provider.Id);
+
+            Assert.That(_registry.Find(provider.Id).Status, Is.EqualTo(BRICK_STATUS.RUNNING));
+            Assert.That(_registry.Find(consumer.Id).Status, Is.EqualTo(BRICK_STATUS.RUNNING));
+            Assert.That(_registry.Find(provider.Id).ShutdownFailure, Is.Null);
+            Assert.That(provider.starts, Is.EqualTo(2)); Assert.That(consumer.starts, Is.EqualTo(2));
+            Assert.That(contexts.Count, Is.EqualTo(2)); Assert.That(contexts[1], Is.Not.SameAs(contexts[0]));
+            Assert.That(_registry.TryGet<string>(out var capability), Is.True); Assert.That(capability, Is.EqualTo("owned"));
+            unrelated.context.Publish(3);
+            Assert.That(provider.events, Is.EqualTo(4)); Assert.That(consumer.events, Is.EqualTo(4));
+            Assert.That(_settings.Load<Value>(provider.Id).message, Is.EqualTo("retained"));
+        }
+
         /// <summary>Asserts god Cannot Be Disabled using isolated fixture state.</summary>
         [Test] public void GodCannotBeDisabled()
         { Assert.Throws<InvalidOperationException>(() => _registry.SetEnabled(BrickHost.GodId, false)); Assert.That(_settings.Read(BrickHost.GodId).enabled, Is.True); }
 
-        /// <summary>Asserts startup Failure Cleans Resources And Can Be Retried using isolated fixture state.</summary>
-        [Test] public void StartupFailureCleansResourcesAndCanBeRetried()
+        /// <summary>Partial startup releases ownership even when the brick's shutdown also fails.</summary>
+        /// <param name="shutdownThrows">Whether the partial-start shutdown throws.</param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StartupFailureCleansResourcesAndCanBeRetried(bool shutdownThrows)
         {
-            var brick = new TestBrick { fail = true, onStart = context => context.Provide<string>("owned") };
+            var brick = new TestBrick { fail = true };
+            brick.onStart = context => { context.Provide<string>("owned"); context.Subscribe<int>(number => brick.events += number); };
+            brick.onStop = () => { if (shutdownThrows && brick.stops == 1) throw new InvalidOperationException("Controlled partial-start shutdown failure"); };
             _registry.Register(brick); Assert.That(_registry.Find(brick.Id).Status, Is.EqualTo(BRICK_STATUS.FAILED)); Assert.That(_registry.TryGet<string>(out _), Is.False);
+            Assert.That(brick.context, Is.Null); Assert.That(brick.stops, Is.EqualTo(1));
+            var sender = new TestBrick { Id = "com.geurts.gameforge.sender" }; _registry.Register(sender);
+            sender.context.Publish(2); Assert.That(brick.events, Is.Zero);
             brick.fail = false; _registry.Retry(brick.Id); Assert.That(_registry.Find(brick.Id).Status, Is.EqualTo(BRICK_STATUS.RUNNING));
+            sender.context.Publish(3); Assert.That(brick.events, Is.EqualTo(3));
         }
 
         /// <summary>Asserts optional Capability And Events Disappear When Provider Stops using isolated fixture state.</summary>

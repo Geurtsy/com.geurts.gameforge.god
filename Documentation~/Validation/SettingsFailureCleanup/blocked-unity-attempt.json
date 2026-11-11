@@ -1,0 +1,41 @@
+{
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.44.5",
+  "candidateCommit": "f73e3be71c89f1e606d15211aae994788360e97c",
+  "releasedBaseline": "057ac66731a9bc461d03790e6d55d074888512fd",
+  "documentationAuthorityCommit": "59aa1ec30014168cafcc0b26ba1cf3ac775773bd",
+  "sourceFingerprint": "ea6a8a23b529035577a3898ee1aa04e3d59eb10125a82ec764003799beb2f8e9",
+  "scope": "Settings-read failure cleanup only. No game, networking, source release or installed consumer changes.",
+  "hostExecution": {
+    "actualSettingsStoreAndParser": true,
+    "releasedNegativeControlsFailed": 4,
+    "failed": 0,
+    "unitySerializationUsed": false,
+    "unityTypeAndLoggingStubs": true,
+    "passed": 6,
+    "runnerSha256": "fe63c78ee17772931041288abbf6a1c11f6a8417efafaad4d5ff086f4da2d13d",
+    "report": "host-lifecycle.json",
+    "runner": "C:/gfc-evidence/HostLifecycle.ps1"
+  },
+  "compilation": {
+    "unityReferenceVersion": "6000.6.3f1",
+    "scope": "Recorded Unity reference/dependency profile, private output compilation. No fresh native Unity import/build.",
+    "inputsUnchanged": true,
+    "assemblies": 4,
+    "report": "compiler-summary.json",
+    "diagnostics": 0
+  },
+  "unityRegression": {
+    "reason": "Automatic approval review rejected the isolated Unity test command: blocked by policy. No alternative Unity launch was attempted.",
+    "requiredScope": "Run new damaged-settings cases and existing lifecycle regressions through Unity Test Framework. Exercise the declared integration recipe.",
+    "requiredFilter": "Geurts.GameForge.God.Tests.BrickBehaviourTests",
+    "executed": false
+  },
+  "releaseGate": {
+    "unityEvidence": "blocked",
+    "negativeControlHarness": "Incomplete because its positive Unity-evidence admission requires successful current Unity tests.",
+    "static": "passed"
+  },
+  "publicationReady": false,
+  "consumerInstalled": false
+}
