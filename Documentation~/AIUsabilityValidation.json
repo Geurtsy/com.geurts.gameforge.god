@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.0",
+  "packageVersion": "0.47.1",
   "publicationReady": true,
   "recordedUtc": "2026-11-11T14:33:15.161921+00:00",
   "documentationAuthorityCommit": "3c0c8bfa79da2c1d15ef5b34472bcb2230fde309",
   "unityVersion": "6000.6.3f1",
-  "testedSourceCommit": "b328e48f5ec67d8c564da2784570f0022879aa93",
+  "testedSourceCommit": "97d55e3f46d21ae25e97aa6a04a78ab007cb7725",
   "testedPackageSources": {
     "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#0d23722d5f079fb7c592d72c5339392fe339433a",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b328e48f5ec67d8c564da2784570f0022879aa93",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#97d55e3f46d21ae25e97aa6a04a78ab007cb7725",
     "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#cb16f272532472db8393ddbc7eb0bdb197d337b5"
   },
-  "passed": 9,
+  "passed": 10,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -22,6 +22,7 @@
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(False)",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.MissingDependenciesResolveFromOfficialStableReleases",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.NewerExistingSourcesAreRetainedAndChangedReviewIsRejected",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PreparedSdkUpgradePreservesOldSourceAndRejectsUnmanagedImports",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"changed tag\")",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"preview\")",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"offline\")"
@@ -42,12 +43,14 @@
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "inputsUnchanged": true,
     "diagnosticPolicyCopiesUnchanged": true,
-    "scope": "Every discovered source-bearing native Csc response, default compiler/analyzer diagnostic severity restored only in private copies; actual native flags/policy inputs remain unchanged",
+    "scope": "Complete native closure: changed responses requalified; unchanged assemblies reused only after exact input membership and all source/reference/analyzer/native/private-policy file observations were reverified.",
     "inputObservation": "file-size-and-mtime; no content-hash validation",
     "diagnostics": 0,
     "assemblies": 84,
     "inputs": 5101,
-    "privateFullReport": "Task-owned merged-compiler-qualification/qualification.json; merged God Editor input closure, default policy and all observations unchanged."
+    "privateFullReport": "Task-owned patch-compiler-qualification.json with changed native responses and complete unchanged-input observations.",
+    "requalifiedAssemblies": 11,
+    "reusedAssemblies": 73
   },
   "visualChecks": {
     "required": false,
@@ -95,5 +98,5 @@
     "record": "Documentation~/History/AIUsabilityValidation-0.46.0.json",
     "scope": "Unchanged root-agent onboarding implementation and its existing source-bound native tests; retained during integration, not relabelled as dependency-installer tests. Combined compilation and affected installer tests are requalified separately."
   },
-  "testScope": "Nine God-owned cases rerun after preserving published root-agent onboarding. The nine Multiplayer cases and two native-profile parity cases retain their unchanged runtime/source/dependency evidence."
+  "testScope": "Ten God cases pass, including known managed SDK source upgrade, unchanged old source observations, absent opt-in rejection and unmanaged-copy rejection. Nine earlier Multiplayer cases retain unchanged runtime/source evidence. Combined cohort: 19 distinct Unity cases plus 21 host safety checks."
 }
