@@ -6,10 +6,10 @@
   "recordedUtc": "2026-11-11T14:33:15.161921+00:00",
   "documentationAuthorityCommit": "3c0c8bfa79da2c1d15ef5b34472bcb2230fde309",
   "unityVersion": "6000.6.3f1",
-  "testedSourceCommit": "b821550344bc3635f162fb0ab0fd82834a4c307d",
+  "testedSourceCommit": "b328e48f5ec67d8c564da2784570f0022879aa93",
   "testedPackageSources": {
     "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#0d23722d5f079fb7c592d72c5339392fe339433a",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b821550344bc3635f162fb0ab0fd82834a4c307d",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b328e48f5ec67d8c564da2784570f0022879aa93",
     "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#cb16f272532472db8393ddbc7eb0bdb197d337b5"
   },
   "passed": 9,
@@ -47,7 +47,7 @@
     "diagnostics": 0,
     "assemblies": 84,
     "inputs": 5101,
-    "privateFullReport": "Task-owned compiler-qualification/qualification.json; private source inventories are not distributed."
+    "privateFullReport": "Task-owned merged-compiler-qualification/qualification.json; merged God Editor input closure, default policy and all observations unchanged."
   },
   "visualChecks": {
     "required": false,
@@ -94,5 +94,6 @@
     "commit": "d50153193f6455fe4c16c4dbc4709c17cc020b44",
     "record": "Documentation~/History/AIUsabilityValidation-0.46.0.json",
     "scope": "Unchanged root-agent onboarding implementation and its existing source-bound native tests; retained during integration, not relabelled as dependency-installer tests. Combined compilation and affected installer tests are requalified separately."
-  }
+  },
+  "testScope": "Nine God-owned cases rerun after preserving published root-agent onboarding. The nine Multiplayer cases and two native-profile parity cases retain their unchanged runtime/source/dependency evidence."
 }
