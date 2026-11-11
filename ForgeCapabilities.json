@@ -63,7 +63,7 @@
       "provider": "runtime",
       "operations": [],
       "validation": [
-        "existing_runtime_contracts_not_feature_execution"
+        "See current owning validation record for tested source pins, functional scope and compiler qualification."
       ]
     },
     {
@@ -74,7 +74,7 @@
       "provider": "editor",
       "operations": [],
       "validation": [
-        "99 focused native cases, actual catalogue refresh including independent Compatibility, metadata cancellation and expanded Help at 560/760 points; source-bound 31-assembly default-diagnostic qualification. See Documentation~/Validation/Refresh0443/summary.json."
+        "See current owning validation record for tested source pins, functional scope and compiler qualification."
       ]
     },
     {
@@ -85,9 +85,7 @@
       "provider": "editor",
       "operations": [],
       "validation": [
-        "editor_source_and_contracts",
-        "known_unknown_and_mismatched_archive_lengths",
-        "compact_standalone_embedded_normal_narrow_progress"
+        "See current owning validation record for tested source pins, functional scope and compiler qualification."
       ]
     },
     {
@@ -101,8 +99,7 @@
         "setup_bootstrap"
       ],
       "validation": [
-        "editor_source_and_contracts",
-        "editor_declaration_shape_and_action_parity"
+        "See current owning validation record for tested source pins, functional scope and compiler qualification."
       ]
     },
     {
@@ -111,7 +108,7 @@
       "implemented": true,
       "provider": "runtime",
       "validation": [
-        "focused_contract_and_lifecycle_tests"
+        "See current owning validation record for tested source pins, functional scope and compiler qualification."
       ],
       "id": "platform_contracts",
       "maturity": "pre_release"
@@ -124,7 +121,7 @@
       "provider": "runtime",
       "operations": [],
       "validation": [
-        "appid_free_managed_lifetime_protocol_and_loopback_tests_passed"
+        "See current owning validation record for tested source pins, functional scope and compiler qualification."
       ]
     },
     {
@@ -135,8 +132,7 @@
       "maturity": "implemented; native acceptance unverified",
       "operations": [],
       "validation": [
-        "targeted_compilation",
-        "controlled_provider_account_guard"
+        "See current owning validation record for tested source pins, functional scope and compiler qualification."
       ]
     }
   ],
@@ -158,17 +154,10 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Scoped cloud-contract source compilation and focused controlled Steam account guard; historical acceptance retains its original scope. See current evidence.",
+    "scope": "Recorded focused nonvisual native tests and complete default-diagnostic compiler qualification passed; native Steam remains unverified.",
     "unverified": [
-      "Real game AppID/account entitlement, Steam launch/init/identity/callback/shutdown and rendered overlay input.",
-      "Published achievement/stat definitions and actual server acknowledgement.",
-      "Actual Remote Storage quotas, offline/cloud conflicts, account switching, another device and game-owned restoration.",
-      "Real customer player artifact, SteamPipe upload, depot installation, private branch and clean-machine acceptance.",
-      "Automatic Save and Load slot synchronization, matchmaking, IL2CPP and non-Windows platforms.",
-      "Physical input hardware and docking; normal desktop inputs were injected, and 150% evidence covers rendering only.",
-      "Stock Quantum Console 2.6.7 fails the zero-warning compiler gate on Unity 6000.6.3f1 and 6000.6.7f1. The private disposable compatibility profile establishes scoped registry acceptance, not supported-stock compatibility or vendor distribution.",
-      "Real Steam initialization, both native owner orders, callback shutdown, P2P/lobby/invites, separate accounts/devices, overlay and distribution.",
-      "Player builds, stripping, IL2CPP and non-Windows acceptance for these changed sources."
+      "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
+      "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."
     ]
   }
 }
