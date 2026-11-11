@@ -74,7 +74,7 @@ namespace Geurts.GameForge.God.Tests
             else Assert.That(await MultiplayerInstallDependencies.ReadDeclaration(target, Unavailable, default, SavedGit), Is.EqualTo("selected declaration"));
             Assert.That(fallbacks, Is.EqualTo(status == 500 ? 0 : 1));
             using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
-            Assert.ThrowsAsync<OperationCanceledException>(async () => await MultiplayerInstallDependencies.ReadDeclaration(target, Unavailable, cancelled.Token, SavedGit));
+            Assert.CatchAsync<OperationCanceledException>(async () => await MultiplayerInstallDependencies.ReadDeclaration(target, Unavailable, cancelled.Token, SavedGit));
             Assert.That(fallbacks, Is.EqualTo(status == 500 ? 0 : 1));
         }
 
