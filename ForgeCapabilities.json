@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.45.1",
+  "packageVersion": "0.47.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -49,7 +49,7 @@
     {
       "id": "com.geurts.gameforge.compatibility",
       "kind": "package",
-      "minimumVersion": "0.1.1",
+      "minimumVersion": "0.4.0",
       "required": true,
       "detail": "Independent pre-God Editor/source compatibility owner. Explicit Validate and private Prepare; supported project API changes require separate confirmation. No vendor code or warning filters."
     }
@@ -154,7 +154,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Recorded focused nonvisual native tests and complete default-diagnostic compiler qualification passed; native Steam remains unverified.",
+    "scope": "Dependency installation changes are pending focused native validation; prior runtime evidence retains its recorded scope.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."

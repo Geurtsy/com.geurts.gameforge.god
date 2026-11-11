@@ -41,9 +41,9 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.ugui": "2.6.0",
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0",
-    "com.geurts.gameforge.compatibility": "0.1.1"
+    "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.45.1"
+  "packageVersion": "0.47.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.47.0 - 2026-11-11
+
+- Resolve newest verified compatible stable FishNet and Steamworks.NET releases for an explicit Multiplayer install/update; verify the included FishySteamworks release, review exact commits together and resolve the package group in one UPM request. Cancellation/failure changes no packages; preserve newer installed sources and block stale reviews or duplicate manual imports.
+
 ## 0.45.1
 
 - Keep information panels readable while catalogue/installed metadata is unavailable during reload. Add a null-metadata regression.
