@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.44.5",
+  "packageVersion": "0.45.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -126,6 +126,18 @@
       "validation": [
         "appid_free_managed_lifetime_protocol_and_loopback_tests_passed"
       ]
+    },
+    {
+      "id": "account_pinned_cloud",
+      "description": "Optional vendor-neutral IForgeAccountCloudStorage contract; no native implementation.",
+      "implemented": true,
+      "provider": "runtime",
+      "maturity": "implemented; native acceptance unverified",
+      "operations": [],
+      "validation": [
+        "targeted_compilation",
+        "controlled_provider_account_guard"
+      ]
     }
   ],
   "operations": [
@@ -146,7 +158,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "God 0.44.5 cleanup: 29 focused native Unity tests pass, including damaged settings, shutdown/owned cleanup failures, retry, existing lifecycle and the literal integration recipe. The full 30-assembly native compiler-response closure qualifies with zero diagnostics; see source-matched current evidence.",
+    "scope": "Scoped cloud-contract source compilation and focused controlled Steam account guard; historical acceptance retains its original scope. See current evidence.",
     "unverified": [
       "Real game AppID/account entitlement, Steam launch/init/identity/callback/shutdown and rendered overlay input.",
       "Published achievement/stat definitions and actual server acknowledgement.",
