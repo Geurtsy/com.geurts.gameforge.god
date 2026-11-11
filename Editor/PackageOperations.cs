@@ -77,7 +77,7 @@ namespace Geurts.GameForge.God.Editor
                 throw new InvalidOperationException("Wait until Unity finishes compiling/importing and exit Play Mode before changing packages.");
             foreach (var job in list)
             {
-                if (!BrickSettingsStore.ValidId(job.id)) throw new ArgumentException("Invalid job identity.");
+                if (!ValidJobIdentity(job)) throw new ArgumentException("Invalid job identity.");
                 if (job.remove) ValidateRemoval(job.id);
                 else ValidateInstall(job, PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id));
             }
@@ -102,7 +102,7 @@ namespace Geurts.GameForge.God.Editor
                 throw new InvalidOperationException("Finish documentation operations and wait for an idle Editor outside Play Mode.");
             foreach (var job in list)
             {
-                if (!BrickSettingsStore.ValidId(job.id)) throw new ArgumentException("Invalid job identity.");
+                if (!ValidJobIdentity(job)) throw new ArgumentException("Invalid job identity.");
                 ValidateInstall(job, PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id));
             }
             _record = new OperationRecord { operationId = Guid.NewGuid().ToString("N"), jobs = list, groupedInstalls = true, state = OPERATION_STATE.RUNNING, message = "Preparing related Git installations in one dependency transaction." };
@@ -238,11 +238,16 @@ namespace Geurts.GameForge.God.Editor
                    installed.source == PackageSource.Git && installed.git?.hash == job.commit;
         }
 
+        /// <summary>Admits Forge jobs and the bounded official networking SDK installs; external removals remain excluded.</summary>
+        internal static bool ValidJobIdentity(PackageJob job) => job != null &&
+            (BrickSettingsStore.ValidId(job.id) || !job.remove && MultiplayerInstallDependencies.IsOfficialSdkTarget(job));
+
         // Recheck at queue creation and dispatch so stale or reload-persisted jobs cannot downgrade a package.
         internal static void ValidateInstall(PackageJob job, PackageInfo installed)
         {
             if (job == null || !SemanticVersion.TryParse(job.version, out var next) || !UpdateChecker.IsCommit(job.commit))
                 throw new InvalidOperationException("A verified Git package version and exact commit are required.");
+            if (!ValidJobIdentity(job)) throw new InvalidOperationException("Only Forge packages and the official Multiplayer SDK targets are supported.");
             var source = UpdateChecker.GitSource.Parse(job.source);
             if (!UpdateChecker.IsCommit(source.Revision) || source.Revision != job.commit)
                 throw new InvalidOperationException("Install the exact verified Git commit; moving references are not installation targets.");

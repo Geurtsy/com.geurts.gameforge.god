@@ -52,7 +52,7 @@ Toolkit surfaces use the canonical spacious rhythm by default: 12-point content 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.47.1"
+  "packageVersion": "0.47.2"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -60,3 +60,5 @@ Toolkit surfaces use the canonical spacious rhythm by default: 12-point content 
 Capability validation rejects incomplete fields, duplicate feature/action links and unsafe source declarations. `ForgeProjectReport.ValidateDeclaredOperations` compares a validated release declaration with `ForgeOperations.Discover(ownerPackageId)` without invoking inspection/execution. Missing/extra actions or changed confirmation flags fail. The package's `EveryInstalledDeclarationMatchesRealOwnerOperations` Editor test checks all installed Forge owners, including independent packages with no actions. Run it with the current catalogue owners in an isolated Git-resolved fixture before publication; this does not prove runtime or native readiness.
 
 Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.
+
+Private Multiplayer dependency declarations use the existing saved Git credential path at the exact selected commit when public metadata returns 403/404. Other metadata failures and cancellation stop resolution before review or installation.

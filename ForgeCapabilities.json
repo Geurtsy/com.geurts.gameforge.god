@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.1",
+  "packageVersion": "0.47.2",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -154,7 +154,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Ten owning God cases pass, including preserved Compatibility SDK upgrades. The complete 84-assembly native closure has zero default-policy diagnostics: 11 affected assemblies requalified and 73 reused after all inputs were reverified. Other owner/native Steam limits retain their recorded scope.",
+    "scope": "Fourteen owning God cases pass; real grouped native UPM installation plus Compatibility adoption and production private-declaration lookup pass. Nine unchanged Multiplayer cases retain prior evidence. Complete 84-assembly closure: zero default-policy diagnostics, 11 affected assemblies requalified and 73 reused after all inputs were reverified. Native Steam remains unverified.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."

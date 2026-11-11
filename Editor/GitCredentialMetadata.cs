@@ -99,6 +99,24 @@ namespace Geurts.GameForge.God.Editor
             finally { entry.LastChecked = DateTime.Now; changed?.Invoke(); }
         }
 
+        /// <summary>Reads only the selected Multiplayer declaration through the existing noninteractive Git credential path.</summary>
+        internal static async Task<string> ReadMultiplayerDeclaration(UpdateChecker.GitSource target, CancellationToken cancellation)
+        {
+            if (!UpdateChecker.IsCommit(target.Revision)) throw new InvalidDataException("An exact declaration revision is required.");
+            cancellation.ThrowIfCancellationRequested();
+            string cache = CacheDirectory(CatalogueService.ProjectRoot, target.Repository);
+            Directory.CreateDirectory(cache);
+            await Run(cache, cancellation, "init", "--bare", "--template=");
+            await Run(cache, cancellation, "config", "remote.origin.url", "https://github.com/" + target.Repository + ".git");
+            await Run(cache, cancellation, "config", "remote.origin.promisor", "true");
+            await Run(cache, cancellation, "config", "remote.origin.partialclonefilter", "blob:none");
+            await Run(cache, cancellation, "-c", "protocol.version=2", "fetch", "--filter=blob:none", "--depth=1", "--no-tags", "--", "origin", target.Revision);
+            string commit = (await Run(cache, cancellation, "rev-parse", "FETCH_HEAD")).Trim();
+            if (commit != target.Revision) throw new InvalidDataException("The declaration revision changed during resolution.");
+            string path = (target.PackagePath.Length > 0 ? target.PackagePath + "/" : "") + "MultiplayerDependencies.json";
+            return await Run(cache, cancellation, "show", commit + ":" + path);
+        }
+
         /// <summary>Selects a short, project/repository-scoped cache without creating or migrating content.</summary>
         internal static string CacheDirectory(string projectRoot, string repository, string temporaryRoot = null)
         {

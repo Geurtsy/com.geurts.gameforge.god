@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.47.2 - 2026-11-11
+
+- Private Multiplayer dependency declarations use the existing saved Git credential path at the exact selected commit when public metadata returns 403/404. Other metadata failures and cancellation stop resolution before review or installation.
+
+- Admit the two official networking SDK identities at the real package queue boundary, including grouped dispatch and reload validation. Foreign external packages/mirrors and SDK removals remain excluded.
+
 ## 0.47.1 - 2026-11-11
 
 - Permit reviewed networking SDK upgrades from exact Compatibility-managed outputs. Revalidate the source profile, package identity, native target and official destination at dispatch; retain the old source folder. Other local/embedded sources and Forge packages remain blocked.

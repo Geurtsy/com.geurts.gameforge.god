@@ -91,8 +91,7 @@ namespace Geurts.GameForge.God.Editor
             var target = UpdateChecker.GitSource.Parse(entry.TargetSource);
             if (!UpdateChecker.IsCommit(entry.TargetCommit) || target.Revision != entry.TargetCommit)
                 throw new InvalidDataException("Check Multiplayer's exact Git target before installing dependencies.");
-            var transport = JsonUtility.FromJson<BundledTransport>(await read("https://raw.githubusercontent.com/" + target.Repository +
-                "/" + entry.TargetCommit + "/" + target.PackagePath + "/MultiplayerDependencies.json", cancellation, "application/json"));
+            var transport = JsonUtility.FromJson<BundledTransport>(await ReadDeclaration(target, read, cancellation));
             if (transport == null || transport.packageVersion != entry.AvailableVersion)
                 throw new InvalidDataException("The Multiplayer dependency declaration does not match the selected release.");
 
@@ -137,15 +136,31 @@ namespace Geurts.GameForge.God.Editor
             return plan;
         }
 
+        /// <summary>Uses saved Git access for a private declaration while preserving its exact selected revision.</summary>
+        internal static async Task<string> ReadDeclaration(UpdateChecker.GitSource target,
+            Func<string, CancellationToken, string, Task<string>> read, CancellationToken cancellation,
+            Func<UpdateChecker.GitSource, CancellationToken, Task<string>> privateRead = null)
+        {
+            if (!UpdateChecker.IsCommit(target.Revision)) throw new InvalidDataException("An exact Multiplayer revision is required.");
+            cancellation.ThrowIfCancellationRequested();
+            try
+            {
+                return await read("https://raw.githubusercontent.com/" + target.Repository + "/" + target.Revision + "/" +
+                    (target.PackagePath.Length > 0 ? target.PackagePath + "/" : "") + "MultiplayerDependencies.json", cancellation, "application/json");
+            }
+            catch (IOException error) when (error.Message.Contains("(404)") || error.Message.Contains("(403)"))
+            {
+                cancellation.ThrowIfCancellationRequested();
+                return await (privateRead ?? GitCredentialMetadata.ReadMultiplayerDeclaration)(target, cancellation);
+            }
+        }
+
         /// <summary>Allows an explicitly reviewed SDK upgrade from an exact Compatibility-managed output while retaining its folder.</summary>
         internal static bool CanReplacePreparedSource(PackageJob job, PackageInfo installed)
         {
             if (installed?.source != PackageSource.Local || string.IsNullOrEmpty(installed.resolvedPath) || job.id != installed.name)
                 return false;
-            var target = UpdateChecker.GitSource.Parse(job.source);
-            bool official = job.id == "com.firstgeargames.fishnet" && target.Repository == "FirstGearGames/FishNet" && target.PackagePath == "Assets/FishNet" ||
-                job.id == "com.rlabrecque.steamworks.net" && target.Repository == "rlabrecque/Steamworks.NET" && target.PackagePath == "com.rlabrecque.steamworks.net";
-            if (!official) return false;
+            if (!IsOfficialSdkTarget(job)) return false;
             string managed = Path.GetFullPath(Path.Combine(CatalogueService.ProjectRoot, "Packages/GeurtsCompatibility"));
             string root = Path.GetFullPath(installed.resolvedPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             if (!string.Equals(Path.GetDirectoryName(root), managed, StringComparison.OrdinalIgnoreCase) ||
@@ -160,6 +175,23 @@ namespace Geurts.GameForge.God.Editor
             var source = Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.Validate(profile.identifier, root);
             return source.Admitted && source.AlreadyCompatible &&
                 Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.InspectNativeRequirements(profile.identifier).Satisfied;
+        }
+
+        /// <summary>Restricts external package dispatch to the two official SDK repositories and exact UPM subpaths.</summary>
+        internal static bool IsOfficialSdkTarget(PackageJob job)
+        {
+            if (job == null || string.IsNullOrWhiteSpace(job.source) ||
+                job.id != "com.firstgeargames.fishnet" && job.id != "com.rlabrecque.steamworks.net") return false;
+            try
+            {
+                var target = UpdateChecker.GitSource.Parse(job.source);
+                return job.id == "com.firstgeargames.fishnet" && target.Repository == "FirstGearGames/FishNet" && target.PackagePath == "Assets/FishNet" ||
+                    job.id == "com.rlabrecque.steamworks.net" && target.Repository == "rlabrecque/Steamworks.NET" && target.PackagePath == "com.rlabrecque.steamworks.net";
+            }
+            catch (ArgumentException) { return false; }
+            catch (FormatException) { return false; }
+            catch (InvalidOperationException) { return false; }
+            catch (InvalidDataException) { return false; }
         }
 
         /// <summary>Selects the release-qualified stable dependency instead of installing an untested newer upstream revision.</summary>
