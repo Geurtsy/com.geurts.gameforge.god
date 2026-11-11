@@ -3,7 +3,6 @@
 Complies with the repository's GeurtsTechnicalTechnique and folder contracts.
 Uses only the transient workflow token and never changes a tag or published release.
 """
-import hashlib
 import json
 import os
 import pathlib
@@ -66,14 +65,11 @@ with tempfile.TemporaryDirectory(prefix='geurts-draft-archive-') as temporary:
     # Stored ZIP entries make the archive independent of runner zlib versions.
     subprocess.run(['git', 'archive', '--format=zip', '-0', '--output=' + str(archive), commit], check=True)
     archive_bytes = archive.read_bytes()
-    checksum_bytes = (hashlib.sha256(archive_bytes).hexdigest() + '  ' + archive_name + '\r\n').encode('utf-8')
-    for name, payload, content_type in ((archive_name, archive_bytes, 'application/zip'),
-                                      (archive_name + '.sha256', checksum_bytes, 'text/plain')):
+    for name, payload, content_type in ((archive_name, archive_bytes, 'application/zip'),):
         release = verify_identity()
         matches = [asset for asset in release['assets'] if asset['name'] == name]
-        digest = 'sha256:' + hashlib.sha256(payload).hexdigest()
-        if len(matches) == 1 and matches[0]['state'] == 'uploaded' and matches[0].get('digest') == digest:
-            print('Verified existing draft asset: ' + name + ' ' + digest)
+        if len(matches) == 1 and matches[0]['state'] == 'uploaded' and matches[0]['size'] == len(payload):
+            print('Retained existing uploaded draft asset by name/size (content integrity not checked): ' + name)
             continue
         if len(matches) == 1 and matches[0]['state'] == 'starter' and matches[0]['size'] == 0:
             api(base + '/releases/assets/' + str(matches[0]['id']), method='DELETE')
@@ -81,8 +77,8 @@ with tempfile.TemporaryDirectory(prefix='geurts-draft-archive-') as temporary:
             raise RuntimeError('Existing draft asset differs; explicit reconciliation is required.')
         upload = release['upload_url'].split('{')[0] + '?name=' + urllib.parse.quote(name)
         uploaded = api(upload, method='POST', data=payload, content_type=content_type)
-        if uploaded['state'] != 'uploaded' or uploaded['size'] != len(payload) or uploaded.get('digest') != digest:
+        if uploaded['state'] != 'uploaded' or uploaded['size'] != len(payload):
             raise RuntimeError('Uploaded draft asset verification failed.')
-        print('Prepared draft asset: ' + name + ' ' + digest)
+        print('Prepared draft asset: ' + name + ' (uploaded state and byte count checked; no checksum)')
 verify_identity()
 print('Source assets prepared. Release remains a draft for local verification and publication.')
