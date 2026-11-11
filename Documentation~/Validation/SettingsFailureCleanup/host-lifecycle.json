@@ -1,0 +1,20 @@
+{
+  "scope": "Host execution of production registry/context/contracts/settings store/JSON parser using .NET Framework 4.8. Unity type/attribute and logging stubs only; Unity serialization throws if invoked. No Unity Editor or Unity tests executed.",
+  "passed": true,
+  "runs": [
+    {
+      "variant": "Before",
+      "compilerExitCode": 0,
+      "exitCode": 0,
+      "output": "damaged_settings_False_False|failed|cleanup order or missing shutdown\ndamaged_settings_False_True|failed|cleanup order or missing shutdown\ndamaged_settings_True_False|failed|cleanup order or missing shutdown\ndamaged_settings_True_True|failed|cleanup order or missing shutdown\nsummary|Before|passed=0|failed=4\n",
+      "errors": ""
+    },
+    {
+      "variant": "After",
+      "compilerExitCode": 0,
+      "exitCode": 0,
+      "output": "damaged_settings_False_False|passed\ndamaged_settings_False_True|passed\ndamaged_settings_True_False|passed\ndamaged_settings_True_True|passed\npartial_start_False|passed\npartial_start_True|passed\nsummary|After|passed=6|failed=0\n",
+      "errors": ""
+    }
+  ]
+}
