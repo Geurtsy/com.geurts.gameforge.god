@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.45.1
+
+- Keep information panels readable while catalogue/installed metadata is unavailable during reload. Add a null-metadata regression.
+- Remove release-evidence checksum gates; retain functional/compiler and version/source-identity validation.
+
+
 ## 0.45.0
 
 - Add optional vendor-neutral IForgeAccountCloudStorage with explicit expected-user reads and writes, including create-only uploads. Existing IForgeCloudStorage remains compatible. No Steamworks dependency or native initialization is added.

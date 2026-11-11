@@ -23,7 +23,7 @@ Call these APIs explicitly on the owning Unity main thread. Local Save and Load 
 
 ## Account-pinned cloud transfers
 
-God 0.45.0 adds optional `IForgeAccountCloudStorage : IForgeCloudStorage`. `ReadForAccountAsync(expectedUserId, fileId, cancellation)` and `WriteForAccountAsync(expectedUserId, fileId, bytes, expected, cancellation)` require an explicit exact account. Providers must compare it with the actual native account before dispatch, including new files with no revision, recheck after asynchronous work and retain uncertain dispatched writes. Empty account selection is invalid. Existing IForgeCloudStorage APIs remain supported, but cannot pin a missing-file creation to a previously selected account; complete-slot integrations must use the new capability.
+God 0.45.1 adds optional `IForgeAccountCloudStorage : IForgeCloudStorage`. `ReadForAccountAsync(expectedUserId, fileId, cancellation)` and `WriteForAccountAsync(expectedUserId, fileId, bytes, expected, cancellation)` require an explicit exact account. Providers must compare it with the actual native account before dispatch, including new files with no revision, recheck after asynchronous work and retain uncertain dispatched writes. Empty account selection is invalid. Existing IForgeCloudStorage APIs remain supported, but cannot pin a missing-file creation to a previously selected account; complete-slot integrations must use the new capability.
 
 Save and Load owns optional slot validation, account/copy review and local atomic import. Steam owns the optional implementation. God owns neither transport nor a synchronization policy. Provider absence leaves ordinary local saving usable. These contracts contain no Steamworks types or initialization and introduce no mandatory peer dependency.
 
@@ -46,7 +46,7 @@ These managed contracts and simulated drivers need no Steam AppID. They do not p
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.1.1"
   },
-  "packageVersion": "0.45.0"
+  "packageVersion": "0.45.1"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

@@ -1,6 +1,6 @@
 # God Editor layout
 
-**Version:** 0.45.0
+**Version:** 0.45.1
 
 ## Help
 
@@ -22,7 +22,7 @@ The release's [current evidence](AIUsabilityValidation.json) records the exact c
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.45.0",
+  "packageVersion": "0.45.1",
   "dependencies": {
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",
@@ -33,3 +33,5 @@ The release's [current evidence](AIUsabilityValidation.json) records the exact c
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+Information panels tolerate temporarily unavailable installed/catalogue metadata during reload. Empty metadata is not installation or readiness evidence.

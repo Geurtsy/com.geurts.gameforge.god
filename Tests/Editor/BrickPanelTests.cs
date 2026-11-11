@@ -15,6 +15,16 @@ namespace Geurts.GameForge.God.Tests
     /// <summary>Exercises Brick Panel behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class BrickPanelTests
     {
+        /// <summary>Restored information panels remain readable when metadata has not yet been repopulated.</summary>
+        [Test]
+        public void MissingPackageMetadataDoesNotBreakInformationPanel()
+        {
+            var empty = new BrickEntry();
+            Assert.That(empty.Id, Is.Empty); Assert.That(empty.Name, Is.Empty); Assert.That(empty.Description, Is.Empty);
+            var catalogueOnly = new BrickEntry { Catalogue = new CatalogueEntry { id = "fixture", name = "Fixture" } };
+            Assert.That(catalogueOnly.Id, Is.EqualTo("fixture")); Assert.That(catalogueOnly.Name, Is.EqualTo("Fixture"));
+            Assert.That(catalogueOnly.Description, Is.Empty); Assert.That(catalogueOnly.PackageState, Is.EqualTo(PACKAGE_STATE.PLANNED));
+        }
         private const string Id = "com.geurts.gameforge.paneltest";
         private static int _opened;
         private static UnityEditor.PackageManager.PackageInfo Package(string id)
