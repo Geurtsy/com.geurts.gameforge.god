@@ -154,7 +154,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Fourteen owning God cases pass; real grouped native UPM installation plus Compatibility adoption and production private-declaration lookup pass. Nine unchanged Multiplayer cases retain prior evidence. Complete 84-assembly closure: zero default-policy diagnostics, 11 affected assemblies requalified and 73 reused after all inputs were reverified. Native Steam remains unverified.",
+    "scope": "Editor UI performance: 10 focused nonvisual checks pass; 10,000 repeated shared-summary queries allocate zero measured bytes. Complete 111-assembly default-diagnostic compiler closure has zero diagnostics. Unchanged runtime/recipe behavior retains its original source-bound evidence in Documentation~/Validation/UIPerformance/previous-release.json; literal examples compile again. No player/native/device or rendered acceptance is claimed.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."
