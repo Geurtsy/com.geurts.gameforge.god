@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.44.5 — Unreleased
+## [0.44.5] - 2026-11-11
 
 - Stop mandatory consumers before a running provider whose settings cannot be read, then release its capabilities, subscriptions and owned resources.
 - Retain the original settings failure and cleanup errors without changing damaged files or unrelated running bricks. Explicit Retry starts with a fresh context after repair.
