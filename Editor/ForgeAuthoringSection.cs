@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections.Generic;
 using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.God.Editor
@@ -13,6 +14,7 @@ namespace Geurts.GameForge.God.Editor
         private readonly VisualElement _findings;
         private IVisualElementScheduledItem _scheduled;
         private bool _disposed, _listening;
+        private IReadOnlyList<ForgeAuthoringObjectResult> _displayedResults;
         public Foldout Root { get; }
         /// <summary>Add native controls here; findings remain beside their related group without replacing controls on refresh.</summary>
         public VisualElement Controls { get; }
@@ -51,9 +53,14 @@ namespace Geurts.GameForge.God.Editor
         public void Refresh()
         {
             if (_disposed) return;
+            var results = _validation.Results;
+            // Results are immutable until invalidated. Keep existing callouts and their UI state
+            // when another host poll or attach asks to display the same evaluated snapshot.
+            if (ReferenceEquals(_displayedResults, results)) return;
+            _displayedResults = results;
             var summary = _validation.Summary(_section); Root.text = _title + " — " + summary.Text; _icon.image = ForgeAuthoringPresentation.Icon(summary.Severity);
             _findings.Clear();
-            foreach (var result in _validation.Results)
+            foreach (var result in results)
             {
                 if (result.State != FORGE_AUTHORING_STATE.CHECKED) _findings.Add(ForgeAuthoringPresentation.Callout(result.Owner,
                     (result.State == FORGE_AUTHORING_STATE.UNAVAILABLE ? "Unavailable. " : "Not checked. ") + result.Detail, FORGE_AUTHORING_SEVERITY.INFORMATION));
@@ -65,6 +72,7 @@ namespace Geurts.GameForge.God.Editor
         public void Dispose()
         {
             if (_disposed) return; _disposed = true; StopListening();
+            _displayedResults = null;
             Root.UnregisterCallback<AttachToPanelEvent>(Attached); Root.UnregisterCallback<DetachFromPanelEvent>(Detached);
         }
     }
