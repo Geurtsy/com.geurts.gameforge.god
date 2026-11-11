@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.44.5 — Unreleased
+
+- Stop mandatory consumers before a running provider whose settings cannot be read, then release its capabilities, subscriptions and owned resources.
+- Retain the original settings failure and cleanup errors without changing damaged files or unrelated running bricks. Explicit Retry starts with a fresh context after repair.
+- Cover damaged settings, shutdown and owned-cleanup failures, repeated reconciliation, partial startup and successful retry.
+
 ## [0.44.4] - 2026-11-11
 
 - Ship Unity-generated `AGENTS.md.meta` so installed Git packages import their AI instructions without immutable-folder errors.

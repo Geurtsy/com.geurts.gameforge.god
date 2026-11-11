@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.44.4",
+  "packageVersion": "0.44.5",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -146,7 +146,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "AppID-free managed lifecycle/protocol, real loopback sockets and generated bootstrap reload tests. Publication readiness is limited to these source changes; no native Steam, player-build or distribution acceptance. Owning tests passed: 512. Full cohort: {'edit': {'total': 612, 'passed': 612, 'failed': 0, 'skipped': 0}, 'play': {'total': 8, 'passed': 8, 'failed': 0, 'skipped': 0}}",
+    "scope": "Settings-read failure cleanup, dependency shutdown ordering, ownership withdrawal and explicit retry. Candidate validation is recorded separately; no current Windows-player sign-off.",
     "unverified": [
       "Real game AppID/account entitlement, Steam launch/init/identity/callback/shutdown and rendered overlay input.",
       "Published achievement/stat definitions and actual server acknowledgement.",
