@@ -117,6 +117,31 @@ namespace Geurts.GameForge.God.Editor
             return await Run(cache, cancellation, "show", commit + ":" + path);
         }
 
+        /// <summary>Verifies an official dependency tag through noninteractive Git when GitHub API access is limited.</summary>
+        /// <param name="repository">One of Multiplayer's three official external repositories.</param>
+        /// <param name="tag">The exact release-qualified tag, never a floating branch.</param>
+        /// <param name="cancellation">Cancels resolution before a package plan is returned.</param>
+        /// <returns>The peeled immutable commit of the fetched tag.</returns>
+        internal static async Task<string> ReadReleaseTagCommit(string repository, string tag, CancellationToken cancellation)
+        {
+            if (repository != "FirstGearGames/FishySteamworks" && repository != "FirstGearGames/FishNet" && repository != "rlabrecque/Steamworks.NET")
+                throw new InvalidDataException("The dependency repository is not an official Multiplayer source.");
+            if (string.IsNullOrWhiteSpace(tag)) throw new InvalidDataException("An exact qualified release tag is required.");
+            cancellation.ThrowIfCancellationRequested();
+            string cache = CacheDirectory(CatalogueService.ProjectRoot, repository);
+            Directory.CreateDirectory(cache);
+            await Run(cache, cancellation, "check-ref-format", "refs/tags/" + tag);
+            await Run(cache, cancellation, "init", "--bare", "--template=");
+            await Run(cache, cancellation, "config", "remote.origin.url", "https://github.com/" + repository + ".git");
+            await Run(cache, cancellation, "config", "remote.origin.promisor", "true");
+            await Run(cache, cancellation, "config", "remote.origin.partialclonefilter", "blob:none");
+            await Run(cache, cancellation, "-c", "protocol.version=2", "fetch", "--filter=blob:none", "--depth=1", "--no-tags", "--", "origin", "refs/tags/" + tag);
+            string commit = (await Run(cache, cancellation, "rev-parse", "FETCH_HEAD^{commit}")).Trim();
+            cancellation.ThrowIfCancellationRequested();
+            if (!UpdateChecker.IsCommit(commit)) throw new InvalidDataException("The qualified dependency tag did not resolve to an exact commit.");
+            return commit;
+        }
+
         /// <summary>Selects a short, project/repository-scoped cache without creating or migrating content.</summary>
         internal static string CacheDirectory(string projectRoot, string repository, string temporaryRoot = null)
         {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.47.4 — 2026-11-12
+
+- Resolve approved Multiplayer dependencies through verified official Git tags when GitHub API access is limited (403/429). Keep latest-release availability explicitly unknown and retain exact source/cancellation guards.
+- Preserve normal grouped review and explicit package confirmation; no consumer or dependency updates run automatically.
+
 ## 0.47.3 — 2026-11-12
 
 - Reuse immutable validation summaries and callouts across all dependent brick views; cache the shared stylesheet and bound embedded Odin fallback repainting to four times per second.

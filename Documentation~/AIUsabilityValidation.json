@@ -1,75 +1,49 @@
 {
-  "unityVersion": "6000.6.3f1",
-  "documentationAuthorityCommit": "f64a82e6a22642a505edac2f8abe2be4ff235597",
-  "recordedUtc": "2026-11-11T23:14:30.062435+00:00",
-  "passed": 10,
-  "failed": 0,
-  "skipped": 0,
-  "passedTests": [
-    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.HiddenDescendantsAndInactiveScopesReportHighestSeverityBeforeOpening",
-    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.MixedUncheckedUnavailableAndCheckedObjectsNeverInventClean",
-    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.RepaintReadsReuseResultsAndExplicitDraftCorrectionClearsFinding",
-    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ScopeRestoresPreviousOwnerAfterExceptionAndDisposedCacheRejectsUse",
-    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.ToolkitCollapsedSectionShowsEvidenceAndCorrectionRetainsOwnedControls",
-    "Geurts.GameForge.God.Tests.ForgeAuthoringValidationTests.UnexpectedRuleExceptionRetainsIndependentUnavailableStatusOncePerEvaluation",
-    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
-    "UiPerformanceChecks.AudioNavigationRefreshesOnlyAfterFindingsOrTabChanges",
-    "UiPerformanceChecks.SharedSummaryReusesAllocationFreeSnapshotUntilInvalidated",
-    "UiPerformanceChecks.PoolBrowserRetainsSearchInventoryAndRefreshesCreatedRemovedAssets"
-  ],
-  "examplesCompiled": true,
-  "visualChecks": {
-    "performed": false,
-    "required": false
-  },
-  "consumerInstallation": "Not performed; separate explicit Git UPM update required.",
-  "compilerQualification": {
-    "passed": true,
-    "assemblies": 111,
-    "diagnostics": 0,
-    "inputsUnchanged": true,
-    "diagnosticPolicyCopiesUnchanged": true,
-    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "source": "Documentation~/Validation/UIPerformance/qualification-summary.json"
-  },
-  "measuredSummaryReads": {
-    "queries": 10000,
-    "allocatedBytes": 0,
-    "evaluationsBeforeCorrection": 1
-  },
-  "unverified": [
-    "Rendered/physical-input behavior and native services were not checked. No visual checks are required.",
-    "No player build or new audio/device/network acceptance. This patch changes Editor presentation only.",
-    "The isolated graph reuses existing reviewed private Input System, test-framework, uGUI, URP/Core/Shader Graph, FishNet and Steamworks.NET preparations; stock sources are not certified."
-  ],
-  "attempts": [
-    {
-      "file": "focused.xml",
-      "passed": 9,
-      "failed": 1,
-      "reason": "The pool fixture initially attempted to save a DontSave draft."
-    },
-    {
-      "file": "pool.xml",
-      "passed": 0,
-      "failed": 1,
-      "reason": "The fixture incorrectly assumed CreateAsset could not synchronously raise projectChanged. Product invalidation correctly refreshed the inventory."
-    },
-    {
-      "file": "pool-corrected.xml",
-      "passed": 1,
-      "failed": 0,
-      "reason": "Corrected asset fixture verifies cached filtering and create/delete invalidation."
-    }
-  ],
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.3",
-  "publicationReady": true,
-  "testedSourceCommit": "8525f7621915d97a3ed058186b54bb10567fc18a",
+  "packageVersion": "0.47.4",
+  "unityVersion": "6000.6.3f1",
+  "documentationAuthorityCommit": "8a0b4c40c5885ac5e9aeb35545b8c491b527d972",
+  "recordedUtc": "2026-11-12T03:02:58.501984+00:00",
+  "passed": 22,
+  "failed": 0,
+  "skipped": 1,
+  "passedTests": [
+    "DependencyApiChecks.RealGitFallbackBuildsFrozenPlanWithoutPackageMutation",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ClosingControllerCancelsResolutionWithoutDispatch",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(True)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(False)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"changed tag\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"unreachable\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"cancelled\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"unrelated HTTP failure\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,\"latest\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(429,\"latest\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,\"commit\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,\"qualified\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.MissingDependenciesResolveFromOfficialStableReleases",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.NewerExistingSourcesAreRetainedAndChangedReviewIsRejected",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(403)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(404)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(500)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.SdkDispatchRejectsOtherPackagesMirrorsAndRemovals",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"changed tag\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"preview\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"offline\")"
+  ],
+  "skippedTests": [
+    {
+      "name": "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PreparedSdkUpgradePreservesOldSourceAndRejectsUnmanagedImports",
+      "reason": "Unchanged prepared-SDK upgrade scenario requires the separate dependency fixture."
+    }
+  ],
+  "testedSourceCommit": "a9909c25ecf94cc2f31cfe0bc6be19c0b66c7904",
+  "functionalSourceCommit": "3f8ba916b5754e91c1f0f660ce38e0842297668d",
+  "functionalEvidenceReuse": "Affected Editor and test source bytes are identical at the functional and final compiler commits. The final commit restores the preexisting UTF-8 command display separator and historical prose after release stamping; unrelated runtime behavior retains published 0.47.3 evidence.",
   "testedPackageSources": {
     "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dc87a2d5cc1f4b1fe4bc777512abf006883214c0",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#8525f7621915d97a3ed058186b54bb10567fc18a",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a9909c25ecf94cc2f31cfe0bc6be19c0b66c7904",
     "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#d1dd1d7e05c6838c33fc1621a853fb9b3ca328fc",
     "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#d411efcd555416dc6281314f315ee8e7b682a38a",
     "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#51b56c2703f96e72705da9f1bbcfee6993a2b49c",
@@ -86,6 +60,7 @@
     "com.geurts.gameforge.archangels": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#9348b0338e424f4267e6d5f543cfca66d5559f96",
     "com.geurts.gameforge.gitlfs": "https://github.com/Geurtsy/com.geurts.gameforge.gitlfs.git#2ebc750eb259043df567a124ea2ad44fb56820fd"
   },
+  "examplesCompiled": true,
   "integrationRecipes": [
     {
       "source": "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -98,8 +73,31 @@
     }
   ],
   "unchangedRecipeEvidence": {
-    "source": "Documentation~/Validation/UIPerformance/previous-release.json",
-    "reason": "Only Editor view caching/refresh, release metadata and the owning runtime version constant changed. All supported recipe and runtime behavior sources are unchanged; their recorded functional evidence retains its original tested source and scope. Every literal recipe compiles again in the current complete candidate graph."
+    "source": "Documentation~/Validation/DependencyApi/previous-release.json",
+    "reason": "Runtime recipes and operation declarations are unchanged; their source-bound functional evidence is reused. Literal examples compile with the final Git-resolved candidate graph."
   },
-  "rawEvidence": "Documentation~/Validation/UIPerformance/execution-evidence.zip (complete unmodified logs, test XML and native compiler proof; contains no binaries)"
+  "compilerQualification": {
+    "passed": true,
+    "assemblies": 112,
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "requalified": 37,
+    "reused": 75,
+    "source": "Documentation~/Validation/DependencyApi/execution-evidence.zip"
+  },
+  "publicationReady": true,
+  "visualChecks": {
+    "performed": false,
+    "required": false
+  },
+  "consumerInstallation": "Not performed; separate explicit God package update required.",
+  "realGitFallback": "Production resolver reads the published private declaration and verifies all three official qualified tags while API requests are deterministically limited. Frozen SDK commits match the published declaration; the fixture manifest remains unchanged.",
+  "unverified": [
+    "Real native Steam, account/AppID/device, overlay and customer-distribution behavior are unchanged and unverified.",
+    "No live consumer package update or new player build.",
+    "The unchanged prepared-SDK upgrade test was skipped; its existing source-bound evidence remains in the prior release record."
+  ],
+  "rawEvidence": "Documentation~/Validation/DependencyApi/execution-evidence.zip"
 }

@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.3",
-  "previousVersion": "0.47.2",
+  "packageVersion": "0.47.4",
+  "previousVersion": "0.47.3",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/AudioContracts.md",

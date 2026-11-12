@@ -54,6 +54,63 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(plan.Summary, Does.Contain("FishySteamworks 4.1.1").And.Contain("included").And.Contain("2025.165.0"));
         }
 
+        /// <summary>Limited API access still requires every qualified Git tag to match the reviewed immutable source.</summary>
+        [TestCase(403, "latest")]
+        [TestCase(429, "latest")]
+        [TestCase(403, "commit")]
+        [TestCase(403, "qualified")]
+        public async Task LimitedApiUsesVerifiedQualifiedGitTags(int status, string stage)
+        {
+            var verifiedRepositories = new List<string>();
+            Task<string> Limited(string url, CancellationToken token, string accept)
+            {
+                if (stage == "latest" && url.EndsWith("releases/latest", StringComparison.Ordinal) ||
+                    stage == "commit" && url.Contains("/commits/") ||
+                    stage == "qualified" && url.EndsWith("/commits/4.7.3", StringComparison.Ordinal))
+                    throw new IOException("API access limited (" + status + ")");
+                return Read(url, token, accept);
+            }
+            Task<string> VerifyTag(string repository, string tag, CancellationToken token)
+            {
+                token.ThrowIfCancellationRequested();
+                verifiedRepositories.Add(repository);
+                Assert.That(tag, Is.EqualTo(repository.EndsWith("FishySteamworks", StringComparison.Ordinal) ? "4.1.1" :
+                    repository.EndsWith("FishNet", StringComparison.Ordinal) ? "4.7.3" : "2025.165.0"));
+                return Task.FromResult(repository.EndsWith("FishySteamworks", StringComparison.Ordinal) ? FishyCommit : DependencyCommit);
+            }
+            var plan = await MultiplayerInstallDependencies.Resolve(Entry(), Array.Empty<PackageInfo>(), Limited, null, default, VerifyTag);
+            Assert.That(verifiedRepositories.Count, Is.EqualTo(stage == "qualified" ? 1 : 3));
+            Assert.That(plan.Jobs.All(item => item.commit == DependencyCommit), Is.True);
+            Assert.That(plan.Summary, Does.Contain("latest release unknown").And.Contain("verified through Git"));
+        }
+
+        /// <summary>Changed tags, unreachable Git and cancellation cannot produce a fallback installation plan.</summary>
+        [TestCase("changed tag")]
+        [TestCase("unreachable")]
+        [TestCase("cancelled")]
+        [TestCase("unrelated HTTP failure")]
+        public void LimitedApiDoesNotBypassSourceOrCancellationGuards(string failure)
+        {
+            using var cancellation = new CancellationTokenSource();
+            int fallbacks = 0;
+            Task<string> Limited(string url, CancellationToken token, string accept)
+            {
+                if (url.EndsWith("releases/latest", StringComparison.Ordinal))
+                    throw new IOException("Unavailable (" + (failure == "unrelated HTTP failure" ? 500 : 403) + ")");
+                return Read(url, token, accept);
+            }
+            Task<string> VerifyTag(string repository, string tag, CancellationToken token)
+            {
+                fallbacks++;
+                if (failure == "unreachable") throw new IOException("Git unavailable");
+                if (failure == "cancelled") cancellation.Cancel();
+                return Task.FromResult(DependencyCommit);
+            }
+            Assert.CatchAsync<Exception>(async () => await MultiplayerInstallDependencies.Resolve(Entry(), Array.Empty<PackageInfo>(), Limited, null,
+                cancellation.Token, VerifyTag));
+            Assert.That(fallbacks, Is.EqualTo(failure == "unrelated HTTP failure" ? 0 : 1));
+        }
+
         /// <summary>Private metadata uses the same frozen revision; unrelated failures never invoke saved Git access.</summary>
         [TestCase(403)]
         [TestCase(404)]

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.3",
+  "packageVersion": "0.47.4",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -154,7 +154,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Editor UI performance: 10 focused nonvisual checks pass; 10,000 repeated shared-summary queries allocate zero measured bytes. Complete 111-assembly default-diagnostic compiler closure has zero diagnostics. Unchanged runtime/recipe behavior retains its original source-bound evidence in Documentation~/Validation/UIPerformance/previous-release.json; literal examples compile again. No player/native/device or rendered acceptance is claimed.",
+    "scope": "GitHub API-limit fallback: 22 focused nonvisual Unity checks pass, one unchanged prepared-SDK fixture case is skipped. Production Git fallback verifies all three qualified tags and returns the exact SDK plan without package mutation. The final 112-assembly native compiler closure has zero default-policy diagnostics; 37 changed assemblies requalified and 75 reused after complete input checks. Unchanged recipe/runtime evidence retains its original tested source and scope. No consumer installation or native Steam acceptance.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."
