@@ -3,7 +3,7 @@
 Install the published **Geurts Game Forge Compatibility 0.4.0** prerequisite explicitly before this package. Compatibility is independent of God and licensed vendor assemblies. Its `Documentation~/AIUsability.md` owns exact profiles, the pre-compile host route, validation, private source preparation and separately confirmed native API-profile changes. Select prepared private Git source through the vendor's supported import or Unity Package Manager flow; then compile and validate the complete dependency graph. Opening tools never updates packages or rewrites vendor files.
 
 
-God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with the immutable Git source for the current compatible God release selected from the [Commandments catalogue](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsBrickCatalogue.json). Optional FMOD attributes belong to Angels and require compatible Commandments 0.45.1. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
+God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with the immutable Git source for the current compatible God release selected from the [Commandments catalogue](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsBrickCatalogue.json). Optional FMOD attributes belong to Angels and require compatible Commandments 0.45.1. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools â†’ Geurts Game Forge â†’ Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
 
 Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.
 
@@ -12,6 +12,8 @@ Unity startup and restored windows load cached catalogue data and installed pack
 God 0.26.1 automatically resolves Input System 1.20.0, uGUI 2.6.0 (including TextMesh Pro), JSON serialization and Unity web-request modules through its package manifest. No preinstallation by a project template is required. Odin Inspector and Quantum Console must still be imported separately through their licensed distributions. Console setup belongs to Diagnostics and stays explicit; God bootstrap does not change Active Input Handling.
 
 ## Help: install Multiplayer dependencies
+
+If GitHub limits API access (HTTP 403/429), God verifies each release-qualified tag through noninteractive Git and keeps the reviewed compatible commits. The confirmation marks the latest upstream release as unknown. Moved/missing tags, failed Git access or cancellation stop resolution before installation. No token entry or repeated Retry is required for an API limit.
 
 Select Multiplayer's Install or Update in God. God resolves the newest verified compatible stable FishNet and Steamworks.NET releases, pins their exact commits and verifies the included qualified FishySteamworks source. Review the combined plan once; Unity resolves the entire group before importing scripts. Cancel, source failure, closing God or a stale review starts no package request. Opening God and checking the catalogue do not acquire dependencies.
 
@@ -35,7 +37,7 @@ Select a catalogue entry's heading or arrow to collapse or expand it. Every entr
 
 ## Larger Editor windows
 
-Newly opened Game Forge God, Build Forge and brick Information windows aim for 1000 × 760 Editor points, centered within the main Unity Editor area and reduced when space is limited, subject to each window's supported minimum size. They remain resizable. Reopening a window that is already open preserves its size, position and docking; close and reopen an older small window to apply the new opening size.
+Newly opened Game Forge God, Build Forge and brick Information windows aim for 1000 Ã— 760 Editor points, centered within the main Unity Editor area and reduced when space is limited, subject to each window's supported minimum size. They remain resizable. Reopening a window that is already open preserves its size, position and docking; close and reopen an older small window to apply the new opening size.
 
 ## Installed brick menus
 
@@ -76,7 +78,7 @@ For Editor extensions, BrickManagerController.RefreshCatalogue refreshes catalog
 
 ## Moving an existing installation
 
-God 0.6.4 moved from the `Packages/com.geurts.gameforge.god` subfolder of `Geurtsy/GeurtsGameForge` into its own repository. In **Window → Package Manager → + → Install package from git URL**, enter a published source from the new repository to replace the existing God source. God 0.8.0 removes the older release's Documentation prerequisite. Keep God installed during the switch; do not use Remove, which deletes its saved settings.
+God 0.6.4 moved from the `Packages/com.geurts.gameforge.god` subfolder of `Geurtsy/GeurtsGameForge` into its own repository. In **Window â†’ Package Manager â†’ + â†’ Install package from git URL**, enter a published source from the new repository to replace the existing God source. God 0.8.0 removes the older release's Documentation prerequisite. Keep God installed during the switch; do not use Remove, which deletes its saved settings.
 
 The identity remains `com.geurts.gameforge.god`, and the package retains its assembly names and asset GUIDs. Existing scene references, dependent bricks and saved settings continue to use that identity. Historical commit-pinned installation URLs still resolve in the original repository, but old Brick Manager versions restrict catalogue updates to the same repository and package folder, so this first source switch is explicit. For discovery of later releases after the switch, use `#main`; explicit version tags follow their selected release.
 
@@ -131,12 +133,12 @@ God supplies these contracts and data validation only. A concrete adapter, netwo
 The **Dependencies** section tracks Odin Inspector and Quantum Console separately from Geurts bricks. It shows installed/imported state and version (when Unity has recorded one), downloaded-cache state, and ownership in the current Unity account. A cached download does not mean the asset is installed or that the current account owns it.
 
 1. Select **Check My Assets** while signed in to Unity with the account that owns the assets. Only tracked product IDs are queried. Offline, signed-out and unsupported-Editor results remain unverified; they are not treated as proof that an asset was not purchased.
-2. Select **Download / Install in My Assets…** to open that product in Unity Package Manager. Complete Unity's download and import flow. When an owned package is already downloaded, **Import downloaded…** opens Unity's import file-selection dialog directly. For an installed tool this action is labelled **Reimport downloaded…**. Review files and select Import, or Cancel. No purchase occurs through Game Forge God.
+2. Select **Download / Install in My Assetsâ€¦** to open that product in Unity Package Manager. Complete Unity's download and import flow. When an owned package is already downloaded, **Import downloadedâ€¦** opens Unity's import file-selection dialog directly. For an installed tool this action is labelled **Reimport downloadedâ€¦**. Review files and select Import, or Cancel. No purchase occurs through Game Forge God.
 3. Status refreshes after import or project changes. Use **Refresh installed status** after a download or external change. Downloaded and imported versions can differ. An unknown imported version is labelled explicitly. Imported files with a missing required assembly are reported as a partial import.
 
 Use **Add dependency** for another Asset Store tool: enter a name and product link or numeric ID. An optional assembly name checks that its code is loaded; otherwise tracking uses Unity's imported-asset record. Custom rows are saved with God's project settings and survive package updates. **Untrack** only removes a custom row and leaves imported files untouched. Odin and Quantum Console remain required entries.
 
-For a purchase made directly from a publisher, use **Assets → Import Package → Custom Package** with your licensed download, then refresh. Absence from My Assets does not determine whether a publisher-issued licence is valid.
+For a purchase made directly from a publisher, use **Assets â†’ Import Package â†’ Custom Package** with your licensed download, then refresh. Absence from My Assets does not determine whether a publisher-issued licence is valid.
 
 The manager continues to require Odin Inspector and Quantum Console to compile. For a new project, import those prerequisites before installing God. This section manages dependencies once Game Forge God is running; it is not a separate first-time installer. The minimum Editor version is Unity 6000.6.3f1; newer Editors are allowed. Keep reusable APIs compatible with the minimum and record the exact Editor tested. Older dependency-manager validation used Unity 6000.3.22f1; that historical result does not establish current visual acceptance. Unity's internal metadata adapter is isolated; if it becomes unavailable, the public My Assets action remains available with a visible explanation.
 
@@ -187,7 +189,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.47.3"
+  "packageVersion": "0.47.4"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

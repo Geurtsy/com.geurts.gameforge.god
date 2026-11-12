@@ -22,7 +22,7 @@ God-only, Settings-only and UI-only fixtures compiled in Unity 6000.6.3f1. Share
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.47.3"
+  "packageVersion": "0.47.4"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

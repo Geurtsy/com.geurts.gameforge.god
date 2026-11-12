@@ -84,7 +84,8 @@ namespace Geurts.GameForge.God.Editor
 
         /// <summary>Freezes latest stable official releases before any confirmation or UPM mutation.</summary>
         internal static async Task<Plan> Resolve(BrickEntry entry, IEnumerable<PackageInfo> installed,
-            Func<string, CancellationToken, string, Task<string>> read, Action<string> progress, CancellationToken cancellation)
+            Func<string, CancellationToken, string, Task<string>> read, Action<string> progress, CancellationToken cancellation,
+            Func<string, string, CancellationToken, Task<string>> readTagCommit = null)
         {
             var packages = installed.ToArray();
             var plan = new Plan { InstalledIdentity = CaptureInstalled(packages) };
@@ -98,7 +99,7 @@ namespace Geurts.GameForge.God.Editor
             // FishySteamworks ships inside Multiplayer with a supported assembly wrapper; importing another copy would duplicate its types/GUIDs.
             progress?.Invoke("Checking the latest stable FishySteamworks transport…");
             var fishy = await Compatible("FirstGearGames/FishySteamworks", transport.fishySteamworksRelease,
-                transport.fishySteamworksCommit, read, cancellation);
+                transport.fishySteamworksCommit, read, cancellation, readTagCommit);
             var jobs = new List<PackageJob>();
             var summaries = new List<string> { "FishySteamworks " + fishy.Tag + " · included in Multiplayer (" + fishy.Commit + ")" + fishy.Reason };
             foreach (var dependency in new[] {
@@ -108,8 +109,8 @@ namespace Geurts.GameForge.God.Editor
                 cancellation.ThrowIfCancellationRequested();
                 progress?.Invoke("Resolving the latest stable " + dependency.Name + "…");
                 var release = dependency.Name == "FishNet" ? await Compatible(dependency.Repository, transport.fishNetRelease,
-                    transport.fishNetCommit, read, cancellation) : await Compatible(dependency.Repository, transport.steamworksNetRelease,
-                    transport.steamworksNetCommit, read, cancellation);
+                    transport.fishNetCommit, read, cancellation, readTagCommit) : await Compatible(dependency.Repository, transport.steamworksNetRelease,
+                    transport.steamworksNetCommit, read, cancellation, readTagCommit);
                 var manifest = JsonUtility.FromJson<Manifest>(await read("https://raw.githubusercontent.com/" + dependency.Repository +
                     "/" + release.Commit + "/" + dependency.Path + "/package.json", cancellation, "application/json"));
                 if (manifest == null || manifest.name != dependency.Id || !SemanticVersion.TryParse(manifest.version, out var available))
@@ -196,16 +197,31 @@ namespace Geurts.GameForge.God.Editor
 
         /// <summary>Selects the release-qualified stable dependency instead of installing an untested newer upstream revision.</summary>
         private static async Task<(string Tag, string Commit, string Reason)> Compatible(string repository, string qualifiedTag, string qualifiedCommit,
-            Func<string, CancellationToken, string, Task<string>> read, CancellationToken cancellation)
+            Func<string, CancellationToken, string, Task<string>> read, CancellationToken cancellation,
+            Func<string, string, CancellationToken, Task<string>> readTagCommit)
         {
             if (string.IsNullOrWhiteSpace(qualifiedTag) || !UpdateChecker.IsCommit(qualifiedCommit))
                 throw new InvalidDataException(repository + " has no verified compatible source in this Multiplayer release.");
-            var latest = await Latest(repository, read, cancellation);
-            if (latest.Tag == qualifiedTag && latest.Commit == qualifiedCommit) return (latest.Tag, latest.Commit, "");
-            string observed = (await read("https://api.github.com/repos/" + repository + "/commits/" + Uri.EscapeDataString(qualifiedTag),
-                cancellation, "application/vnd.github.sha")).Trim();
+            string observed;
+            string reason;
+            try
+            {
+                var latest = await Latest(repository, read, cancellation);
+                if (latest.Tag == qualifiedTag && latest.Commit == qualifiedCommit) return (latest.Tag, latest.Commit, "");
+                observed = (await read("https://api.github.com/repos/" + repository + "/commits/" + Uri.EscapeDataString(qualifiedTag),
+                    cancellation, "application/vnd.github.sha")).Trim();
+                reason = " · upstream latest " + latest.Tag + " is not qualified; using the newest verified compatible release";
+            }
+            catch (IOException error) when (error.Message.Contains("(403)") || error.Message.Contains("(429)"))
+            {
+                // Latest-release availability is advisory; the release-qualified tag must still match its reviewed commit.
+                cancellation.ThrowIfCancellationRequested();
+                observed = (await (readTagCommit ?? GitCredentialMetadata.ReadReleaseTagCommit)(repository, qualifiedTag, cancellation)).Trim();
+                cancellation.ThrowIfCancellationRequested();
+                reason = " · GitHub API access limited; latest release unknown; qualified release verified through Git";
+            }
             if (observed != qualifiedCommit) throw new InvalidDataException(repository + " changed its qualified release identity. No package was installed.");
-            return (qualifiedTag, qualifiedCommit, " · upstream latest " + latest.Tag + " is not qualified; using the newest verified compatible release");
+            return (qualifiedTag, qualifiedCommit, reason);
         }
 
         /// <summary>Resolves a stable release tag to its immutable commit, preserving vendor tag and package-version differences.</summary>
