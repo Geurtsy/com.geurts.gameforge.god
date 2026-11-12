@@ -68,7 +68,7 @@ namespace Geurts.GameForge.God
         [ForgeCommand(FORGE_AUDIENCE.DEVELOPER)]
         private static string ListBricks()
         {
-            return Current == null ? "Geurts Game Forge God has not started." : string.Join("\n", Current.Registrations.Select(item => item.Brick.DisplayName + " " + item.Brick.Version + " â€” " + item.Status));
+            return Current == null ? "Geurts Game Forge God has not started." : string.Join("\n", Current.Registrations.Select(item => item.Brick.DisplayName + " " + item.Brick.Version + " — " + item.Status));
         }
 
         private sealed class GodBrick : IBrick
