@@ -138,12 +138,12 @@
     {
       "id": "background_package_updates",
       "description": "Current user-authorized AI background updates for all installed Forge packages through BrickUpdateIntegration; native queue status survives script reload.",
-      "maturity": "source implementation; validation pending",
+      "maturity": "Focused Editor-qualified",
       "implemented": true,
       "provider": "editor",
       "operations": [],
       "validation": [
-        "Focused authorization, preparation, dependency, dispatch and status tests; compiler qualification required."
+        "30 nonvisual Unity 6000.6.3f1 cases pass with controlled metadata/native dispatch; complete native compiler closure has zero default-policy diagnostics. Real consumer update and live AI invocation remain unverified."
       ]
     }
   ],
@@ -165,7 +165,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Bulk action eligibility: 29 focused native Editor checks pass, including five new bulk/changed-target cases and declared-operation parity. One unchanged prepared-SDK fixture case is skipped. All 112 actual Editor compiler assemblies pass default diagnostics with zero diagnostics (37 requalified, 75 reused after complete input checks). No visual checks, player build or consumer installation is claimed; unchanged recipe/runtime evidence retains its original scope.",
+    "scope": "AI background updates: 30 focused Unity 6000.6.3f1 checks pass, zero skipped. The complete 112-assembly native Editor compiler closure has zero default-policy warnings/errors; 37 affected assemblies requalified and 75 reused after complete input/policy observation checks. Unchanged queue/runtime/recipe evidence retains its original scope. No live consumer installation or new native-service acceptance.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."
