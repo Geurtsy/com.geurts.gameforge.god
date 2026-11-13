@@ -1,57 +1,51 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.5",
+  "packageVersion": "0.48.0",
   "unityVersion": "6000.6.3f1",
-  "documentationAuthorityCommit": "1243390cbd35cdbdf61967aa825b7e96c786abbb",
-  "recordedUtc": "2026-11-13T15:41:10.155223+00:00",
+  "documentationAuthorityCommit": "03a8482a34403ab30f38281ddf485e82f8a8b792",
+  "recordedUtc": "2026-11-13T16:55:19.340907+00:00",
   "publicationReady": true,
-  "passed": 29,
+  "passed": 30,
   "failed": 0,
-  "skipped": 1,
+  "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.BulkActionsReviewOnlyEligibleMultiplayerTargets(False)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.BulkActionsReviewOnlyEligibleMultiplayerTargets(True)",
+    "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.CatalogueRejectsNonGitSources(\"registry\",\"com.geurts.gameforge.documentation@0.20.0\")",
+    "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.CatalogueRejectsNonGitSources(\"tarball\",\"file:C:/fixture.tgz\")",
+    "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.NonGitInstallationCannotBeReplaced(Local)",
+    "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.NonGitInstallationCannotBeReplaced(Embedded)",
+    "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.NonGitInstallationCannotBeReplaced(Registry)",
+    "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.OlderGitReleaseCannotReplaceNewerInstallation",
+    "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.StaleAvailableStateCannotEnableDowngrade",
+    "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.UnpinnedAndLocalJobsAreRejected(\"file:C:/source\")",
+    "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.UnpinnedAndLocalJobsAreRejected(\"file:C:/fixture.tgz\")",
+    "Geurts.GameForge.God.Tests.LocalPackageUpdateTests.UnpinnedAndLocalJobsAreRejected(\"https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#main\")",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.BackgroundMultiplayerUsesResolvedGroupedTransaction",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ChangedMultiplayerTargetDuringResolutionRemainsBlocked",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ClosingControllerCancelsResolutionWithoutDispatch",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(True)",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(False)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.IneligibleMultiplayerDoesNotResolveDependencies(False)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.IneligibleMultiplayerDoesNotResolveDependencies(True)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"changed tag\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"unreachable\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"cancelled\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"unrelated HTTP failure\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,\"latest\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(429,\"latest\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,\"commit\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,\"qualified\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.MissingDependenciesResolveFromOfficialStableReleases",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.NewerExistingSourcesAreRetainedAndChangedReviewIsRejected",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(403)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(404)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(500)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.SdkDispatchRejectsOtherPackagesMirrorsAndRemovals",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"changed tag\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"preview\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"offline\")",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"unverified\")",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"different target\")",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"replaced card\")"
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundDispatchRetainsHardGuardsWithoutDialogs(\"local\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundDispatchRetainsHardGuardsWithoutDialogs(\"downgrade\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundDispatchRetainsHardGuardsWithoutDialogs(\"warning\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundDispatchRetainsHardGuardsWithoutDialogs(\"stale\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundDispatchRetainsHardGuardsWithoutDialogs(\"busy\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundDispatchRetainsHardGuardsWithoutDialogs(\"tools\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundPreparationPreservesNonActionableRequests(\"missing\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundPreparationPreservesNonActionableRequests(\"current\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundPreparationPreservesNonActionableRequests(\"failed\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundPreparationPreservesNonActionableRequests(\"cancelled\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundPreparationPreservesNonActionableRequests(\"refresh failed\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundRequestsRequireCurrentAuthorizationAndExplicitScope",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundRequestsUseSharedPlannerAndReturnQueueReceipt(False)",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.BackgroundRequestsUseSharedPlannerAndReturnQueueReceipt(True)"
   ],
-  "skippedTests": [
-    {
-      "name": "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PreparedSdkUpgradePreservesOldSourceAndRejectsUnmanagedImports",
-      "reason": "Unchanged managed-SDK upgrade exercise requires the separately guarded dependency fixture."
-    }
-  ],
-  "testedSourceCommit": "c38f58db66227242d3163ac7686b05220f617cd4",
-  "functionalSourceCommit": "f1386ce01daeb19e752772e719abbb6661126122",
-  "functionalEvidenceReuse": "The final compiler candidate adds only XML parameter documentation to the tested Editor/test implementation; all functional bodies and runtime inputs remain identical.",
+  "testedSourceCommit": "60ffd16b5ccb7ab1c8275a6ed9b5d0d453417fc7",
+  "functionalSourceCommit": "60ffd16b5ccb7ab1c8275a6ed9b5d0d453417fc7",
   "testedPackageSources": {
     "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dc87a2d5cc1f4b1fe4bc777512abf006883214c0",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#c38f58db66227242d3163ac7686b05220f617cd4",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#60ffd16b5ccb7ab1c8275a6ed9b5d0d453417fc7",
     "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#d1dd1d7e05c6838c33fc1621a853fb9b3ca328fc",
     "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#d411efcd555416dc6281314f315ee8e7b682a38a",
     "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#51b56c2703f96e72705da9f1bbcfee6993a2b49c",
@@ -81,8 +75,8 @@
     }
   ],
   "unchangedRecipeEvidence": {
-    "source": "Documentation~/History/AIUsabilityValidation-0.47.4.json",
-    "reason": "Runtime recipe implementation and its consumed registry/contracts are unchanged. The literal examples compile in the new Git-resolved candidate closure."
+    "source": "Documentation~/Validation/BackgroundUpdates/previous-release.json",
+    "reason": "Runtime/recipe bodies, dependencies and consumed contracts are unchanged; the runtime version stamp changes only release identity. Existing source-bound behavioral evidence is reused. Literal examples compile in this candidate closure."
   },
   "compilerQualification": {
     "passed": true,
@@ -93,16 +87,19 @@
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "requalified": 37,
     "reused": 75,
-    "source": "Documentation~/Validation/BulkSelection/execution-evidence.zip"
+    "source": "Documentation~/Validation/BackgroundUpdates/execution-evidence.zip"
   },
   "visualChecks": {
     "performed": false,
     "required": false
   },
-  "consumerInstallation": "Not performed; God must be explicitly updated before retrying bulk actions.",
+  "consumerInstallation": "Not performed. Consumers need an explicit God update before using the new background API.",
   "unverified": [
-    "Controlled metadata, confirmation and dispatch adapters exercise the real bulk controller; no real consumer package installation is claimed.",
-    "The warmed native fixture retains its published Multiplayer 0.5.0 and optional-peer cohort; standalone Multiplayer 0.6.0 is supplied as a controlled install-review target. Its runtime acceptance stays in its separate owning release.",
-    "Real Steam/account/device/relay/lobby, other Editors/backends and distribution acceptance remain outside this Editor selection fix."
-  ]
+    "New API checks use controlled metadata and native-dispatch adapters; no live consumer installation or new native self-update is claimed. The existing persistent native queue is unchanged.",
+    "Caller must supply an authorized supported Unity Editor invocation route; no live AI connector, listener, model or timer is added.",
+    "Managed Commandments content/AI routes retain separate manual confirmation; new background API does not update that content.",
+    "Other Editors, player builds, native Steam/account/device and gameplay acceptance remain outside this Editor update feature."
+  ],
+  "fixtureCorrection": "Initial candidate import found a duplicate GUID in task-owned metadata authoring copies. Those copies were preserved outside Assets; the unchanged Git candidate then passed all focused checks. The failed import log is retained.",
+  "rawEvidence": "Documentation~/Validation/BackgroundUpdates/execution-evidence.zip"
 }

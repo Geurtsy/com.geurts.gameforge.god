@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.0 — 2026-11-14
+
+- Add current user-authorized AI background updates for every installed brick through the shared planner and persistent Unity package queue, including Multiplayer dependency resolution and God self-update.
+- Expose detached operation status; reject unconfirmed, stale, unavailable, local-source and compatibility-warning transactions without foreground dialogs. Preserve settings and manual Commandments content confirmation.
+
 ## 0.47.5 — 2026-11-13
 
 - Filter bulk action targets before Multiplayer dependency resolution so unrelated current or unavailable cards cannot invalidate the review.

@@ -199,6 +199,25 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(accepted, Is.EqualTo(accept ? 1 : 0));
         }
 
+        /// <summary>AI updates resolve the same official SDK group without foreground review or a second updater.</summary>
+        [Test] public async Task BackgroundMultiplayerUsesResolvedGroupedTransaction()
+        {
+            var entry = StandaloneEntry(true);
+            using var controller = new BrickManagerController(new CatalogueService(), () => new[] { entry.Installed });
+            controller.Entries.Clear(); controller.Entries.Add(entry);
+            controller.ExternalBusyReasonForTests = () => null; controller.RequiredToolProblemForTests = () => null;
+            controller.DependencyReadForTests = ReadStandalone;
+            controller.Confirm = (title, details, yes, no) => throw new InvalidOperationException("Foreground dialog forbidden");
+            int dispatched = 0;
+            controller.BeginForTests = (jobs, confirmed) => {
+                Assert.That(confirmed, Is.True);
+                Assert.That(jobs.Select(job => job.id), Is.EquivalentTo(new[] { entry.Id, "com.firstgeargames.fishnet", "com.rlabrecque.steamworks.net" }));
+                dispatched++; return true;
+            };
+            Assert.That(await controller.UpdateInBackgroundAsync(new[] { entry }, true), Is.True, controller.Message);
+            Assert.That(dispatched, Is.EqualTo(1));
+        }
+
         /// <summary>Creates a standalone Multiplayer target with the retained external dependency contract.</summary>
         /// <param name="installed">Whether an older Git installation is eligible for Update.</param>
         private static BrickEntry StandaloneEntry(bool installed)
