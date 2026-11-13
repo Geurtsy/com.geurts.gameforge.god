@@ -200,6 +200,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Creates a standalone Multiplayer target with the retained external dependency contract.</summary>
+        /// <param name="installed">Whether an older Git installation is eligible for Update.</param>
         private static BrickEntry StandaloneEntry(bool installed)
         {
             var entry = Entry();
@@ -210,6 +211,8 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Supplies a registered package observation without changing Unity's actual packages.</summary>
+        /// <param name="identifier">Package identity observed by the controller.</param>
+        /// <param name="version">Installed semantic version used by action eligibility.</param>
         private static PackageInfo InstalledPackage(string identifier, string version)
         {
             string source = "https://github.com/Geurtsy/" + identifier + ".git";
@@ -221,10 +224,15 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>Serves the standalone declaration through the same bounded official SDK responses.</summary>
+        /// <param name="url">Requested official metadata endpoint.</param>
+        /// <param name="cancellation">Cancellation of this explicit review.</param>
+        /// <param name="accept">Requested metadata content type.</param>
+        /// <returns>The controlled response without network or package mutation.</returns>
         private static async Task<string> ReadStandalone(string url, CancellationToken cancellation, string accept)
             => (await Read(url, cancellation, accept)).Replace("\"packageVersion\":\"0.5.0\"", "\"packageVersion\":\"0.6.0\"");
 
         /// <summary>Both bulk buttons exclude unrelated current/planned cards before Multiplayer's frozen review.</summary>
+        /// <param name="updating">Selects Update All rather than Install All.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void BulkActionsReviewOnlyEligibleMultiplayerTargets(bool updating)
@@ -254,6 +262,7 @@ namespace Geurts.GameForge.God.Tests
         }
 
         /// <summary>A current Multiplayer card starts no SDK lookup for another eligible bulk target.</summary>
+        /// <param name="updating">Selects Update All rather than Install All.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void IneligibleMultiplayerDoesNotResolveDependencies(bool updating)
