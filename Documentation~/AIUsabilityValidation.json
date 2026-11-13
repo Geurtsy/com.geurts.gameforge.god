@@ -1,19 +1,24 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.4",
+  "packageVersion": "0.47.5",
   "unityVersion": "6000.6.3f1",
-  "documentationAuthorityCommit": "8a0b4c40c5885ac5e9aeb35545b8c491b527d972",
-  "recordedUtc": "2026-11-12T03:02:58.501984+00:00",
-  "passed": 22,
+  "documentationAuthorityCommit": "1243390cbd35cdbdf61967aa825b7e96c786abbb",
+  "recordedUtc": "2026-11-13T15:41:10.155223+00:00",
+  "publicationReady": true,
+  "passed": 29,
   "failed": 0,
   "skipped": 1,
   "passedTests": [
-    "DependencyApiChecks.RealGitFallbackBuildsFrozenPlanWithoutPackageMutation",
     "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.BulkActionsReviewOnlyEligibleMultiplayerTargets(False)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.BulkActionsReviewOnlyEligibleMultiplayerTargets(True)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ChangedMultiplayerTargetDuringResolutionRemainsBlocked",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ClosingControllerCancelsResolutionWithoutDispatch",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(True)",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(False)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.IneligibleMultiplayerDoesNotResolveDependencies(False)",
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.IneligibleMultiplayerDoesNotResolveDependencies(True)",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"changed tag\")",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"unreachable\")",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"cancelled\")",
@@ -30,20 +35,23 @@
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.SdkDispatchRejectsOtherPackagesMirrorsAndRemovals",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"changed tag\")",
     "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"preview\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"offline\")"
+    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"offline\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"unverified\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"different target\")",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(\"replaced card\")"
   ],
   "skippedTests": [
     {
       "name": "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PreparedSdkUpgradePreservesOldSourceAndRejectsUnmanagedImports",
-      "reason": "Unchanged prepared-SDK upgrade scenario requires the separate dependency fixture."
+      "reason": "Unchanged managed-SDK upgrade exercise requires the separately guarded dependency fixture."
     }
   ],
-  "testedSourceCommit": "a9909c25ecf94cc2f31cfe0bc6be19c0b66c7904",
-  "functionalSourceCommit": "3f8ba916b5754e91c1f0f660ce38e0842297668d",
-  "functionalEvidenceReuse": "Affected Editor and test source bytes are identical at the functional and final compiler commits. The final commit restores the preexisting UTF-8 command display separator and historical prose after release stamping; unrelated runtime behavior retains published 0.47.3 evidence.",
+  "testedSourceCommit": "c38f58db66227242d3163ac7686b05220f617cd4",
+  "functionalSourceCommit": "f1386ce01daeb19e752772e719abbb6661126122",
+  "functionalEvidenceReuse": "The final compiler candidate adds only XML parameter documentation to the tested Editor/test implementation; all functional bodies and runtime inputs remain identical.",
   "testedPackageSources": {
     "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dc87a2d5cc1f4b1fe4bc777512abf006883214c0",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a9909c25ecf94cc2f31cfe0bc6be19c0b66c7904",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#c38f58db66227242d3163ac7686b05220f617cd4",
     "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#d1dd1d7e05c6838c33fc1621a853fb9b3ca328fc",
     "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#d411efcd555416dc6281314f315ee8e7b682a38a",
     "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#51b56c2703f96e72705da9f1bbcfee6993a2b49c",
@@ -73,8 +81,8 @@
     }
   ],
   "unchangedRecipeEvidence": {
-    "source": "Documentation~/Validation/DependencyApi/previous-release.json",
-    "reason": "Runtime recipes and operation declarations are unchanged; their source-bound functional evidence is reused. Literal examples compile with the final Git-resolved candidate graph."
+    "source": "Documentation~/History/AIUsabilityValidation-0.47.4.json",
+    "reason": "Runtime recipe implementation and its consumed registry/contracts are unchanged. The literal examples compile in the new Git-resolved candidate closure."
   },
   "compilerQualification": {
     "passed": true,
@@ -85,19 +93,16 @@
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "requalified": 37,
     "reused": 75,
-    "source": "Documentation~/Validation/DependencyApi/execution-evidence.zip"
+    "source": "Documentation~/Validation/BulkSelection/execution-evidence.zip"
   },
-  "publicationReady": true,
   "visualChecks": {
     "performed": false,
     "required": false
   },
-  "consumerInstallation": "Not performed; separate explicit God package update required.",
-  "realGitFallback": "Production resolver reads the published private declaration and verifies all three official qualified tags while API requests are deterministically limited. Frozen SDK commits match the published declaration; the fixture manifest remains unchanged.",
+  "consumerInstallation": "Not performed; God must be explicitly updated before retrying bulk actions.",
   "unverified": [
-    "Real native Steam, account/AppID/device, overlay and customer-distribution behavior are unchanged and unverified.",
-    "No live consumer package update or new player build.",
-    "The unchanged prepared-SDK upgrade test was skipped; its existing source-bound evidence remains in the prior release record."
-  ],
-  "rawEvidence": "Documentation~/Validation/DependencyApi/execution-evidence.zip"
+    "Controlled metadata, confirmation and dispatch adapters exercise the real bulk controller; no real consumer package installation is claimed.",
+    "The warmed native fixture retains its published Multiplayer 0.5.0 and optional-peer cohort; standalone Multiplayer 0.6.0 is supplied as a controlled install-review target. Its runtime acceptance stays in its separate owning release.",
+    "Real Steam/account/device/relay/lobby, other Editors/backends and distribution acceptance remain outside this Editor selection fix."
+  ]
 }

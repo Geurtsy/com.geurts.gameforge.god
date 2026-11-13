@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="30" result="Skipped:Ignored" total="30" passed="29" failed="0" inconclusive="0" skipped="1" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-13 15:29:39Z" end-time="2026-11-13 15:31:40Z" duration="121.115469">
+  <test-suite type="TestSuite" id="1000" name="MultiplayerQualification" fullname="MultiplayerQualification" runstate="Runnable" testcasecount="698" result="Skipped" label="Ignored" start-time="2026-11-13 15:29:39Z" end-time="2026-11-13 15:31:40Z" duration="121.115469" total="30" passed="29" failed="0" inconclusive="0" skipped="1" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <reason>
+      <message><![CDATA[One or more child tests were ignored]]></message>
+    </reason>
+    <test-suite type="Assembly" id="1749" name="Geurts.GameForge.God.Editor.Tests.dll" fullname="C:/gf-uiperf-test/Library/ScriptAssemblies/Geurts.GameForge.God.Editor.Tests.dll" runstate="Runnable" testcasecount="575" result="Skipped" label="Ignored" start-time="2026-11-13 15:29:39Z" end-time="2026-11-13 15:31:40Z" duration="121.036893" total="30" passed="29" failed="0" inconclusive="0" skipped="1" asserts="0">
+      <properties>
+        <property name="_PID" value="130060" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <reason>
+        <message><![CDATA[One or more child tests were ignored]]></message>
+      </reason>
+      <test-suite type="TestSuite" id="1750" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="575" result="Skipped" label="Ignored" start-time="2026-11-13 15:29:39Z" end-time="2026-11-13 15:31:40Z" duration="120.952965" total="30" passed="29" failed="0" inconclusive="0" skipped="1" asserts="0">
+        <properties />
+        <reason>
+          <message><![CDATA[One or more child tests were ignored]]></message>
+        </reason>
+        <test-suite type="TestSuite" id="1751" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="575" result="Skipped" label="Ignored" start-time="2026-11-13 15:29:39Z" end-time="2026-11-13 15:31:40Z" duration="120.921024" total="30" passed="29" failed="0" inconclusive="0" skipped="1" asserts="0">
+          <properties />
+          <reason>
+            <message><![CDATA[One or more child tests were ignored]]></message>
+          </reason>
+          <test-suite type="TestSuite" id="1752" name="God" fullname="Geurts.GameForge.God" runstate="Runnable" testcasecount="575" result="Skipped" label="Ignored" start-time="2026-11-13 15:29:39Z" end-time="2026-11-13 15:31:40Z" duration="120.871763" total="30" passed="29" failed="0" inconclusive="0" skipped="1" asserts="0">
+            <properties />
+            <reason>
+              <message><![CDATA[One or more child tests were ignored]]></message>
+            </reason>
+            <test-suite type="TestSuite" id="1757" name="Tests" fullname="Geurts.GameForge.God.Tests" runstate="Runnable" testcasecount="415" result="Skipped" label="Ignored" start-time="2026-11-13 15:29:39Z" end-time="2026-11-13 15:31:40Z" duration="120.787056" total="30" passed="29" failed="0" inconclusive="0" skipped="1" asserts="0">
+              <properties />
+              <reason>
+                <message><![CDATA[One or more child tests were ignored]]></message>
+              </reason>
+              <test-suite type="TestFixture" id="1460" name="ForgeAutomationTests" fullname="Geurts.GameForge.God.Tests.ForgeAutomationTests" classname="Geurts.GameForge.God.Tests.ForgeAutomationTests" runstate="Runnable" testcasecount="29" result="Passed" start-time="2026-11-13 15:29:39Z" end-time="2026-11-13 15:29:40Z" duration="0.267187" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1475" name="EveryInstalledDeclarationMatchesRealOwnerOperations" fullname="Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations" methodname="EveryInstalledDeclarationMatchesRealOwnerOperations" classname="Geurts.GameForge.God.Tests.ForgeAutomationTests" runstate="Runnable" seed="1323333573" result="Passed" start-time="2026-11-13 15:29:39Z" end-time="2026-11-13 15:29:40Z" duration="0.211531" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1553" name="MultiplayerDependencyTests" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" testcasecount="26" result="Skipped" label="Ignored" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.229806" total="26" passed="25" failed="0" inconclusive="0" skipped="1" asserts="0">
+                <properties />
+                <reason>
+                  <message><![CDATA[One or more child tests were ignored]]></message>
+                </reason>
+                <test-suite type="ParameterizedMethod" id="1580" name="BulkActionsReviewOnlyEligibleMultiplayerTargets" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.BulkActionsReviewOnlyEligibleMultiplayerTargets" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.083965" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1578" name="BulkActionsReviewOnlyEligibleMultiplayerTargets(False)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.BulkActionsReviewOnlyEligibleMultiplayerTargets(False)" methodname="BulkActionsReviewOnlyEligibleMultiplayerTargets" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="419582340" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.075672" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1579" name="BulkActionsReviewOnlyEligibleMultiplayerTargets(True)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.BulkActionsReviewOnlyEligibleMultiplayerTargets(True)" methodname="BulkActionsReviewOnlyEligibleMultiplayerTargets" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="2115120143" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.006339" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1584" name="ChangedMultiplayerTargetDuringResolutionRemainsBlocked" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ChangedMultiplayerTargetDuringResolutionRemainsBlocked" methodname="ChangedMultiplayerTargetDuringResolutionRemainsBlocked" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="592411828" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.020202" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1585" name="ClosingControllerCancelsResolutionWithoutDispatch" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ClosingControllerCancelsResolutionWithoutDispatch" methodname="ClosingControllerCancelsResolutionWithoutDispatch" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="1323721568" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.011445" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1577" name="ExplicitActionReviewsDependenciesTogether" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.019258" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1575" name="ExplicitActionReviewsDependenciesTogether(True)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(True)" methodname="ExplicitActionReviewsDependenciesTogether" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="1505311795" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.011660" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1576" name="ExplicitActionReviewsDependenciesTogether(False)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(False)" methodname="ExplicitActionReviewsDependenciesTogether" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="181863325" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.005527" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="1583" name="IneligibleMultiplayerDoesNotResolveDependencies" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.IneligibleMultiplayerDoesNotResolveDependencies" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.011263" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1581" name="IneligibleMultiplayerDoesNotResolveDependencies(False)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.IneligibleMultiplayerDoesNotResolveDependencies(False)" methodname="IneligibleMultiplayerDoesNotResolveDependencies" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="248379702" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.005273" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1582" name="IneligibleMultiplayerDoesNotResolveDependencies(True)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.IneligibleMultiplayerDoesNotResolveDependencies(True)" methodname="IneligibleMultiplayerDoesNotResolveDependencies" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="26851741" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.003892" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="1564" name="LimitedApiDoesNotBypassSourceOrCancellationGuards" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.026953" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1560" name="LimitedApiDoesNotBypassSourceOrCancellationGuards(&quot;changed tag&quot;)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(&quot;changed tag&quot;)" methodname="LimitedApiDoesNotBypassSourceOrCancellationGuards" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="1659524974" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.019168" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1561" name="LimitedApiDoesNotBypassSourceOrCancellationGuards(&quot;unreachable&quot;)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(&quot;unreachable&quot;)" methodname="LimitedApiDoesNotBypassSourceOrCancellationGuards" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="1978074305" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.001899" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1562" name="LimitedApiDoesNotBypassSourceOrCancellationGuards(&quot;cancelled&quot;)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(&quot;cancelled&quot;)" methodname="LimitedApiDoesNotBypassSourceOrCancellationGuards" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="170359035" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.001722" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1563" name="LimitedApiDoesNotBypassSourceOrCancellationGuards(&quot;unrelated HTTP failure&quot;)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(&quot;unrelated HTTP failure&quot;)" methodname="LimitedApiDoesNotBypassSourceOrCancellationGuards" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="693079188" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.001185" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="ParameterizedMethod" id="1559" name="LimitedApiUsesVerifiedQualifiedGitTags" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.012823" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1555" name="LimitedApiUsesVerifiedQualifiedGitTags(403,&quot;latest&quot;)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,&quot;latest&quot;)" methodname="LimitedApiUsesVerifiedQualifiedGitTags" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="521892506" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.004293" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1556" name="LimitedApiUsesVerifiedQualifiedGitTags(429,&quot;latest&quot;)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(429,&quot;latest&quot;)" methodname="LimitedApiUsesVerifiedQualifiedGitTags" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="2036743593" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.001823" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1557" name="LimitedApiUsesVerifiedQualifiedGitTags(403,&quot;commit&quot;)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,&quot;commit&quot;)" methodname="LimitedApiUsesVerifiedQualifiedGitTags" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="1342380062" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.001760" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1558" name="LimitedApiUsesVerifiedQualifiedGitTags(403,&quot;qualified&quot;)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,&quot;qualified&quot;)" methodname="LimitedApiUsesVerifiedQualifiedGitTags" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="1214494844" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.001819" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1554" name="MissingDependenciesResolveFromOfficialStableReleases" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.MissingDependenciesResolveFromOfficialStableReleases" methodname="MissingDependenciesResolveFromOfficialStableReleases" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="596521962" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.003686" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1574" name="NewerExistingSourcesAreRetainedAndChangedReviewIsRejected" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.NewerExistingSourcesAreRetainedAndChangedReviewIsRejected" methodname="NewerExistingSourcesAreRetainedAndChangedReviewIsRejected" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="2037219745" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.005263" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1586" name="PreparedSdkUpgradePreservesOldSourceAndRejectsUnmanagedImports" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PreparedSdkUpgradePreservesOldSourceAndRejectsUnmanagedImports" methodname="PreparedSdkUpgradePreservesOldSourceAndRejectsUnmanagedImports" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="2000746703" result="Skipped" label="Ignored" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.007363" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <reason>
+                    <message><![CDATA[Requires the disposable dependency fixture and its prepared SDK.]]></message>
+                  </reason>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1568" name="PrivateDeclarationFallbackPreservesSelectedRevision" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.009188" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1565" name="PrivateDeclarationFallbackPreservesSelectedRevision(403)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(403)" methodname="PrivateDeclarationFallbackPreservesSelectedRevision" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="186112398" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.003403" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1566" name="PrivateDeclarationFallbackPreservesSelectedRevision(404)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(404)" methodname="PrivateDeclarationFallbackPreservesSelectedRevision" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="923266487" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.001388" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1567" name="PrivateDeclarationFallbackPreservesSelectedRevision(500)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(500)" methodname="PrivateDeclarationFallbackPreservesSelectedRevision" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="270928460" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.002493" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1569" name="SdkDispatchRejectsOtherPackagesMirrorsAndRemovals" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.SdkDispatchRejectsOtherPackagesMirrorsAndRemovals" methodname="SdkDispatchRejectsOtherPackagesMirrorsAndRemovals" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="1215595370" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.000603" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1573" name="UnverifiedLatestReleaseDoesNotProduceInstallPlan" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.006258" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1570" name="UnverifiedLatestReleaseDoesNotProduceInstallPlan(&quot;changed tag&quot;)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(&quot;changed tag&quot;)" methodname="UnverifiedLatestReleaseDoesNotProduceInstallPlan" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="1346273719" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.002284" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1571" name="UnverifiedLatestReleaseDoesNotProduceInstallPlan(&quot;preview&quot;)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(&quot;preview&quot;)" methodname="UnverifiedLatestReleaseDoesNotProduceInstallPlan" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="499051574" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.001124" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1572" name="UnverifiedLatestReleaseDoesNotProduceInstallPlan(&quot;offline&quot;)" fullname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(&quot;offline&quot;)" methodname="UnverifiedLatestReleaseDoesNotProduceInstallPlan" classname="Geurts.GameForge.God.Tests.MultiplayerDependencyTests" runstate="Runnable" seed="1117688823" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:29:40Z" duration="0.000730" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+              <test-suite type="TestFixture" id="1653" name="UpdateStatusTests" fullname="Geurts.GameForge.God.Tests.UpdateStatusTests" classname="Geurts.GameForge.God.Tests.UpdateStatusTests" runstate="Runnable" testcasecount="80" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:31:40Z" duration="120.142038" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="ParameterizedMethod" id="1682" name="ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback" fullname="Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback" classname="Geurts.GameForge.God.Tests.UpdateStatusTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:31:40Z" duration="120.025379" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1679" name="ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(&quot;unverified&quot;)" fullname="Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(&quot;unverified&quot;)" methodname="ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback" classname="Geurts.GameForge.God.Tests.UpdateStatusTests" runstate="Runnable" seed="1489124017" result="Passed" start-time="2026-11-13 15:29:40Z" end-time="2026-11-13 15:30:21Z" duration="41.221505" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1680" name="ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(&quot;different target&quot;)" fullname="Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(&quot;different target&quot;)" methodname="ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback" classname="Geurts.GameForge.God.Tests.UpdateStatusTests" runstate="Runnable" seed="1220321839" result="Passed" start-time="2026-11-13 15:30:21Z" end-time="2026-11-13 15:31:01Z" duration="40.176247" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1681" name="ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(&quot;replaced card&quot;)" fullname="Geurts.GameForge.God.Tests.UpdateStatusTests.ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback(&quot;replaced card&quot;)" methodname="ConfirmationChangeRejectsDispatchInsteadOfUsingCatalogueFallback" classname="Geurts.GameForge.God.Tests.UpdateStatusTests" runstate="Runnable" seed="496155009" result="Passed" start-time="2026-11-13 15:31:01Z" end-time="2026-11-13 15:31:40Z" duration="38.619532" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <output><![CDATA[Saving results to: C:/Users/david_3oqzree/AppData/LocalLow/GeurtsForgeQualification/MultiplayerQualification\TestResults.xml
+]]></output>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

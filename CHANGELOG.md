@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.47.5 — 2026-11-13
+
+- Filter bulk action targets before Multiplayer dependency resolution so unrelated current or unavailable cards cannot invalidate the review.
+- Skip SDK resolution when Multiplayer is ineligible for the requested action. Retain genuine target-change refusal, explicit confirmation and one grouped dispatch.
+
 ## 0.47.4 — 2026-11-12
 
 - Resolve approved Multiplayer dependencies through verified official Git tags when GitHub API access is limited (403/429). Keep latest-release availability explicitly unknown and retain exact source/cancellation guards.
