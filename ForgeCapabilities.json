@@ -154,7 +154,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "GitHub API-limit fallback: 22 focused nonvisual Unity checks pass, one unchanged prepared-SDK fixture case is skipped. Production Git fallback verifies all three qualified tags and returns the exact SDK plan without package mutation. The final 112-assembly native compiler closure has zero default-policy diagnostics; 37 changed assemblies requalified and 75 reused after complete input checks. Unchanged recipe/runtime evidence retains its original tested source and scope. No consumer installation or native Steam acceptance.",
+    "scope": "Bulk action eligibility: 29 focused native Editor checks pass, including five new bulk/changed-target cases and declared-operation parity. One unchanged prepared-SDK fixture case is skipped. All 112 actual Editor compiler assemblies pass default diagnostics with zero diagnostics (37 requalified, 75 reused after complete input checks). No visual checks, player build or consumer installation is claimed; unchanged recipe/runtime evidence retains its original scope.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."

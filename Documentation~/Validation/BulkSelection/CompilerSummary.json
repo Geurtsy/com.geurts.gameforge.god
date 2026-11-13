@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "assemblies": 112,
+  "diagnostics": 0,
+  "inputsUnchanged": true,
+  "diagnosticPolicyCopiesUnchanged": true,
+  "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+  "requalified": 37,
+  "reused": 75,
+  "source": "Documentation~/Validation/BulkSelection/execution-evidence.zip"
+}
