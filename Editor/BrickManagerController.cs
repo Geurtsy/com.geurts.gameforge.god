@@ -417,11 +417,17 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Resolves external releases for an explicit Multiplayer action, then reviews one frozen package transaction.</summary>
-        internal async Task InstallWithDependencies(BrickEntry[] selected, bool updating)
+        /// <param name="selected">Current eligible package cards frozen before dependency resolution.</param>
+        /// <param name="updating">Whether the selected packages are being updated rather than initially installed.</param>
+        /// <param name="backgroundAuthorization">Current AI request authorization, or null for the normal manual confirmation.</param>
+        /// <param name="cancellationToken">Cancels this invocation's dependency preparation before dispatch.</param>
+        /// <returns>Whether the native queue accepted the complete verified package group.</returns>
+        internal async Task<bool> InstallWithDependencies(BrickEntry[] selected, bool updating,
+            Func<bool> backgroundAuthorization = null, CancellationToken cancellationToken = default)
         {
-            if (UpdateBusyReason != null) { ReportActionNotice("Install Not Started", UpdateBusyReason); return; }
+            if (UpdateBusyReason != null) { ReportActionNotice("Install Not Started", UpdateBusyReason); return false; }
             _preparingInstall = true;
-            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token, cancellationToken);
             cancellation.CancelAfter(TimeSpan.FromMinutes(2));
             try
             {
@@ -436,7 +442,7 @@ namespace Geurts.GameForge.God.Editor
                 if (targets.Any(target => !target.Matches(Entries.FirstOrDefault(item => item.Id == target.Id))))
                     throw new InvalidOperationException("The selected package changed while resolving dependencies. Check for Updates and review again.");
                 _preparingInstall = false;
-                TryInstallOrUpdate(selected, updating, null, plan);
+                return TryInstallOrUpdate(selected, updating, backgroundAuthorization, plan);
             }
             catch (OperationCanceledException)
             {
@@ -447,6 +453,31 @@ namespace Geurts.GameForge.God.Editor
                 if (!_disposed) ReportActionNotice("Install Not Started", "Multiplayer dependency resolution failed: " + error.Message);
             }
             finally { _preparingInstall = false; if (!_disposed) Changed?.Invoke(); }
+            return false;
+        }
+
+        /// <summary>Dispatches a currently authorized AI update without displaying or focusing a window.</summary>
+        /// <param name="selected">Checked installed cards belonging to this controller; an empty selection changes nothing.</param>
+        /// <param name="confirmed">True only for the current user's explicit package-update request, never a saved preference.</param>
+        /// <param name="cancellationToken">Cancels preparation before dispatch; an active native request must finish.</param>
+        /// <returns>True only when the existing persistent package queue accepted the frozen transaction, not when installation finishes.</param>
+        public async Task<bool> UpdateInBackgroundAsync(IEnumerable<BrickEntry> selected, bool confirmed,
+            CancellationToken cancellationToken = default)
+        {
+            if (!confirmed || cancellationToken.IsCancellationRequested || _disposed) return false;
+            var targets = selected?.ToArray() ?? throw new ArgumentNullException(nameof(selected));
+            if (targets.Length == 0) return false;
+            // Do not silently shrink an explicitly requested transaction or accept detached/stale cards.
+            if (targets.Any(item => item == null || !Entries.Contains(item) || PackageUpdateDisabledReason(item) != null) ||
+                targets.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != targets.Length)
+            {
+                ReportActionNotice("Background update not started", "Every selected card must have a current verified Git update. Refresh and check the requested packages again.");
+                return false;
+            }
+            bool Authorized() => !cancellationToken.IsCancellationRequested;
+            return targets.Any(MultiplayerInstallDependencies.Applies)
+                ? await InstallWithDependencies(targets, true, Authorized, cancellationToken)
+                : TryInstallOrUpdate(targets, true, Authorized);
         }
 
         internal bool UpdateAutomatically(Func<bool> stillAuthorized)
@@ -489,7 +520,7 @@ namespace Geurts.GameForge.God.Editor
                 if (externalDependencies != null) details += "\n\nMultiplayer dependencies (newest verified compatible stable releases):\n" + externalDependencies.Summary;
                 if (automaticAuthorization != null && (warnings.Length > 0 || ordered.Any(item => item.UpdateState == UPDATE_STATE.VERSION_WARNING)))
                 {
-                    ReportActionNotice("Automatic packages need review", "Use Update All to review compatibility differences before updating.\n" + warnings);
+                    ReportActionNotice("Background packages need review", "Use Update All to review compatibility differences before updating.\n" + warnings);
                     return false;
                 }
                 bool confirmed = automaticAuthorization != null ? automaticAuthorization() : Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",

@@ -6,7 +6,7 @@ Reuse immutable validation summaries and callouts across all dependent brick vie
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-**Package:** com.geurts.gameforge.god · **Version:** 0.44.3 · **Unity minimum:** 6000.6.3f1 or newer
+**Package:** com.geurts.gameforge.god · **Version:** 0.48.0 · **Unity minimum:** 6000.6.3f1 or newer
 
 God is the required framework brick. It owns package management, lifecycle, shared runtime contracts, the Commandments Editor service and minimal BigBang bootstrap. Optional peers supply their own capabilities and setup recommendations. God has no dependency on Angels or Diagnostics.
 
@@ -56,7 +56,7 @@ Toolkit surfaces use the canonical spacious rhythm by default: 12-point content 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.47.5"
+  "packageVersion": "0.48.0"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -66,3 +66,7 @@ Capability validation rejects incomplete fields, duplicate feature/action links 
 Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.
 
 Private Multiplayer dependency declarations use the existing saved Git credential path at the exact selected commit when public metadata returns 403/404. Other metadata failures and cancellation stop resolution before review or installation.
+
+## AI background package updates
+
+A current explicit AI update request can use [BrickUpdateIntegration](Documentation~/BackgroundUpdates.md) to update selected or all installed Forge packages without a foreground confirmation dialog. The shared planner, dependency/source guards and reload-safe native queue remain authoritative. Started means accepted, not completed; read operation status and check compilation separately. Managed Commandments content keeps its separate confirmation.

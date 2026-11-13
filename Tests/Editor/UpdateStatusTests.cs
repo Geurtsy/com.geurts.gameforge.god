@@ -759,6 +759,106 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Unconfirmed AI requests and empty explicit selections never construct a controller or start remote reads.</summary>
+        [Test] public async Task BackgroundRequestsRequireCurrentAuthorizationAndExplicitScope()
+        {
+            int created = 0;
+            BrickUpdateIntegration.ControllerForTests = () => { created++; throw new InvalidOperationException("Unexpected preparation"); };
+            try
+            {
+                Assert.That((await BrickUpdateIntegration.UpdateAllAsync(false)).Started, Is.False);
+                Assert.That((await BrickUpdateIntegration.UpdateAsync(Array.Empty<string>(), true)).Started, Is.False);
+                Assert.That((await BrickUpdateIntegration.UpdateAsync(new[] { Id, Id }, true)).Started, Is.False);
+                using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
+                Assert.That((await BrickUpdateIntegration.UpdateAllAsync(true, cancelled.Token)).Started, Is.False);
+                Assert.That(created, Is.Zero);
+            }
+            finally { BrickUpdateIntegration.ControllerForTests = null; }
+        }
+
+        /// <summary>AI preparation uses one checked selection and the persistent queue without displaying confirmation UI.</summary>
+        /// <param name="all">Selects the explicit all-installed or named-package entry point.</param>
+        [TestCase(false)] [TestCase(true)]
+        public async Task BackgroundRequestsUseSharedPlannerAndReturnQueueReceipt(bool all)
+        {
+            using var fixture = new MetadataFixture();
+            var controller = fixture.Controller;
+            controller.RequiredToolProblemForTests = () => null;
+            controller.Confirm = (title, detail, yes, no) => throw new InvalidOperationException("Foreground dialog forbidden");
+            controller.CheckForTests = (entry, changed, token) => {
+                fixture.Checks++; entry.UpdateState = UPDATE_STATE.AVAILABLE; entry.AvailableVersion = "0.5.2";
+                entry.TargetSource = Url + "#" + _new; entry.TargetCommit = _new; entry.LastChecked = DateTime.UtcNow;
+                changed(); return Task.CompletedTask;
+            };
+            var record = new OperationRecord { operationId = "background_fixture", state = OPERATION_STATE.RUNNING };
+            int dispatched = 0;
+            controller.BeginForTests = (jobs, confirmed) => {
+                Assert.That(confirmed, Is.True); var job = jobs.Single();
+                Assert.That(job.id, Is.EqualTo(Id)); Assert.That(job.commit, Is.EqualTo(_new));
+                Assert.That(job.updating, Is.True); Assert.That(job.remove, Is.False);
+                record.jobs = jobs.ToList(); dispatched++; return true;
+            };
+            BrickUpdateIntegration.ControllerForTests = () => controller;
+            BrickUpdateIntegration.RecordForTests = () => record;
+            try
+            {
+                var receipt = all ? await BrickUpdateIntegration.UpdateAllAsync(true) : await BrickUpdateIntegration.UpdateAsync(new[] { Id }, true);
+                Assert.That(receipt.Started, Is.True, receipt.Detail);
+                Assert.That(receipt.OperationId, Is.EqualTo(record.operationId));
+                Assert.That(dispatched, Is.EqualTo(1)); Assert.That(fixture.Reads, Is.EqualTo(1)); Assert.That(fixture.Checks, Is.EqualTo(1));
+                var snapshot = BrickUpdateIntegration.ReadStatus(receipt.OperationId);
+                snapshot.jobs[0].version = "caller mutation"; snapshot.state = OPERATION_STATE.SUCCEEDED;
+                Assert.That(record.state, Is.EqualTo(OPERATION_STATE.RUNNING)); Assert.That(record.jobs[0].version, Is.EqualTo("0.5.2"));
+                record.state = OPERATION_STATE.FAILED; record.message = "Native request failed";
+                Assert.That(BrickUpdateIntegration.ReadStatus(receipt.OperationId).state, Is.EqualTo(OPERATION_STATE.FAILED));
+                Assert.That(BrickUpdateIntegration.ReadStatus("different_operation"), Is.Null);
+            }
+            finally { BrickUpdateIntegration.ControllerForTests = null; BrickUpdateIntegration.RecordForTests = null; }
+        }
+
+        /// <summary>Missing, current, failed and interrupted checks never dispatch unrelated or unverified package changes.</summary>
+        /// <param name="scenario">The preparation boundary exercised by this request.</param>
+        [TestCase("missing")] [TestCase("current")] [TestCase("failed")] [TestCase("cancelled")] [TestCase("refresh failed")]
+        public async Task BackgroundPreparationPreservesNonActionableRequests(string scenario)
+        {
+            using var fixture = new MetadataFixture(); using var cancellation = new CancellationTokenSource();
+            fixture.Controller.Confirm = (title, detail, yes, no) => throw new InvalidOperationException("Foreground dialog forbidden");
+            int dispatches = 0;
+            fixture.Controller.BeginForTests = (jobs, confirmed) => { dispatches++; return true; };
+            if (scenario == "failed") fixture.Controller.CheckForTests = (entry, changed, token) => throw new IOException("Read failed");
+            if (scenario == "refresh failed") fixture.Read = token => throw new IOException("Catalogue unavailable");
+            if (scenario == "cancelled") fixture.Read = token => { cancellation.Cancel(); token.ThrowIfCancellationRequested(); return Task.FromResult(fixture.Json); };
+            BrickUpdateIntegration.ControllerForTests = () => fixture.Controller;
+            try
+            {
+                var receipt = await BrickUpdateIntegration.UpdateAsync(new[] { scenario == "missing" ? "com.geurts.gameforge.absent" : Id }, true, cancellation.Token);
+                Assert.That(receipt.Started, Is.False); Assert.That(receipt.OperationId, Is.Empty);
+                Assert.That(dispatches, Is.Zero); Assert.That(receipt.Detail, Is.Not.Empty);
+                if (scenario == "missing") Assert.That(fixture.Reads, Is.Zero);
+            }
+            finally { BrickUpdateIntegration.ControllerForTests = null; }
+        }
+
+        /// <summary>Background dispatch retains stale-card, source, downgrade, compatibility and idle admission.</summary>
+        /// <param name="scenario">The guard that must reject this frozen request.</param>
+        [TestCase("local")] [TestCase("downgrade")] [TestCase("warning")] [TestCase("stale")] [TestCase("busy")] [TestCase("tools")]
+        public async Task BackgroundDispatchRetainsHardGuardsWithoutDialogs(string scenario)
+        {
+            using var fixture = new MetadataFixture(); var controller = fixture.Controller;
+            var entry = controller.Entries.Single(); entry.UpdateState = UPDATE_STATE.AVAILABLE;
+            entry.TargetSource = Url + "#" + _new; entry.TargetCommit = _new; entry.AvailableVersion = "0.5.2";
+            controller.RequiredToolProblemForTests = () => scenario == "tools" ? "Missing licensed tools" : null;
+            controller.Confirm = (title, detail, yes, no) => throw new InvalidOperationException("Foreground dialog forbidden");
+            int dispatches = 0; controller.BeginForTests = (jobs, confirmed) => { dispatches++; return true; };
+            if (scenario == "local") entry.Installed = Package("0.5.1", null, "file:source", PackageSource.Local);
+            if (scenario == "downgrade") entry.AvailableVersion = "0.4.0";
+            if (scenario == "warning") entry.UpdateState = UPDATE_STATE.VERSION_WARNING;
+            if (scenario == "stale") controller.Entries.Clear();
+            if (scenario == "busy") controller.ExternalBusyReasonForTests = () => "Other package work";
+            Assert.That(await controller.UpdateInBackgroundAsync(new[] { entry }, true), Is.False);
+            Assert.That(dispatches, Is.Zero); Assert.That(controller.Message, Is.Not.Empty);
+        }
+
         private sealed class MetadataFixture : IDisposable
         {
             private readonly string _path = Path.Combine(Path.GetTempPath(), "GeurtsMetadataWait-" + Guid.NewGuid().ToString("N"));

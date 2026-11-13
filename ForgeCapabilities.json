@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.5",
+  "packageVersion": "0.48.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -133,6 +133,17 @@
       "operations": [],
       "validation": [
         "See current owning validation record for tested source pins, functional scope and compiler qualification."
+      ]
+    },
+    {
+      "id": "background_package_updates",
+      "description": "Current user-authorized AI background updates for all installed Forge packages through BrickUpdateIntegration; native queue status survives script reload.",
+      "maturity": "source implementation; validation pending",
+      "implemented": true,
+      "provider": "editor",
+      "operations": [],
+      "validation": [
+        "Focused authorization, preparation, dependency, dispatch and status tests; compiler qualification required."
       ]
     }
   ],
