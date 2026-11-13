@@ -1,103 +1,10 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.4",
+  "packageVersion": "0.47.5",
   "unityVersion": "6000.6.3f1",
-  "documentationAuthorityCommit": "8a0b4c40c5885ac5e9aeb35545b8c491b527d972",
-  "recordedUtc": "2026-11-12T03:02:58.501984+00:00",
-  "passed": 22,
+  "publicationReady": false,
+  "passed": 0,
   "failed": 0,
-  "skipped": 1,
-  "passedTests": [
-    "DependencyApiChecks.RealGitFallbackBuildsFrozenPlanWithoutPackageMutation",
-    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ClosingControllerCancelsResolutionWithoutDispatch",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(True)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.ExplicitActionReviewsDependenciesTogether(False)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"changed tag\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"unreachable\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"cancelled\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiDoesNotBypassSourceOrCancellationGuards(\"unrelated HTTP failure\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,\"latest\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(429,\"latest\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,\"commit\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.LimitedApiUsesVerifiedQualifiedGitTags(403,\"qualified\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.MissingDependenciesResolveFromOfficialStableReleases",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.NewerExistingSourcesAreRetainedAndChangedReviewIsRejected",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(403)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(404)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PrivateDeclarationFallbackPreservesSelectedRevision(500)",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.SdkDispatchRejectsOtherPackagesMirrorsAndRemovals",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"changed tag\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"preview\")",
-    "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.UnverifiedLatestReleaseDoesNotProduceInstallPlan(\"offline\")"
-  ],
-  "skippedTests": [
-    {
-      "name": "Geurts.GameForge.God.Tests.MultiplayerDependencyTests.PreparedSdkUpgradePreservesOldSourceAndRejectsUnmanagedImports",
-      "reason": "Unchanged prepared-SDK upgrade scenario requires the separate dependency fixture."
-    }
-  ],
-  "testedSourceCommit": "a9909c25ecf94cc2f31cfe0bc6be19c0b66c7904",
-  "functionalSourceCommit": "3f8ba916b5754e91c1f0f660ce38e0842297668d",
-  "functionalEvidenceReuse": "Affected Editor and test source bytes are identical at the functional and final compiler commits. The final commit restores the preexisting UTF-8 command display separator and historical prose after release stamping; unrelated runtime behavior retains published 0.47.3 evidence.",
-  "testedPackageSources": {
-    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dc87a2d5cc1f4b1fe4bc777512abf006883214c0",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a9909c25ecf94cc2f31cfe0bc6be19c0b66c7904",
-    "com.geurts.gameforge.multiplayer": "https://github.com/Geurtsy/GeurtsGameForge.git?path=Packages/com.geurts.gameforge.multiplayer#d1dd1d7e05c6838c33fc1621a853fb9b3ca328fc",
-    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#d411efcd555416dc6281314f315ee8e7b682a38a",
-    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#51b56c2703f96e72705da9f1bbcfee6993a2b49c",
-    "com.geurts.gameforge.steam": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#ae1c6c75e46717f599be10332c324025763ba3d2",
-    "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#d4c32a1a91f35c95a4f03ba97cdd335d9661ff22",
-    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#1a32153bbd7a2d809f9a8e96bd2c2137792e342e",
-    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#14c268b89391b2b64fff0b1c0a68237a71b01da2",
-    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#63001a08d3443eb8a1417eddf5c3751dcc3953f8",
-    "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#5b59241423dbe7bda3bf910e533c8adc814e4cd3",
-    "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#e3dbe44895b7971ded42ca56594c34b99c34f171",
-    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#2bd0d4b96bca6ea32e537ca6f40a4bc79e903afc",
-    "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#dc0419d36fcbf69761227773c7661d80d67f9319",
-    "com.geurts.gameforge.gitflow": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#1692edbaca9c95e32c05bd645c38fede7d4b2673",
-    "com.geurts.gameforge.archangels": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#9348b0338e424f4267e6d5f543cfca66d5559f96",
-    "com.geurts.gameforge.gitlfs": "https://github.com/Geurtsy/com.geurts.gameforge.gitlfs.git#2ebc750eb259043df567a124ea2ad44fb56820fd"
-  },
-  "examplesCompiled": true,
-  "integrationRecipes": [
-    {
-      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
-      "compiled": true,
-      "failed": 0,
-      "skipped": 0,
-      "passedTests": [
-        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
-      ]
-    }
-  ],
-  "unchangedRecipeEvidence": {
-    "source": "Documentation~/Validation/DependencyApi/previous-release.json",
-    "reason": "Runtime recipes and operation declarations are unchanged; their source-bound functional evidence is reused. Literal examples compile with the final Git-resolved candidate graph."
-  },
-  "compilerQualification": {
-    "passed": true,
-    "assemblies": 112,
-    "diagnostics": 0,
-    "inputsUnchanged": true,
-    "diagnosticPolicyCopiesUnchanged": true,
-    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "requalified": 37,
-    "reused": 75,
-    "source": "Documentation~/Validation/DependencyApi/execution-evidence.zip"
-  },
-  "publicationReady": true,
-  "visualChecks": {
-    "performed": false,
-    "required": false
-  },
-  "consumerInstallation": "Not performed; separate explicit God package update required.",
-  "realGitFallback": "Production resolver reads the published private declaration and verifies all three official qualified tags while API requests are deterministically limited. Frozen SDK commits match the published declaration; the fixture manifest remains unchanged.",
-  "unverified": [
-    "Real native Steam, account/AppID/device, overlay and customer-distribution behavior are unchanged and unverified.",
-    "No live consumer package update or new player build.",
-    "The unchanged prepared-SDK upgrade test was skipped; its existing source-bound evidence remains in the prior release record."
-  ],
-  "rawEvidence": "Documentation~/Validation/DependencyApi/execution-evidence.zip"
+  "examplesCompiled": false
 }

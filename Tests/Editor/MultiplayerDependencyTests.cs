@@ -199,6 +199,108 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(accepted, Is.EqualTo(accept ? 1 : 0));
         }
 
+        /// <summary>Creates a standalone Multiplayer target with the retained external dependency contract.</summary>
+        private static BrickEntry StandaloneEntry(bool installed)
+        {
+            var entry = Entry();
+            entry.Catalogue.version = entry.AvailableVersion = "0.6.0";
+            entry.Catalogue.source = entry.TargetSource = "https://github.com/Geurtsy/com.geurts.gameforge.multiplayer.git#" + Commit;
+            if (installed) entry.Installed = InstalledPackage(entry.Id, "0.5.0");
+            return entry;
+        }
+
+        /// <summary>Supplies a registered package observation without changing Unity's actual packages.</summary>
+        private static PackageInfo InstalledPackage(string identifier, string version)
+        {
+            string source = "https://github.com/Geurtsy/" + identifier + ".git";
+            var package = UpdateStatusTests.Package(version, DependencyCommit, source);
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            typeof(PackageInfo).GetField("m_Name", flags).SetValue(package, identifier);
+            typeof(PackageInfo).GetField("m_PackageId", flags).SetValue(package, identifier + "@" + source);
+            return package;
+        }
+
+        /// <summary>Serves the standalone declaration through the same bounded official SDK responses.</summary>
+        private static async Task<string> ReadStandalone(string url, CancellationToken cancellation, string accept)
+            => (await Read(url, cancellation, accept)).Replace("\"packageVersion\":\"0.5.0\"", "\"packageVersion\":\"0.6.0\"");
+
+        /// <summary>Both bulk buttons exclude unrelated current/planned cards before Multiplayer's frozen review.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BulkActionsReviewOnlyEligibleMultiplayerTargets(bool updating)
+        {
+            var multiplayer = StandaloneEntry(updating);
+            var current = new BrickEntry { Catalogue = new CatalogueEntry { id = BrickHost.GodId, released = true },
+                Installed = InstalledPackage(BrickHost.GodId, "0.47.4"), UpdateState = UPDATE_STATE.UP_TO_DATE };
+            var planned = new BrickEntry { Catalogue = new CatalogueEntry { id = "com.geurts.gameforge.planned", released = false } };
+            var installed = updating ? new[] { current.Installed, multiplayer.Installed } : new[] { current.Installed };
+            using var controller = new BrickManagerController(new CatalogueService(), () => installed);
+            controller.Entries.Clear(); controller.Entries.AddRange(new[] { current, multiplayer, planned });
+            controller.ExternalBusyReasonForTests = () => null;
+            controller.RequiredToolProblemForTests = () => null;
+            controller.DependencyReadForTests = ReadStandalone;
+            int reviews = 0, dispatches = 0;
+            controller.Confirm = (title, details, yes, no) => { reviews++; return true; };
+            controller.BeginForTests = (jobs, confirmed) => {
+                Assert.That(confirmed, Is.True); dispatches++;
+                Assert.That(jobs.Select(job => job.id), Is.EquivalentTo(new[] { multiplayer.Id, "com.firstgeargames.fishnet", "com.rlabrecque.steamworks.net" }));
+                Assert.That(jobs.Single(job => job.id == multiplayer.Id).updating, Is.EqualTo(updating));
+                return true;
+            };
+            // These are the real bulk-button arguments, including informational cards.
+            controller.InstallOrUpdate(controller.Entries, updating);
+            Assert.That(reviews, Is.EqualTo(1), controller.Message);
+            Assert.That(dispatches, Is.EqualTo(1), controller.Message);
+        }
+
+        /// <summary>A current Multiplayer card starts no SDK lookup for another eligible bulk target.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void IneligibleMultiplayerDoesNotResolveDependencies(bool updating)
+        {
+            var multiplayer = StandaloneEntry(true); multiplayer.UpdateState = UPDATE_STATE.UP_TO_DATE;
+            var other = Entry(); other.Catalogue.id = "com.geurts.gameforge.example";
+            other.Catalogue.source = other.TargetSource = "https://github.com/Geurtsy/com.geurts.gameforge.example.git#" + Commit;
+            if (updating) other.Installed = InstalledPackage(other.Id, "0.4.0");
+            var installed = updating ? new[] { multiplayer.Installed, other.Installed } : new[] { multiplayer.Installed };
+            using var controller = new BrickManagerController(new CatalogueService(), () => installed);
+            controller.Entries.Clear(); controller.Entries.AddRange(new[] { multiplayer, other });
+            controller.ExternalBusyReasonForTests = () => null;
+            controller.RequiredToolProblemForTests = () => null;
+            controller.DependencyReadForTests = (url, cancellation, accept) => throw new InvalidOperationException("An ineligible Multiplayer card must not resolve SDKs.");
+            int dispatches = 0;
+            controller.Confirm = (title, details, yes, no) => true;
+            controller.BeginForTests = (jobs, confirmed) => {
+                Assert.That(confirmed, Is.True); dispatches++;
+                Assert.That(jobs.Select(job => job.id), Is.EquivalentTo(new[] { other.Id }));
+                return true;
+            };
+            controller.InstallOrUpdate(controller.Entries, updating);
+            Assert.That(dispatches, Is.EqualTo(1), controller.Message);
+        }
+
+        /// <summary>A genuine target change during resolution still blocks every review and package dispatch.</summary>
+        [Test] public async Task ChangedMultiplayerTargetDuringResolutionRemainsBlocked()
+        {
+            using var controller = new BrickManagerController(new CatalogueService(), () => Array.Empty<PackageInfo>());
+            controller.Entries.Clear(); var entry = StandaloneEntry(false); controller.Entries.Add(entry);
+            controller.ExternalBusyReasonForTests = () => null;
+            var declaration = new TaskCompletionSource<string>();
+            controller.DependencyReadForTests = (url, cancellation, accept) => url.EndsWith("MultiplayerDependencies.json", StringComparison.Ordinal)
+                ? declaration.Task : ReadStandalone(url, cancellation, accept);
+            int reviews = 0, dispatches = 0;
+            controller.Confirm = (title, details, yes, no) => { reviews++; return true; };
+            controller.BeginForTests = (jobs, confirmed) => { dispatches++; return true; };
+            var operation = controller.InstallWithDependencies(new[] { entry }, false);
+            Assert.That(operation.IsCompleted, Is.False);
+            entry.TargetCommit = new string('f', 40);
+            entry.TargetSource = "https://github.com/Geurtsy/com.geurts.gameforge.multiplayer.git#" + entry.TargetCommit;
+            declaration.SetResult(await ReadStandalone("MultiplayerDependencies.json", default, "application/json"));
+            await operation;
+            Assert.That(reviews, Is.Zero); Assert.That(dispatches, Is.Zero);
+            Assert.That(controller.ActionNoticeMessage, Does.Contain("selected package changed"));
+        }
+
         /// <summary>Closing during dependency resolution withdraws the action before confirmation and prevents duplicate clicks.</summary>
         [Test] public async Task ClosingControllerCancelsResolutionWithoutDispatch()
         {

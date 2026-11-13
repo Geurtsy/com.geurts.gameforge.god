@@ -405,12 +405,13 @@ namespace Geurts.GameForge.God.Editor
             _lifetime.Dispose();
         }
 
-        /// <summary>Builds and confirms an install/update group, including missing mandatory catalogue dependencies.</summary>
+        /// <summary>Selects eligible cards for the requested action, then reviews their exact package group and mandatory dependencies.</summary>
         /// <param name="selected">Caller-supplied IEnumerable&lt;BrickEntry&gt; input selecting the selected for this operation.</param>
         /// <param name="updating">Caller-supplied bool input selecting the updating for this operation.</param>
         public void InstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating)
         {
-            var selection = selected.ToArray();
+            // Bulk controls include current and unavailable cards; freeze only this action's eligible targets.
+            var selection = selected.Where(item => updating ? PackageUpdateDisabledReason(item) == null : item.IsInstallable).ToArray();
             if (selection.Any(MultiplayerInstallDependencies.Applies)) _ = InstallWithDependencies(selection, updating);
             else TryInstallOrUpdate(selection, updating, null);
         }

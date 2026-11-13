@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.47.4",
+  "packageVersion": "0.47.5",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -68,7 +68,7 @@
     },
     {
       "id": "package_management",
-      "description": "Confirmed Git package management, including one reviewed transaction for Multiplayer and its newest verified compatible official dependencies.",
+      "description": "Confirmed Git package management with eligible bulk targets and one reviewed transaction for Multiplayer and its newest verified compatible official dependencies.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",

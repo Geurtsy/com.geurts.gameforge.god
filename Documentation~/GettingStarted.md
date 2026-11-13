@@ -13,6 +13,8 @@ God 0.26.1 automatically resolves Input System 1.20.0, uGUI 2.6.0 (including Tex
 
 ## Help: install Multiplayer dependencies
 
+Install All and Update All review only eligible packages. Already-current, planned and otherwise unavailable cards are excluded from that action. A genuinely changed eligible target still stops before package dispatch; run Check for Updates and review again.
+
 If GitHub limits API access (HTTP 403/429), God verifies each release-qualified tag through noninteractive Git and keeps the reviewed compatible commits. The confirmation marks the latest upstream release as unknown. Moved/missing tags, failed Git access or cancellation stop resolution before installation. No token entry or repeated Retry is required for an API limit.
 
 Select Multiplayer's Install or Update in God. God resolves the newest verified compatible stable FishNet and Steamworks.NET releases, pins their exact commits and verifies the included qualified FishySteamworks source. Review the combined plan once; Unity resolves the entire group before importing scripts. Cancel, source failure, closing God or a stale review starts no package request. Opening God and checking the catalogue do not acquire dependencies.
@@ -189,7 +191,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.47.4"
+  "packageVersion": "0.47.5"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

@@ -56,7 +56,7 @@ Toolkit surfaces use the canonical spacious rhythm by default: 12-point content 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.47.4"
+  "packageVersion": "0.47.5"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
