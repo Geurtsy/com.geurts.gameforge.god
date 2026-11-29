@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.48.7 — 2026-11-30
+
+- Keep one Editor timeout callback only during the active My Assets query. Retire it on success, failure, timeout, replacement, account change or view disposal.
+- Reject callbacks from retired attempts or earlier stages of the same ownership check.
+- Read local dependency status once after a successful full refresh and document the dashboard dependency lifecycle.
+
 ## 0.48.6 — 2026-11-29
 
 - Run dashboard prerequisite checks on the idle Editor update path and withdraw stale findings when the inputs change.

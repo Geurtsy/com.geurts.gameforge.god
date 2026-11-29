@@ -69,6 +69,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_list.Read().Length, Is.EqualTo(2)); Assert.That(File.ReadAllText(otherPath), Is.EqualTo(other));
             Assert.That(store.Read(BrickHost.GodId).enabled, Is.True);
         }
+        /// <summary>Represents an unrelated saved setting for the preservation test.</summary>
         [Serializable] private sealed class Value { public string text; }
 
         /// <summary>Asserts duplicate Entries And Removal Of Required Tools Are Rejected using isolated fixture state.</summary>
@@ -108,8 +109,123 @@ namespace Geurts.GameForge.God.Tests
             }
             Assert.That(new DependencyStatus { Ownership = ASSET_OWNERSHIP.UNAVAILABLE }.PurchaseLabel, Does.Not.Contain("Not found"));
         }
+        /// <summary>Represents the purchase-list shape returned by Unity's account service.</summary>
         private sealed class Purchases { public object[] list; }
+        /// <summary>Represents one reported product identity.</summary>
         private sealed class Purchase { public long productId; }
+        /// <summary>Supplies Unity's account readiness shape without touching the actual account.</summary>
+        private sealed class PurchaseAccount
+        {
+            public bool isUserInfoReady => true;
+            public bool isUserLoggedIn { get; set; } = true;
+        }
+
+        /// <summary>Tracks the timeout across Unity's native query shapes and ignores callbacks from a retired stage.</summary>
+        [Test]
+        public void PurchaseTimeoutFollowsOnlyTheActiveNormalOrHiddenQuery()
+        {
+            var requests = new List<(object Query, Action<object> Succeeded, Action Failed)>();
+            var aborted = new List<object>();
+            using var bridge = new UnityAssetStoreBridge(new PurchaseAccount(),
+                (query, succeeded, failed) => requests.Add((query, succeeded, failed)),
+                aborted.Add);
+            var tools = _list.Read();
+            Assert.That(TimeoutCallbacks(bridge), Is.Empty);
+            bridge.CheckPurchases(tools.Select(tool => tool.productId).Concat(new[] { tools[0].productId }));
+            Assert.That(TimeoutCallbacks(bridge), Has.Length.EqualTo(1));
+            Assert.That(requests, Has.Count.EqualTo(1));
+
+            var normal = requests[0];
+            normal.Succeeded(new Purchases { list = new object[] { new Purchase { productId = tools[0].productId } } });
+            Assert.That(requests, Has.Count.EqualTo(2));
+            Assert.That(((IEnumerable)UnityAssetStoreBridge.Member(requests[1].Query, "productIds")).Cast<long>(),
+                Is.EqualTo(new[] { tools[1].productId }));
+            Assert.That(TimeoutCallbacks(bridge), Has.Length.EqualTo(1));
+            normal.Failed();
+            normal.Succeeded(new Purchases { list = Array.Empty<object>() });
+            Assert.That(requests, Has.Count.EqualTo(2), "A retired normal response cannot reroute the hidden request.");
+            Assert.That(bridge.Read(tools[0]).Ownership, Is.EqualTo(ASSET_OWNERSHIP.PURCHASED));
+
+            var hidden = requests[1];
+            hidden.Succeeded(new Purchases { list = Array.Empty<object>() });
+            hidden.Failed();
+            Assert.That(bridge.Read(tools[1]).Ownership, Is.EqualTo(ASSET_OWNERSHIP.NOT_IN_MY_ASSETS));
+            Assert.That(bridge.Checking, Is.False);
+            Assert.That(TimeoutCallbacks(bridge), Is.Empty);
+            Assert.That(aborted, Is.Empty);
+        }
+
+        /// <summary>Verifies that every failed or cancelled ownership check detaches its live timeout.</summary>
+        /// <param name="outcome">The termination route to exercise without real network traffic.</param>
+        [TestCase("reply failure")]
+        [TestCase("malformed reply")]
+        [TestCase("dispatch failure")]
+        [TestCase("timeout")]
+        [TestCase("replacement")]
+        [TestCase("dispose")]
+        [TestCase("signed out")]
+        public void PurchaseTimeoutDetachesOnTerminalPaths(string outcome)
+        {
+            var account = new PurchaseAccount();
+            var tool = _list.Read()[0];
+            Action<object> reply = null;
+            Action failure = null;
+            var aborted = new List<object>();
+            object activeQuery = null;
+            using var bridge = new UnityAssetStoreBridge(account, (query, succeeded, failed) =>
+            {
+                if (outcome == "dispatch failure") throw new InvalidOperationException("Injected dispatch failure.");
+                activeQuery = query;
+                reply = succeeded;
+                failure = failed;
+            }, aborted.Add);
+
+            account.isUserLoggedIn = outcome != "signed out";
+            bridge.CheckPurchases(new[] { tool.productId });
+            bool dispatches = outcome != "signed out" && outcome != "dispatch failure";
+            Assert.That(TimeoutCallbacks(bridge).Length, Is.EqualTo(dispatches ? 1 : 0));
+            if (outcome == "reply failure") failure();
+            if (outcome == "malformed reply") reply(null);
+            if (outcome == "timeout")
+            {
+                typeof(UnityAssetStoreBridge).GetField("_deadline", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .SetValue(bridge, EditorApplication.timeSinceStartup - 1);
+                TimeoutCallbacks(bridge).Single().Invoke();
+                Assert.That(bridge.Message, Does.Contain("timed out"));
+            }
+            if (outcome == "replacement") bridge.CheckPurchases(Array.Empty<long>());
+            if (outcome == "dispose") bridge.Dispose();
+
+            reply?.Invoke(new Purchases { list = new object[] { new Purchase { productId = tool.productId } } });
+            bool cancels = outcome == "replacement" || outcome == "dispose" || outcome == "timeout";
+            Assert.That(aborted, Is.EqualTo(cancels ? new[] { activeQuery } : Array.Empty<object>()));
+            var expected = outcome == "signed out" ? ASSET_OWNERSHIP.SIGN_IN_REQUIRED :
+                outcome == "replacement" || outcome == "dispose" ? ASSET_OWNERSHIP.NOT_CHECKED : ASSET_OWNERSHIP.UNAVAILABLE;
+            Assert.That(bridge.Read(tool).Ownership, Is.EqualTo(expected));
+            Assert.That(bridge.Checking, Is.False);
+            Assert.That(TimeoutCallbacks(bridge), Is.Empty);
+        }
+
+        /// <summary>Closing from a status observer retires the query before Unity can receive it.</summary>
+        [Test]
+        public void ClosingFromStatusObserverPreventsPurchaseDispatch()
+        {
+            int dispatches = 0;
+            using var bridge = new UnityAssetStoreBridge(new PurchaseAccount(),
+                (query, succeeded, failed) => dispatches++, _ => { });
+            bridge.Changed += bridge.Dispose;
+            bridge.CheckPurchases(new[] { _list.Read()[0].productId });
+            Assert.That(dispatches, Is.Zero);
+            Assert.That(bridge.Checking, Is.False);
+            Assert.That(TimeoutCallbacks(bridge), Is.Empty);
+        }
+
+        /// <summary>Observes the real Editor delegate without invoking updates owned by other services.</summary>
+        /// <param name="bridge">The bridge instance whose timeout is under test.</param>
+        /// <returns>Only callbacks registered by this bridge.</returns>
+        private static EditorApplication.CallbackFunction[] TimeoutCallbacks(UnityAssetStoreBridge bridge) =>
+            EditorApplication.update?.GetInvocationList().Where(callback => ReferenceEquals(callback.Target, bridge))
+                .Cast<EditorApplication.CallbackFunction>().ToArray() ?? Array.Empty<EditorApplication.CallbackFunction>();
         /// <summary>Asserts ownership Parser Distinguishes Empty Purchase List From Malformed Response using isolated fixture state.</summary>
         [Test] public void OwnershipParserDistinguishesEmptyPurchaseListFromMalformedResponse()
         {

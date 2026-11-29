@@ -134,7 +134,7 @@ God supplies these contracts and data validation only. A concrete adapter, netwo
 
 The **Dependencies** section tracks Odin Inspector and Quantum Console separately from Geurts bricks. It shows installed/imported state and version (when Unity has recorded one), downloaded-cache state, and ownership in the current Unity account. A cached download does not mean the asset is installed or that the current account owns it.
 
-1. Select **Check My Assets** while signed in to Unity with the account that owns the assets. Only tracked product IDs are queried. Offline, signed-out and unsupported-Editor results remain unverified; they are not treated as proof that an asset was not purchased.
+1. Select **Check My Assets** while signed in to Unity with the account that owns the assets. Only tracked product IDs are queried. Offline, signed-out and unsupported-Editor results remain unverified; they are not treated as proof that an asset was not purchased. The dashboard watches the timeout only while a normal or hidden ownership request is active. Closing or replacing the check retires its callbacks; a late reply cannot update the current ownership rows.
 2. Select **Download / Install in My Assets…** to open that product in Unity Package Manager. Complete Unity's download and import flow. When an owned package is already downloaded, **Import downloaded…** opens Unity's import file-selection dialog directly. For an installed tool this action is labelled **Reimport downloaded…**. Review files and select Import, or Cancel. No purchase occurs through Game Forge God.
 3. Status refreshes after import or project changes. Use **Refresh installed status** after a download or external change. Downloaded and imported versions can differ. An unknown imported version is labelled explicitly. Imported files with a missing required assembly are reported as a partial import.
 
@@ -191,7 +191,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.6"
+  "packageVersion": "0.48.7"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

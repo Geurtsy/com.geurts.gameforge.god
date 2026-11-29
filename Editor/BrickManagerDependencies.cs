@@ -22,6 +22,7 @@ namespace Geurts.GameForge.God.Editor
         private bool _expandedDependencyDraft = true;
         internal Action<AssetDependency, DependencyStatus> DependencyDrawnForTests;
 
+        /// <summary>Creates the passive dashboard dependency reader and attaches its owned Editor callbacks.</summary>
         private void InitializeDependencies()
         {
             _dependencyList = DependencyList.ForProject();
@@ -33,6 +34,7 @@ namespace Geurts.GameForge.God.Editor
             AssetDatabase.importPackageFailed += DependencyImportFailed;
             RefreshDependencies();
         }
+        /// <summary>Detaches dashboard callbacks and releases the dependency editor and active account request.</summary>
         private void DisposeDependencies()
         {
             _dependencyDraftValidation?.Dispose(); _dependencyDraftValidation = null;
@@ -43,22 +45,32 @@ namespace Geurts.GameForge.God.Editor
             AssetDatabase.importPackageFailed -= DependencyImportFailed;
             if (_assetStore != null) { _assetStore.Changed -= ReadDependencyStatus; _assetStore.Dispose(); _assetStore = null; }
         }
+        /// <summary>Coalesces local cache notifications until the next Editor delay callback.</summary>
         private void QueueDependencyRefresh()
         {
             if (_dependencyRefreshQueued) return;
             _dependencyRefreshQueued = true; EditorApplication.delayCall += RefreshDependencies;
         }
+        /// <summary>Displays Unity's import outcome and queues a local dependency refresh.</summary>
+        /// <param name="package">The package name reported by Unity.</param>
         private void DependencyImported(string package) { _dependencyMessage = "Unity completed import of " + package + "."; QueueDependencyRefresh(); }
+        /// <summary>Displays a native import cancellation and rechecks only local dependency state.</summary>
+        /// <param name="package">The package name reported by Unity.</param>
         private void DependencyImportCancelled(string package) { _dependencyMessage = "Import cancelled: " + package + "."; QueueDependencyRefresh(); }
+        /// <summary>Displays the native import failure and schedules a local state refresh.</summary>
+        /// <param name="package">The package whose import failed.</param>
+        /// <param name="error">Unity's failure details.</param>
         private void DependencyImportFailed(string package, string error) { _dependencyMessage = "Import failed for " + package + ": " + error; QueueDependencyRefresh(); }
+        /// <summary>Reloads configured tools and refreshes the native cache before displaying current local metadata.</summary>
         private void RefreshDependencies()
         {
             _dependencyRefreshQueued = false;
             if (this == null || _assetStore == null) return;
+            // Refresh notifies the subscribed status reader after Unity's local cache work.
             try { _dependencies = _dependencyList.Read(); _assetStore.Refresh(); }
-            catch (Exception error) { _dependencyMessage = error.Message; }
-            ReadDependencyStatus();
+            catch (Exception error) { _dependencyMessage = error.Message; ReadDependencyStatus(); }
         }
+        /// <summary>Reads actual local tool statuses and invalidates the dashboard after a provider notification.</summary>
         private void ReadDependencyStatus()
         {
             if (_assetStore == null) return;
@@ -67,11 +79,14 @@ namespace Geurts.GameForge.God.Editor
             _dependencyDraftValidation?.Invalidate();
             Repaint();
         }
+        /// <summary>Defers a reviewed action until the dashboard's current UI event has finished.</summary>
+        /// <param name="action">The selected dependency operation.</param>
         private void DependencyAction(Action action)
         {
             Defer(() => { try { _dependencyMessage = null; action(); } catch (Exception error) { _dependencyMessage = error.GetBaseException().Message; } Repaint(); });
         }
 
+        /// <summary>Presents tracked dependency status and the explicit ownership and import controls.</summary>
         private void DrawDependencies()
         {
             using (new EditorGUILayout.VerticalScope(_card))
@@ -132,6 +147,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Presents and validates an editable draft before a tool is tracked.</summary>
         private void DrawAddDependency()
         {
             if (_dependencyDraftValidation == null)
@@ -164,6 +180,12 @@ namespace Geurts.GameForge.God.Editor
                 }
             }
         }
+        /// <summary>Validates one proposed tracked tool and reports a duplicate without saving.</summary>
+        /// <param name="name">The proposed display name.</param>
+        /// <param name="product">The native Asset Store URL or numeric identity.</param>
+        /// <param name="assembly">The optional exact managed assembly name.</param>
+        /// <param name="tracked">The tools already recorded in this project.</param>
+        /// <returns>The authoring result with actionable validation findings.</returns>
         internal static ForgeAuthoringObjectResult DependencyDraft(string name, string product, string assembly, AssetDependency[] tracked)
         {
             try
