@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.7",
+  "packageVersion": "0.48.8",
   "publicationReady": true,
-  "recordedUtc": "2026-11-29T18:27:18.912236+00:00",
-  "documentationAuthorityCommit": "312f73cbc83563e8f077647cc2ed41a38f84553f",
+  "recordedUtc": "2026-11-29T18:54:31.251346+00:00",
+  "documentationAuthorityCommit": "3ea469539b16d00040ce0ee8a02bb5d7e1c1589c",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "a78ee56ce912853b5b9df35dc2842b522fd01198",
+  "testedSourceCommit": "362391f8dce3fd8eea49cb0a0f7774042b4b94ae",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.7",
+      "version": "0.48.8",
       "source": "git",
-      "commit": "a78ee56ce912853b5b9df35dc2842b522fd01198",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a78ee56ce912853b5b9df35dc2842b522fd01198"
+      "commit": "362391f8dce3fd8eea49cb0a0f7774042b4b94ae",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#362391f8dce3fd8eea49cb0a0f7774042b4b94ae"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -37,38 +37,46 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 28,
+  "passed": 36,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
-    "Geurts.GameForge.God.Tests.DependencyTests.AcceptsRealStoreLinksAndProductIds(\"89041\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.AcceptsRealStoreLinksAndProductIds(\"https://assetstore.unity.com/packages/tools/utilities/odin-inspector-and-serializer-89041\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.AcceptsRealStoreLinksAndProductIds(\"https://marketplace.unity.com/packages/tools/utilities/odin-inspector-and-serializer-89041?locale=en-US\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.BuiltInsArePresentWithoutCreatingSettings",
-    "Geurts.GameForge.God.Tests.DependencyTests.ClosingFromStatusObserverPreventsPurchaseDispatch",
-    "Geurts.GameForge.God.Tests.DependencyTests.CustomTrackingSurvivesReloadAndUntrackPreservesOtherSettings",
-    "Geurts.GameForge.God.Tests.DependencyTests.DownloadedDoesNotMeanInstalledOrPurchased",
-    "Geurts.GameForge.God.Tests.DependencyTests.DuplicateEntriesAndRemovalOfRequiredToolsAreRejected",
-    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"https://example.com/tool-89041\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"https://assetstore.unity.com.evil.example/tool-89041\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"file:///89041\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"-1\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"9223372036854775807\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"https://assetstore.unity.com/packages/tools\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.MalformedSettingsAreReportedWithoutOverwritingThem",
-    "Geurts.GameForge.God.Tests.DependencyTests.NativePurchaseQueriesIncludeTrackedIdsAndSupportHiddenPurchases",
-    "Geurts.GameForge.God.Tests.DependencyTests.NativeUnityAdapterReadsRealInstalledToolsAndRejectsUnverifiedImport",
-    "Geurts.GameForge.God.Tests.DependencyTests.OwnershipParserDistinguishesEmptyPurchaseListFromMalformedResponse",
-    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"reply failure\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"malformed reply\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"dispatch failure\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"timeout\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"replacement\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"dispose\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"signed out\")",
-    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutFollowsOnlyTheActiveNormalOrHiddenQuery",
-    "Geurts.GameForge.God.Tests.DependencyTests.UnknownFailedAndAbsentOwnershipNeverPermitImport"
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.CompleteArchiveRetainsMembershipAndSelectedMetadata(False)",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.CompleteArchiveRetainsMembershipAndSelectedMetadata(True)",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.InvalidSingleAuthorityNeverFallsBack(\"malformed\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.InvalidSingleAuthorityNeverFallsBack(\"missing\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.InvalidSingleAuthorityNeverFallsBack(\"partial\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"schema\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"package\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"duplicate\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"case-collision\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"escape\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"windows-alias\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"unknown-field\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"duplicate-key\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"null-array\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"wrong-type\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"protected\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"reserved-id\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"condition\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"missing\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"mixed\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"unknown-declaration\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.SingleEntryArchiveInstallsUsingAuthorityRatherThanLegacyRedirectMetadata",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesBomAndRejectsTraversalAndOversize",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesEmptyAndMaximumLengthSnapshots",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.IncompatibleApiAndMalformedBootstrapDelegationAreRejected",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.MissingSetupContractIsActionableAndInspectionWritesNothing",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.WrongCompatibilityOwnerRejectsTheNewSetupContract",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.ActiveLegacyWorkBlocksPackageChangesUntilItFinishes",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.AdapterIsReleasedForExistingInstallationsButExcludedFromFreshInstallSelection",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.CatalogueAcceptsIndependentBigBangAndPassiveAdapterButStillRequiresGodForOrdinaryBricks",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.GodOwnsEditorApiWithoutCompanionOrRuntimeDocumentationDependency",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.LocalReaderIsOfflineBoundedAndDoesNotAccessGameDesignOrLegacyContent",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.OldImplementationBlocksBothOwnersWithoutBlockingPackageTransition",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.OwnershipTests.PreferenceIdentitiesAndContentMutationBoundaryAreUnchanged"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -87,11 +95,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "a78ee56ce912853b5b9df35dc2842b522fd01198",
+    "testedSourceCommit": "362391f8dce3fd8eea49cb0a0f7774042b4b94ae",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1836,
-    "sourceCount": 1468,
+    "verifiedInputCount": 1835,
+    "sourceCount": 1467,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -402,7 +410,7 @@
       },
       {
         "assembly": "Geurts.GameForge.God.Editor.Tests",
-        "sourceCount": 56,
+        "sourceCount": 55,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -466,37 +474,47 @@
       }
     ]
   },
-  "assetStoreObservation": {
-    "comparedReleasedCommit": "b0511f09c7a174bd1ab3344a95ece52ab4df9047",
-    "testedSourceCommit": "a78ee56ce912853b5b9df35dc2842b522fd01198",
+  "localReadObservation": {
+    "comparedReleasedCommit": "49b0247bc7f5e5cb0138afbe4ffeefdd4802a9d0",
+    "testedSourceCommit": "362391f8dce3fd8eea49cb0a0f7774042b4b94ae",
     "unityVersion": "6000.6.10f1",
-    "idleObservation": "Counted the actual EditorApplication.update delegates owned by one real released and one candidate bridge.",
-    "refreshMethod": "Replayed the released second status read after the actual local cache refresh. Both paths used the same unshown God dashboard and actual Unity local import metadata, with two tracked tools.",
-    "allocationMethod": "Two warmed alternating pairs of eight refreshes per implementation. Counts Unity ProfilerRecorder GC.Alloc events on the current thread with an observed positive control.",
-    "limits": "No real ownership request, purchase, native dialog, visual check, native Steam session or player-performance claim. Fake transport covers ownership replies and cancellation. Native library metadata and query construction were tested locally.",
-    "idleReleasedWatchers": 1,
-    "idleCandidateWatchers": 0,
-    "tools": 2,
-    "passesPerSample": 8,
+    "documentationAuthorityCommit": "3ea469539b16d00040ce0ee8a02bb5d7e1c1589c",
+    "workload": "Each pass opens and validates the same four installed Commandments paths. The comparison replays the released MemoryStream CopyTo and ToArray read using the common path resolver. All four resulting byte arrays match the candidate exactly.",
+    "allocationMethod": "Two warmed alternating samples of 32 passes per implementation. Counts Unity ProfilerRecorder GC.Alloc events on the current thread with a positive control and no saturation.",
+    "intermediatePayloadBytesPerPass": 120768,
+    "limits": "The eliminated intermediate buffer contained at least the input document bytes per pass. Recorder values are event counts; true total bytes, file latency, full companion operation timing and live consumer impact were outside the measurement.",
+    "passesPerSample": 32,
     "positiveControlEvents": 1,
-    "previousAllocationEvents": [
-      38048,
-      38048
+    "documentPaths": [
+      "AGENTS.md",
+      "GeurtsTechniques/GeurtsDocumentationRegistry.json",
+      "GeurtsTechniques/GeurtsForgeSetupTechnique.md",
+      "GeurtsTechniques/GeurtsNamingTechnique.md"
+    ],
+    "documentBytes": [
+      30001,
+      26026,
+      32429,
+      32312
+    ],
+    "releasedAllocationEvents": [
+      28705,
+      28704
     ],
     "candidateAllocationEvents": [
-      19648,
-      19648
+      28448,
+      28448
     ]
   },
-  "assetStoreEvidence": "Documentation~/Validation/AssetStoreOwnershipTimeout.json",
+  "localReadEvidence": "Documentation~/Validation/CommandmentsLocalRead.json",
   "codeSummaryAudit": {
-    "previousMissing": 636,
-    "currentMissing": 603,
-    "closed": 33,
+    "previousMissing": 603,
+    "currentMissing": 564,
+    "closed": 39,
     "files": 154
   },
-  "scope": "Windows batch-mode Unity. Real native query shape and local dependency metadata, scoped injected purchase callbacks, actual timeout delegate registration, local refresh cost and compiled owner integration recipe.",
+  "scope": "Windows batch-mode Unity. Exact byte reads, empty and maximum-size files, authority containment, installed foundation and registry validation, compiled owner integration recipe and real stock-documents allocation events.",
   "unverified": [
-    "Live account purchase verification, native Install dialog, visual behavior, standalone player or live consumer adoption."
+    "Interactive editor behavior, standalone player and live consumer adoption were outside this release scope."
   ]
 }
