@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.9 — 2026-11-30
+
+- Reuse fixed Commandments contract and registry field definitions, track seen fields without per-object collections, and validate discarded string values without constructing them.
+- Preserve closed-field, decoded-duplicate and malformed string rejection. Document the validation parser and its contract models.
+
 ## 0.48.8 — 2026-11-30
 
 - Fill exact local Commandments byte snapshots directly without a growing intermediate buffer or final copy. Preserve contained, regular-file validation and the 4 MiB bound.

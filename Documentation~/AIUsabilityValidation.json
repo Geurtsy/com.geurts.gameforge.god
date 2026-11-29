@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.8",
+  "packageVersion": "0.48.9",
   "publicationReady": true,
-  "recordedUtc": "2026-11-29T18:54:31.251346+00:00",
-  "documentationAuthorityCommit": "3ea469539b16d00040ce0ee8a02bb5d7e1c1589c",
+  "recordedUtc": "2026-11-29T19:16:10.774776+00:00",
+  "documentationAuthorityCommit": "1b36c4dd57fc409f695367fc62585cd4fd038d9f",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "362391f8dce3fd8eea49cb0a0f7774042b4b94ae",
+  "testedSourceCommit": "308ce2a318434358a8de0f094e6495d3217c88d3",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.8",
+      "version": "0.48.9",
       "source": "git",
-      "commit": "362391f8dce3fd8eea49cb0a0f7774042b4b94ae",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#362391f8dce3fd8eea49cb0a0f7774042b4b94ae"
+      "commit": "308ce2a318434358a8de0f094e6495d3217c88d3",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#308ce2a318434358a8de0f094e6495d3217c88d3"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -37,7 +37,7 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 36,
+  "passed": 46,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -63,7 +63,17 @@
     "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"missing\")",
     "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"mixed\")",
     "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"unknown-declaration\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationAcceptsEscapesAndReorderedFields",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsEscapedNestedDuplicateKey",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsMalformedStringValues(\"\\\"bad\\\\q\\\"\",\"unsupported escape\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsMalformedStringValues(\"\\\"bad\\\\u0g00\\\"\",\"non-hexadecimal\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsMalformedStringValues(\"\\\"bad\\nline\\\"\",\"invalid control\")",
     "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.SingleEntryArchiveInstallsUsingAuthorityRatherThanLegacyRedirectMetadata",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.BareProjectInstallCreatesDocumentationAndEveryDeclaredRoute",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ConfirmedUpdateReplacesOnlyDocumentationAndDeclaredAiRoutes",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ContractAndManifestVersionMismatchFailsBeforeAnyProjectMutation",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.InvalidContractFailsBeforeAnyProjectMutation",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.UnknownContractFieldFailsBeforeAnyProjectMutation",
     "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign",
     "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesBomAndRejectsTraversalAndOversize",
     "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesEmptyAndMaximumLengthSnapshots",
@@ -95,11 +105,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "362391f8dce3fd8eea49cb0a0f7774042b4b94ae",
+    "testedSourceCommit": "308ce2a318434358a8de0f094e6495d3217c88d3",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1835,
-    "sourceCount": 1467,
+    "verifiedInputCount": 1836,
+    "sourceCount": 1468,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -410,7 +420,7 @@
       },
       {
         "assembly": "Geurts.GameForge.God.Editor.Tests",
-        "sourceCount": 55,
+        "sourceCount": 56,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -474,46 +484,53 @@
       }
     ]
   },
-  "localReadObservation": {
-    "comparedReleasedCommit": "49b0247bc7f5e5cb0138afbe4ffeefdd4802a9d0",
-    "testedSourceCommit": "362391f8dce3fd8eea49cb0a0f7774042b4b94ae",
+  "jsonShapeObservation": {
+    "comparedReleasedCommit": "e885616620f43dce02f6937ad86c8623b4de1d90",
+    "testedSourceCommit": "308ce2a318434358a8de0f094e6495d3217c88d3",
     "unityVersion": "6000.6.10f1",
-    "documentationAuthorityCommit": "3ea469539b16d00040ce0ee8a02bb5d7e1c1589c",
-    "workload": "Each pass opens and validates the same four installed Commandments paths. The comparison replays the released MemoryStream CopyTo and ToArray read using the common path resolver. All four resulting byte arrays match the candidate exactly.",
+    "documentationAuthorityCommit": "1b36c4dd57fc409f695367fc62585cd4fd038d9f",
+    "workload": "Each pass validates the original local JSON of both the complete registry and companion contract. The exact released validator is compiled as a renamed class in the disposable test fixture.",
     "allocationMethod": "Two warmed alternating samples of 32 passes per implementation. Counts Unity ProfilerRecorder GC.Alloc events on the current thread with a positive control and no saturation.",
-    "intermediatePayloadBytesPerPass": 120768,
-    "limits": "The eliminated intermediate buffer contained at least the input document bytes per pass. Recorder values are event counts; true total bytes, file latency, full companion operation timing and live consumer impact were outside the measurement.",
+    "additionalDifferentialCheck": {
+      "runtime": ".NET 10 outside Unity",
+      "scope": "Deterministic single-cursor removal, substitution, insertion and escape insertion over both released documents. Acceptance or exact InvalidDataException message must match.",
+      "results": [
+        {
+          "name": "GeurtsCommandmentsCompanionContract.json",
+          "accepted": 1831,
+          "rejected": 1243,
+          "identical": true
+        },
+        {
+          "name": "GeurtsDocumentationRegistry.json",
+          "accepted": 1832,
+          "rejected": 1242,
+          "identical": true
+        }
+      ]
+    },
+    "limits": "Counts managed allocation events in shape validation only. Excludes file reads, deserialization, later semantic checks, complete refresh latency and live consumer behavior.",
     "passesPerSample": 32,
     "positiveControlEvents": 1,
-    "documentPaths": [
-      "AGENTS.md",
-      "GeurtsTechniques/GeurtsDocumentationRegistry.json",
-      "GeurtsTechniques/GeurtsForgeSetupTechnique.md",
-      "GeurtsTechniques/GeurtsNamingTechnique.md"
-    ],
-    "documentBytes": [
-      30001,
-      26026,
-      32429,
-      32312
-    ],
+    "contractCharacters": 2970,
+    "registryCharacters": 26026,
     "releasedAllocationEvents": [
-      28705,
-      28704
+      179616,
+      179616
     ],
     "candidateAllocationEvents": [
-      28448,
-      28448
+      15040,
+      15040
     ]
   },
-  "localReadEvidence": "Documentation~/Validation/CommandmentsLocalRead.json",
+  "jsonShapeEvidence": "Documentation~/Validation/CommandmentsJsonShape.json",
   "codeSummaryAudit": {
-    "previousMissing": 603,
-    "currentMissing": 564,
-    "closed": 39,
+    "previousMissing": 564,
+    "currentMissing": 530,
+    "closed": 34,
     "files": 154
   },
-  "scope": "Windows batch-mode Unity. Exact byte reads, empty and maximum-size files, authority containment, installed foundation and registry validation, compiled owner integration recipe and real stock-documents allocation events.",
+  "scope": "Windows batch-mode Unity. Closed schema and registry validation, decoded keys and invalid escapes, installer contract refusal and preservation, the compiled owner recipe, and real stock-document validation allocations.",
   "unverified": [
     "Interactive editor behavior, standalone player and live consumer adoption were outside this release scope."
   ]

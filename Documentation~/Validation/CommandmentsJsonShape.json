@@ -1,0 +1,39 @@
+{
+  "comparedReleasedCommit": "e885616620f43dce02f6937ad86c8623b4de1d90",
+  "testedSourceCommit": "308ce2a318434358a8de0f094e6495d3217c88d3",
+  "unityVersion": "6000.6.10f1",
+  "documentationAuthorityCommit": "1b36c4dd57fc409f695367fc62585cd4fd038d9f",
+  "workload": "Each pass validates the original local JSON of both the complete registry and companion contract. The exact released validator is compiled as a renamed class in the disposable test fixture.",
+  "allocationMethod": "Two warmed alternating samples of 32 passes per implementation. Counts Unity ProfilerRecorder GC.Alloc events on the current thread with a positive control and no saturation.",
+  "additionalDifferentialCheck": {
+    "runtime": ".NET 10 outside Unity",
+    "scope": "Deterministic single-cursor removal, substitution, insertion and escape insertion over both released documents. Acceptance or exact InvalidDataException message must match.",
+    "results": [
+      {
+        "name": "GeurtsCommandmentsCompanionContract.json",
+        "accepted": 1831,
+        "rejected": 1243,
+        "identical": true
+      },
+      {
+        "name": "GeurtsDocumentationRegistry.json",
+        "accepted": 1832,
+        "rejected": 1242,
+        "identical": true
+      }
+    ]
+  },
+  "limits": "Counts managed allocation events in shape validation only. Excludes file reads, deserialization, later semantic checks, complete refresh latency and live consumer behavior.",
+  "passesPerSample": 32,
+  "positiveControlEvents": 1,
+  "contractCharacters": 2970,
+  "registryCharacters": 26026,
+  "releasedAllocationEvents": [
+    179616,
+    179616
+  ],
+  "candidateAllocationEvents": [
+    15040,
+    15040
+  ]
+}
