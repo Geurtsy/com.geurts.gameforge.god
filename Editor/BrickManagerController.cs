@@ -30,6 +30,7 @@ namespace Geurts.GameForge.God.Editor
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private readonly HashSet<string> _requestedIds = new HashSet<string>();
         private readonly Dictionary<string, string> _dependentsNotices = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> _compatibilityNotices = new Dictionary<string, string>(StringComparer.Ordinal);
         private Task _metadataTask;
         private CancellationTokenSource _metadataCancellation;
         private bool _metadataUserCancelled;
@@ -51,6 +52,7 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Whether this window owns a cancellable read-only catalogue or update request.</summary>
         public bool CanCancelMetadata => PendingMetadata && _metadataCancellation != null;
         // Keep the visible explanation and the update controls on the same availability policy.
+        /// <summary>Returns the current window or package reason that disables a card update.</summary>
         internal string UpdateDisabledReason(BrickEntry entry) => UpdateBusyReason ?? PackageUpdateDisabledReason(entry);
 
         internal string UpdateAllDisabledReason => UpdateBusyReason ??
@@ -88,6 +90,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Explains why installed source, version or availability makes a package ineligible for update.</summary>
         internal static string PackageUpdateDisabledReason(BrickEntry entry)
         {
             if (entry.Installed == null) return "This brick is not installed. Install it before updating it.";
@@ -128,7 +131,7 @@ namespace Geurts.GameForge.God.Editor
             Catalogue.LoadLocal(); Catalogue.Changed += Rebuild; Rebuild();
         }
 
-        /// <summary>Refreshes installed state and dependency notices while retaining checks for unchanged packages.</summary>
+        /// <summary>Refreshes the inventory and its display notices while retaining checks for unchanged packages.</summary>
         public void Rebuild()
         {
             if (_disposed) return;
@@ -136,6 +139,7 @@ namespace Geurts.GameForge.God.Editor
             var installed = InstalledPackagesForTests != null ? InstalledPackagesForTests() : PackageInfo.GetAllRegisteredPackages();
             Entries = BrickInventory.Merge(Catalogue.Catalogue, installed);
             _dependentsNotices.Clear();
+            _compatibilityNotices.Clear();
             for (int index = 0; index < Entries.Count; index++)
             {
                 var entry = Entries[index];
@@ -146,6 +150,8 @@ namespace Geurts.GameForge.God.Editor
                     if (dependents.Length > 0)
                         _dependentsNotices.Add(entry.Id, "Required by: " + string.Join(", ", dependents) + ". Remove these first to remove this package.");
                 }
+                string compatibility = Compatibility(entry, false, null, installed);
+                if (compatibility.Length > 0) _compatibilityNotices.Add(entry.Id, compatibility);
                 if (!old.TryGetValue(entry.Id, out var previous) || previous.Installed?.packageId != entry.Installed?.packageId ||
                     previous.Installed?.version != entry.Installed?.version || previous.Installed?.git?.hash != entry.Installed?.git?.hash ||
                     previous.Catalogue?.source != entry.Catalogue?.source || previous.Catalogue?.version != entry.Catalogue?.version) continue;
@@ -158,6 +164,9 @@ namespace Geurts.GameForge.God.Editor
 
         /// <summary>Returns the cached removal notice for a brick, or null when no direct dependents are installed.</summary>
         internal string GetDependentsNotice(string id) => _dependentsNotices.TryGetValue(id, out var notice) ? notice : null;
+
+        /// <summary>Returns the compatibility warning from the current inventory or an empty string when none applies.</summary>
+        internal string GetCompatibilityNotice(string id) => _compatibilityNotices.TryGetValue(id, out var notice) ? notice : string.Empty;
 
         /// <summary>Refreshes catalogue data and checks every card after an explicit request or opted-in opening.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
@@ -182,6 +191,7 @@ namespace Geurts.GameForge.God.Editor
         public Task RefreshCatalogue() => RequestMetadata(true, false, Array.Empty<string>(), check: false);
 
         // Package registration notifications refresh verification without dismissing an earlier rejected user action.
+        /// <summary>Requests a check of changed packages after a package operation.</summary>
         internal Task CheckAfterPackageChange() => RequestMetadata(false, true, Array.Empty<string>(), false);
 
         /// <summary>Serializes individual or bulk metadata checks, including God's source.</summary>
@@ -366,6 +376,7 @@ namespace Geurts.GameForge.God.Editor
             return replacement;
         }
 
+        /// <summary>Waits for Unity and package operations to release the metadata reader, with cancellation and a bounded deadline.</summary>
         private async Task WaitForMetadataIdle(CancellationToken cancellation)
         {
             var elapsed = System.Diagnostics.Stopwatch.StartNew();
@@ -385,6 +396,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Publishes an unverified check result with retry guidance.</summary>
         private void ReportCheckFailure(Exception error)
         {
             if (_disposed) return;
@@ -395,6 +407,7 @@ namespace Geurts.GameForge.God.Editor
             Changed?.Invoke();
         }
 
+        /// <summary>Records a package action outcome and publishes it to active dashboard listeners.</summary>
         internal void ReportActionNotice(string heading, string message, CARD_TONE tone = CARD_TONE.ORANGE)
         {
             ActionNoticeTone = tone;
@@ -402,6 +415,7 @@ namespace Geurts.GameForge.God.Editor
             if (!_disposed) Changed?.Invoke();
         }
 
+        /// <summary>Clears the action's notice and its matching top-level message.</summary>
         private void ClearActionNotice()
         {
             if (Message == ActionNoticeMessage) Message = null;
@@ -494,6 +508,7 @@ namespace Geurts.GameForge.God.Editor
                 : TryInstallOrUpdate(targets, true, Authorized);
         }
 
+        /// <summary>Runs an eligible automatic update only while the existing authorization still applies.</summary>
         internal bool UpdateAutomatically(Func<bool> stillAuthorized)
         {
             if (!stillAuthorized()) return false;
@@ -502,6 +517,7 @@ namespace Geurts.GameForge.God.Editor
             return TryInstallOrUpdate(eligible, true, stillAuthorized);
         }
 
+        /// <summary>Plans and reviews verified package targets, then rechecks their identity and admission before dispatch.</summary>
         private bool TryInstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating, Func<bool> automaticAuthorization,
             MultiplayerInstallDependencies.Plan externalDependencies = null)
         {
@@ -569,6 +585,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         // Snapshot exactly what the dialog describes; never fall back to unchecked catalogue data afterwards.
+        /// <summary>Retains the exact installed and verified target state used by package review.</summary>
         private sealed class ConfirmedTarget
         {
             internal readonly string Id;
@@ -577,6 +594,7 @@ namespace Geurts.GameForge.God.Editor
             private readonly UPDATE_STATE _state;
             private readonly string _installedId, _installedVersion, _installedCommit;
 
+            /// <summary>Captures the reviewed target and prepares its matching package job.</summary>
             internal ConfirmedTarget(BrickEntry entry)
             {
                 _entry = entry; Id = entry.Id; _state = entry.UpdateState;
@@ -585,16 +603,19 @@ namespace Geurts.GameForge.God.Editor
                     commit = entry.TargetCommit, updating = entry.Installed != null };
             }
 
+            /// <summary>Checks that the current card still represents the reviewed installed and target revisions.</summary>
             internal bool Matches(BrickEntry current) => ReferenceEquals(current, _entry) && current.UpdateState == _state &&
                 (current.Installed != null ? PackageUpdateDisabledReason(current) == null : current.IsInstallable) &&
                 current.TargetSource == Job.source && current.AvailableVersion == Job.version && current.TargetCommit == Job.commit &&
                 current.Installed?.packageId == _installedId && current.Installed?.version == _installedVersion && current.Installed?.git?.hash == _installedCommit;
         }
 
+        /// <summary>Resolves required changes against the current registered package inventory.</summary>
         private string[] AddDependencies(Dictionary<string, BrickEntry> selected) =>
             AddDependencies(selected, Entries, InstalledPackagesForTests != null ? InstalledPackagesForTests() : PackageInfo.GetAllRegisteredPackages());
 
         // Plan only verified dependency changes; the caller presents the complete group in its one confirmation.
+        /// <summary>Adds verified dependency jobs in bounded passes and returns minimum-version warnings for unresolved constraints.</summary>
         internal static string[] AddDependencies(Dictionary<string, BrickEntry> selected, IEnumerable<BrickEntry> entries, IEnumerable<PackageInfo> installedPackages)
         {
             var available = entries.ToArray();
@@ -648,6 +669,7 @@ namespace Geurts.GameForge.God.Editor
             return warnings.Distinct().ToArray();
         }
 
+        /// <summary>Formats the required dependency version, the unresolved reason and the remedy.</summary>
         private static string DependencyWarning(CatalogueDependency dependency, string reason) => dependency.id +
             " requires at least " + dependency.minimumVersion + ". " + reason +
             " Update this dependency first. Continuing can leave compilation errors; choose Cancel to resolve it before proceeding.";
@@ -689,11 +711,13 @@ namespace Geurts.GameForge.God.Editor
 
         internal Func<BrickRegistry> ModuleRegistryForTests;
         internal BrickRegistry ModuleRegistry => ModuleRegistryForTests?.Invoke() ?? BrickHost.Current;
+        /// <summary>Reads an installed module's enabled state from its owning preferences.</summary>
         internal bool ModuleEnabled(BrickEntry entry) => entry.Id == BrickHost.GodId ||
             (entry.Id == BrickHost.DocumentationId ? DocumentationBridge.ModuleEnabled :
                 ModuleRegistry?.Settings.Read(entry.Id).enabled ?? true);
 
         // The checkbox and deferred action use the same policy; never stop an in-flight operation.
+        /// <summary>Explains current lifecycle, tool or operation constraints that block a module toggle.</summary>
         internal string ModuleToggleUnavailableReason(BrickEntry entry)
         {
             if (entry?.Installed == null) return "Install this package before enabling its module.";
@@ -748,6 +772,7 @@ namespace Geurts.GameForge.God.Editor
         private static readonly bool _quantumAvailable = HasToolType("QFSW.QC", "QFSW.QC.QuantumConsole") &&
             HasToolType("QFSW.QC", "QFSW.QC.QuantumConsoleProcessor");
 
+        /// <summary>Reports required tool availability in the current Unity assembly and compilation context.</summary>
         internal static (string Message, Color Background) ToolStatus(string tool)
         {
             Color waiting = ForgeEditorTheme.Warning;
@@ -782,7 +807,9 @@ namespace Geurts.GameForge.God.Editor
         public static string Compatibility(BrickEntry entry, bool includeUpdateWarning = true)
             => Compatibility(entry, includeUpdateWarning, null);
 
-        internal static string Compatibility(BrickEntry entry, bool includeUpdateWarning, IReadOnlyCollection<BrickEntry> plannedUpdates)
+        /// <summary>Formats Unity and dependency warnings using an optional inventory snapshot or the current package registry.</summary>
+        internal static string Compatibility(BrickEntry entry, bool includeUpdateWarning, IReadOnlyCollection<BrickEntry> plannedUpdates,
+            PackageInfo[] installedPackages = null)
         {
             var warnings = new List<string>();
             if (includeUpdateWarning && entry.UpdateState == UPDATE_STATE.VERSION_WARNING) warnings.Add(entry.CheckMessage);
@@ -798,7 +825,8 @@ namespace Geurts.GameForge.God.Editor
                 // The dependency planner already compares installed and queued versions for the confirmation.
                 // Standalone card messages still describe today's installed dependency below.
                 if (plannedUpdates != null) continue;
-                var installed = PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == dependency.id);
+                installedPackages ??= PackageInfo.GetAllRegisteredPackages();
+                var installed = installedPackages.FirstOrDefault(item => item.name == dependency.id);
                 if (installed != null && SemanticVersion.TryParse(installed.version, out var version) && SemanticVersion.TryParse(dependency.minimumVersion, out var required) && version.CompareTo(required) < 0)
                     warnings.Add(dependency.id + " requires at least " + dependency.minimumVersion + "; installed " + installed.version + ". Unity must resolve this dependency before compilation can succeed.");
             }

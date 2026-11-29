@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.4",
+  "packageVersion": "0.48.5",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -165,7 +165,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Git-resolved Unity 6000.6.10f1 dashboard inventory and integration recipe checks, dependency notice allocation measurements and default-diagnostic compiler qualification.",
+    "scope": "Git-resolved Unity 6000.6.10f1 dashboard compatibility and catalogue search checks, calibrated allocation measurements and the integration recipe and default-diagnostic compiler qualification.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."

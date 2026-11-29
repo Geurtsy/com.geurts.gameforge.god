@@ -26,6 +26,23 @@ namespace Geurts.GameForge.God.Editor
         public DateTime? LastChecked;
         public UPDATE_STATE UpdateState;
         public string CheckMessage = "Update availability has not been checked.";
+        private string _searchName, _searchDescription, _searchText;
+
+        /// <summary>Matches a query against the current name and description using the dashboard's case-insensitive search.</summary>
+        internal bool MatchesCatalogueSearch(string query)
+        {
+            if (string.IsNullOrEmpty(query)) return true;
+            string name = Name;
+            string description = Description;
+            if (_searchName != name || _searchDescription != description)
+            {
+                _searchText = name + " " + description;
+                _searchName = name;
+                _searchDescription = description;
+            }
+            return _searchText.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         /// <summary>The catalogue state, with actual installation taking precedence over release metadata.</summary>
         public PACKAGE_STATE PackageState => Installed != null ? PACKAGE_STATE.INSTALLED : Catalogue?.released == true ? PACKAGE_STATE.AVAILABLE : PACKAGE_STATE.PLANNED;
         /// <summary>Whether the brick has neither an installation nor a published catalogue release.</summary>
