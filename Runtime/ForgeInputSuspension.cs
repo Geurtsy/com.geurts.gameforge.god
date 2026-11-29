@@ -9,6 +9,7 @@ namespace Geurts.GameForge.God
     /// <summary>Shared ownership of explicitly selected gameplay input maps. Call only on Unity's main thread.</summary>
     public static class ForgeInputSuspension
     {
+        /// <summary>Tracks the first owner's enabled state and the number of live leases for a suspended map.</summary>
         private sealed class MapState
         {
             internal int Owners;
@@ -34,6 +35,8 @@ namespace Geurts.GameForge.God
             return lease;
         }
 
+        /// <summary>Adds a map owner, remembers the initial enabled state, and disables the map.</summary>
+        /// <param name="map">The gameplay map added by a lease.</param>
         internal static void Add(InputActionMap map)
         {
             if (!_maps.TryGetValue(map, out var state))
@@ -50,6 +53,8 @@ namespace Geurts.GameForge.God
             map.Disable();
         }
 
+        /// <summary>Releases a map owner and restores the original enabled state when the last lease leaves.</summary>
+        /// <param name="map">The gameplay map this owner is releasing.</param>
         internal static void Release(InputActionMap map)
         {
             if (!_maps.TryGetValue(map, out var state) || --state.Owners > 0) return;
@@ -58,9 +63,16 @@ namespace Geurts.GameForge.God
             if (state.RestoreEnabled) map.Enable();
         }
 
+        /// <summary>Retains restoration errors for inspection when logging is unavailable.</summary>
+        /// <param name="failures">The errors raised while restoring owned maps.</param>
         internal static void RecordRestorationFailure(List<Exception> failures) { RestorationFailure = string.Join("; ", failures.ConvertAll(item => item.Message)); }
+        /// <summary>Removes a released lease from the next execution-context reset.</summary>
+        /// <param name="lease">The lease whose disposal completed.</param>
         internal static void Forget(ForgeInputSuspensionLease lease) { _leases.Remove(lease); }
 
+        /// <summary>Re-disables suspended gameplay maps that are enabled during an active lease.</summary>
+        /// <param name="subject">The input map or action whose state changed.</param>
+        /// <param name="change">The Input System notification type.</param>
         private static void ActionChanged(object subject, InputActionChange change)
         {
             // OnEnable in a newly activated scene or a later PlayerInput switch must not defeat another owner's lease.
@@ -69,6 +81,7 @@ namespace Geurts.GameForge.God
             if (map != null && _maps.ContainsKey(map)) map.Disable();
         }
 
+        /// <summary>Removes the shared input listener when it is attached.</summary>
         private static void StopListening()
         {
             if (!_listening) return;
@@ -76,6 +89,7 @@ namespace Geurts.GameForge.God
             _listening = false;
         }
 
+        /// <summary>Invalidates previous leases and attempts to restore the maps owned by the previous execution context.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
         {
@@ -98,6 +112,7 @@ namespace Geurts.GameForge.God
     {
         private readonly HashSet<InputActionMap> _maps = new HashSet<InputActionMap>();
         private bool _disposed;
+        /// <summary>Creates an empty lease before the shared registry begins attaching maps.</summary>
         internal ForgeInputSuspensionLease() { }
 
         /// <summary>Whether this lease has been released or invalidated at a Play Mode boundary.</summary>
@@ -141,6 +156,7 @@ namespace Geurts.GameForge.God
             if (failures != null) { ForgeInputSuspension.RecordRestorationFailure(failures); throw new AggregateException("Some suspended gameplay maps could not be restored.", failures); }
         }
 
+        /// <summary>Marks this lease released and drops map references while shared reset handles restoration.</summary>
         internal void Invalidate() { _disposed = true; _maps.Clear(); }
     }
 }

@@ -11,6 +11,9 @@ namespace Geurts.GameForge.God
         private readonly List<Action> _cleanup = new List<Action>();
         public string Owner { get; }
         public BrickSettingsStore Settings => _registry.Settings;
+        /// <summary>Creates a context that owns one brick's registrations and subscriptions.</summary>
+        /// <param name="registry">The registry supplying shared services.</param>
+        /// <param name="owner">The package identity owning this lifetime.</param>
         internal BrickContext(BrickRegistry registry, string owner) { _registry = registry; Owner = owner; }
 
         /// <summary>Publishes a shared contract implementation for optional consumers.</summary>

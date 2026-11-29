@@ -53,6 +53,10 @@ namespace Geurts.GameForge.God
                 throw new ArgumentException("The main scene must occur in the requested scene list.", nameof(mainScenePath));
         }
 
+        /// <summary>Copies exact Unity scene paths, rejecting duplicates and unsupported path forms.</summary>
+        /// <param name="paths">The caller's scene paths in their intended order.</param>
+        /// <param name="allowEmpty">Whether the request can contain no scene paths.</param>
+        /// <returns>A read-only copy independent of the caller's collection.</returns>
         internal static ReadOnlyCollection<string> CopyPaths(IEnumerable<string> paths, bool allowEmpty)
         {
             if (paths == null) throw new ArgumentNullException(nameof(paths));
@@ -72,6 +76,10 @@ namespace Geurts.GameForge.God
             return copy.AsReadOnly();
         }
 
+        /// <summary>Searches the owned scene list with an ordinal comparison.</summary>
+        /// <param name="paths">The scene list to search.</param>
+        /// <param name="value">The exact path to match.</param>
+        /// <returns>True if the path occurs in the list.</returns>
         internal static bool Contains(IReadOnlyList<string> paths, string value)
         {
             for (int i = 0; i < paths.Count; i++) if (string.Equals(paths[i], value, StringComparison.Ordinal)) return true;

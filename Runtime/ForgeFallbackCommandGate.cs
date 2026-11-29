@@ -13,6 +13,8 @@ namespace Geurts.GameForge.God
     {
         private const string AllowedName = "GeurtsGameForge.ListBricks";
         public int Priority => int.MinValue;
+        /// <summary>Verifies the registered fallback command against the read-only zero-argument God inventory method.</summary>
+        /// <returns>True if the registered command matches the expected method and metadata.</returns>
         private static bool Verified() => QuantumConsoleProcessor.GetAllCommands().Any(command =>
             command.CommandName == AllowedName && command.ParamCount == 0 && !command.HasParamsArgument &&
             command.MethodData == typeof(BrickHost).GetMethod("ListBricks", BindingFlags.Static | BindingFlags.NonPublic) &&

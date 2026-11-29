@@ -68,6 +68,8 @@ namespace Geurts.GameForge.God
             catch { Destroy(host); throw; }
         }
 
+        /// <summary>Offers startup to the optional scene provider, then loads and activates the configured scene when God owns startup.</summary>
+        /// <returns>The native additive scene operation when a load is needed.</returns>
         private IEnumerator Start()
         {
             if (_startupAttempted) yield break;
@@ -102,6 +104,8 @@ namespace Geurts.GameForge.God
             if (scene.isLoaded) SceneManager.SetActiveScene(scene);
         }
 
+        /// <summary>Lets the selected startup provider claim the load and prevents a competing load after a provider failure.</summary>
+        /// <returns>True if the provider handled startup or failed after taking control.</returns>
         private bool TryOptionalStartup()
         {
             if (BrickHost.Current == null || !BrickHost.Current.TryGet<IForgeSceneStartup>(out var startup)) return false;
@@ -115,8 +119,11 @@ namespace Geurts.GameForge.God
             }
         }
 
+        /// <summary>Retains an actionable startup failure and forwards a warning to available Diagnostics.</summary>
+        /// <param name="message">The startup problem and any corrective action.</param>
         private void Fail(string message) { StartupFailure = message; GodLog.Warning(message); }
 
+        /// <summary>Clears previous-context load handles before new bootstrap scenes start.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetLoads() { _initialLoads.Clear(); }
     }

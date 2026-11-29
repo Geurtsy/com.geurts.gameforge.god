@@ -37,8 +37,11 @@ namespace Geurts.GameForge.God
             _provider = provider;
             return new ForgeRegistration(() => { if (ReferenceEquals(_provider, provider)) _provider = null; });
         }
+        /// <summary>Notifies subscribers that this legacy console binding has become active.</summary>
         private void OnEnable() => BindingsChanged?.Invoke();
+        /// <summary>Notifies subscribers that this legacy console binding has become inactive.</summary>
         private void OnDisable() => BindingsChanged?.Invoke();
+        /// <summary>Clears the old presentation accessor and observers before Unity starts a new execution context.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetExecutionContext() { _provider = null; BindingsChanged = null; }
     }

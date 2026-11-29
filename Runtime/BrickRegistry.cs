@@ -117,6 +117,9 @@ namespace Geurts.GameForge.God
                 try { observer(); } catch (Exception error) { ObserverFailure = "Lifecycle observer failed: " + error.Message; GodLog.Warning(ObserverFailure); }
         }
 
+        /// <summary>Stops consumers of a provider after recursively stopping their own consumers.</summary>
+        /// <param name="id">The provider whose dependents must stop.</param>
+        /// <param name="visited">Shared traversal state that prevents cyclic expansion.</param>
         private void StopDependents(string id, HashSet<string> visited = null)
         {
             visited = visited ?? new HashSet<string>();
@@ -126,6 +129,8 @@ namespace Geurts.GameForge.God
                 { StopDependents(item.Brick.Id, visited); Stop(item); }
         }
 
+        /// <summary>Stops one active brick and releases its context even when shutdown fails.</summary>
+        /// <param name="item">The registration whose owned lifecycle is ending.</param>
         private static void Stop(BrickRegistration item)
         {
             if (item.Context == null) return;
@@ -147,12 +152,19 @@ namespace Geurts.GameForge.God
             _bricks.Clear(); _capabilities.Clear(); _listeners.Clear(); Changed = null;
         }
 
+        /// <summary>Registers a single provider and announces that its contract is available.</summary>
+        /// <param name="owner">Package identity that can later withdraw the provider.</param>
+        /// <param name="value">The non-null contract implementation.</param>
+        /// <typeparam name="T">The capability contract to publish.</typeparam>
         internal void Provide<T>(string owner, T value) where T : class
         {
             if (value == null || _capabilities.ContainsKey(typeof(T))) throw new InvalidOperationException("Capability already provided or null: " + typeof(T).Name);
             _capabilities.Add(typeof(T), (owner, value));
             Publish(new CapabilityChanged(typeof(T), true));
         }
+        /// <summary>Withdraws a capability and notifies observers when the requesting owner matches.</summary>
+        /// <param name="owner">The package identity claiming ownership of the current registration.</param>
+        /// <typeparam name="T">The capability contract to withdraw.</typeparam>
         internal void RemoveCapability<T>(string owner)
         {
             if (_capabilities.TryGetValue(typeof(T), out var entry) && entry.owner == owner)
@@ -174,6 +186,9 @@ namespace Geurts.GameForge.God
             list.Add(listener);
             return () => list.Remove(listener);
         }
+        /// <summary>Dispatches to a listener snapshot and records failures without interrupting other listeners.</summary>
+        /// <param name="message">The event value to deliver.</param>
+        /// <typeparam name="T">The subscribed event contract.</typeparam>
         internal void Publish<T>(T message)
         {
             if (!_listeners.TryGetValue(typeof(T), out var list)) return;

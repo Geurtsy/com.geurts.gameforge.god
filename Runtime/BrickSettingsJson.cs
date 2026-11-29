@@ -176,10 +176,25 @@ namespace Geurts.GameForge.God
         {
             if (existing.Kind == "object" && replacement.Kind == "object")
             {
+                var fields = type != null && existing.Members.Count != 0 ? Fields(type) : null;
+                Dictionary<string, FieldInfo> fieldsByName = null;
+                // A small payload can find its fields before the cost of indexing the whole schema pays off.
+                if (fields != null && existing.Members.Count >= 8)
+                {
+                    fieldsByName = new Dictionary<string, FieldInfo>(StringComparer.Ordinal);
+                    foreach (var field in fields)
+                    {
+                        // Keep the first reflected match, including when an inherited field is hidden by name.
+                        if (!fieldsByName.ContainsKey(field.Name)) fieldsByName.Add(field.Name, field);
+                    }
+                }
+
                 foreach (var pair in existing.Members)
                 {
                     // The schema distinguishes an intentionally removed field from data the current owner cannot interpret.
-                    var field = Fields(type).FirstOrDefault(candidate => candidate.Name == pair.Key);
+                    FieldInfo field = null;
+                    if (fieldsByName != null) fieldsByName.TryGetValue(pair.Key, out field);
+                    else if (fields != null) field = fields.FirstOrDefault(candidate => candidate.Name == pair.Key);
                     if (!replacement.Members.TryGetValue(pair.Key, out var next))
                     {
                         if (field == null) replacement.Members.Add(pair.Key, pair.Value);
