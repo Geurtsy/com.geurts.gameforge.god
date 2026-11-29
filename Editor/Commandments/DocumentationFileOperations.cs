@@ -1,3 +1,4 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -7,8 +8,13 @@ using System.Text;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Applies path and filesystem boundaries for Commandments inspection, replacement and owned temporary cleanup.</summary>
     internal static class DocumentationFileOperations
     {
+        /// <summary>Resolves a project-relative path and rejects any escape from its expected root.</summary>
+        /// <param name="root">The trusted base directory.</param>
+        /// <param name="projectRelativePath">The slash-delimited managed path.</param>
+        /// <returns>The absolute path inside the supplied root.</returns>
         internal static string GetSafeFullPath(string root, string projectRelativePath)
         {
             if (string.IsNullOrWhiteSpace(root))
@@ -34,6 +40,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return combined;
         }
 
+        /// <summary>Rejects rooted, mixed-separator and traversal paths before filesystem access.</summary>
+        /// <param name="relativePath">The untrusted managed path to validate.</param>
         internal static void ValidateRelativePath(string relativePath)
         {
             if (string.IsNullOrWhiteSpace(relativePath))
@@ -61,6 +69,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Rejects links, Git metadata and over-limit entries or content before accepting a documentation tree.</summary>
+        /// <param name="root">The candidate or installed documentation root.</param>
         internal static void EnsureRegularTree(string root)
         {
             string fullRoot = Path.GetFullPath(root);
@@ -111,6 +121,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Checks the managed target and its ancestors for links and incompatible filesystem types.</summary>
+        /// <param name="projectRoot">The selected trusted Unity root.</param>
+        /// <param name="relativePath">The project-relative target.</param>
+        /// <param name="expectDirectory">Whether this target is the managed directory.</param>
         internal static void EnsureManagedTargetIsRegular(string projectRoot, string relativePath, bool expectDirectory)
         {
             string target = GetSafeFullPath(projectRoot, relativePath);
@@ -153,6 +167,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Removes an owned directory after clearing read-only attributes on its contents.</summary>
+        /// <param name="path">The directory already authorized for removal.</param>
         internal static void DeleteDirectory(string path)
         {
             if (!Directory.Exists(path))
@@ -164,6 +180,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             Directory.Delete(path, true);
         }
 
+        /// <summary>Makes an existing file writable so the authorized operation can replace it.</summary>
+        /// <param name="path">The owned file to make writable.</param>
         internal static void ClearReadOnlyFile(string path)
         {
             if (!File.Exists(path))
@@ -178,6 +196,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Attempts to remove an owned temporary directory without obscuring the update outcome.</summary>
+        /// <param name="path">The ephemeral directory owned by the operation.</param>
         internal static void DeleteDirectoryBestEffort(string path)
         {
             try
@@ -190,6 +210,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Clears read-only attributes throughout an owned directory before removal.</summary>
+        /// <param name="root">The directory already authorized for cleanup.</param>
         internal static void ClearReadOnlyAttributes(string root)
         {
             if (!Directory.Exists(root))
@@ -216,6 +238,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Copies a validated tree and creates its relative subdirectories at the destination.</summary>
+        /// <param name="source">The validated source tree.</param>
+        /// <param name="destination">The authorized destination tree.</param>
         internal static void CopyDirectory(string source, string destination)
         {
             Directory.CreateDirectory(destination);
@@ -240,6 +265,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Compares regular file contents in bounded blocks and reports a missing or different file.</summary>
+        /// <param name="left">The first file path.</param>
+        /// <param name="right">The second file path.</param>
+        /// <returns>Whether both files exist and contain the same bytes.</returns>
         internal static bool FilesEqual(string left, string right)
         {
             FileInfo leftInfo = new FileInfo(left);
@@ -281,6 +310,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Creates a missing parent and writes the complete owned file as UTF-8 without a BOM.</summary>
+        /// <param name="path">The authorized target file.</param>
+        /// <param name="text">The text to write.</param>
         internal static void WriteUtf8(string path, string text)
         {
             string parent = Path.GetDirectoryName(path);
@@ -292,6 +324,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
             File.WriteAllText(path, text, new UTF8Encoding(false));
         }
 
+        /// <summary>Returns a child path after verifying containment under the expected root.</summary>
+        /// <param name="root">The expected ancestor directory.</param>
+        /// <param name="path">The candidate descendant path.</param>
+        /// <returns>The filesystem-relative path under the root.</returns>
         internal static string GetRelativePath(string root, string path)
         {
             string fullRoot = Path.GetFullPath(root)
@@ -311,6 +347,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 ? StringComparison.OrdinalIgnoreCase
                 : StringComparison.Ordinal;
 
+        /// <summary>Reads Windows attributes and distinguishes an absent path from an inspection failure.</summary>
+        /// <param name="path">The exact path to inspect.</param>
+        /// <param name="attributes">The attributes returned for an existing path.</param>
+        /// <returns>Whether Windows reported an existing path.</returns>
         private static bool TryGetWindowsAttributes(string path, out FileAttributes attributes)
         {
             const uint invalidAttributes = 0xffffffff;
@@ -336,6 +376,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 new Win32Exception(error));
         }
 
+        /// <summary>Reads native path attributes without following a reparse target.</summary>
+        /// <param name="fileName">The Windows path to inspect.</param>
+        /// <returns>The native attributes or the Windows error sentinel.</returns>
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "GetFileAttributesW")]
         private static extern uint GetFileAttributes(string fileName);
     }

@@ -1,18 +1,18 @@
-# Commandments Editor API 0.48.7
+# Commandments Editor API 0.48.8
 God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
 Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
 
 | Interface | Behavior |
 |---|---|
-| `ApiVersion`, `OwnerPackageId` | Supported API and owner identities. |
+| `ApiVersion`, `OwnerPackageId` | Current API version 1.3.0 and the God owner identity. |
 | `ModuleEnabled`, `SetModuleEnabled(bool)` | Existing project preference; enabling starts no work. |
 | `StatusMessage`, `InstalledVersion`, `AvailableVersion`, `Availability`, `Failed`, `Progress`, `IsBusy` | Last observed shared state; reading it starts no check. Progress may be unknown. |
 | `DownloadProgress` (API 1.2) | Immutable latest archive snapshot: `ReceivedBytes`, nullable `TotalBytes`, `Complete`, nullable `Fraction` and wrapped `SizeLabel`. Reading starts no work. |
 | `ActionUnavailableReason`, `ModuleToggleUnavailableReason` | Visible reasons for guards, dependencies and legacy-owner transition. |
 | `Changed` | Shared notification; unsubscribe when the caller closes. |
 | `CheckForUpdatesAsync()` | Explicit metadata check through the shared service, no content installation. |
-| `UpdateCommandments()` / `UpdateDocumentation()` | Same manual action with one cancel-default four-target confirmation before networking. |
+| `UpdateCommandments()` / `UpdateDocumentation()` | Same manual action with one cancel-default confirmation identifying the managed targets for the selected schema before networking. |
 | `UpdateCommandmentsAutomaticallyAsync(Func<bool>)` | Reserved for God's saved schema-3, deliberate-opening workflow. A true callback alone is not new user consent. |
 | `RegisterOperationGuard(Func<string>)` | Return a blocking reason or null; dispose the returned registration when the host ends. |
 | `OpenWindow()` / `CreateEmbeddedWindow(Action<string>)` | Standalone or independent hidden view; opening is offline. The embedding host must destroy its owned view and preserve existing windows. |
@@ -26,7 +26,7 @@ For existing Companion callers, retain adapter 0.15.0 while changing assembly re
 
 ## Help for local foundation API 1.1
 
-InspectLocalFoundation() or InspectLocalFoundation(projectRoot) checks compatible bounded local content independently of module enablement, remote comparison, Copilot routes, guides and GDDs. ReadLocalBytes(relativePath) and its selected-root overload return exact bytes from a regular contained path, with strict UTF-8 validation and a 4 MiB limit. Reads stay offline and grant no mutation authority.
+`InspectLocalFoundation()` checks compatible local content for the current project independently of module enablement, remote comparison, Copilot routes, guides and GDDs. `ReadLocalBytes(relativePath)` and `ReadLocalBytes(projectRoot, relativePath)` return exact caller-owned bytes from a regular contained file up to 4 MiB. `ReadLocalDocument(relativePath)` decodes text with BOM detection. Reads stay offline and grant no mutation authority. See [local reader validation](Validation/CommandmentsLocalRead.json).
 
 Example: an Editor tool first inspects local foundation, displays its actionable reason, and enables its own reviewed action only when ready. Subscribe to Changed only while the host lives. RegisterOperationGuard supplies a scoped busy reason for a real active operation; release its token on shutdown. No runtime assembly may depend on this API.
 
@@ -43,7 +43,7 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.7"
+  "packageVersion": "0.48.8"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -60,7 +60,7 @@ Update outcomes use the registered Commandments topic through God's capture-only
 
 Both the compact God card and standalone/embedded Commandments view show the actual compressed archive size. A supplied positive response length enables a measured percentage. When GitHub omits it, show received bytes and an animated activity bar; the exact total becomes known at the end of that one download. No HEAD/range probe or second archive request is added. Length mismatches fail before extraction.
 
-Subscribe to Changed and read DownloadProgress alongside StatusMessage, Progress, IsBusy and Failed. The snapshot remains available through extraction, validation and the final outcome. A new check or started update clears it. Complete describes only the archive transfer; validation and four-target replacement may still fail. Later stages use their own status and indeterminate bar, rather than retaining the download percentage. A download total is compressed archive bytes, not installed documentation size or a local-integrity certificate. The snapshot is in-memory only and adds no project file or preference.
+Subscribe to Changed and read DownloadProgress alongside StatusMessage, Progress, IsBusy and Failed. The snapshot remains available through extraction, validation and the final outcome. A new check or started update clears it. Complete describes only the archive transfer; validation and replacement of the reviewed targets may still fail. Later stages use their own status and indeterminate bar, rather than retaining the download percentage. A download total is compressed archive bytes, not installed documentation size or a local-integrity certificate. The snapshot is in-memory only and adds no project file or preference.
 
 ## Explicit package registry support
 

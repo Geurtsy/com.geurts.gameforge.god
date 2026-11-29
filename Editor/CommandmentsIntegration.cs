@@ -14,6 +14,8 @@ namespace Geurts.GameForge.God.Editor
     /// Reading status or subscribing starts no work. All actions share God's single guarded controller.</summary>
     public static class CommandmentsIntegration
     {
+        private const int MaximumLocalDocumentBytes = 4 * 1024 * 1024;
+
         /// <summary>Version of this public Editor API, independent of the content contract.</summary>
         public const string ApiVersion = "1.3.0";
         /// <summary>Oldest local content containing the integrated setup contracts.</summary>
@@ -89,26 +91,43 @@ namespace Geurts.GameForge.God.Editor
         /// <returns>A caller-owned byte array preserving encoding, BOM and newlines.</returns>
         public static byte[] ReadLocalBytes(string relativePath) => ReadLocalBytesAt(CatalogueService.ProjectRoot, relativePath);
         /// <summary>Reads one exact local Commandments file from an explicitly selected project root; no other project content is read.</summary>
-        /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
-        /// <param name="relativePath">Caller-supplied string input selecting the relative path for this operation.</param>
-        /// <returns>The byte[] result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
+        /// <param name="projectRoot">The absolute path to the selected Unity project.</param>
+        /// <param name="relativePath">The path relative to the managed Commandments directory.</param>
+        /// <returns>A caller-owned byte array containing the exact on-disk content.</returns>
         public static byte[] ReadLocalBytes(string projectRoot, string relativePath) => ReadLocalBytesAt(projectRoot, relativePath);
+        /// <summary>Reads an exact bounded snapshot of an explicitly selected local Commandments file.</summary>
+        /// <param name="project">The Unity project containing the managed Commandments directory.</param>
+        /// <param name="relativePath">The path relative to that directory.</param>
+        /// <returns>Fresh bytes from the validated file, in their original order.</returns>
         internal static byte[] ReadLocalBytesAt(string project, string relativePath)
         {
-            string managed = DocumentationPackageConstants.ManagedDocumentationDirectory;
-            string root = DocumentationFileOperations.GetSafeFullPath(project, managed);
-            string file = DocumentationFileOperations.GetSafeFullPath(root, relativePath);
-            DocumentationFileOperations.EnsureManagedTargetIsRegular(project, managed + "/" + relativePath, false);
-            using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read))
+            string file = ResolveLocalReadPath(project, relativePath);
+            using var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+            long length = input.Length;
+            if (length > MaximumLocalDocumentBytes)
+                throw new InvalidDataException("The selected local Commandments file exceeds 4 MiB.");
+
+            // Fill the returned array directly and reject a short or extended read.
+            var bytes = new byte[(int)length];
+            int offset = 0;
+            while (offset < bytes.Length)
             {
-                if (input.Length > 4 * 1024 * 1024) throw new InvalidDataException("The selected local Commandments file exceeds 4 MiB.");
-                using (var output = new MemoryStream()) { input.CopyTo(output); return output.ToArray(); }
+                int count = input.Read(bytes, offset, bytes.Length - offset);
+                if (count == 0)
+                    throw new EndOfStreamException("The selected local Commandments file became shorter during the read.");
+                offset += count;
             }
+            if (input.ReadByte() != -1)
+                throw new IOException("The selected local Commandments file grew during the read.");
+            return bytes;
         }
         /// <summary>Explicitly validates local foundation content. Call from an action or scoped refresh, never from repaint.
         /// This does not inspect AI routes, project guides, scenes or game design, and starts no network work.</summary>
         /// <returns>Separate local readiness, content version and an actionable reason.</returns>
         public static CommandmentsReadiness InspectLocalFoundation() => InspectLocalFoundationAt(CatalogueService.ProjectRoot);
+        /// <summary>Checks a selected project’s local setup foundation without remote access or mutation.</summary>
+        /// <param name="project">The selected Unity project root.</param>
+        /// <returns>Local readiness, detected version and an actionable reason.</returns>
         internal static CommandmentsReadiness InspectLocalFoundationAt(string project)
         {
             try
@@ -124,6 +143,7 @@ namespace Geurts.GameForge.God.Editor
             }
             catch (Exception error) { return new CommandmentsReadiness(false, null, "Local Commandments are unavailable or incompatible: " + error.Message + " Open Commandments in God to acquire or repair them."); }
         }
+        /// <summary>Deserializes the local setup contract for compatibility and ownership checks.</summary>
         [Serializable] private sealed class SetupContract
         {
             public string schemaVersion = null, packageVersion = null, minimumGodVersion = null, minimumEditorApiVersion = null, bootstrapProfile = null, bootstrapOwner = null, projectToolsOwner = null, consoleOwner = null, confirmationDefault = null, compatibilityOwner = null, minimumCompatibilityVersion = null;
@@ -131,6 +151,9 @@ namespace Geurts.GameForge.God.Editor
             public bool commandmentsRequiredForEditorMutation = false, commandmentsRuntimeDependency = false;
             public string[] statuses = null;
         }
+        /// <summary>Verifies the setup contract, installed prerequisites and registered project layout before reporting readiness.</summary>
+        /// <param name="project">The selected Unity project root.</param>
+        /// <param name="packageVersion">The version validated from the installed Commandments contract.</param>
         private static void ValidateFoundationContract(string project, string packageVersion)
         {
             foreach (string entry in new[] { CommandmentsPackageRegistry.GetEntryPath(project), "GeurtsTechniques/GeurtsForgeSetupTechnique.md" })
@@ -155,17 +178,31 @@ namespace Geurts.GameForge.God.Editor
             ForgeProjectLayout.Read(project, false);
         }
 
+        /// <summary>Decodes a bounded regular local Commandments file using its retained text encoding rules.</summary>
+        /// <param name="project">The Unity project containing the managed Commandments directory.</param>
+        /// <param name="relativePath">The path relative to that directory.</param>
+        /// <returns>The decoded document text.</returns>
         internal static string ReadLocalDocumentAt(string project, string relativePath)
+        {
+            string file = ResolveLocalReadPath(project, relativePath);
+            using var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (input.Length > MaximumLocalDocumentBytes)
+                throw new InvalidDataException("The selected local Commandments file exceeds 4 MiB.");
+            using var reader = new StreamReader(input, new UTF8Encoding(false, true), true);
+            return reader.ReadToEnd();
+        }
+
+        /// <summary>Resolves a contained Commandments file and rejects linked or mismatched managed targets.</summary>
+        /// <param name="project">The Unity project containing the managed Commandments directory.</param>
+        /// <param name="relativePath">The file path relative to that directory.</param>
+        /// <returns>The validated absolute path to open.</returns>
+        private static string ResolveLocalReadPath(string project, string relativePath)
         {
             string managed = DocumentationPackageConstants.ManagedDocumentationDirectory;
             string root = DocumentationFileOperations.GetSafeFullPath(project, managed);
             string file = DocumentationFileOperations.GetSafeFullPath(root, relativePath);
             DocumentationFileOperations.EnsureManagedTargetIsRegular(project, managed + "/" + relativePath, false);
-            using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read))
-            {
-                if (input.Length > 4 * 1024 * 1024) throw new InvalidDataException("The selected local Commandments file exceeds 4 MiB.");
-                using (var reader = new StreamReader(input, new UTF8Encoding(false, true), true)) return reader.ReadToEnd();
-            }
+            return file;
         }
     }
 
@@ -186,6 +223,10 @@ namespace Geurts.GameForge.God.Editor
         public string SizeLabel => (Complete ? "Downloaded archive: " : "Downloading archive: ") + FormatSize(ReceivedBytes) +
             (TotalBytes.HasValue ? " / " + FormatSize(TotalBytes.Value) : " received · total unknown");
 
+        /// <summary>Captures validated transfer bytes and settles the final total when the archive ends.</summary>
+        /// <param name="received">The measured compressed bytes received.</param>
+        /// <param name="total">The optional server-reported length.</param>
+        /// <param name="complete">Whether the archive transfer has finished.</param>
         internal CommandmentsDownloadProgress(long received, long? total, bool complete)
         {
             if (received < 0 || total < 0 || (total.HasValue && received > total.Value))
@@ -195,6 +236,9 @@ namespace Geurts.GameForge.God.Editor
             Complete = complete;
         }
 
+        /// <summary>Formats a byte count with invariant binary units for the status view.</summary>
+        /// <param name="bytes">The nonnegative byte count to display.</param>
+        /// <returns>The size and its display unit.</returns>
         private static string FormatSize(long bytes) => bytes >= 1048576
             ? (bytes / 1048576d).ToString("0.00", CultureInfo.InvariantCulture) + " MiB"
             : bytes >= 1024 ? (bytes / 1024d).ToString("0.0", CultureInfo.InvariantCulture) + " KiB"

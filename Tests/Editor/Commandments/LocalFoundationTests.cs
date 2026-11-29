@@ -23,7 +23,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Directory.CreateDirectory(Path.GetDirectoryName(target)); File.Copy(file, target);
             }
         }
-        /// <summary>Verifies compatible Local Foundation Does Not Require Copilot Routes Guide Or Game Design.</summary>
+        /// <summary>Removes the test-owned copy of Commandments after each case.</summary>
         [TearDown] public void Cleanup() { if (_root != null && Directory.Exists(_root)) Directory.Delete(_root, true); }
         /// <summary>Asserts compatible Local Foundation Does Not Require Copilot Routes Guide Or Game Design using isolated fixture state.</summary>
         [Test] public void CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign()
@@ -64,13 +64,33 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(CommandmentsIntegration.InspectLocalFoundationAt(_root).Ready, Is.False);
             Assert.That(File.ReadAllText(contract), Is.EqualTo(before));
         }
-        /// <summary>Verifies exact Byte Read Preserves Bom And Rejects Traversal And Oversize.</summary>
+        /// <summary>Checks empty and exact-limit files, fresh caller ownership and full-byte equality at the supported bound.</summary>
+        [Test] public void ExactByteReadPreservesEmptyAndMaximumLengthSnapshots()
+        {
+            const string relative = "snapshot.bin";
+            string path = Path.Combine(_content, relative);
+            File.WriteAllBytes(path, Array.Empty<byte>());
+            Assert.That(CommandmentsIntegration.ReadLocalBytes(_root, relative), Is.Empty);
+
+            var expected = new byte[4 * 1024 * 1024];
+            new System.Random(701).NextBytes(expected);
+            File.WriteAllBytes(path, expected);
+            byte[] read = CommandmentsIntegration.ReadLocalBytes(_root, relative);
+            Assert.That(read.Length, Is.EqualTo(expected.Length));
+            Assert.That(read.SequenceEqual(expected), Is.True);
+            read[read.Length - 1] ^= 1;
+            Assert.That(CommandmentsIntegration.ReadLocalBytes(_root, relative).SequenceEqual(expected), Is.True);
+        }
+
+        /// <summary>Rejects directory, traversal and oversized inputs while preserving BOM and line breaks for regular files.</summary>
         [Test] public void ExactByteReadPreservesBomAndRejectsTraversalAndOversize()
         {
             string relative = "bounded-read.txt"; byte[] expected = { 0xef, 0xbb, 0xbf, 65, 13, 10 };
             File.WriteAllBytes(Path.Combine(_content, relative), expected);
             Assert.That(CommandmentsIntegration.ReadLocalBytes(_root, relative), Is.EqualTo(expected));
             Assert.Throws<InvalidDataException>(() => CommandmentsIntegration.ReadLocalBytes(_root, "../outside.txt"));
+            Assert.Throws<FileNotFoundException>(() => CommandmentsIntegration.ReadLocalBytes(_root, "missing.txt"));
+            Assert.Throws<IOException>(() => CommandmentsIntegration.ReadLocalBytes(_root, "GeurtsTechniques"));
             using (var file = File.Create(Path.Combine(_content, relative))) file.SetLength(4 * 1024 * 1024 + 1);
             Assert.Throws<InvalidDataException>(() => CommandmentsIntegration.ReadLocalBytes(_root, relative));
         }

@@ -17,7 +17,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(typeof(CommandmentsIntegration).Assembly.GetName().Name, Is.EqualTo("Geurts.GameForge.God.Editor"));
             Assert.That(typeof(BrickHost).Assembly.GetReferencedAssemblies().Select(x => x.Name),
                 Has.None.EqualTo("Geurts.GameForge.Documentation.Editor"));
-            Assert.That(CommandmentsIntegration.ApiVersion, Is.EqualTo("1.2.0"));
+            Assert.That(CommandmentsIntegration.ApiVersion, Is.EqualTo("1.3.0"));
         }
 
         /// <summary>Asserts old Implementation Blocks Both Owners Without Blocking Package Transition using isolated fixture state.</summary>
@@ -102,8 +102,11 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 ".github/copilot-instructions.md", ".github/instructions/geurts-unity.instructions.md", ".github/instructions/geurts-game-design.instructions.md" }));
         }
 
+        /// <summary>Simulates an idle legacy service that still occupies the Commandments owner slot.</summary>
         private static class OldOwner { public static bool IsBusy => false; }
+        /// <summary>Simulates a legacy service that must finish active work before package changes.</summary>
         private static class BusyOwner { public static bool IsBusy => true; }
+        /// <summary>Models the passive forwarding protocol that is excluded from legacy-owner conflicts.</summary>
         private static class Adapter { public static int AdapterProtocolVersion => 1; }
     }
 }

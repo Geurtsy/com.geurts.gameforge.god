@@ -1,0 +1,32 @@
+{
+  "comparedReleasedCommit": "49b0247bc7f5e5cb0138afbe4ffeefdd4802a9d0",
+  "testedSourceCommit": "362391f8dce3fd8eea49cb0a0f7774042b4b94ae",
+  "unityVersion": "6000.6.10f1",
+  "documentationAuthorityCommit": "3ea469539b16d00040ce0ee8a02bb5d7e1c1589c",
+  "workload": "Each pass opens and validates the same four installed Commandments paths. The comparison replays the released MemoryStream CopyTo and ToArray read using the common path resolver. All four resulting byte arrays match the candidate exactly.",
+  "allocationMethod": "Two warmed alternating samples of 32 passes per implementation. Counts Unity ProfilerRecorder GC.Alloc events on the current thread with a positive control and no saturation.",
+  "intermediatePayloadBytesPerPass": 120768,
+  "limits": "The eliminated intermediate buffer contained at least the input document bytes per pass. Recorder values are event counts; true total bytes, file latency, full companion operation timing and live consumer impact were outside the measurement.",
+  "passesPerSample": 32,
+  "positiveControlEvents": 1,
+  "documentPaths": [
+    "AGENTS.md",
+    "GeurtsTechniques/GeurtsDocumentationRegistry.json",
+    "GeurtsTechniques/GeurtsForgeSetupTechnique.md",
+    "GeurtsTechniques/GeurtsNamingTechnique.md"
+  ],
+  "documentBytes": [
+    30001,
+    26026,
+    32429,
+    32312
+  ],
+  "releasedAllocationEvents": [
+    28705,
+    28704
+  ],
+  "candidateAllocationEvents": [
+    28448,
+    28448
+  ]
+}

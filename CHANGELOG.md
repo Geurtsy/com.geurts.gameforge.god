@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.8 — 2026-11-30
+
+- Fill exact local Commandments byte snapshots directly without a growing intermediate buffer or final copy. Preserve contained, regular-file validation and the 4 MiB bound.
+- Document the local reader, file operations and companion contract declarations and correct the supported local API guide.
+
 ## 0.48.7 — 2026-11-30
 
 - Keep one Editor timeout callback only during the active My Assets query. Retire it on success, failure, timeout, replacement, account change or view disposal.
