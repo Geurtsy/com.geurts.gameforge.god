@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.6 — 2026-11-29
+
+- Run dashboard prerequisite checks on the idle Editor update path and withdraw stale findings when the inputs change.
+- Reuse the complete prerequisite result during drawing while keeping fresh action admission.
+
 ## 0.48.5 — 2026-11-29
 
 - Reuse card compatibility warnings from the registered package inventory and keep action checks live.

@@ -1487,7 +1487,6 @@ namespace Geurts.GameForge.God.Tests
                 typeof(BrickManagerWindow).GetField("_showForgeStatus", flags).SetValue(window, false);
                 typeof(BrickManagerWindow).GetField("_showDocumentationDetails", flags).SetValue(window, false);
                 BrickManagerController.CacheCompatibilityStatus(false, Enumerable.Range(0, 30).Select(index => "Dependency " + index + ": source requires preparation. " + new string('x', 100)).ToArray());
-                typeof(BrickManagerController).GetField("_compatibilityChecked", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, true);
                 foreach (int width in new[] { 760, 560 })
                 {
                     window.position = new Rect(40, 40, width, 1100);
@@ -1530,6 +1529,33 @@ namespace Geurts.GameForge.God.Tests
             BrickManagerController.CacheCompatibilityStatus(false, new[] { "Old prerequisite failure" });
             Assert.That(BrickManagerController.CacheCompatibilityStatus(true, Array.Empty<string>()), Is.Null);
             Assert.That(BrickManagerController.CompatibilityDetails, Is.Null);
+        }
+
+        /// <summary>Withdraws stale findings immediately and refreshes once after the Editor becomes idle.</summary>
+        [Test]
+        public void QueuedCheckHidesPreviousFindingsAndWaitsForIdle()
+        {
+            try
+            {
+                string current = BrickManagerController.ToolProblem();
+                string details = BrickManagerController.CompatibilityDetails;
+                BrickManagerController.CacheCompatibilityStatus(false, new[] { "Previous package source" });
+                BrickManagerController.RequestToolCheck();
+                BrickManagerController.RequestToolCheck();
+
+                Assert.That(BrickManagerController.ToolCheckPending, Is.True);
+                Assert.That(BrickManagerController.CachedToolProblem, Is.Null);
+                Assert.That(BrickManagerController.CompatibilityDetails, Is.Null);
+                Assert.That(BrickManagerController.RefreshToolCheck(false), Is.False);
+                Assert.That(BrickManagerController.ToolCheckPending, Is.True);
+
+                Assert.That(BrickManagerController.RefreshToolCheck(true), Is.True);
+                Assert.That(BrickManagerController.ToolCheckPending, Is.False);
+                Assert.That(BrickManagerController.CachedToolProblem, Is.EqualTo(current));
+                Assert.That(BrickManagerController.CompatibilityDetails, Is.EqualTo(details));
+                Assert.That(BrickManagerController.RefreshToolCheck(true), Is.False);
+            }
+            finally { BrickManagerController.RequestToolCheck(); }
         }
     }
 }

@@ -731,29 +731,39 @@ namespace Geurts.GameForge.God.Editor
             return ModuleRegistry?.Find(entry.Id) == null ? "No module lifecycle is registered. Resolve compilation or registration errors first." : null;
         }
 
-        /// <summary>Returns a plain-language explanation for required tools that Unity cannot resolve from package.json.</summary>
-        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
-        public static string ToolProblem() => ToolProblem(true);
-
-        /// <summary>Displays cached local compatibility status or revalidates immediately before a package action.</summary>
-        /// <param name="refreshCompatibility">Whether to obtain fresh source/profile evidence for this operation.</param>
+        /// <summary>Rechecks current dependency sources, compiler settings and required tools before a package action.</summary>
         /// <returns>An actionable prerequisite reason, or null when the required local checks pass.</returns>
-        internal static string ToolProblem(bool refreshCompatibility)
+        public static string ToolProblem()
         {
-            if (refreshCompatibility || !_compatibilityChecked)
-            {
-                var report = Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.InspectInstalledPrerequisites();
-                CacheCompatibilityStatus(report.Admitted, report.Findings);
-                _compatibilityChecked = true;
-            }
-            if (_compatibilityProblem != null) return _compatibilityProblem;
+            var report = Geurts.GameForge.Compatibility.Editor.CompatibilityPreflight.InspectInstalledPrerequisites();
+            string problem = CacheCompatibilityStatus(report.Admitted, report.Findings);
+            if (problem != null) return problem;
             bool odin = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Any(assembly => assembly.GetName().Name == "Sirenix.OdinInspector.Editor");
             bool quantum = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Any(assembly => assembly.GetName().Name == "QFSW.QC");
-            return odin && quantum ? null : "Required tools are missing: " + (!odin ? "Odin Inspector. " : "") + (!quantum ? "Quantum Console. " : "") + "Import your licensed tools before installing or compiling Geurts packages. These commercial assets are installed separately.";
+            _compatibilityProblem = odin && quantum ? null : "Required tools are missing: " + (!odin ? "Odin Inspector. " : "") + (!quantum ? "Quantum Console. " : "") + "Import your licensed tools before installing or compiling Geurts packages. These commercial assets are installed separately.";
+            return _compatibilityProblem;
         }
 
-        private static bool _compatibilityChecked = false;
-        private static string _compatibilityProblem = null;
+        private static bool _compatibilityChecked;
+        private static string _compatibilityProblem;
+
+        internal static bool ToolCheckPending => !_compatibilityChecked;
+        internal static string CachedToolProblem => _compatibilityProblem;
+
+        /// <summary>Withdraws the previous observation and queues a fresh local prerequisite check.</summary>
+        internal static void RequestToolCheck()
+        {
+            _compatibilityChecked = false;
+            _compatibilityProblem = CompatibilityDetails = null;
+        }
+
+        /// <summary>Services one queued prerequisite check when the dashboard observes an idle Editor.</summary>
+        internal static bool RefreshToolCheck(bool editorIdle)
+        {
+            if (!editorIdle || !ToolCheckPending) return false;
+            ToolProblem();
+            return true;
+        }
 
         /// <summary>Retains the complete findings separately from the bounded dashboard and action explanation.</summary>
         internal static string CompatibilityDetails { get; private set; }
@@ -763,6 +773,7 @@ namespace Geurts.GameForge.God.Editor
         {
             CompatibilityDetails = admitted ? null : string.Join("\n\n", findings ?? Array.Empty<string>());
             _compatibilityProblem = admitted ? null : "Compatibility needs action. Review compiler settings and installed dependency sources in Compatibility.";
+            _compatibilityChecked = true;
             return _compatibilityProblem;
         }
 
