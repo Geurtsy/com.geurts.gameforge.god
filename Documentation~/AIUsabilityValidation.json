@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.0",
-  "unityVersion": "6000.6.3f1",
-  "documentationAuthorityCommit": "03a8482a34403ab30f38281ddf485e82f8a8b792",
-  "recordedUtc": "2026-11-13T16:55:19.340907+00:00",
+  "packageVersion": "0.48.1",
+  "unityVersion": "6000.6.10f1",
+  "documentationAuthorityCommit": "684f3bfc283822ed731884a4d7d7342f090f0a7a",
+  "recordedUtc": "2026-11-29T08:26:02.219830+00:00",
   "publicationReady": true,
   "passed": 30,
   "failed": 0,
@@ -75,31 +75,34 @@
     }
   ],
   "unchangedRecipeEvidence": {
-    "source": "Documentation~/Validation/BackgroundUpdates/previous-release.json",
-    "reason": "Runtime/recipe bodies, dependencies and consumed contracts are unchanged; the runtime version stamp changes only release identity. Existing source-bound behavioral evidence is reused. Literal examples compile in this candidate closure."
+    "source": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/6acb76cc3748858fadf35dcbc3ffb0569bd66e82/Documentation~/AIUsabilityValidation.json",
+    "reason": "The recipe, its tests, runtime code tokens apart from the version stamp, contracts and dependencies match the previous release. The supported examples compile in the new compiler replay."
   },
   "compilerQualification": {
     "passed": true,
-    "assemblies": 112,
+    "assemblies": 3,
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "diagnosticPolicyCopiesUnchanged": true,
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "requalified": 37,
-    "reused": 75,
-    "source": "Documentation~/Validation/BackgroundUpdates/execution-evidence.zip"
+    "source": "Documentation~/Validation/SettingsDocumentation/CompilerReplay.json",
+    "scope": "Strict Roslyn response replay for God runtime, Editor and the supported example sources. The replay removes native warning-suppression flags and treats warnings as errors."
   },
   "visualChecks": {
     "performed": false,
     "required": false
   },
-  "consumerInstallation": "Not performed. Consumers need an explicit God update before using the new background API.",
+  "consumerInstallation": "Consumer adoption remains an explicit package update.",
   "unverified": [
-    "New API checks use controlled metadata and native-dispatch adapters; no live consumer installation or new native self-update is claimed. The existing persistent native queue is unchanged.",
-    "Caller must supply an authorized supported Unity Editor invocation route; no live AI connector, listener, model or timer is added.",
-    "Managed Commandments content/AI routes retain separate manual confirmation; new background API does not update that content.",
-    "Other Editors, player builds, native Steam/account/device and gameplay acceptance remain outside this Editor update feature."
+    "Fresh functional execution, native import, and a consumer install for this exact patch.",
+    "Player builds, native services and any Editor version outside the recorded compile evidence."
   ],
-  "fixtureCorrection": "Initial candidate import found a duplicate GUID in task-owned metadata authoring copies. Those copies were preserved outside Assets; the unchanged Git candidate then passed all focused checks. The failed import log is retained.",
-  "rawEvidence": "Documentation~/Validation/BackgroundUpdates/execution-evidence.zip"
+  "rawEvidence": "Documentation~/Validation/SettingsDocumentation/CompilerReplay.json",
+  "previousBehaviorEvidence": {
+    "record": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/6acb76cc3748858fadf35dcbc3ffb0569bd66e82/Documentation~/AIUsabilityValidation.json",
+    "releaseCommit": "6acb76cc3748858fadf35dcbc3ffb0569bd66e82",
+    "unityVersion": "6000.6.3f1",
+    "passed": 30,
+    "reused": true,
+    "scope": "The test counts, functional commit, test dependency graph and integration recipe execution below retain the previous release evidence. The patch changes XML/line comments, guide text and the package version literal."
+  }
 }

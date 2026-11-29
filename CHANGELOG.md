@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.1 — 2026-11-29
+
+- Document settings loading, schema validation, preserving unknown fields, concurrent saves, and provider registration lifetime.
+- Add a settings persistence Help section and align the raw Audio JSON guidance with the current store.
+
 ## 0.48.0 — 2026-11-14
 
 - Add current user-authorized AI background updates for every installed brick through the shared planner and persistent Unity package queue, including Multiplayer dependency resolution and God self-update.
