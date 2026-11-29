@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.48.5 — 2026-11-29
+
+- Reuse card compatibility warnings from the registered package inventory and keep action checks live.
+- Reuse catalogue search text while displayed names and descriptions remain current.
+- Document the remaining dashboard controller and update test declarations.
+
 ## 0.48.4 — 2026-11-29
 
 - Reuse dependency notices from the registered package inventory when drawing expanded dashboard cards.

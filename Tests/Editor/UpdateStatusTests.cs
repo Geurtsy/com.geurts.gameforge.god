@@ -24,6 +24,7 @@ namespace Geurts.GameForge.God.Tests
         private const string Url = "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git";
         private static readonly string _old = new string('a', 40), _new = new string('b', 40), _tree = new string('c', 40), _otherTree = new string('d', 40);
 
+        /// <summary>Creates synthetic installed Commandments package metadata and its Git revision.</summary>
         internal static PackageInfo Package(string version, string hash, string source = Url, PackageSource kind = PackageSource.Git)
         {
             var package = (PackageInfo)Activator.CreateInstance(typeof(PackageInfo), true);
@@ -33,8 +34,10 @@ namespace Geurts.GameForge.God.Tests
             Set(git, "m_Hash", hash); Set(package, "m_Git", git);
             return package;
         }
+        /// <summary>Sets a private Unity package metadata field on the test fixture object.</summary>
         private static void Set(object target, string field, object value)
             => target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+        /// <summary>Combines synthetic Commandments installation and catalogue metadata for a card test.</summary>
         private static BrickEntry Entry(string version = "0.5.2", string hash = null, string source = Url)
             => new BrickEntry
             {
@@ -42,6 +45,7 @@ namespace Geurts.GameForge.God.Tests
                 Catalogue = new CatalogueEntry { id = Id, name = "Geurts Game Forge Commandments", description = "Test documentation", website = Url,
                     released = true, sourceKind = "git", version = "0.5.1", source = Url + "#" + _old }
             };
+        /// <summary>Returns deterministic GitHub metadata responses and optionally records the requested URLs.</summary>
         private static Func<string, CancellationToken, string, Task<string>> Remote(string version = "0.5.2", string commit = null,
             bool identicalTrees = true, string comparison = "ahead", List<string> requests = null)
             => (url, token, accept) =>
@@ -263,6 +267,52 @@ namespace Geurts.GameForge.God.Tests
                 controller.Rebuild();
                 Assert.That(published, Is.Null);
                 Assert.That(controller.GetDependentsNotice(Id), Is.Null);
+                Assert.That(reads, Is.EqualTo(2));
+            }
+        }
+
+        /// <summary>Search preserves the combined label and observes replacement catalogue text.</summary>
+        [Test] public void CatalogueSearchUsesCurrentNameAndDescription()
+        {
+            var entry = Entry();
+            entry.Catalogue.name = "Forge Tools";
+            entry.Catalogue.description = "Build systems";
+            Assert.That(entry.MatchesCatalogueSearch("tOoLs BuIlD"), Is.True);
+            Assert.That(entry.MatchesCatalogueSearch("Tools  Build"), Is.False);
+            Assert.That(entry.MatchesCatalogueSearch(string.Empty), Is.True);
+
+            entry.Catalogue.description = "Check systems";
+            Assert.That(entry.MatchesCatalogueSearch("Tools Build"), Is.False);
+            Assert.That(entry.MatchesCatalogueSearch("Tools Check"), Is.True);
+            entry.Catalogue.name = "Unity Editor";
+            Assert.That(entry.MatchesCatalogueSearch("Tools Check"), Is.False);
+            Assert.That(entry.MatchesCatalogueSearch("Editor Check"), Is.True);
+        }
+
+        /// <summary>Card warnings update when dependencies change even if the visible brick retains its identity.</summary>
+        [Test] public void CompatibilityNoticesRefreshWithRegisteredPackages()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                var controller = fixture.Controller;
+                var entry = controller.Entries.Single();
+                const string dependencyId = "com.example.testdependency";
+                entry.Catalogue.dependencies = new[] { new CatalogueDependency { id = dependencyId, minimumVersion = "1.0.0" } };
+                var dependency = Package("0.9.0", _old);
+                Set(dependency, "m_Name", dependencyId);
+                int reads = 0;
+                controller.InstalledPackagesForTests = () => { reads++; return new[] { entry.Installed, dependency }; };
+                controller.Rebuild();
+                string notice = controller.GetCompatibilityNotice(Id);
+
+                Assert.That(notice, Does.Contain(dependencyId + " requires at least 1.0.0; installed 0.9.0."));
+                Assert.That(controller.GetCompatibilityNotice(Id), Is.SameAs(notice));
+                Assert.That(reads, Is.EqualTo(1));
+
+                Set(dependency, "m_Version", "1.0.0");
+                controller.Rebuild();
+                Assert.That(controller.Entries.Single(), Is.SameAs(entry));
+                Assert.That(controller.GetCompatibilityNotice(Id), Is.Empty);
                 Assert.That(reads, Is.EqualTo(2));
             }
         }
@@ -894,6 +944,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(dispatches, Is.Zero); Assert.That(controller.Message, Is.Not.Empty);
         }
 
+        /// <summary>Owns the isolated catalogue and controller used by metadata queue and inventory tests.</summary>
         private sealed class MetadataFixture : IDisposable
         {
             private readonly string _path = Path.Combine(Path.GetTempPath(), "GeurtsMetadataWait-" + Guid.NewGuid().ToString("N"));
@@ -903,6 +954,7 @@ namespace Geurts.GameForge.God.Tests
             internal BrickEntry CheckedEntry;
             internal Func<CancellationToken, Task<string>> Read;
 
+            /// <summary>Creates the local catalogue and substitutes controlled metadata readers and update checks.</summary>
             internal MetadataFixture()
             {
                 Directory.CreateDirectory(_path);
@@ -920,6 +972,7 @@ namespace Geurts.GameForge.God.Tests
                 };
             }
 
+            /// <summary>Releases the controller and removes the temporary catalogue directory.</summary>
             public void Dispose() { Controller.Dispose(); Directory.Delete(_path, true); }
         }
 
@@ -1104,6 +1157,7 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(File.Exists(paths[index]) ? File.ReadAllBytes(paths[index]) : null, Is.EqualTo(before[index]), paths[index]);
         }
 
+        /// <summary>Creates an eligible Commandments update with the selected installed version and source type.</summary>
         private static BrickEntry DocumentationUpdate(string installedVersion = "0.7.0", PackageSource kind = PackageSource.Git)
         {
             var entry = Entry(installedVersion, _old, Url + "#" + _old);
@@ -1114,6 +1168,7 @@ namespace Geurts.GameForge.God.Tests
             return entry;
         }
 
+        /// <summary>Creates an eligible God update that declares a minimum Commandments version.</summary>
         private static BrickEntry GodUpdate()
         {
             const string source = "https://github.com/Geurtsy/GeurtsGameForge.git?path=/Packages/com.geurts.gameforge.god";

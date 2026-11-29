@@ -391,7 +391,7 @@ namespace Geurts.GameForge.God.Editor
             GUILayout.Space(8);
             foreach (var entry in _controller.Entries)
                 if ((entry.Installed != null || entry.Catalogue?.compatibilityOnly != true) &&
-                    (string.IsNullOrEmpty(_search) || (entry.Name + " " + entry.Description).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0)) DrawCard(entry);
+                    entry.MatchesCatalogueSearch(_search)) DrawCard(entry);
             if (_controller.Entries.Count == 0) GUILayout.Label("No Geurts packages detected. Refresh the catalogue or install God through Unity Package Manager.", _body);
             GUILayout.Space(12);
             GUILayout.Label("God tools: Odin Inspector + Quantum Console · installed separately", _small);
@@ -710,7 +710,7 @@ namespace Geurts.GameForge.God.Editor
             Notice(status.Message, color);
             if (registration != null && registration.Status != BRICK_STATUS.RUNNING && registration.Status != BRICK_STATUS.DISABLED) Notice(registration.Message, _amber);
             if (entry.Installed != null && registration == null && entry.Id != BrickHost.DocumentationId) Notice("Installed, but no lifecycle implementation registered. Check the Console for compile or registration errors.", _amber);
-            string compatibility = BrickManagerController.Compatibility(entry, false);
+            string compatibility = _controller.GetCompatibilityNotice(entry.Id);
             if (compatibility.Length > 0) Notice(compatibility, _amber);
             GUILayout.Space(8);
             using (new EditorGUI.DisabledScope(_controller.Busy))
