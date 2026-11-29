@@ -73,7 +73,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(CommandmentsIntegration.ReadLocalBytes(_root, relative), Is.Empty);
 
             var expected = new byte[4 * 1024 * 1024];
-            new Random(701).NextBytes(expected);
+            new System.Random(701).NextBytes(expected);
             File.WriteAllBytes(path, expected);
             byte[] read = CommandmentsIntegration.ReadLocalBytes(_root, relative);
             Assert.That(read.Length, Is.EqualTo(expected.Length));
