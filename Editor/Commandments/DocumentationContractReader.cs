@@ -13,6 +13,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
     internal static class DocumentationContractReader
     {
 
+        /// <summary>Loads a validated Commandments contract and verifies its required documents and exact registered membership.</summary>
+        /// <param name="candidateRoot">The documentation archive or installed managed directory.</param>
+        /// <returns>The validated companion contract.</returns>
         internal static DocumentationCompanionContract LoadAndValidate(string candidateRoot)
         {
             DocumentationFileOperations.EnsureRegularTree(candidateRoot);
@@ -93,6 +96,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return contract;
         }
 
+        /// <summary>Enforces the supported schema, approved source, destination, routes and consent fields.</summary>
+        /// <param name="dto">The parsed contract before validation.</param>
         private static void ValidateContractShape(ContractDto dto)
         {
             bool rootGuide = dto.schemaVersion == DocumentationPackageConstants.RootGuideSchemaVersion;
@@ -124,6 +129,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             ValidateConfirmationTargets(dto.updateUi.confirmationTargets, rootGuide);
         }
 
+        /// <summary>Checks the exact ordered list of approved guide and instruction mappings.</summary>
+        /// <param name="actual">The mappings declared by the candidate.</param>
+        /// <param name="rootGuide">Whether this schema includes the portable root guide.</param>
         private static void ValidateRouteMappings(RouteMappingDto[] actual, bool rootGuide)
         {
             int count = DocumentationPackageConstants.ExpectedManagedAiRoutes.Count + (rootGuide ? 1 : 0);
@@ -149,6 +157,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Checks that the confirmation identifies each authorized target and replacement effect in order.</summary>
+        /// <param name="actual">The confirmation targets declared by the candidate.</param>
+        /// <param name="rootGuide">Whether the compatible schema includes a managed root guide block.</param>
         private static void ValidateConfirmationTargets(ConfirmationTargetDto[] actual, bool rootGuide)
         {
             if (actual == null || actual.Length != (rootGuide ? 5 : 4))
@@ -172,6 +183,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Rejects missing, duplicate or unsafe members in the required candidate entry list.</summary>
+        /// <param name="actual">The listed candidate entries.</param>
+        /// <param name="field">The field name to use in a validation failure.</param>
         private static void ValidateValidationEntries(string[] actual, string field)
         {
             if (actual == null || actual.Length == 0)
@@ -191,6 +205,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Opens each required contained candidate file to verify that it is readable.</summary>
+        /// <param name="candidateRoot">The validated documentation root.</param>
+        /// <param name="entries">The unique required archive-relative paths.</param>
         private static void ValidateCandidateEntries(string candidateRoot, IEnumerable<string> entries)
         {
             foreach (string entry in entries)
@@ -238,6 +255,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Rejects unsafe destination syntax and prevents routing into project game-design documents.</summary>
+        /// <param name="target">The proposed project-relative instruction target.</param>
         private static void ValidateProjectTarget(string target)
         {
             DocumentationFileOperations.ValidateRelativePath(target);
@@ -249,6 +268,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Rejects an unsupported contract value using ordinal comparison and a field-specific error.</summary>
+        /// <param name="actual">The value declared by the candidate.</param>
+        /// <param name="expected">The supported value.</param>
+        /// <param name="field">The field to identify on failure.</param>
         private static void RequireEqual(string actual, string expected, string field)
         {
             if (!string.Equals(actual, expected, StringComparison.Ordinal))
@@ -261,6 +284,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Carries the parsed companion schema, source, destination, confirmation and route declarations.</summary>
         [Serializable]
         private sealed class ContractDto
         {
@@ -273,6 +297,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             public RouteMappingDto[] routeMappings = null;
         }
 
+        /// <summary>Carries the repository, branch and exact archive selection declared by Commandments.</summary>
         [Serializable]
         private sealed class SourceDto
         {
@@ -281,6 +306,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             public string selection = null;
         }
 
+        /// <summary>Carries the managed directory, replacement mode and access boundary.</summary>
         [Serializable]
         private sealed class DestinationDto
         {
@@ -289,6 +315,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             public string access = null;
         }
 
+        /// <summary>Carries the action label, default, cancellation outcome and targets shown during review.</summary>
         [Serializable]
         private sealed class UpdateUiDto
         {
@@ -298,6 +325,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             public ConfirmationTargetDto[] confirmationTargets = null;
         }
 
+        /// <summary>Pairs one displayed target with its declared replacement effect.</summary>
         [Serializable]
         private sealed class ConfirmationTargetDto
         {
@@ -305,6 +333,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             public string effect = null;
         }
 
+        /// <summary>Pairs one archive template with its approved project-relative destination.</summary>
         [Serializable]
         private sealed class RouteMappingDto
         {
