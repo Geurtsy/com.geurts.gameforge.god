@@ -191,7 +191,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.5"
+  "packageVersion": "0.48.6"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -211,6 +211,8 @@ Build Forge uses BigBang-style bordered cards and boxed explanations: red for re
 Module checkboxes share a window-owned validated preference snapshot instead of rereading settings during each menu/card draw. Lifecycle/controller/project changes and window focus invalidate it; failures remain visible until refreshed. Deferred actions still use the existing live guards and settings services. Installed menu ordering is cached until the package list changes. Unity transitions and real operations refresh status; an unchanged idle dashboard does not request continuous repaints. The hidden furnace does not animate while a brick panel is open.
 
 Expanded package details and compatibility warnings use the registered package inventory. Package registration and catalogue changes refresh these notices. Mutation actions still check current package state. Catalogue search reuses each card's searchable text while its name and description are unchanged.
+
+The dashboard queues its local prerequisite check on opening, when registered packages or native compiler inputs change, or after Recheck compatibility. It runs when Unity is idle. A pending check withdraws the previous findings. Drawing reads the cached result, and package actions independently recheck current sources and required tools.
 
 ## AI background package updates
 

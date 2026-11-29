@@ -5,6 +5,7 @@ using System.Linq;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.PackageManager;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ namespace Geurts.GameForge.God.Editor
     {
         private BrickManagerController _controller;
         private IDisposable _forgeStatusSubscription;
+        [NonSerialized] private (ApiCompatibilityLevel Standalone, EditorAssembliesCompatibilityLevel Editor, bool SuppressWarnings, BuildTarget Target)? _compatibilityInputs;
         [NonSerialized] private GUIStyle _body, _small, _card, _section, _dependency, _frame, _catalogueFoldout;
         [NonSerialized] private ForgeEditorTheme _theme;
         [NonSerialized] private Texture2D _furnace, _workingFurnace;
@@ -87,6 +89,8 @@ namespace Geurts.GameForge.God.Editor
             _nextFurnaceRetry = 0;
             TryLoadFurnaceTextures();
             _controller = new BrickManagerController();
+            _compatibilityInputs = null;
+            BrickManagerController.RequestToolCheck();
             InitializeDependencies();
             _controller.Changed += DashboardChanged;
             EditorApplication.projectChanged += DashboardChanged;
@@ -263,8 +267,13 @@ namespace Geurts.GameForge.God.Editor
         }
         /// <summary>Invalidates dashboard presentation and requests a local setup status refresh on focus.</summary>
         private void OnFocus() { DashboardChanged(); BuildForgeStatus.RequestRefresh(); }
-        /// <summary>Discards stale package inspector trees and rebuilds the registered package inventory.</summary>
-        private void PackagesChanged(PackageRegistrationEventArgs args) { ClearSettingsTrees(); _controller.Rebuild(); }
+        /// <summary>Discards stale inspectors and prerequisite findings before rebuilding the registered inventory.</summary>
+        private void PackagesChanged(PackageRegistrationEventArgs args)
+        {
+            BrickManagerController.RequestToolCheck();
+            ClearSettingsTrees();
+            _controller.Rebuild();
+        }
         /// <summary>Refreshes the inventory and schedules a package check after successful work in this opening.</summary>
         private void OperationChanged()
         {
@@ -283,14 +292,31 @@ namespace Geurts.GameForge.God.Editor
             if (!ViewingBrickPanel && TryLoadFurnaceTextures()) Repaint();
             if (!ViewingBrickPanel && _furnaceAnimation.Advance(_displayedActivity?.IsWorking == true, EditorApplication.timeSinceStartup)) Repaint();
             // Observe Unity transitions without continuously repainting an unchanged dashboard.
-            if (EditorApplication.timeSinceStartup >= _nextDependencyRefresh)
+            bool observeEditor = EditorApplication.timeSinceStartup >= _nextDependencyRefresh;
+            if (observeEditor)
             {
                 _nextDependencyRefresh = EditorApplication.timeSinceStartup + .25;
                 if (EditorStateChanged()) Repaint();
             }
             if (TickAutomaticUpdates()) return;
             if (_controller.Busy || DocumentationBridge.IsBusy) return;
+            if (!ViewingBrickPanel)
+            {
+                bool canCheckCompatibility = !BuildPipeline.isBuildingPlayer;
+                if (canCheckCompatibility && (observeEditor || BrickManagerController.ToolCheckPending)) ObserveCompatibilityInputs();
+                if (BrickManagerController.RefreshToolCheck(canCheckCompatibility)) Repaint();
+            }
             if (_needsCheck) { _needsCheck = false; Defer(CheckAfterPackageChange); }
+        }
+
+        /// <summary>Queues verification when the native compiler profile or selected build target actually changes.</summary>
+        private void ObserveCompatibilityInputs()
+        {
+            // Compare native values without inspecting package sources on an unchanged profile.
+            var current = (PlayerSettings.GetApiCompatibilityLevel(NamedBuildTarget.Standalone), PlayerSettings.GetEditorAssembliesCompatibilityLevel(),
+                PlayerSettings.suppressCommonWarnings, EditorUserBuildSettings.activeBuildTarget);
+            if (_compatibilityInputs.HasValue && !_compatibilityInputs.Value.Equals(current)) BrickManagerController.RequestToolCheck();
+            _compatibilityInputs = current;
         }
 
         // A package's scripts can reload before its images finish importing. Retry only missing assets.
@@ -368,12 +394,12 @@ namespace Geurts.GameForge.God.Editor
             Notice(_controller.Catalogue.Message, _controller.Catalogue.Failed ? _amber : _accent);
             if (_controller.Catalogue.Failed && !_controller.Busy && GUILayout.Button("Retry catalogue refresh", GUILayout.Height(25))) Defer(RefreshCatalogueOnly);
             if (EditorApplication.isPlayingOrWillChangePlaymode) Notice("Play Mode: lifecycle toggles are available. Exit Play Mode before installing, updating or removing packages.", _amber);
-            string tools = BrickManagerController.ToolProblem(false);
-            DrawCompatibilityStatus(tools);
+            if (BrickManagerController.ToolCheckPending) Notice("Compatibility check pending. Verification runs when Unity is idle.", _blue);
+            else DrawCompatibilityStatus(BrickManagerController.CachedToolProblem);
             using (new EditorGUILayout.HorizontalScope())
             {
                 if (GUILayout.Button("Open Compatibility")) Defer(Geurts.GameForge.Compatibility.Editor.CompatibilityWindow.Open);
-                if (GUILayout.Button("Recheck compatibility")) Defer(() => { BrickManagerController.ToolProblem(); Repaint(); });
+                if (GUILayout.Button("Recheck compatibility")) Defer(() => { BrickManagerController.RequestToolCheck(); Repaint(); });
             }
             if (!string.IsNullOrEmpty(_controller.Message) && _controller.Message != _controller.Catalogue.Message) Notice(_controller.Message,
                 _controller.ActionNoticeUtcTicks > 0 || _controller.MetadataWaitReason != null ? _amber : _controller.CheckFailed ? _red : _accent);

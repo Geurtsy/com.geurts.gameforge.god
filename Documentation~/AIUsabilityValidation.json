@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.5",
+  "packageVersion": "0.48.6",
   "publicationReady": true,
-  "recordedUtc": "2026-11-29T14:06:16.821292+00:00",
-  "documentationAuthorityCommit": "0c54d6d2fed43f4328a27f383752a3f112321256",
+  "recordedUtc": "2026-11-29T14:19:31.676612+00:00",
+  "documentationAuthorityCommit": "7d00a3e65b4801a0db4ea9843e97065e73ef4044",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "18d42c05e449fd487f4c1b3ec8293070d6d32e75",
+  "testedSourceCommit": "2f626e7b236e7ec1fb92bd113a1b4c537d244f48",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.5",
+      "version": "0.48.6",
       "source": "git",
-      "commit": "18d42c05e449fd487f4c1b3ec8293070d6d32e75",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#18d42c05e449fd487f4c1b3ec8293070d6d32e75"
+      "commit": "2f626e7b236e7ec1fb92bd113a1b4c537d244f48",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2f626e7b236e7ec1fb92bd113a1b4c537d244f48"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -42,15 +42,15 @@
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
+    "Geurts.GameForge.God.Editor.Tests.CompatibilityPrerequisiteTests.ActualPreparedFixturePassesFreshRequiredToolAdmission",
     "Geurts.GameForge.God.Tests.BuildForgeStatusTests.BusyAndChangedInputsWithdrawCachedReadiness",
     "Geurts.GameForge.God.Tests.BuildForgeStatusTests.FoundationAndBootstrapAreDistinctAndOptionalToolsAreNotCounted",
     "Geurts.GameForge.God.Tests.BuildForgeStatusTests.ObserversShareOneEvaluationAndFinalDisposalStopsWork",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.CatalogueSearchUsesCurrentNameAndDescription",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.CompatibilityNoticesRefreshWithRegisteredPackages",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.CompatibilityTextDoesNotDuplicateTheCardsVersionWarning",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.DependencyNoticesRefreshWithRegisteredPackages",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.GodOnlyUpdateQueuesVerifiedInsufficientDependencyBeforeGod",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.RebuildingUnchangedInventoryKeepsAnActiveCheckAttachedToItsCard"
+    "Geurts.GameForge.God.Tests.CompatibilityFindingsTests.LargeReportRetainsAllDetailsBehindShortSummary",
+    "Geurts.GameForge.God.Tests.CompatibilityFindingsTests.QueuedCheckHidesPreviousFindingsAndWaitsForIdle",
+    "Geurts.GameForge.God.Tests.CompatibilityFindingsTests.SuccessfulRecheckClearsOldReport",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.CompatibilityLossDuringConfirmationPreventsDependentDispatch",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.CoreOnlyRepairRemainsAvailableWithIncompatibleVendorSources"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -69,7 +69,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "18d42c05e449fd487f4c1b3ec8293070d6d32e75",
+    "testedSourceCommit": "2f626e7b236e7ec1fb92bd113a1b4c537d244f48",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1838,
@@ -455,38 +455,16 @@
       }
     ]
   },
-  "dashboardCardBenchmark": {
-    "source": "Documentation~/Validation/DashboardCardReads.json",
-    "comparedCards": 17,
+  "dashboardPrerequisiteBenchmark": {
+    "source": "Documentation~/Validation/DashboardPrerequisites.json",
     "positiveControlEvents": 1,
-    "scope": "Warm reads of one populated compatibility warning and filtering all catalogue cards with a nonempty query in a Unity batch-mode Editor. Does not include snapshot construction, GUI drawing or player performance.",
-    "compatibility": {
-      "medianMicrosecondsPerRead": {
-        "before": 566.502,
-        "after": 0.127
-      },
-      "allocationReads": 16,
-      "baselineAllocationEvents": 35232,
-      "candidateAllocationEvents": 0
+    "scope": "Warm display reads after actual required-tool admission in a Unity batch-mode Editor. Compares the released loaded-assembly checks and the cached result read. Initial prerequisite inspection, watcher overhead, entire GUI and player performance are outside the timed scope.",
+    "medianMicrosecondsPerRead": {
+      "before": 1377.838,
+      "after": 0.012
     },
-    "search": {
-      "medianMicrosecondsPerRead": {
-        "before": 23.568,
-        "after": 12.954
-      },
-      "allocationReads": 16,
-      "baselineAllocationEvents": 272,
-      "candidateAllocationEvents": 0
-    }
-  },
-  "declarationCoverage": {
-    "sourceFiles": [
-      "Editor/BrickManagerWindow.cs",
-      "Editor/BrickInventory.cs",
-      "Editor/BrickManagerController.cs",
-      "Tests/Editor/UpdateStatusTests.cs"
-    ],
-    "existingDeclarationsDocumented": 28,
-    "missingClassMethodOrConstructorSummaries": 0
+    "allocationReads": 16,
+    "baselineAllocationEvents": 35744,
+    "candidateAllocationEvents": 0
   }
 }

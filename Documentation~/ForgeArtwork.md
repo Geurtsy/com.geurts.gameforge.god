@@ -31,7 +31,7 @@ Exact generation prompt:
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.5"
+  "packageVersion": "0.48.6"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

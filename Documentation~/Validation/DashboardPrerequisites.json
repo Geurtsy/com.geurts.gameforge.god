@@ -1,0 +1,25 @@
+{
+  "baselineSourceCommit": "6ed165acf6c730cf72914858de96cdc8783e16c8",
+  "testedSourceCommit": "2f626e7b236e7ec1fb92bd113a1b4c537d244f48",
+  "controlEvents": 1,
+  "recorderCapacity": 262144,
+  "allocationReads": 16,
+  "timingReads": 128,
+  "beforeEvents": 35744,
+  "afterEvents": 0,
+  "frequency": 10000000,
+  "beforeTicks": [
+    1763632,
+    1806808,
+    1748851,
+    1803195,
+    1705627
+  ],
+  "afterTicks": [
+    19,
+    14,
+    18,
+    13,
+    15
+  ]
+}
