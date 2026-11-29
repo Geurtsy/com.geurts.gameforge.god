@@ -29,6 +29,7 @@ namespace Geurts.GameForge.God.Editor
         internal Func<string, CancellationToken, string, Task<string>> DependencyReadForTests;
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private readonly HashSet<string> _requestedIds = new HashSet<string>();
+        private readonly Dictionary<string, string> _dependentsNotices = new Dictionary<string, string>(StringComparer.Ordinal);
         private Task _metadataTask;
         private CancellationTokenSource _metadataCancellation;
         private bool _metadataUserCancelled;
@@ -119,6 +120,7 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Loads cached data and current registered Unity packages immediately.</summary>
         public BrickManagerController() : this(new CatalogueService()) { }
 
+        /// <summary>Starts with the selected catalogue and package reader, then subscribes to catalogue changes.</summary>
         internal BrickManagerController(CatalogueService catalogue, Func<PackageInfo[]> installedPackages = null)
         {
             Catalogue = catalogue ?? throw new ArgumentNullException(nameof(catalogue));
@@ -126,15 +128,24 @@ namespace Geurts.GameForge.God.Editor
             Catalogue.LoadLocal(); Catalogue.Changed += Rebuild; Rebuild();
         }
 
-        /// <summary>Refreshes installed state without discarding successful update checks for unchanged packages.</summary>
+        /// <summary>Refreshes installed state and dependency notices while retaining checks for unchanged packages.</summary>
         public void Rebuild()
         {
             if (_disposed) return;
             var old = Entries.ToDictionary(item => item.Id);
-            Entries = BrickInventory.Merge(Catalogue.Catalogue, InstalledPackagesForTests != null ? InstalledPackagesForTests() : PackageInfo.GetAllRegisteredPackages());
+            var installed = InstalledPackagesForTests != null ? InstalledPackagesForTests() : PackageInfo.GetAllRegisteredPackages();
+            Entries = BrickInventory.Merge(Catalogue.Catalogue, installed);
+            _dependentsNotices.Clear();
             for (int index = 0; index < Entries.Count; index++)
             {
                 var entry = Entries[index];
+                // Format the display notice from the same snapshot as the card before announcing a change.
+                if (entry.Installed != null)
+                {
+                    var dependents = BrickInventory.Dependents(entry.Id, installed);
+                    if (dependents.Length > 0)
+                        _dependentsNotices.Add(entry.Id, "Required by: " + string.Join(", ", dependents) + ". Remove these first to remove this package.");
+                }
                 if (!old.TryGetValue(entry.Id, out var previous) || previous.Installed?.packageId != entry.Installed?.packageId ||
                     previous.Installed?.version != entry.Installed?.version || previous.Installed?.git?.hash != entry.Installed?.git?.hash ||
                     previous.Catalogue?.source != entry.Catalogue?.source || previous.Catalogue?.version != entry.Catalogue?.version) continue;
@@ -144,6 +155,9 @@ namespace Geurts.GameForge.God.Editor
             }
             Changed?.Invoke();
         }
+
+        /// <summary>Returns the cached removal notice for a brick, or null when no direct dependents are installed.</summary>
+        internal string GetDependentsNotice(string id) => _dependentsNotices.TryGetValue(id, out var notice) ? notice : null;
 
         /// <summary>Refreshes catalogue data and checks every card after an explicit request or opted-in opening.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>

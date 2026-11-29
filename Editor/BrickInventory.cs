@@ -62,7 +62,7 @@ namespace Geurts.GameForge.God.Editor
         /// <param name="installed">Caller-supplied IEnumerable&lt;PackageInfo&gt; input selecting the installed for this operation.</param>
         /// <returns>The string[] result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string[] Dependents(string id, IEnumerable<PackageInfo> installed) => installed
-            .Where(package => package.name != id && package.dependencies.Any(dependency => dependency.name == id))
+            .Where(package => package.name != id && package.dependencies?.Any(dependency => dependency.name == id) == true)
             .Select(package => package.displayName).ToArray();
 
         /// <summary>Orders a user-approved operation set by mandatory dependencies and rejects cycles.</summary>

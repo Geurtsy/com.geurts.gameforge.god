@@ -7,7 +7,6 @@ using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEngine;
-using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 namespace Geurts.GameForge.God.Editor
 {
@@ -77,6 +76,7 @@ namespace Geurts.GameForge.God.Editor
             window.Defer(window.RunLayoutOpening);
         }
 
+        /// <summary>Creates the dashboard controller and subscribes to Editor, package and settings changes.</summary>
         protected override void OnEnable()
         {
             base.OnEnable();
@@ -101,6 +101,7 @@ namespace Geurts.GameForge.God.Editor
             PrepareOpeningResume();
             EditorApplication.delayCall += RestoreBrickPanel;
         }
+        /// <summary>Detaches dashboard listeners and disposes its controller, embedded views and inspector resources.</summary>
         protected override void OnDisable()
         {
             EditorApplication.delayCall -= RestoreBrickPanel;
@@ -130,6 +131,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         // Own only the outer scrolling frame; Odin still draws the dashboard and settings trees.
+        /// <summary>Draws the pinned operation panel and gives Odin the scrolling dashboard area.</summary>
         protected override void DrawEditors()
         {
             if (ViewingBrickPanel) return;
@@ -158,6 +160,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Shows the sampled operation state and exposes the available activity actions.</summary>
         private void DrawPinnedActivity()
         {
             if (_displayedActivity == null) return;
@@ -239,6 +242,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Refreshes the catalogue and checks packages through the opening workflow.</summary>
         private async void RefreshOnOpen()
         {
             try { if (this != null) await _controller.RefreshAndCheck(); }
@@ -257,8 +261,11 @@ namespace Geurts.GameForge.God.Editor
             try { if (this != null) await _controller.RefreshAndCheck(new[] { entry }); }
             catch (Exception) { /* The controller retains the failure and retry guidance in Activity. */ }
         }
+        /// <summary>Invalidates dashboard presentation and requests a local setup status refresh on focus.</summary>
         private void OnFocus() { DashboardChanged(); BuildForgeStatus.RequestRefresh(); }
+        /// <summary>Discards stale package inspector trees and rebuilds the registered package inventory.</summary>
         private void PackagesChanged(PackageRegistrationEventArgs args) { ClearSettingsTrees(); _controller.Rebuild(); }
+        /// <summary>Refreshes the inventory and schedules a package check after successful work in this opening.</summary>
         private void OperationChanged()
         {
             _controller.Rebuild();
@@ -266,7 +273,9 @@ namespace Geurts.GameForge.God.Editor
                 _needsCheck = true;
             Repaint();
         }
+        /// <summary>Refreshes the foundation report and dashboard presentation when guidance changes.</summary>
         private void DocumentationChanged() { BuildForgeStatus.RequestRefresh(); DashboardChanged(); }
+        /// <summary>Observes Editor transitions, advances activity animation and dispatches ready deferred checks.</summary>
         private void Tick()
         {
             if (_controller == null) return;
@@ -285,6 +294,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         // A package's scripts can reload before its images finish importing. Retry only missing assets.
+        /// <summary>Retries importing references to missing activity textures after Unity is idle.</summary>
         private bool TryLoadFurnaceTextures()
         {
             if ((_furnace && _workingFurnace) || EditorApplication.isUpdating || EditorApplication.isCompiling ||
@@ -304,13 +314,16 @@ namespace Geurts.GameForge.God.Editor
             return loaded;
         }
 
+        /// <summary>Disposes cached Odin settings inspectors and their validation state.</summary>
         private void ClearSettingsTrees()
         {
             foreach (var tree in _settingsTrees.Values) tree.Dispose(); _settingsTrees.Clear();
             foreach (var validation in _settingsValidations.Values) validation.Dispose(); _settingsValidations.Clear();
             _settingsValidationTargets.Clear();
         }
+        /// <summary>Invalidates the cached settings findings when registered validation rules change.</summary>
         private void SettingsRulesChanged() { foreach (var validation in _settingsValidations.Values) validation.Invalidate(); Repaint(); }
+        /// <summary>Keeps the validation cache bound to the brick's current settings object.</summary>
         private ForgeAuthoringValidation SettingsFindings(BrickEntry entry, BrickRegistration registration)
         {
             object settings = (registration?.Brick as IBrickSettingsEditor)?.Settings;
@@ -328,6 +341,7 @@ namespace Geurts.GameForge.God.Editor
             return _settingsValidations[entry.Id];
         }
 
+        /// <summary>Draws the documentation, installed tools, setup status and filtered brick catalogue.</summary>
         [OnInspectorGUI]
         private void DrawDashboard()
         {
@@ -411,6 +425,7 @@ namespace Geurts.GameForge.God.Editor
             if (Event.current.type == EventType.Repaint) CompatibilityDetailsDrawnForTests?.Invoke(true, GUILayoutUtility.GetLastRect());
         }
 
+        /// <summary>Draws installed brick versions, enable controls and navigation to owned tools.</summary>
         private void DrawInstalledBrickMenus()
         {
             using (new EditorGUILayout.VerticalScope(_card))
@@ -452,6 +467,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Draws the idle furnace or the current activity animation frame and returns its texture.</summary>
         private Texture2D DrawFurnaceImage(Rect imageRect)
         {
             bool animated = _furnaceAnimation.IsWorking && _workingFurnace;
@@ -508,6 +524,7 @@ namespace Geurts.GameForge.God.Editor
             if (updateAllDisabledReason != null) Notice("Update All unavailable: " + updateAllDisabledReason, _amber);
         }
 
+        /// <summary>Shows the cached local foundation status and offers setup navigation and explicit recheck.</summary>
         private void DrawForgeStatus()
         {
             bool current = BuildForgeStatus.IsCurrent;
@@ -540,13 +557,16 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Navigates to the Build Forge tool inside God's brick panel.</summary>
         internal void OpenForgeSetup() => NavigateBrick(BrickHost.GodId);
+        /// <summary>Requests update checks for the current controller inventory.</summary>
         private async void CheckAll()
         {
             try { await _controller.Check(_controller.Entries); }
             catch (Exception) { /* The controller retains the failure and retry guidance in Activity. */ }
         }
 
+        /// <summary>Runs the controller's follow-up check for changed packages.</summary>
         private async void CheckAfterPackageChange()
         {
             try { await _controller.CheckAfterPackageChange(); }
@@ -554,6 +574,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         // Modal confirmations and package changes must run after Odin's current layout has finished.
+        /// <summary>Runs an action after layout if this window still owns the same active controller.</summary>
         internal void Defer(Action action)
         {
             var owner = _controller;
@@ -564,6 +585,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         // Keep package actions on the pinned panel; confirmations run after the current GUI event.
+        /// <summary>Handles metadata cancellation and reviewed retry or cancellation of queued package work.</summary>
         private void InvokeActivityAction(string action)
         {
             if (ActivityActionForTests != null) { ActivityActionForTests(action); return; }
@@ -579,6 +601,7 @@ namespace Geurts.GameForge.God.Editor
             else if (action == "Cancel remaining queued operations") PackageOperations.instance.CancelRemaining();
         }
 
+        /// <summary>Draws a brick's summary, expansion control and most relevant collapsed status.</summary>
         private void DrawCard(BrickEntry entry)
         {
             var registration = BrickHost.Current?.Find(entry.Id);
@@ -643,6 +666,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         // A folded card keeps its live summary above; all existing details and actions remain together here.
+        /// <summary>Draws an expanded brick's versions, lifecycle status, actions and optional details.</summary>
         private void DrawCardContent(BrickEntry entry, BrickRegistration registration, BrickCardStatus status, Color color, string updateDisabledReason)
         {
             GUILayout.Space(6);
@@ -730,6 +754,7 @@ namespace Geurts.GameForge.God.Editor
             if (next) DrawDetails(entry, registration);
         }
 
+        /// <summary>Shows local guidance status and the available Commandments operations.</summary>
         private void DrawDocumentationContent(BrickEntry entry)
         {
             GUILayout.Space(12);
@@ -799,18 +824,21 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Requests an explicit availability check from the Commandments owner.</summary>
         private async void CheckDocumentationContent()
         {
             try { await DocumentationBridge.CheckContentForUpdatesAsync(); }
             catch (Exception error) { if (this != null) ShowNotification(new GUIContent(error.Message)); }
         }
 
+        /// <summary>Runs a Commandments action and surfaces failures in the window notification.</summary>
         private void RunDocumentationAction(Action action)
         {
             try { action(); }
             catch (Exception error) { ShowNotification(new GUIContent(error.Message)); }
         }
 
+        /// <summary>Draws the brick's sources, dependencies and owned settings from the current dashboard inventory.</summary>
         private void DrawDetails(BrickEntry entry, BrickRegistration registration)
         {
             GUILayout.Space(8);
@@ -822,8 +850,8 @@ namespace Geurts.GameForge.God.Editor
                 GUILayout.Label("Source: " + entry.Installed.source, _body);
                 EditorGUILayout.SelectableLabel(entry.Installed.packageId, _body, GUILayout.Height(_body.CalcHeight(new GUIContent(entry.Installed.packageId), position.width - 100)));
                 foreach (var dependency in entry.Installed.dependencies) GUILayout.Label("Requires " + dependency.name + " " + dependency.version, _body);
-                var dependents = BrickInventory.Dependents(entry.Id, PackageInfo.GetAllRegisteredPackages());
-                if (dependents.Length > 0) GUILayout.Label("Required by: " + string.Join(", ", dependents) + ". Remove these first to remove this package.", _body);
+                string dependentsNotice = _controller.GetDependentsNotice(entry.Id);
+                if (dependentsNotice != null) GUILayout.Label(dependentsNotice, _body);
             }
             else foreach (var dependency in entry.Catalogue?.dependencies ?? Array.Empty<CatalogueDependency>())
                 GUILayout.Label("Requires " + dependency.id + (string.IsNullOrEmpty(dependency.minimumVersion) ? " (version selected on release)" : " ≥ " + dependency.minimumVersion), _body);
@@ -851,9 +879,11 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Draws a version caption and its corresponding value.</summary>
         private void VersionLabel(string title, string value)
         { using (new EditorGUILayout.VerticalScope()) { GUILayout.Label(title, _small); GUILayout.Label(value, _section); } }
 
+        /// <summary>Maps a status tone to the dashboard's themed color.</summary>
         private static Color StatusColor(CARD_TONE tone)
         {
             switch (tone)
@@ -867,6 +897,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Draws the operation progress bar using the current card status.</summary>
         private void DrawProgress(BrickCardStatus status, Color color)
         {
             Rect rect = GUILayoutUtility.GetRect(0, ForgeProgressBar.Height, GUILayout.ExpandWidth(true));
@@ -874,6 +905,7 @@ namespace Geurts.GameForge.God.Editor
             ForgeProgressBar.Draw(rect, fraction, status.Label, status.Busy, status.Busy ? ForgeEditorTheme.Green : color, _small);
             GUILayout.Space(6);
         }
+        /// <summary>Draws a wrapped message in the dashboard's themed callout.</summary>
         private void Notice(string message, Color color)
         {
             if (string.IsNullOrWhiteSpace(message)) return;
@@ -888,6 +920,7 @@ namespace Geurts.GameForge.God.Editor
                 GUI.Label(rect, content, _body);
             }
         }
+        /// <summary>Creates and registers the window's cached dashboard styles on first use.</summary>
         private void Styles()
         {
             _theme = _theme ?? new ForgeEditorTheme();
