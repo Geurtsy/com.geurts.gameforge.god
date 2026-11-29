@@ -191,7 +191,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.2"
+  "packageVersion": "0.48.3"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -204,7 +204,7 @@ Git update checks use a short, project/repository-scoped cache under the operati
 
 ### Build Forge setup states
 
-Build Forge uses BigBang-style bordered cards and boxed explanations: red for required action or failure, orange for checking/waiting or active work, and green for verified readiness. Each box states its meaning in text; green readiness uses informational severity. Pending local verification withdraws prior ready ticks. The bootstrap action explains missing Commandments before it can run. Optional recommendations describe only their owning tool and do not affect foundation readiness. The same presentation appears in standalone Build Forge and its owned view inside God. Opening either view stays offline and starts no setup operation.
+Build Forge uses BigBang-style bordered cards and boxed explanations: red for required action or failure, orange for checking/waiting or active work, and green for verified readiness. Each box states its meaning in text; green readiness uses informational severity. Pending local verification withdraws prior ready ticks. The bootstrap action explains missing Commandments before it can run. Optional recommendations describe only their owning tool and do not affect foundation readiness. The same presentation appears in standalone Build Forge and its owned view inside God. Opening either view stays offline and starts no setup operation. Both views share one local status check while open. It rechecks the exact watched paths when their metadata changes.
 
 ## Dashboard performance
 

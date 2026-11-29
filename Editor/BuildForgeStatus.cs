@@ -11,11 +11,13 @@ using UnityEngine.SceneManagement;
 
 namespace Geurts.GameForge.God.Editor
 {
+    /// <summary>Reports whether the saved project satisfies one Build Forge step.</summary>
     internal sealed class BuildForgeStepStatus
     {
         internal readonly string Name;
         internal readonly bool Complete;
         internal readonly string Detail;
+        /// <summary>Creates the result and explanatory detail for one verification step.</summary>
         internal BuildForgeStepStatus(string name, bool complete, string detail)
         { Name = name; Complete = complete; Detail = detail; }
     }
@@ -49,6 +51,7 @@ namespace Geurts.GameForge.God.Editor
         internal static string ProgressText => _waitingReason != null ? "Setup verification paused" : !IsCurrent ? "Checking setup…" :
             IsComplete ? "Foundation and bootstrap ready" : !Foundation.Ready ? "Local Commandments need attention" : "Bootstrap needs setup";
 
+        /// <summary>Adds a status observer and starts shared verification for the first caller.</summary>
         internal static IDisposable Subscribe(Action changed)
         {
             if (changed == null) throw new ArgumentNullException(nameof(changed));
@@ -58,6 +61,7 @@ namespace Geurts.GameForge.God.Editor
             return new Subscription(changed);
         }
 
+        /// <summary>Withdraws cached readiness and schedules the next eligible verification.</summary>
         internal static void RequestRefresh()
         {
             // Loading a preview scene for verification must not invalidate its own result.
@@ -67,6 +71,7 @@ namespace Geurts.GameForge.God.Editor
             if (wasCurrent) _changed?.Invoke();
         }
 
+        /// <summary>Attaches Unity and Forge refresh events while a status observer is present.</summary>
         private static void StartWatching()
         {
             _checked = false; _pending = true; _waitingReason = null;
@@ -86,6 +91,7 @@ namespace Geurts.GameForge.God.Editor
             Undo.undoRedoPerformed += RequestRefresh;
         }
 
+        /// <summary>Releases monitoring and clears transient readiness when the final observer leaves.</summary>
         private static void StopWatching()
         {
             if (_registry != null) _registry.Changed -= RequestRefresh; _registry = null;
@@ -104,14 +110,18 @@ namespace Geurts.GameForge.God.Editor
             _watchedPaths = Array.Empty<string>(); _fingerprint = null;
         }
 
+        /// <summary>Requests verification after installed package registration changes.</summary>
         private static void PackagesChanged(UnityEditor.PackageManager.PackageRegistrationEventArgs _) { RequestRefresh(); }
+        /// <summary>Rechecks relevant setup state after an ordinary scene opens.</summary>
         private static void SceneOpened(Scene scene, OpenSceneMode mode) => SceneChanged(scene);
+        /// <summary>Invalidates readiness when an owned bootstrap or development scene changes.</summary>
         private static void SceneChanged(Scene scene)
         {
             if (!_checking && !EditorSceneManager.IsPreviewScene(scene) &&
                 (scene.path == BuildForgeSetup.BootScenePath || scene.path == BuildForgeSetup.DevelopmentScenePath)) RequestRefresh();
         }
 
+        /// <summary>Refreshes stale readiness when the Editor is idle and shares the result with observers.</summary>
         internal static void Tick()
         {
             if (ObserverCount == 0 || _checking) return;
@@ -160,6 +170,7 @@ namespace Geurts.GameForge.God.Editor
             _changed?.Invoke();
         }
 
+        /// <summary>Reports which active Editor or Forge operation places verification on hold.</summary>
         internal static string ReadWaitingReason()
         {
 
@@ -174,19 +185,23 @@ namespace Geurts.GameForge.God.Editor
         }
 
         private delegate bool CheckStep(out string detail);
+        /// <summary>Creates the initial unchecked result for each required setup step.</summary>
         private static BuildForgeStepStatus[] EmptySteps() => _names.Select(name => new BuildForgeStepStatus(name, false, "Not checked.")).ToArray();
+        /// <summary>Evaluates one owned setup step and keeps failure details available to the observer.</summary>
         private static BuildForgeStepStatus Check(int index, CheckStep check)
         {
             try { bool complete = check(out string detail); return new BuildForgeStepStatus(_names[index], complete, detail); }
             catch (Exception error) { return new BuildForgeStepStatus(_names[index], false, error.Message); }
         }
 
+        /// <summary>Checks local Commandments and the saved bootstrap without changing project content.</summary>
         private static BuildForgeStepStatus[] Evaluate()
         {
             Foundation = CommandmentsIntegration.InspectLocalFoundationAt(ProjectRoot);
             return new[] { Check(0, BuildForgeSetup.ScenesComplete) };
         }
 
+        /// <summary>Lists the exact local foundation, scene and settings paths whose metadata can invalidate readiness.</summary>
         private static string[] WatchedPaths()
         {
             var paths = new List<string> { Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/AGENTS.md"), Path.Combine(ProjectRoot, "GeurtsGameForgeCommandments/AI_READ_FIRST.md"),
@@ -205,13 +220,15 @@ namespace Geurts.GameForge.God.Editor
             return paths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         }
 
-        private static string Fingerprint(IEnumerable<string> paths)
+        /// <summary>Observes watched path metadata and skips descendants of a known reparse point.</summary>
+        private static string Fingerprint(string[] paths)
         {
             var result = new StringBuilder();
-            var linkedParents = new List<string>();
+            List<string> linkedPrefixes = null;
             foreach (string path in paths)
             {
-                if (linkedParents.Any(parent => path.StartsWith(parent + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
+                // A reparse point already observed in this sequence owns its following descendants.
+                if (linkedPrefixes != null && HasLinkedParent(linkedPrefixes, path))
                 {
                     result.Append("linked-parent;");
                     continue;
@@ -222,7 +239,7 @@ namespace Geurts.GameForge.God.Editor
                     if ((attributes & FileAttributes.ReparsePoint) != 0)
                     {
                         result.Append("link:").Append((int)attributes).Append(';');
-                        linkedParents.Add(path);
+                        (linkedPrefixes ??= new List<string>()).Add(path + Path.DirectorySeparatorChar);
                     }
                     else if ((attributes & FileAttributes.Directory) != 0) result.Append("directory:").Append((int)attributes).Append(';');
                     else
@@ -236,9 +253,19 @@ namespace Geurts.GameForge.God.Editor
             return result.ToString();
         }
 
+        /// <summary>Tests a known linked ancestor prefix with the directory separator included.</summary>
+        private static bool HasLinkedParent(List<string> linkedPrefixes, string path)
+        {
+            foreach (string prefix in linkedPrefixes)
+                if (path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        /// <summary>Owns one status listener for the lifetime of its observing window.</summary>
         private sealed class Subscription : IDisposable
         {
             private Action _listener;
+            /// <summary>Retains the registered listener so disposal can remove it once.</summary>
             internal Subscription(Action listener) { _listener = listener; }
             /// <summary>Releases this observer and stops verification when the final Forge window closes.</summary>
             public void Dispose()

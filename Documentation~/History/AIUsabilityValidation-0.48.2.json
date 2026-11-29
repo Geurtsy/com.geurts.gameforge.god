@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.48.2",
+  "unityVersion": "6000.6.10f1",
+  "documentationAuthorityCommit": "e5094ba88982725dda817659f709742e2d6c3b0c",
+  "recordedUtc": "2026-11-29T08:44:23.178459+00:00",
+  "publicationReady": true,
+  "passed": 25,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.BriefReaderLockAllowsAtomicPromotionAfterRelease",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":true,\\\"json\\\":\\\"{}\\\",\\\"formatVersion\\\":2}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":\\\"false\\\",\\\"json\\\":\\\"{}\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"json\\\":\\\"{}\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"wrong\\\",\\\"enabled\\\":true,\\\"json\\\":\\\"{}\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":true,\\\"json\\\":\\\"{}\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":true,\\\"json\\\":{}}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"not JSON\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":1,}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":1,\\\"count\\\":2}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":\\\"bad\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":1.5}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":2147483648}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":-1}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"flag\\\":\\\"false\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"child\\\":[]}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"children\\\":{}}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"formatVersion\\\":2}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"formatVersion\\\":\\\"1\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.MissingDefaultsAreReadOnlyAndSaveJsonIsStrict",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.OwnerValidationBlocksWritesBeforeFirstTypedLoad",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.RawTypedSaveRemovesOnlyUnderstoodFields",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.UnknownCollectionFieldsBlockUnsafeReplacementAndReorder",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.UnknownSupportedDataSurvivesSaveAndToggle"
+  ],
+  "testedSourceCommit": "6e6f79912f583d47de401de393662db6e972d62d",
+  "functionalSourceCommit": "6e6f79912f583d47de401de393662db6e972d62d",
+  "testedPackageSources": {
+    "com.geurts.gameforge.god": "isolated embedded snapshot at 6e6f79912f583d47de401de393662db6e972d62d",
+    "com.geurts.gameforge.compatibility": "isolated local copy of 40af5122a2ba1a9702eae44ae89484848fed94ee",
+    "com.unity.ugui": "isolated prepared copy at 2.6.3-geurts.1",
+    "com.unity.inputsystem": "isolated prepared copy at 1.20.3-geurts.1",
+    "com.unity.test-framework": "isolated prepared copy at 1.8.1-geurts.1"
+  },
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+      ]
+    }
+  ],
+  "unchangedRecipeEvidence": {
+    "source": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/6acb76cc3748858fadf35dcbc3ffb0569bd66e82/Documentation~/AIUsabilityValidation.json",
+    "reason": "The recipe and its tests are unchanged. The new coverage is settings preservation, including a wide typed payload. Capability registration and withdrawal implementations differ only in comments."
+  },
+  "compilerQualification": {
+    "passed": true,
+    "assemblies": 4,
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "scope": "Strict response replay for the God runtime, Editor and owning test assemblies, plus compilation of both supported examples.",
+    "source": "Documentation~/Validation/RuntimeCompliance/CompilerReplay.json"
+  },
+  "visualChecks": {
+    "performed": false,
+    "required": false
+  },
+  "consumerInstallation": "Consumer adoption remains an explicit package update.",
+  "unverified": [
+    "Player builds, native services, and live consumer adoption.",
+    "Allocation and time measurements cover in-memory merges on Windows .NET 8. The isolated Unity 6000.6.10f1 tests establish settings preservation through the real store."
+  ],
+  "rawEvidence": "Documentation~/Validation/RuntimeCompliance/NativeSettingsTests.json",
+  "previousBehaviorEvidence": {
+    "record": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/6acb76cc3748858fadf35dcbc3ffb0569bd66e82/Documentation~/AIUsabilityValidation.json",
+    "unityVersion": "6000.6.3f1",
+    "scope": "Background-update and capability recipe execution evidence retains the previous release inputs."
+  },
+  "settingsMergeComparison": "Documentation~/Validation/RuntimeCompliance/MergeComparison.json"
+}

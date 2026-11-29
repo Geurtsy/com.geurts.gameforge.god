@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.3 — 2026-11-29
+
+- Remove per-path closure allocation from shared Build Forge status polling and reuse observed linked-ancestor prefixes.
+- Require Git-resolved Unity evidence and current compiler and functional proof in the release gate.
+
 ## 0.48.2 — 2026-11-29
 
 - Document the remaining runtime lifecycle, bootstrap, scene, console and input suspension declarations.

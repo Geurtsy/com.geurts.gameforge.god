@@ -133,19 +133,28 @@ foreach ($recipe in @($documents.integrationRecipes)) {
 # Release evidence uses package versions and recorded Git pins, not digest equality.
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
-    Require ($evidence.packageVersion -eq $package.version -and
-        (Test-UnityMinimum $evidence.unityVersion ($package.unity + '.' + $package.unityRelease))) 'Unity evidence does not match the current source/version or minimum Editor requirement.'
-    if ($evidence.PSObject.Properties.Name -contains 'visualAcceptance') {
-        $visual = $evidence.visualAcceptance
-        Require ($visual.status -ceq 'user-waived' -and $visual.visualWaived -eq $true -and $visual.passed -eq $false -and
-            ($visual.userInstruction -ceq 'Ignore visual checks and push. Continue live queue.' -or
-             ($package.version -ceq '0.44.1' -and $visual.userInstruction -ceq 'Publish now please')) -and $visual.desktopControlStopped -eq $true -and
-            $visual.compilerWaived -eq $false -and $visual.functionalFailuresWaived -eq $false -and
-            $visual.packageVersion -eq $package.version) 'Visual waiver is absent, broader than authorized, or stale.'
+    Require ($evidence.packageId -ceq $package.name -and $evidence.packageVersion -ceq $package.version -and
+        (Test-UnityMinimum $evidence.unityVersion ($package.unity + '.' + $package.unityRelease))) 'Unity evidence does not match the current package or minimum Editor requirement.'
+    $testedCommit = $evidence.testedSourceCommit
+    Require ($testedCommit -cmatch '^[0-9a-f]{40}$') 'Unity evidence must identify an exact Git candidate.'
+    $testedPackage = @($evidence.testedPackageSources | Where-Object { $_.packageId -ceq $package.name })
+    Require ($testedPackage.Count -eq 1 -and $testedPackage[0].source -ceq 'git' -and
+        $testedPackage[0].version -ceq $package.version -and $testedPackage[0].commit -ceq $testedCommit -and
+        $testedPackage[0].gitUrl -ceq "$($package.repository.url)#$testedCommit") 'Unity did not resolve the exact candidate from the owning Git repository.'
+    & git -C $RepositoryRoot merge-base --is-ancestor $testedCommit HEAD
+    Require ($LASTEXITCODE -eq 0) 'The tested source must exist in the candidate Git history.'
+    & git -C $RepositoryRoot diff --quiet $testedCommit -- package.json Runtime Editor Tests Tools~/Examples Samples~
+    Require ($LASTEXITCODE -eq 0) 'Package source or executable examples differ from the Unity-tested Git candidate.'
+    $compiler = $evidence.compilerQualification
+    Require ($compiler.diagnosticPolicyVersion -ceq 'native-default-diagnostics-v1' -and
+        $compiler.testedSourceCommit -ceq $testedCommit -and $compiler.unityVersion -ceq $evidence.unityVersion -and
+        $compiler.diagnostics -eq 0 -and $compiler.inputsUnchanged -eq $true) 'Default diagnostic compiler proof is missing or does not match source.'
+    $compiled = @($compiler.assemblies)
+    Require (@($compiled | Where-Object { $_.diagnostics -ne 0 -or $_.sourceCount -lt 1 }).Count -eq 0) 'The compiler replay has diagnostics or missing inputs.'
+    foreach ($assembly in @('Geurts.GameForge.God', 'Geurts.GameForge.God.Editor', 'Geurts.GameForge.God.Editor.Tests')) {
+        Require (@($compiled | Where-Object { $_.assembly -ceq $assembly }).Count -eq 1) "Missing compiler replay for $assembly."
     }
-    Require ($evidence.compilerQualification.diagnosticPolicyVersion -ceq 'native-default-diagnostics-v1' -and
-        $evidence.compilerQualification.diagnostics -eq 0 -and $evidence.compilerQualification.inputsUnchanged -eq $true) 'Default diagnostic-policy compiler proof is missing or does not match source.'
-    Require ($evidence.failed -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
+    Require ($evidence.failed -eq 0 -and $evidence.skipped -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation and examples did not pass.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }
         $record = @($evidence.integrationRecipes | Where-Object { $_.source -eq $recipe.source })

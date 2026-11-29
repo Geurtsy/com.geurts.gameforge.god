@@ -1,0 +1,54 @@
+{
+  "watchedPaths": 101,
+  "iterations": 64,
+  "frequency": 10000000,
+  "allocationPolls": 4,
+  "beforeAllocationEvents": 12180,
+  "afterAllocationEvents": 10960,
+  "before": [
+    {
+      "ticks": 3824202,
+      "characters": 177152
+    },
+    {
+      "ticks": 3791307,
+      "characters": 177152
+    },
+    {
+      "ticks": 3629023,
+      "characters": 177152
+    },
+    {
+      "ticks": 3784980,
+      "characters": 177152
+    },
+    {
+      "ticks": 3862911,
+      "characters": 177152
+    }
+  ],
+  "after": [
+    {
+      "ticks": 3661987,
+      "characters": 177152
+    },
+    {
+      "ticks": 3816350,
+      "characters": 177152
+    },
+    {
+      "ticks": 3884652,
+      "characters": 177152
+    },
+    {
+      "ticks": 3603907,
+      "characters": 177152
+    },
+    {
+      "ticks": 3712999,
+      "characters": 177152
+    }
+  ],
+  "regularChangeDetected": true,
+  "linkedDescendantSkipped": true
+}
