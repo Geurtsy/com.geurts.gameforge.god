@@ -206,11 +206,11 @@ Git update checks use a short, project/repository-scoped cache under the operati
 
 Build Forge uses BigBang-style bordered cards and boxed explanations: red for required action or failure, orange for checking/waiting or active work, and green for verified readiness. Each box states its meaning in text; green readiness uses informational severity. Pending local verification withdraws prior ready ticks. The bootstrap action explains missing Commandments before it can run. Optional recommendations describe only their owning tool and do not affect foundation readiness. The same presentation appears in standalone Build Forge and its owned view inside God. Opening either view stays offline and starts no setup operation. Both views share one local status check while open. It rechecks the exact watched paths when their metadata changes.
 
-Expanded package details use dependency notices from the registered package inventory. Unity package registration changes refresh those notices. Removal checks current package state when requested.
-
 ## Dashboard performance
 
 Module checkboxes share a window-owned validated preference snapshot instead of rereading settings during each menu/card draw. Lifecycle/controller/project changes and window focus invalidate it; failures remain visible until refreshed. Deferred actions still use the existing live guards and settings services. Installed menu ordering is cached until the package list changes. Unity transitions and real operations refresh status; an unchanged idle dashboard does not request continuous repaints. The hidden furnace does not animate while a brick panel is open.
+
+Expanded package details use dependency notices from the registered package inventory. Unity package registration changes refresh those notices. Removal checks current package state when requested.
 
 ## AI background package updates
 
