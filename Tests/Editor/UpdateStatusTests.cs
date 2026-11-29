@@ -232,6 +232,41 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Dependency notices reuse the card snapshot and refresh when registered dependents change.</summary>
+        [Test] public void DependencyNoticesRefreshWithRegisteredPackages()
+        {
+            using (var fixture = new MetadataFixture())
+            {
+                var controller = fixture.Controller;
+                var brick = controller.Entries.Single().Installed;
+                var first = Package("1.0.0", _old);
+                var second = Package("1.0.0", _old);
+                Set(first, "m_Name", "com.example.first"); Set(first, "m_DisplayName", "First");
+                Set(second, "m_Name", "com.example.second"); Set(second, "m_DisplayName", "Second");
+                object dependency = new DependencyInfo();
+                Set(dependency, "m_Name", Id);
+                var dependencies = new[] { (DependencyInfo)dependency, (DependencyInfo)dependency };
+                foreach (var package in new[] { brick, first, second }) Set(package, "m_Dependencies", dependencies);
+
+                var registered = new[] { second, brick, first };
+                int reads = 0;
+                controller.InstalledPackagesForTests = () => { reads++; return registered; };
+                string published = null;
+                controller.Changed += () => published = controller.GetDependentsNotice(Id);
+                controller.Rebuild();
+
+                Assert.That(published, Is.EqualTo("Required by: Second, First. Remove these first to remove this package."));
+                Assert.That(controller.GetDependentsNotice(Id), Is.SameAs(published));
+                Assert.That(reads, Is.EqualTo(1));
+
+                registered = new[] { brick };
+                controller.Rebuild();
+                Assert.That(published, Is.Null);
+                Assert.That(controller.GetDependentsNotice(Id), Is.Null);
+                Assert.That(reads, Is.EqualTo(2));
+            }
+        }
+
         /// <summary>Read-only requests survive a busy Editor without multiplying remote catalogue or package checks.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task BusyRefreshAndDeferredCheckCoalesceAndResume()

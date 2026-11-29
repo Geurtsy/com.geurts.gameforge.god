@@ -1,0 +1,29 @@
+{
+  "baselineSourceCommit": "2de433d3e52ef40c963aa27abafa2284c7b3fd84",
+  "testedSourceCommit": "01ed20c66c08dd98c0e0e87669330a1ea90c2ecf",
+  "registeredPackages": 44,
+  "verifiedCards": 2,
+  "iterations": 512,
+  "allocationReads": 16,
+  "recorderCapacity": 65536,
+  "controlEvents": 1,
+  "beforeEvents": 34736,
+  "afterEvents": 0,
+  "frequency": 10000000,
+  "label": "Required by: Geurts Game Forge God. Remove these first to remove this package.",
+  "packageId": "com.geurts.gameforge.compatibility",
+  "beforeTicks": [
+    2776191,
+    2842763,
+    3006303,
+    3094948,
+    2921322
+  ],
+  "afterTicks": [
+    2360,
+    2215,
+    2365,
+    2162,
+    4741
+  ]
+}

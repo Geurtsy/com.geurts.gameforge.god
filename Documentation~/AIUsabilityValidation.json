@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.3",
+  "packageVersion": "0.48.4",
   "publicationReady": true,
-  "recordedUtc": "2026-11-29T13:01:26.648238+00:00",
-  "documentationAuthorityCommit": "796ed7a2a1f9a948a12a8d226104fd35381f40a2",
+  "recordedUtc": "2026-11-29T13:52:49.896911+00:00",
+  "documentationAuthorityCommit": "ce01e2eb6a12bf2cd8dbb48bef4a74ab18aefb89",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "d59d1b25d0b4485d22fbebaa786cfe603d04a76a",
+  "testedSourceCommit": "01ed20c66c08dd98c0e0e87669330a1ea90c2ecf",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.3",
+      "version": "0.48.4",
       "source": "git",
-      "commit": "d59d1b25d0b4485d22fbebaa786cfe603d04a76a",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#d59d1b25d0b4485d22fbebaa786cfe603d04a76a"
+      "commit": "01ed20c66c08dd98c0e0e87669330a1ea90c2ecf",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#01ed20c66c08dd98c0e0e87669330a1ea90c2ecf"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -37,14 +37,16 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 4,
+  "passed": 6,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
     "Geurts.GameForge.God.Tests.BuildForgeStatusTests.BusyAndChangedInputsWithdrawCachedReadiness",
     "Geurts.GameForge.God.Tests.BuildForgeStatusTests.FoundationAndBootstrapAreDistinctAndOptionalToolsAreNotCounted",
-    "Geurts.GameForge.God.Tests.BuildForgeStatusTests.ObserversShareOneEvaluationAndFinalDisposalStopsWork"
+    "Geurts.GameForge.God.Tests.BuildForgeStatusTests.ObserversShareOneEvaluationAndFinalDisposalStopsWork",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.DependencyNoticesRefreshWithRegisteredPackages",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.RebuildingUnchangedInventoryKeepsAnActiveCheckAttachedToItsCard"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -63,11 +65,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "d59d1b25d0b4485d22fbebaa786cfe603d04a76a",
+    "testedSourceCommit": "01ed20c66c08dd98c0e0e87669330a1ea90c2ecf",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1838,
-    "sourceCount": 1468,
+    "verifiedInputCount": 1837,
+    "sourceCount": 1467,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -378,7 +380,7 @@
       },
       {
         "assembly": "Assembly-CSharp-Editor",
-        "sourceCount": 2,
+        "sourceCount": 1,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [],
         "diagnostics": 0
@@ -449,26 +451,23 @@
       }
     ]
   },
-  "statusPollingBenchmark": {
-    "baselineCommit": "4af362a990f66b431184805f4e3715afa6b32ea6",
-    "source": "Documentation~/Validation/BuildForgeStatus/PollBenchmark.json",
-    "watchedPaths": 101,
-    "medianMicrosecondsPerPoll": {
-      "before": 5923.9,
-      "after": 5801.6
+  "dashboardDependencyNoticeBenchmark": {
+    "source": "Documentation~/Validation/DashboardDependencyNotices.json",
+    "registeredPackages": 44,
+    "matchingCards": 2,
+    "medianMicrosecondsPerRead": {
+      "before": 570.571,
+      "after": 0.461
     },
-    "allocationPolls": 4,
-    "baselineAllocationEvents": 12180,
-    "candidateAllocationEvents": 10960,
-    "scope": "Windows batch-mode Editor. Unity GC.Alloc profiler marker observed a positive control before the measured poll batches.",
-    "exercised": [
-      "Normal watched metadata parity",
-      "Missing and linked path parity",
-      "Regular file change detected"
-    ]
+    "allocationReads": 16,
+    "baselineAllocationEvents": 34736,
+    "candidateAllocationEvents": 0,
+    "positiveControlEvents": 1,
+    "scope": "Warm reads of the same populated notice in Unity batch-mode Editor. Includes the old registered-package query and formatting and the new cached lookup. Excludes snapshot rebuilding, other drawing work and player performance."
   },
-  "limits": [
-    "The prior settings preservation and other integration results remain in their owning release records.",
-    "Coverage targets read-only Editor status monitoring and the GameIntegration recipe."
-  ]
+  "declarationCoverage": {
+    "source": "Editor/BrickManagerWindow.cs",
+    "newlyDocumented": 34,
+    "missingClassMethodOrConstructorSummaries": 0
+  }
 }

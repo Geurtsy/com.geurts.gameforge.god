@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.4 — 2026-11-29
+
+- Reuse dependency notices from the registered package inventory when drawing expanded dashboard cards.
+- Document dashboard lifecycle, refresh and drawing methods.
+
 ## 0.48.3 — 2026-11-29
 
 - Remove per-path closure allocation from shared Build Forge status polling and reuse observed linked-ancestor prefixes.
