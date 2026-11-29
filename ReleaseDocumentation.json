@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.8",
-  "previousVersion": "0.48.7",
+  "packageVersion": "0.48.9",
+  "previousVersion": "0.48.8",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/AudioContracts.md",
@@ -57,7 +57,8 @@
     "Documentation~/History/AIUsabilityValidation-0.48.4.json",
     "Documentation~/History/AIUsabilityValidation-0.48.5.json",
     "Documentation~/History/AIUsabilityValidation-0.48.6.json",
-    "Documentation~/History/AIUsabilityValidation-0.48.7.json"
+    "Documentation~/History/AIUsabilityValidation-0.48.7.json",
+    "Documentation~/History/AIUsabilityValidation-0.48.8.json"
   ],
   "examples": [
     {

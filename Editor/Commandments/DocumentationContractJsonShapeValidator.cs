@@ -1,7 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
@@ -10,12 +9,15 @@ namespace Geurts.GameForge.God.Editor.Commandments
     /// <summary>Strict shared JSON shape validation for the closed content contract and supporting package registry.</summary>
     internal static class DocumentationContractJsonShapeValidator
     {
+        /// <summary>Checks the closed companion contract before Unity deserializes its values.</summary>
+        /// <param name="json">The complete contract JSON.</param>
         internal static void Validate(string json)
         {
             new Parser(json).ValidateContract();
         }
 
         /// <summary>Checks schema-1 registry fields, arrays and duplicate decoded keys without trusting Unity defaults.</summary>
+        /// <param name="json">The complete registry JSON.</param>
         internal static void ValidateRegistry(string json)
         {
             new Parser(json).ValidateRegistry();
@@ -24,156 +26,146 @@ namespace Geurts.GameForge.God.Editor.Commandments
         /// <summary>Consumes the closed supported shapes and rejects unknown, duplicate, missing or mistyped fields.</summary>
         private sealed class Parser
         {
+            // Each shape has at most seven fields. Reuse the immutable definitions and keep seen bits on the stack.
+            private static readonly (string Name, Action<Parser> Read)[] _contractFields =
+            {
+                ("schemaVersion", static parser => parser.ReadStringValue()),
+                ("packageVersion", static parser => parser.ReadStringValue()),
+                ("source", static parser => parser.ReadObject(_sourceFields)),
+                ("destination", static parser => parser.ReadObject(_destinationFields)),
+                ("validationEntries", static parser => parser.ReadArray(parser.ReadStringValue)),
+                ("updateUi", static parser => parser.ReadObject(_updateUiFields)),
+                ("routeMappings", static parser => parser.ReadArray(parser.ReadRouteMapping))
+            };
+
+            private static readonly (string Name, Action<Parser> Read)[] _registryFields =
+            {
+                ("schemaVersion", static parser => parser.ReadStringValue()),
+                ("packageVersion", static parser => parser.ReadStringValue()),
+                ("files", static parser => parser.ReadArray(parser.ReadRegistryFile)),
+                ("controlledSections", static parser => parser.ReadArray(parser.ReadRegistrySection))
+            };
+
+            private static readonly (string Name, Action<Parser> Read)[] _registryFileFields =
+            {
+                ("path", static parser => parser.ReadStringValue()),
+                ("version", static parser => parser.ReadStringValue()),
+                ("role", static parser => parser.ReadStringValue())
+            };
+
+            private static readonly (string Name, Action<Parser> Read)[] _registrySectionFields =
+            {
+                ("document", static parser => parser.ReadStringValue()),
+                ("id", static parser => parser.ReadStringValue()),
+                ("heading", static parser => parser.ReadStringValue()),
+                ("whenRequired", static parser => parser.ReadStringValue())
+            };
+
+            private static readonly (string Name, Action<Parser> Read)[] _sourceFields =
+            {
+                ("repository", static parser => parser.ReadStringValue()),
+                ("branch", static parser => parser.ReadStringValue()),
+                ("selection", static parser => parser.ReadStringValue())
+            };
+
+            private static readonly (string Name, Action<Parser> Read)[] _destinationFields =
+            {
+                ("projectRelativePath", static parser => parser.ReadStringValue()),
+                ("replacement", static parser => parser.ReadStringValue()),
+                ("access", static parser => parser.ReadStringValue())
+            };
+
+            private static readonly (string Name, Action<Parser> Read)[] _updateUiFields =
+            {
+                ("actionLabel", static parser => parser.ReadStringValue()),
+                ("confirmationDefault", static parser => parser.ReadStringValue()),
+                ("cancelResult", static parser => parser.ReadStringValue()),
+                ("confirmationTargets", static parser => parser.ReadArray(parser.ReadConfirmationTarget))
+            };
+
+            private static readonly (string Name, Action<Parser> Read)[] _confirmationTargetFields =
+            {
+                ("path", static parser => parser.ReadStringValue()),
+                ("effect", static parser => parser.ReadStringValue())
+            };
+
+            private static readonly (string Name, Action<Parser> Read)[] _routeMappingFields =
+            {
+                ("template", static parser => parser.ReadStringValue()),
+                ("target", static parser => parser.ReadStringValue())
+            };
+
             private readonly string _json;
             private int _position;
 
+            /// <summary>Initializes a fresh cursor for one non-null JSON document.</summary>
+            /// <param name="json">The complete JSON text to validate.</param>
             internal Parser(string json)
             {
-                this._json = json ?? throw new ArgumentNullException(nameof(json));
+                _json = json ?? throw new ArgumentNullException(nameof(json));
             }
 
+            /// <summary>Checks the contract root and requires the input to end after that object.</summary>
             internal void ValidateContract()
             {
-                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
-                {
-                    ["schemaVersion"] = ReadStringValue,
-                    ["packageVersion"] = ReadStringValue,
-                    ["source"] = ReadSource,
-                    ["destination"] = ReadDestination,
-                    ["validationEntries"] = () => ReadArray(ReadStringValue),
-                    ["updateUi"] = ReadUpdateUi,
-                    ["routeMappings"] = () => ReadArray(ReadRouteMapping)
-                });
+                ReadObject(_contractFields);
                 SkipWhitespace();
-                if (_position != _json.Length)
-                {
-                    Fail("Unexpected content follows the root object.");
-                }
+                if (_position != _json.Length) Fail("Unexpected content follows the root object.");
             }
 
-            /// <summary>Checks the registry's root and complete input before value-level validation.</summary>
+            /// <summary>Checks the registry root and requires the input to end after that object.</summary>
             internal void ValidateRegistry()
             {
-                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
-                {
-                    ["schemaVersion"] = ReadStringValue,
-                    ["packageVersion"] = ReadStringValue,
-                    ["files"] = () => ReadArray(ReadRegistryFile),
-                    ["controlledSections"] = () => ReadArray(ReadRegistrySection)
-                });
+                ReadObject(_registryFields);
                 SkipWhitespace();
                 if (_position != _json.Length) Fail("Unexpected content follows the registry root.");
             }
 
             /// <summary>Validates each exact package file record without permitting extension fields.</summary>
-            private void ReadRegistryFile()
-            {
-                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
-                { ["path"] = ReadStringValue, ["version"] = ReadStringValue, ["role"] = ReadStringValue });
-            }
+            private void ReadRegistryFile() => ReadObject(_registryFileFields);
 
             /// <summary>Validates every conditional-section field, including its applicability condition.</summary>
-            private void ReadRegistrySection()
-            {
-                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
-                { ["document"] = ReadStringValue, ["id"] = ReadStringValue, ["heading"] = ReadStringValue, ["whenRequired"] = ReadStringValue });
-            }
+            private void ReadRegistrySection() => ReadObject(_registrySectionFields);
 
-            private void ReadSource()
-            {
-                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
-                {
-                    ["repository"] = ReadStringValue,
-                    ["branch"] = ReadStringValue,
-                    ["selection"] = ReadStringValue
-                });
-            }
+            /// <summary>Checks the exact field set of one reviewed confirmation target.</summary>
+            private void ReadConfirmationTarget() => ReadObject(_confirmationTargetFields);
 
-            private void ReadDestination()
-            {
-                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
-                {
-                    ["projectRelativePath"] = ReadStringValue,
-                    ["replacement"] = ReadStringValue,
-                    ["access"] = ReadStringValue
-                });
-            }
+            /// <summary>Checks the source and destination fields of one managed route mapping.</summary>
+            private void ReadRouteMapping() => ReadObject(_routeMappingFields);
 
-            private void ReadUpdateUi()
-            {
-                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
-                {
-                    ["actionLabel"] = ReadStringValue,
-                    ["confirmationDefault"] = ReadStringValue,
-                    ["cancelResult"] = ReadStringValue,
-                    ["confirmationTargets"] = () => ReadArray(ReadConfirmationTarget)
-                });
-            }
-
-            private void ReadConfirmationTarget()
-            {
-                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
-                {
-                    ["path"] = ReadStringValue,
-                    ["effect"] = ReadStringValue
-                });
-            }
-
-            private void ReadRouteMapping()
-            {
-                ReadObject(new Dictionary<string, Action>(StringComparer.Ordinal)
-                {
-                    ["template"] = ReadStringValue,
-                    ["target"] = ReadStringValue
-                });
-            }
-
-            private void ReadObject(IReadOnlyDictionary<string, Action> fields)
+            /// <summary>Requires each decoded field name exactly once and consumes the field's declared value shape.</summary>
+            /// <param name="fields">The fixed property names and their value readers for this object.</param>
+            private void ReadObject((string Name, Action<Parser> Read)[] fields)
             {
                 Expect('{');
-                HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
-                SkipWhitespace();
-                if (TryConsume('}'))
-                {
-                    Fail("A required contract object is empty.");
-                }
+                int seen = 0;
+                if (TryConsume('}')) Fail("A required contract object is empty.");
 
                 while (true)
                 {
-                    string name = ReadString();
-                    if (!fields.TryGetValue(name, out Action readValue))
-                    {
-                        Fail("Unknown contract field: " + name + ".");
-                    }
+                    string name = ReadString(retain: true);
+                    int index = 0;
+                    while (index < fields.Length && !string.Equals(name, fields[index].Name, StringComparison.Ordinal))
+                        index++;
+                    if (index == fields.Length) Fail("Unknown contract field: " + name + ".");
 
-                    if (!seen.Add(name))
-                    {
-                        Fail("Duplicate contract field: " + name + ".");
-                    }
+                    int flag = 1 << index;
+                    if ((seen & flag) != 0) Fail("Duplicate contract field: " + name + ".");
+                    seen |= flag;
 
                     Expect(':');
-                    readValue();
-                    SkipWhitespace();
-                    if (TryConsume('}'))
-                    {
-                        break;
-                    }
-
+                    fields[index].Read(this);
+                    if (TryConsume('}')) break;
                     Expect(',');
                 }
 
-                if (seen.Count != fields.Count)
-                {
-                    foreach (string field in fields.Keys)
-                    {
-                        if (!seen.Contains(field))
-                        {
-                            Fail("Missing contract field: " + field + ".");
-                        }
-                    }
-                }
+                if (seen == (1 << fields.Length) - 1) return;
+                for (int index = 0; index < fields.Length; index++)
+                    if ((seen & (1 << index)) == 0) Fail("Missing contract field: " + fields[index].Name + ".");
             }
 
+            /// <summary>Consumes a complete JSON array using the configured element validator.</summary>
+            /// <param name="readElement">The reader for one required element shape.</param>
             private void ReadArray(Action readElement)
             {
                 Expect('[');
@@ -196,60 +188,63 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 }
             }
 
-            private void ReadStringValue()
-            {
-                ReadString();
-            }
+            /// <summary>Validates string value syntax and escapes without constructing an unused value.</summary>
+            private void ReadStringValue() => ReadString(retain: false);
 
-            private string ReadString()
+            /// <summary>Validates a JSON string and decodes property names for exact matching and duplicate detection.</summary>
+            /// <param name="retain">Whether to return the decoded string for field-name comparison.</param>
+            /// <returns>The decoded string when requested, otherwise null.</returns>
+            private string ReadString(bool retain)
             {
                 SkipWhitespace();
                 ExpectRaw('"');
-                StringBuilder result = new StringBuilder();
+                int start = _position;
+                StringBuilder decoded = null;
                 while (_position < _json.Length)
                 {
                     char character = _json[_position++];
                     if (character == '"')
                     {
-                        return result.ToString();
+                        if (!retain) return null;
+                        int length = _position - start - 1;
+                        return decoded == null ? _json.Substring(start, length) : decoded.Append(_json, start, length).ToString();
+                    }
+                    if (character < 0x20) Fail("A JSON string contains an invalid control character.");
+                    if (character != '\\') continue;
+
+                    if (_position >= _json.Length) Fail("A JSON string ends with an incomplete escape.");
+                    // Escaped keys must be decoded before duplicate detection. Values only need syntax validation.
+                    if (retain)
+                    {
+                        decoded ??= new StringBuilder();
+                        decoded.Append(_json, start, _position - start - 1);
                     }
 
-                    if (character < 0x20)
+                    char escape = _json[_position++];
+                    char value;
+                    switch (escape)
                     {
-                        Fail("A JSON string contains an invalid control character.");
+                        case '"': value = '"'; break;
+                        case '\\': value = '\\'; break;
+                        case '/': value = '/'; break;
+                        case 'b': value = '\b'; break;
+                        case 'f': value = '\f'; break;
+                        case 'n': value = '\n'; break;
+                        case 'r': value = '\r'; break;
+                        case 't': value = '\t'; break;
+                        case 'u': value = ReadUnicodeEscape(); break;
+                        default: Fail("A JSON string contains an unsupported escape."); return null;
                     }
-
-                    if (character != '\\')
-                    {
-                        result.Append(character);
-                        continue;
-                    }
-
-                    if (_position >= _json.Length)
-                    {
-                        Fail("A JSON string ends with an incomplete escape.");
-                    }
-
-                    char escaped = _json[_position++];
-                    switch (escaped)
-                    {
-                        case '"': result.Append('"'); break;
-                        case '\\': result.Append('\\'); break;
-                        case '/': result.Append('/'); break;
-                        case 'b': result.Append('\b'); break;
-                        case 'f': result.Append('\f'); break;
-                        case 'n': result.Append('\n'); break;
-                        case 'r': result.Append('\r'); break;
-                        case 't': result.Append('\t'); break;
-                        case 'u': result.Append(ReadUnicodeEscape()); break;
-                        default: Fail("A JSON string contains an unsupported escape."); break;
-                    }
+                    decoded?.Append(value);
+                    start = _position;
                 }
 
                 Fail("A JSON string is not terminated.");
                 return null;
             }
 
+            /// <summary>Consumes exactly four hexadecimal digits from a JSON Unicode escape.</summary>
+            /// <returns>The decoded UTF-16 code unit.</returns>
             private char ReadUnicodeEscape()
             {
                 if (_position + 4 > _json.Length)
@@ -277,12 +272,16 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 return (char)value;
             }
 
+            /// <summary>Consumes a structural token after any allowed token whitespace.</summary>
+            /// <param name="expected">The required JSON delimiter.</param>
             private void Expect(char expected)
             {
                 SkipWhitespace();
                 ExpectRaw(expected);
             }
 
+            /// <summary>Consumes the exact next character or reports the malformed token.</summary>
+            /// <param name="expected">The character required at the current cursor.</param>
             private void ExpectRaw(char expected)
             {
                 if (_position >= _json.Length || _json[_position] != expected)
@@ -293,6 +292,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 _position++;
             }
 
+            /// <summary>Consumes a matching structural token if present after whitespace.</summary>
+            /// <param name="expected">The optional next delimiter.</param>
+            /// <returns>Whether the delimiter was present.</returns>
             private bool TryConsume(char expected)
             {
                 SkipWhitespace();
@@ -305,6 +307,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 return true;
             }
 
+            /// <summary>Moves the cursor past consecutive token-separating whitespace.</summary>
             private void SkipWhitespace()
             {
                 while (_position < _json.Length && char.IsWhiteSpace(_json[_position]))
@@ -313,6 +316,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 }
             }
 
+            /// <summary>Reports a strict shape failure with the nearest input position.</summary>
+            /// <param name="message">The actionable syntax or field error.</param>
             private void Fail(string message)
             {
                 throw new InvalidDataException(

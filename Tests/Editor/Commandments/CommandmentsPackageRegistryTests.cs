@@ -69,6 +69,39 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.Catch<Exception>(() => Read());
         }
 
+        /// <summary>Accepts escaped keys, escaped values and a different order for the same closed property set.</summary>
+        [Test]
+        public void ShapeValidationAcceptsEscapesAndReorderedFields()
+        {
+            const string json = "{\"controlledSections\":[],\"files\":[{\"ro\\u006ce\":\"quote\\\" slash\\/ backslash\\\\ line\\n tab\\t \\u2603\"," +
+                "\"p\\u0061t\\u0068\":\"Guide.md\",\"version\":\"0.11.0\"}],\"packageVersion\":\"0.11.0\",\"schema\\u0056ersion\":\"1.0.0\"}";
+            Assert.DoesNotThrow(() => DocumentationContractJsonShapeValidator.ValidateRegistry(json));
+        }
+
+        /// <summary>Rejects malformed string escapes even when the validator only needs the string's shape.</summary>
+        /// <param name="value">An invalid encoded JSON string value.</param>
+        /// <param name="message">The strict syntax diagnostic to preserve.</param>
+        [TestCase("\"bad\\q\"", "unsupported escape")]
+        [TestCase("\"bad\\u0g00\"", "non-hexadecimal")]
+        [TestCase("\"bad\nline\"", "invalid control")]
+        public void ShapeValidationRejectsMalformedStringValues(string value, string message)
+        {
+            string json = "{\"schemaVersion\":\"1.0.0\",\"packageVersion\":\"0.11.0\",\"controlledSections\":[]," +
+                "\"files\":[{\"path\":\"Guide.md\",\"version\":\"0.11.0\",\"role\":" + value + "}]}";
+            var error = Assert.Throws<InvalidDataException>(() => DocumentationContractJsonShapeValidator.ValidateRegistry(json));
+            Assert.That(error.Message, Does.Contain(message));
+        }
+
+        /// <summary>Rejects nested alias keys after decoding both escaped and unescaped spellings.</summary>
+        [Test]
+        public void ShapeValidationRejectsEscapedNestedDuplicateKey()
+        {
+            const string json = "{\"schemaVersion\":\"1.0.0\",\"packageVersion\":\"0.11.0\",\"controlledSections\":[]," +
+                "\"files\":[{\"path\":\"Guide.md\",\"version\":\"0.11.0\",\"role\":\"one\",\"r\\u006fle\":\"two\"}]}";
+            var error = Assert.Throws<InvalidDataException>(() => DocumentationContractJsonShapeValidator.ValidateRegistry(json));
+            Assert.That(error.Message, Does.Contain("Duplicate contract field: role."));
+        }
+
         /// <summary>Single-entry archives use AGENTS metadata, preserve exact route bytes and never replace the root guide.</summary>
         [Test]
         public void SingleEntryArchiveInstallsUsingAuthorityRatherThanLegacyRedirectMetadata()
