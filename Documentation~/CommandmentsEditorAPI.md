@@ -5,7 +5,7 @@ Normal use needs no code: God's Commandments view exposes local reading, module 
 
 | Interface | Behavior |
 |---|---|
-| `ApiVersion`, `OwnerPackageId` | Supported API and owner identities. |
+| `ApiVersion`, `OwnerPackageId` | Current API version 1.3.0 and the God owner identity. |
 | `ModuleEnabled`, `SetModuleEnabled(bool)` | Existing project preference; enabling starts no work. |
 | `StatusMessage`, `InstalledVersion`, `AvailableVersion`, `Availability`, `Failed`, `Progress`, `IsBusy` | Last observed shared state; reading it starts no check. Progress may be unknown. |
 | `DownloadProgress` (API 1.2) | Immutable latest archive snapshot: `ReceivedBytes`, nullable `TotalBytes`, `Complete`, nullable `Fraction` and wrapped `SizeLabel`. Reading starts no work. |
@@ -60,7 +60,7 @@ Update outcomes use the registered Commandments topic through God's capture-only
 
 Both the compact God card and standalone/embedded Commandments view show the actual compressed archive size. A supplied positive response length enables a measured percentage. When GitHub omits it, show received bytes and an animated activity bar; the exact total becomes known at the end of that one download. No HEAD/range probe or second archive request is added. Length mismatches fail before extraction.
 
-Subscribe to Changed and read DownloadProgress alongside StatusMessage, Progress, IsBusy and Failed. The snapshot remains available through extraction, validation and the final outcome. A new check or started update clears it. Complete describes only the archive transfer; validation and four-target replacement may still fail. Later stages use their own status and indeterminate bar, rather than retaining the download percentage. A download total is compressed archive bytes, not installed documentation size or a local-integrity certificate. The snapshot is in-memory only and adds no project file or preference.
+Subscribe to Changed and read DownloadProgress alongside StatusMessage, Progress, IsBusy and Failed. The snapshot remains available through extraction, validation and the final outcome. A new check or started update clears it. Complete describes only the archive transfer; validation and replacement of the reviewed targets may still fail. Later stages use their own status and indeterminate bar, rather than retaining the download percentage. A download total is compressed archive bytes, not installed documentation size or a local-integrity certificate. The snapshot is in-memory only and adds no project file or preference.
 
 ## Explicit package registry support
 
