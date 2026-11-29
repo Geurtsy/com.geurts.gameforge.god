@@ -29,7 +29,9 @@ namespace Geurts.GameForge.God
         private readonly Dictionary<string, Action<string>> _validations = new Dictionary<string, Action<string>>(StringComparer.Ordinal);
         public string Root => _root;
 
-        /// <summary>Creates a store in the supplied ownership directory, without writing any files.</summary>
+        /// <summary>Creates a store in the supplied ownership directory without writing any files.</summary>
+        /// <param name="root">The directory that owns the per-package settings files.</param>
+        /// <param name="defaults">Optional build-exported defaults used only when a saved file is absent.</param>
         public BrickSettingsStore(string root, BrickSettingsBundle defaults = null)
         {
             _root = Path.GetFullPath(root);
@@ -47,6 +49,8 @@ namespace Geurts.GameForge.God
         public void RegisterValidation(string id, Action<string> validation)
         { PathFor(id); _validations[id] = validation ?? throw new ArgumentNullException(nameof(validation)); }
 
+        /// <summary>Releases both the payload validator and the remembered schema for a stopped owner.</summary>
+        /// <param name="id">The package identity whose registrations to remove.</param>
         internal void RemoveValidation(string id) { _validations.Remove(id); _payloadTypes.Remove(id); }
 
         /// <summary>Checks a typed payload's JSON fields and owner-specific values without applying repairs or starting its owner.</summary>
@@ -55,12 +59,16 @@ namespace Geurts.GameForge.God
         public static void ValidateJson<T>(string json) where T : new()
         { BrickSettingsJson.Object(json).Validate(typeof(T)); var value = new T(); JsonUtility.FromJsonOverwrite(json, value); ValidateValue(value); }
 
+        /// <summary>Runs the registered owner check before returning a record to its caller.</summary>
+        /// <param name="record">A saved or default record with a verified package identity.</param>
+        /// <returns>The same record if the owner check accepts its payload.</returns>
         private BrickSettingsRecord Checked(BrickSettingsRecord record)
         { if (_validations.TryGetValue(record.id, out var validation)) validation(record.json); return record; }
 
-        /// <summary>Reads saved data, or fresh defaults when no saved file exists. Malformed saved data is reported.</summary>
-        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
-        /// <returns>The BrickSettingsRecord result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
+        /// <summary>Reads an owned file, falling back to build-exported or fresh defaults when the file is absent.</summary>
+        /// <param name="id">The exact package identity owning the settings.</param>
+        /// <returns>A validated record containing the enabled preference and object payload.</returns>
+        /// <exception cref="InvalidDataException">The saved data or selected defaults could not be read or validated.</exception>
         public BrickSettingsRecord Read(string id)
         {
             string path = PathFor(id);
@@ -79,6 +87,9 @@ namespace Geurts.GameForge.God
             catch (Exception error) { throw Failure(path, error); }
         }
 
+        /// <summary>Reads a settings file with a size guard and permits concurrent readers, writers, and replacement.</summary>
+        /// <param name="path">The path previously selected by the store.</param>
+        /// <returns>The settings file text decoded by the UTF-8 reader.</returns>
         private static string ReadFile(string path)
         {
             if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new InvalidDataException("The settings file exceeds the supported 4 MiB limit.");
@@ -86,6 +97,10 @@ namespace Geurts.GameForge.God
             using (var reader = new StreamReader(stream, new System.Text.UTF8Encoding(false, true), true)) return reader.ReadToEnd();
         }
 
+        /// <summary>Checks the saved envelope before exposing its enabled preference and object payload.</summary>
+        /// <param name="id">The package identity expected to own the file.</param>
+        /// <param name="document">The parsed settings envelope.</param>
+        /// <returns>The verified identity, enabled preference, and inner JSON string.</returns>
         private static BrickSettingsRecord Record(string id, BrickSettingsJson document)
         {
             if (!document.Members.TryGetValue("id", out var identity) || identity.Kind != "string" || identity.Text != id)
@@ -96,12 +111,16 @@ namespace Geurts.GameForge.God
             return new BrickSettingsRecord { id = id, enabled = enabled.Raw == "true", json = payload.Text };
         }
 
+        /// <summary>Adds the file path and original failure to a settings diagnostic.</summary>
+        /// <param name="path">The owned settings file the caller should inspect.</param>
+        /// <param name="error">The read, validation, or save failure.</param>
+        /// <returns>An exception retaining the original error as its cause.</returns>
         private static InvalidDataException Failure(string path, Exception error) => new InvalidDataException("Settings were retained unchanged. Inspect " + path + ": " + error.Message, error);
 
-        /// <summary>Loads the brick's data while retaining constructor defaults for a fresh installation.</summary>
-        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
-        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
-        /// <returns>The T result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
+        /// <summary>Loads validated data into a fresh value and retains its constructor defaults for absent fields.</summary>
+        /// <param name="id">The exact package identity owning the settings.</param>
+        /// <typeparam name="T">The serializable payload type to instantiate and validate.</typeparam>
+        /// <returns>The new value with the saved or default payload applied.</returns>
         public T Load<T>(string id) where T : new()
         {
             _payloadTypes[id] = typeof(T);
@@ -115,10 +134,10 @@ namespace Geurts.GameForge.God
             catch (Exception error) { throw Failure(PathFor(id), error); }
         }
 
-        /// <summary>Persists only this brick's data, preserving its enabled flag.</summary>
-        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
-        /// <param name="value">The T value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
-        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
+        /// <summary>Saves a typed payload and retains the enabled preference and safely mergeable unknown fields.</summary>
+        /// <param name="id">The exact package identity owning the settings.</param>
+        /// <param name="value">The non-null value to serialize and save.</param>
+        /// <typeparam name="T">The serializable schema used to validate and merge the payload.</typeparam>
         public void Save<T>(string id, T value)
         {
             _payloadTypes[id] = typeof(T);
@@ -126,9 +145,9 @@ namespace Geurts.GameForge.God
             SavePayload(id, JsonUtility.ToJson(value), typeof(T));
         }
 
-        /// <summary>Persists a caller-validated JSON object payload, retaining a freshly read enabled flag.</summary>
-        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
-        /// <param name="json">Caller-supplied string input selecting the json for this operation.</param>
+        /// <summary>Saves an object payload using the remembered schema, when available, and retains the latest enabled preference.</summary>
+        /// <param name="id">The exact package identity owning the settings.</param>
+        /// <param name="json">The proposed replacement JSON object.</param>
         public void SaveJson(string id, string json)
         {
             _payloadTypes.TryGetValue(id, out var type);
@@ -142,6 +161,8 @@ namespace Geurts.GameForge.God
         public void SaveJson<T>(string id, string json) where T : new()
         { _payloadTypes[id] = typeof(T); SavePayload(id, json, typeof(T)); }
 
+        /// <summary>Runs owner validation on a typed value when its type provides a check.</summary>
+        /// <param name="value">The value populated with saved settings.</param>
         private static void ValidateValue(object value)
         {
             if (value is IValidatedBrickSettings validated)
@@ -151,6 +172,9 @@ namespace Geurts.GameForge.God
             }
         }
 
+        /// <summary>Checks the known JSON fields and runs typed owner validation when that schema supports it.</summary>
+        /// <param name="payload">The parsed object to check.</param>
+        /// <param name="type">The optional serializable schema registered for this package.</param>
         private void ValidatePayload(BrickSettingsJson payload, Type type)
         {
             payload.Validate(type);
@@ -160,6 +184,11 @@ namespace Geurts.GameForge.God
             }
         }
 
+        /// <summary>Validates the current and proposed payloads, then merges unknown saved fields into the replacement.</summary>
+        /// <param name="id">The package identity that owns the settings file.</param>
+        /// <param name="json">The proposed replacement JSON object.</param>
+        /// <param name="type">The current owner's schema, if known.</param>
+        /// <remarks>The write uses the previously read payload and enabled preference to detect changes during the save.</remarks>
         private void SavePayload(string id, string json, Type type)
         {
             try
@@ -168,6 +197,7 @@ namespace Geurts.GameForge.God
                 var oldPayload = BrickSettingsJson.Object(record.json); ValidatePayload(oldPayload, type);
                 var newPayload = BrickSettingsJson.Object(json); ValidatePayload(newPayload, type);
                 if (_validations.TryGetValue(id, out var validation)) validation(json);
+                // The merge may retain fields from the existing payload. Keep the pre-merge value for the concurrency check.
                 string expectedJson = record.json;
                 record.json = BrickSettingsJson.Merge(oldPayload, newPayload, type).Render();
                 WriteJsonAtomically(record, expectedJson, record.enabled);
@@ -175,6 +205,11 @@ namespace Geurts.GameForge.God
             catch (Exception error) { throw Failure(PathFor(id), error); }
         }
 
+        /// <summary>Flushes an owned temporary file and replaces the settings only if the observed data still matches.</summary>
+        /// <param name="record">The proposed enabled preference and merged payload.</param>
+        /// <param name="expectedJson">The payload the caller last read.</param>
+        /// <param name="expectedEnabled">The enabled preference the caller last read.</param>
+        /// <remarks>Preserves other envelope members and removes the temporary file after success or failure.</remarks>
         private void WriteJsonAtomically(BrickSettingsRecord record, string expectedJson, bool expectedEnabled)
         {
             string path = PathFor(record.id);
@@ -234,6 +269,9 @@ namespace Geurts.GameForge.God
         /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
         public void Delete(string id) { string path = PathFor(id); if (File.Exists(path)) File.Delete(path); }
 
+        /// <summary>Resolves the package file and rejects symbolic links or junctions within its ownership path.</summary>
+        /// <param name="id">The package identity that will form the file name.</param>
+        /// <returns>The absolute JSON file path inside the settings directory.</returns>
         private string PathFor(string id)
         {
             if (!ValidId(id)) throw new ArgumentException("Invalid Geurts package identity.", nameof(id));

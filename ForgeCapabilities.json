@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.0",
+  "packageVersion": "0.48.1",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -165,7 +165,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "AI background updates: 30 focused Unity 6000.6.3f1 checks pass, zero skipped. The complete 112-assembly native Editor compiler closure has zero default-policy warnings/errors; 37 affected assemblies requalified and 75 reused after complete input/policy observation checks. Unchanged queue/runtime/recipe evidence retains its original scope. No live consumer installation or new native-service acceptance.",
+    "scope": "The 0.48.0 background-update tests retain their original Unity 6000.6.3f1 evidence. This patch documents settings persistence and replays the Unity 6000.6.10f1 compiler inputs for God runtime, Editor and examples. See the owning release evidence for the exact scope.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."

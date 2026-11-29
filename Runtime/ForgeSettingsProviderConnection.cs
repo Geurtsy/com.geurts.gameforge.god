@@ -21,12 +21,15 @@ namespace Geurts.GameForge.God
             context.Own(this);
             Connect();
         }
+        /// <summary>Releases the prior registry registration before connecting to a newly available registry.</summary>
+        /// <param name="change">The capability notification identifying the registry and its availability.</param>
         private void OnCapabilityChanged(CapabilityChanged change)
         {
             if (_disposed || change.Contract != typeof(IForgeSettingsProviderRegistry)) return;
             _registration?.Dispose(); _registration = null;
             if (change.Available) Connect();
         }
+        /// <summary>Registers this provider if a compatible registry exists and the connection is still active.</summary>
         private void Connect()
         {
             if (!_disposed && _registration == null && _context.TryGet<IForgeSettingsProviderRegistry>(out var registry))
