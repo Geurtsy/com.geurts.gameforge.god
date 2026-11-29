@@ -1,0 +1,50 @@
+{
+  "baselineSourceCommit": "90733d502b96fee34370e24552c9d4b59a5e224f",
+  "testedSourceCommit": "18d42c05e449fd487f4c1b3ec8293070d6d32e75",
+  "cards": 17,
+  "parityQueries": 5,
+  "recorderCapacity": 262144,
+  "controlEvents": 1,
+  "frequency": 10000000,
+  "warning": "com.geurts.gameforge.compatibility requires at least 0.99.0; installed 0.6.3. Unity must resolve this dependency before compilation can succeed.",
+  "compatibility": {
+    "timingReads": 128,
+    "allocationReads": 16,
+    "beforeEvents": 35232,
+    "afterEvents": 0,
+    "beforeTicks": [
+      725122,
+      705541,
+      734150,
+      694139,
+      838712
+    ],
+    "afterTicks": [
+      167,
+      139,
+      162,
+      137,
+      166
+    ]
+  },
+  "search": {
+    "timingReads": 512,
+    "allocationReads": 16,
+    "beforeEvents": 272,
+    "afterEvents": 0,
+    "beforeTicks": [
+      127531,
+      119931,
+      114415,
+      120670,
+      145209
+    ],
+    "afterTicks": [
+      62143,
+      66322,
+      80927,
+      61851,
+      131197
+    ]
+  }
+}
