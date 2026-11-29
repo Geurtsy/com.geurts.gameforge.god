@@ -303,7 +303,7 @@ namespace Geurts.GameForge.God.Editor
             if (!ViewingBrickPanel)
             {
                 bool canCheckCompatibility = !BuildPipeline.isBuildingPlayer;
-                if (observeEditor && canCheckCompatibility) ObserveCompatibilityInputs();
+                if (canCheckCompatibility && (observeEditor || BrickManagerController.ToolCheckPending)) ObserveCompatibilityInputs();
                 if (BrickManagerController.RefreshToolCheck(canCheckCompatibility)) Repaint();
             }
             if (_needsCheck) { _needsCheck = false; Defer(CheckAfterPackageChange); }
