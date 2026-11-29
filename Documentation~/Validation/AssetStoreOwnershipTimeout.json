@@ -1,0 +1,22 @@
+{
+  "comparedReleasedCommit": "b0511f09c7a174bd1ab3344a95ece52ab4df9047",
+  "testedSourceCommit": "a78ee56ce912853b5b9df35dc2842b522fd01198",
+  "unityVersion": "6000.6.10f1",
+  "idleObservation": "Counted the actual EditorApplication.update delegates owned by one real released and one candidate bridge.",
+  "refreshMethod": "Replayed the released second status read after the actual local cache refresh. Both paths used the same unshown God dashboard and actual Unity local import metadata, with two tracked tools.",
+  "allocationMethod": "Two warmed alternating pairs of eight refreshes per implementation. Counts Unity ProfilerRecorder GC.Alloc events on the current thread with an observed positive control.",
+  "limits": "No real ownership request, purchase, native dialog, visual check, native Steam session or player-performance claim. Fake transport covers ownership replies and cancellation. Native library metadata and query construction were tested locally.",
+  "idleReleasedWatchers": 1,
+  "idleCandidateWatchers": 0,
+  "tools": 2,
+  "passesPerSample": 8,
+  "positiveControlEvents": 1,
+  "previousAllocationEvents": [
+    38048,
+    38048
+  ],
+  "candidateAllocationEvents": [
+    19648,
+    19648
+  ]
+}

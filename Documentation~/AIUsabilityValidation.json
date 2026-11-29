@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.6",
+  "packageVersion": "0.48.7",
   "publicationReady": true,
-  "recordedUtc": "2026-11-29T14:19:31.676612+00:00",
-  "documentationAuthorityCommit": "7d00a3e65b4801a0db4ea9843e97065e73ef4044",
+  "recordedUtc": "2026-11-29T18:27:18.912236+00:00",
+  "documentationAuthorityCommit": "312f73cbc83563e8f077647cc2ed41a38f84553f",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "2f626e7b236e7ec1fb92bd113a1b4c537d244f48",
+  "testedSourceCommit": "a78ee56ce912853b5b9df35dc2842b522fd01198",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.6",
+      "version": "0.48.7",
       "source": "git",
-      "commit": "2f626e7b236e7ec1fb92bd113a1b4c537d244f48",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2f626e7b236e7ec1fb92bd113a1b4c537d244f48"
+      "commit": "a78ee56ce912853b5b9df35dc2842b522fd01198",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a78ee56ce912853b5b9df35dc2842b522fd01198"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -37,20 +37,38 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 10,
+  "passed": 28,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
-    "Geurts.GameForge.God.Editor.Tests.CompatibilityPrerequisiteTests.ActualPreparedFixturePassesFreshRequiredToolAdmission",
-    "Geurts.GameForge.God.Tests.BuildForgeStatusTests.BusyAndChangedInputsWithdrawCachedReadiness",
-    "Geurts.GameForge.God.Tests.BuildForgeStatusTests.FoundationAndBootstrapAreDistinctAndOptionalToolsAreNotCounted",
-    "Geurts.GameForge.God.Tests.BuildForgeStatusTests.ObserversShareOneEvaluationAndFinalDisposalStopsWork",
-    "Geurts.GameForge.God.Tests.CompatibilityFindingsTests.LargeReportRetainsAllDetailsBehindShortSummary",
-    "Geurts.GameForge.God.Tests.CompatibilityFindingsTests.QueuedCheckHidesPreviousFindingsAndWaitsForIdle",
-    "Geurts.GameForge.God.Tests.CompatibilityFindingsTests.SuccessfulRecheckClearsOldReport",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.CompatibilityLossDuringConfirmationPreventsDependentDispatch",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.CoreOnlyRepairRemainsAvailableWithIncompatibleVendorSources"
+    "Geurts.GameForge.God.Tests.DependencyTests.AcceptsRealStoreLinksAndProductIds(\"89041\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.AcceptsRealStoreLinksAndProductIds(\"https://assetstore.unity.com/packages/tools/utilities/odin-inspector-and-serializer-89041\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.AcceptsRealStoreLinksAndProductIds(\"https://marketplace.unity.com/packages/tools/utilities/odin-inspector-and-serializer-89041?locale=en-US\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.BuiltInsArePresentWithoutCreatingSettings",
+    "Geurts.GameForge.God.Tests.DependencyTests.ClosingFromStatusObserverPreventsPurchaseDispatch",
+    "Geurts.GameForge.God.Tests.DependencyTests.CustomTrackingSurvivesReloadAndUntrackPreservesOtherSettings",
+    "Geurts.GameForge.God.Tests.DependencyTests.DownloadedDoesNotMeanInstalledOrPurchased",
+    "Geurts.GameForge.God.Tests.DependencyTests.DuplicateEntriesAndRemovalOfRequiredToolsAreRejected",
+    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"https://example.com/tool-89041\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"https://assetstore.unity.com.evil.example/tool-89041\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"file:///89041\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"-1\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"9223372036854775807\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.InvalidSourcesCannotEnterTheList(\"https://assetstore.unity.com/packages/tools\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.MalformedSettingsAreReportedWithoutOverwritingThem",
+    "Geurts.GameForge.God.Tests.DependencyTests.NativePurchaseQueriesIncludeTrackedIdsAndSupportHiddenPurchases",
+    "Geurts.GameForge.God.Tests.DependencyTests.NativeUnityAdapterReadsRealInstalledToolsAndRejectsUnverifiedImport",
+    "Geurts.GameForge.God.Tests.DependencyTests.OwnershipParserDistinguishesEmptyPurchaseListFromMalformedResponse",
+    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"reply failure\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"malformed reply\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"dispatch failure\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"timeout\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"replacement\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"dispose\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutDetachesOnTerminalPaths(\"signed out\")",
+    "Geurts.GameForge.God.Tests.DependencyTests.PurchaseTimeoutFollowsOnlyTheActiveNormalOrHiddenQuery",
+    "Geurts.GameForge.God.Tests.DependencyTests.UnknownFailedAndAbsentOwnershipNeverPermitImport"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -69,10 +87,10 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "2f626e7b236e7ec1fb92bd113a1b4c537d244f48",
+    "testedSourceCommit": "a78ee56ce912853b5b9df35dc2842b522fd01198",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1838,
+    "verifiedInputCount": 1836,
     "sourceCount": 1468,
     "assemblies": [
       {
@@ -383,15 +401,8 @@
         "diagnostics": 0
       },
       {
-        "assembly": "Assembly-CSharp-Editor",
-        "sourceCount": 2,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
         "assembly": "Geurts.GameForge.God.Editor.Tests",
-        "sourceCount": 54,
+        "sourceCount": 56,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -455,16 +466,37 @@
       }
     ]
   },
-  "dashboardPrerequisiteBenchmark": {
-    "source": "Documentation~/Validation/DashboardPrerequisites.json",
+  "assetStoreObservation": {
+    "comparedReleasedCommit": "b0511f09c7a174bd1ab3344a95ece52ab4df9047",
+    "testedSourceCommit": "a78ee56ce912853b5b9df35dc2842b522fd01198",
+    "unityVersion": "6000.6.10f1",
+    "idleObservation": "Counted the actual EditorApplication.update delegates owned by one real released and one candidate bridge.",
+    "refreshMethod": "Replayed the released second status read after the actual local cache refresh. Both paths used the same unshown God dashboard and actual Unity local import metadata, with two tracked tools.",
+    "allocationMethod": "Two warmed alternating pairs of eight refreshes per implementation. Counts Unity ProfilerRecorder GC.Alloc events on the current thread with an observed positive control.",
+    "limits": "No real ownership request, purchase, native dialog, visual check, native Steam session or player-performance claim. Fake transport covers ownership replies and cancellation. Native library metadata and query construction were tested locally.",
+    "idleReleasedWatchers": 1,
+    "idleCandidateWatchers": 0,
+    "tools": 2,
+    "passesPerSample": 8,
     "positiveControlEvents": 1,
-    "scope": "Warm display reads after actual required-tool admission in a Unity batch-mode Editor. Compares the released loaded-assembly checks and the cached result read. Initial prerequisite inspection, watcher overhead, entire GUI and player performance are outside the timed scope.",
-    "medianMicrosecondsPerRead": {
-      "before": 1377.838,
-      "after": 0.012
-    },
-    "allocationReads": 16,
-    "baselineAllocationEvents": 35744,
-    "candidateAllocationEvents": 0
-  }
+    "previousAllocationEvents": [
+      38048,
+      38048
+    ],
+    "candidateAllocationEvents": [
+      19648,
+      19648
+    ]
+  },
+  "assetStoreEvidence": "Documentation~/Validation/AssetStoreOwnershipTimeout.json",
+  "codeSummaryAudit": {
+    "previousMissing": 636,
+    "currentMissing": 603,
+    "closed": 33,
+    "files": 154
+  },
+  "scope": "Windows batch-mode Unity. Real native query shape and local dependency metadata, scoped injected purchase callbacks, actual timeout delegate registration, local refresh cost and compiled owner integration recipe.",
+  "unverified": [
+    "Live account purchase verification, native Install dialog, visual behavior, standalone player or live consumer adoption."
+  ]
 }
