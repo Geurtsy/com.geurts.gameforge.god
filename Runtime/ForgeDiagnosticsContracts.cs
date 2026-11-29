@@ -148,6 +148,13 @@ namespace Geurts.GameForge.God
         /// <param name="context">Owning lifecycle or contextual evidence supplied by the caller; unrelated ownership is preserved.</param>
         /// <param name="topics">Caller-supplied string[] input selecting the topics for this operation.</param>
         public static void Exception(Exception error, UnityEngine.Object context = null, params string[] topics) => Write(error?.Message, FORGE_SEVERITY.ERROR, FORGE_AUDIENCE.DEVELOPER, context, error, topics);
+        /// <summary>Delivers a single envelope to the current provider and suppresses recursive forwarding on this thread.</summary>
+        /// <param name="message">The text to capture.</param>
+        /// <param name="severity">The message severity.</param>
+        /// <param name="audience">The intended audience.</param>
+        /// <param name="context">Optional Unity object associated with the message.</param>
+        /// <param name="exception">Optional exception whose details are included.</param>
+        /// <param name="topics">Topic labels attached to the record.</param>
         private static void Write(string message, FORGE_SEVERITY severity, FORGE_AUDIENCE audience, UnityEngine.Object context, Exception exception, string[] topics)
         {
             var capture = Volatile.Read(ref _capture);
@@ -171,6 +178,9 @@ namespace Geurts.GameForge.God
             catch (Exception error) { FailCapture(capture, error); }
             finally { _forwarding = false; }
         }
+        /// <summary>Detaches a failed provider if it is still current and retains the failure for inspection.</summary>
+        /// <param name="capture">The provider that attempted capture.</param>
+        /// <param name="error">The error reported by that provider.</param>
         private static void FailCapture(IForgeLogCapture capture, Exception error)
         {
             lock (_gate)

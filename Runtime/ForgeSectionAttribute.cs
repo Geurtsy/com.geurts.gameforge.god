@@ -13,6 +13,8 @@ namespace Geurts.GameForge.God
         public bool Expanded { get; }
         /// <summary>Creates a supported Odin group. Distinct child BoxGroup paths can retain more detailed grouping.</summary>
         public ForgeSectionAttribute(string group, bool expanded = true, float order = 0) : base(group, order) { Expanded = expanded; }
+        /// <summary>Leaves the expansion value on this declaration intact when Odin combines group attributes.</summary>
+        /// <param name="other">The other group declaration supplied by Odin.</param>
         protected override void CombineValuesWith(PropertyGroupAttribute other) { }
     }
 }

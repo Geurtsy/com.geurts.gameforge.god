@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.1",
+  "packageVersion": "0.48.2",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -164,8 +164,8 @@
     }
   ],
   "validation": {
-    "unityVersion": "6000.6.3f1",
-    "scope": "The 0.48.0 background-update tests retain their original Unity 6000.6.3f1 evidence. This patch documents settings persistence and replays the Unity 6000.6.10f1 compiler inputs for God runtime, Editor and examples. See the owning release evidence for the exact scope.",
+    "unityVersion": "6000.6.10f1",
+    "scope": "Unity 6000.6.10f1 focused settings preservation and strict runtime, Editor and example compilation. Prior background-update and integration recipe evidence retains its original inputs.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."

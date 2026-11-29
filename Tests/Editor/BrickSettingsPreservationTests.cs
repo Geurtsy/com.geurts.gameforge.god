@@ -13,20 +13,27 @@ namespace Geurts.GameForge.God.Tests
         private string _root, _path;
         private BrickSettingsStore _store;
         private const string Id = "com.geurts.gameforge.settingsfixture";
+        /// <summary>Exercises known primitive, nested object, list and owner admission behavior.</summary>
         [Serializable] private sealed class Value : IValidatedBrickSettings
         {
             public int count = 2;
             public bool flag = false;
             public Child child = new Child();
             public List<Child> children = new List<Child>();
+            /// <summary>Rejects negative counts through the same owner hook used for installed bricks.</summary>
+            /// <returns>The admission error, or null when the count is supported.</returns>
             public string ValidateSettings() => count < 0 ? "count cannot be negative." : null;
         }
+        /// <summary>Represents a nested element with one field known to the installed schema.</summary>
         [Serializable] private sealed class Child { public int known = 1; }
 
         /// <summary>Creates an independent settings directory without changing the project store.</summary>
         [SetUp] public void Setup() { _root = Path.Combine(Path.GetTempPath(), "ForgeSettingsPreservation_" + Guid.NewGuid().ToString("N")); _store = new BrickSettingsStore(_root); _path = Path.Combine(_root, Id + ".json"); }
         /// <summary>Removes only this test's temporary ownership directory.</summary>
         [TearDown] public void Cleanup() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+        /// <summary>Seeds the fixture with an owned envelope and optional additional envelope members.</summary>
+        /// <param name="payload">The saved payload to exercise through the store.</param>
+        /// <param name="extra">Additional raw envelope text, including its leading comma.</param>
         private void Saved(string payload, string extra = "") { Directory.CreateDirectory(_root); string document = JsonUtility.ToJson(new BrickSettingsRecord { id = Id, json = payload }); File.WriteAllText(_path, document.Insert(document.Length - 1, extra)); }
 
         /// <summary>Rejects structurally damaged or unsupported saved payloads at every mutation boundary and retains unrelated valid module use.</summary>
@@ -96,8 +103,11 @@ namespace Geurts.GameForge.God.Tests
         /// <summary>Allows a known optional field to be removed while retaining foreign fields and refusing unsafe nested removal.</summary>
         [Test] public void RawTypedSaveRemovesOnlyUnderstoodFields()
         {
-            Saved("{\"count\":2,\"futureRoot\":true}"); _store.SaveJson<Value>(Id, "{}");
-            Assert.That(_store.Read(Id).json, Is.EqualTo("{\"futureRoot\":true}"));
+            Saved("{\"count\":2,\"flag\":false,\"child\":{\"known\":1},\"children\":[]," +
+                "\"futureRoot\":true,\"futureList\":[1,2],\"futureObject\":{\"value\":3},\"futureNull\":null}");
+            _store.SaveJson<Value>(Id, "{\"flag\":true}");
+            Assert.That(_store.Read(Id).json, Is.EqualTo("{\"flag\":true,\"futureRoot\":true," +
+                "\"futureList\":[1,2],\"futureObject\":{\"value\":3},\"futureNull\":null}"));
             Saved("{\"child\":{\"known\":1,\"future\":true}}"); byte[] before = File.ReadAllBytes(_path);
             Assert.Throws<InvalidDataException>(() => _store.SaveJson<Value>(Id, "{}")); Assert.That(File.ReadAllBytes(_path), Is.EqualTo(before));
         }

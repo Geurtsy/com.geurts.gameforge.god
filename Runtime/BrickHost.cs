@@ -18,6 +18,8 @@ namespace Geurts.GameForge.God
         public static BrickRegistry Current { get; private set; }
         private static readonly List<string> _discoveryIssues = new List<string>();
         public static IReadOnlyList<string> DiscoveryIssues => _discoveryIssues.AsReadOnly();
+        /// <summary>Retains the first 32 discovery issues and forwards each warning to available Diagnostics.</summary>
+        /// <param name="message">The discovery or registration problem to record.</param>
         private static void DiscoveryIssue(string message) { if (_discoveryIssues.Count < 32) _discoveryIssues.Add(message); GodLog.Warning(message); }
 
         /// <summary>Initializes a fresh registry and discovers attributed bricks.</summary>
@@ -55,14 +57,18 @@ namespace Geurts.GameForge.God
         /// <summary>Stops all owned services before reload, exit or a context change.</summary>
         public static void Shutdown() { Current?.Dispose(); Current = null; }
 
+        /// <summary>Stops the previous registry before a Unity execution context starts.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset() { Shutdown(); }
+        /// <summary>Initializes the registry after scene load and registers one shutdown callback.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Start()
         {
             Initialize(); Application.quitting -= Shutdown; Application.quitting += Shutdown;
         }
 
+        /// <summary>Returns a read-only inventory of brick versions and lifecycle states.</summary>
+        /// <returns>The registered bricks, or an explanation when God has not started.</returns>
         [Command("GeurtsGameForge.ListBricks", "Lists registered brick versions and lifecycle state. Developer only.")]
         [Preserve]
         [ForgeCommand(FORGE_AUDIENCE.DEVELOPER)]
@@ -71,11 +77,12 @@ namespace Geurts.GameForge.God
             return Current == null ? "Geurts Game Forge God has not started." : string.Join("\n", Current.Registrations.Select(item => item.Brick.DisplayName + " " + item.Brick.Version + " — " + item.Status));
         }
 
+        /// <summary>Supplies the mandatory host registration for native sessions and God health checks.</summary>
         private sealed class GodBrick : IBrick
         {
             public string Id => GodId;
             public string DisplayName => "Geurts Game Forge God";
-            public string Version => "0.48.1";
+            public string Version => "0.48.2";
             public string[] Dependencies => Array.Empty<string>();
             /// <summary>Starts the owned brick through its existing God lifecycle context.</summary>
             /// <param name="context">The God-owned lifetime, settings and capability context.</param>
@@ -103,6 +110,9 @@ namespace Geurts.GameForge.God
         /// <summary>Routes an owned error through the existing Forge logging boundary.</summary>
         /// <param name="message">The owned operational message, captured only when Diagnostics is available.</param>
         public static void Error(string message) { Write(message, GameForgeLogSeverity.Error); }
+        /// <summary>Forwards a developer message through the GameForge topic when Diagnostics is attached.</summary>
+        /// <param name="message">The operational message to forward.</param>
+        /// <param name="severity">The source severity used to select the capture method.</param>
         private static void Write(string message, GameForgeLogSeverity severity)
         {
             if (!ForgeLog.CaptureAvailable) return;

@@ -1,0 +1,552 @@
+{
+  "Scope": "Exact pre/post merge files compiled together under separate namespaces using the installed Unity managed metadata and a Windows .NET 8 host. Parses fixtures before measuring repeated in-memory merges. No file I/O or player/Editor frame timings.",
+  "SourceFixtures": 269,
+  "Matched": true,
+  "Frequency": 10000000,
+  "Timings": [
+    {
+      "Members": 1,
+      "Typed": true,
+      "Pair": 0,
+      "Iterations": 4000,
+      "BaselineBytes": 3072000,
+      "CandidateBytes": 3072000,
+      "BaselineTicks": 61654,
+      "CandidateTicks": 62672
+    },
+    {
+      "Members": 1,
+      "Typed": true,
+      "Pair": 1,
+      "Iterations": 4000,
+      "BaselineBytes": 3072000,
+      "CandidateBytes": 3072000,
+      "BaselineTicks": 50712,
+      "CandidateTicks": 66338
+    },
+    {
+      "Members": 1,
+      "Typed": true,
+      "Pair": 2,
+      "Iterations": 4000,
+      "BaselineBytes": 3072000,
+      "CandidateBytes": 3072000,
+      "BaselineTicks": 61884,
+      "CandidateTicks": 66422
+    },
+    {
+      "Members": 1,
+      "Typed": true,
+      "Pair": 3,
+      "Iterations": 4000,
+      "BaselineBytes": 3072000,
+      "CandidateBytes": 3072000,
+      "BaselineTicks": 60627,
+      "CandidateTicks": 64697
+    },
+    {
+      "Members": 1,
+      "Typed": true,
+      "Pair": 4,
+      "Iterations": 4000,
+      "BaselineBytes": 3072000,
+      "CandidateBytes": 3072000,
+      "BaselineTicks": 54179,
+      "CandidateTicks": 58641
+    },
+    {
+      "Members": 1,
+      "Typed": true,
+      "Pair": 5,
+      "Iterations": 4000,
+      "BaselineBytes": 3072000,
+      "CandidateBytes": 3072000,
+      "BaselineTicks": 62461,
+      "CandidateTicks": 63570
+    },
+    {
+      "Members": 1,
+      "Typed": true,
+      "Pair": 6,
+      "Iterations": 4000,
+      "BaselineBytes": 3072000,
+      "CandidateBytes": 3072000,
+      "BaselineTicks": 48712,
+      "CandidateTicks": 47434
+    },
+    {
+      "Members": 2,
+      "Typed": true,
+      "Pair": 0,
+      "Iterations": 4000,
+      "BaselineBytes": 6016000,
+      "CandidateBytes": 3872000,
+      "BaselineTicks": 100836,
+      "CandidateTicks": 54673
+    },
+    {
+      "Members": 2,
+      "Typed": true,
+      "Pair": 1,
+      "Iterations": 4000,
+      "BaselineBytes": 6016000,
+      "CandidateBytes": 3872000,
+      "BaselineTicks": 75361,
+      "CandidateTicks": 51073
+    },
+    {
+      "Members": 2,
+      "Typed": true,
+      "Pair": 2,
+      "Iterations": 4000,
+      "BaselineBytes": 6016000,
+      "CandidateBytes": 3872000,
+      "BaselineTicks": 94971,
+      "CandidateTicks": 67563
+    },
+    {
+      "Members": 2,
+      "Typed": true,
+      "Pair": 3,
+      "Iterations": 4000,
+      "BaselineBytes": 6016000,
+      "CandidateBytes": 3872000,
+      "BaselineTicks": 102676,
+      "CandidateTicks": 58965
+    },
+    {
+      "Members": 2,
+      "Typed": true,
+      "Pair": 4,
+      "Iterations": 4000,
+      "BaselineBytes": 6016000,
+      "CandidateBytes": 3872000,
+      "BaselineTicks": 99996,
+      "CandidateTicks": 66035
+    },
+    {
+      "Members": 2,
+      "Typed": true,
+      "Pair": 5,
+      "Iterations": 4000,
+      "BaselineBytes": 6016000,
+      "CandidateBytes": 3872000,
+      "BaselineTicks": 77878,
+      "CandidateTicks": 54357
+    },
+    {
+      "Members": 2,
+      "Typed": true,
+      "Pair": 6,
+      "Iterations": 4000,
+      "BaselineBytes": 6016000,
+      "CandidateBytes": 3872000,
+      "BaselineTicks": 79766,
+      "CandidateTicks": 63057
+    },
+    {
+      "Members": 4,
+      "Typed": true,
+      "Pair": 0,
+      "Iterations": 4000,
+      "BaselineBytes": 11904000,
+      "CandidateBytes": 5472000,
+      "BaselineTicks": 209516,
+      "CandidateTicks": 111955
+    },
+    {
+      "Members": 4,
+      "Typed": true,
+      "Pair": 1,
+      "Iterations": 4000,
+      "BaselineBytes": 11904000,
+      "CandidateBytes": 5472000,
+      "BaselineTicks": 244601,
+      "CandidateTicks": 98432
+    },
+    {
+      "Members": 4,
+      "Typed": true,
+      "Pair": 2,
+      "Iterations": 4000,
+      "BaselineBytes": 11904000,
+      "CandidateBytes": 5472000,
+      "BaselineTicks": 272009,
+      "CandidateTicks": 132429
+    },
+    {
+      "Members": 4,
+      "Typed": true,
+      "Pair": 3,
+      "Iterations": 4000,
+      "BaselineBytes": 11904000,
+      "CandidateBytes": 5472000,
+      "BaselineTicks": 236432,
+      "CandidateTicks": 179449
+    },
+    {
+      "Members": 4,
+      "Typed": true,
+      "Pair": 4,
+      "Iterations": 4000,
+      "BaselineBytes": 11904000,
+      "CandidateBytes": 5472000,
+      "BaselineTicks": 158345,
+      "CandidateTicks": 50281
+    },
+    {
+      "Members": 4,
+      "Typed": true,
+      "Pair": 5,
+      "Iterations": 4000,
+      "BaselineBytes": 11904000,
+      "CandidateBytes": 5472000,
+      "BaselineTicks": 150170,
+      "CandidateTicks": 44010
+    },
+    {
+      "Members": 4,
+      "Typed": true,
+      "Pair": 6,
+      "Iterations": 4000,
+      "BaselineBytes": 11904000,
+      "CandidateBytes": 5472000,
+      "BaselineTicks": 151541,
+      "CandidateTicks": 55641
+    },
+    {
+      "Members": 8,
+      "Typed": true,
+      "Pair": 0,
+      "Iterations": 4000,
+      "BaselineBytes": 23680000,
+      "CandidateBytes": 23776000,
+      "BaselineTicks": 233970,
+      "CandidateTicks": 186412
+    },
+    {
+      "Members": 8,
+      "Typed": true,
+      "Pair": 1,
+      "Iterations": 4000,
+      "BaselineBytes": 23680000,
+      "CandidateBytes": 23776000,
+      "BaselineTicks": 267193,
+      "CandidateTicks": 189772
+    },
+    {
+      "Members": 8,
+      "Typed": true,
+      "Pair": 2,
+      "Iterations": 4000,
+      "BaselineBytes": 23680000,
+      "CandidateBytes": 23776000,
+      "BaselineTicks": 243368,
+      "CandidateTicks": 174088
+    },
+    {
+      "Members": 8,
+      "Typed": true,
+      "Pair": 3,
+      "Iterations": 4000,
+      "BaselineBytes": 23680000,
+      "CandidateBytes": 23776000,
+      "BaselineTicks": 244496,
+      "CandidateTicks": 183531
+    },
+    {
+      "Members": 8,
+      "Typed": true,
+      "Pair": 4,
+      "Iterations": 4000,
+      "BaselineBytes": 23680000,
+      "CandidateBytes": 23776000,
+      "BaselineTicks": 390147,
+      "CandidateTicks": 184735
+    },
+    {
+      "Members": 8,
+      "Typed": true,
+      "Pair": 5,
+      "Iterations": 4000,
+      "BaselineBytes": 23680000,
+      "CandidateBytes": 23776000,
+      "BaselineTicks": 197787,
+      "CandidateTicks": 146568
+    },
+    {
+      "Members": 8,
+      "Typed": true,
+      "Pair": 6,
+      "Iterations": 4000,
+      "BaselineBytes": 23680000,
+      "CandidateBytes": 23776000,
+      "BaselineTicks": 228353,
+      "CandidateTicks": 177742
+    },
+    {
+      "Members": 16,
+      "Typed": true,
+      "Pair": 0,
+      "Iterations": 4000,
+      "BaselineBytes": 47232000,
+      "CandidateBytes": 26592000,
+      "BaselineTicks": 501793,
+      "CandidateTicks": 200771
+    },
+    {
+      "Members": 16,
+      "Typed": true,
+      "Pair": 1,
+      "Iterations": 4000,
+      "BaselineBytes": 47232000,
+      "CandidateBytes": 26592000,
+      "BaselineTicks": 553292,
+      "CandidateTicks": 191263
+    },
+    {
+      "Members": 16,
+      "Typed": true,
+      "Pair": 2,
+      "Iterations": 4000,
+      "BaselineBytes": 47232000,
+      "CandidateBytes": 26592000,
+      "BaselineTicks": 464676,
+      "CandidateTicks": 223700
+    },
+    {
+      "Members": 16,
+      "Typed": true,
+      "Pair": 3,
+      "Iterations": 4000,
+      "BaselineBytes": 47232000,
+      "CandidateBytes": 26592000,
+      "BaselineTicks": 502234,
+      "CandidateTicks": 185882
+    },
+    {
+      "Members": 16,
+      "Typed": true,
+      "Pair": 4,
+      "Iterations": 4000,
+      "BaselineBytes": 47232000,
+      "CandidateBytes": 26592000,
+      "BaselineTicks": 481102,
+      "CandidateTicks": 214406
+    },
+    {
+      "Members": 16,
+      "Typed": true,
+      "Pair": 5,
+      "Iterations": 4000,
+      "BaselineBytes": 47232000,
+      "CandidateBytes": 26592000,
+      "BaselineTicks": 510993,
+      "CandidateTicks": 178109
+    },
+    {
+      "Members": 16,
+      "Typed": true,
+      "Pair": 6,
+      "Iterations": 4000,
+      "BaselineBytes": 47232000,
+      "CandidateBytes": 26592000,
+      "BaselineTicks": 569463,
+      "CandidateTicks": 243395
+    },
+    {
+      "Members": 64,
+      "Typed": true,
+      "Pair": 0,
+      "Iterations": 4000,
+      "BaselineBytes": 188544000,
+      "CandidateBytes": 43488000,
+      "BaselineTicks": 2809645,
+      "CandidateTicks": 351357
+    },
+    {
+      "Members": 64,
+      "Typed": true,
+      "Pair": 1,
+      "Iterations": 4000,
+      "BaselineBytes": 188544000,
+      "CandidateBytes": 43488000,
+      "BaselineTicks": 2931181,
+      "CandidateTicks": 360162
+    },
+    {
+      "Members": 64,
+      "Typed": true,
+      "Pair": 2,
+      "Iterations": 4000,
+      "BaselineBytes": 188544000,
+      "CandidateBytes": 43488000,
+      "BaselineTicks": 2810169,
+      "CandidateTicks": 323343
+    },
+    {
+      "Members": 64,
+      "Typed": true,
+      "Pair": 3,
+      "Iterations": 4000,
+      "BaselineBytes": 188544000,
+      "CandidateBytes": 43488000,
+      "BaselineTicks": 2753303,
+      "CandidateTicks": 356337
+    },
+    {
+      "Members": 64,
+      "Typed": true,
+      "Pair": 4,
+      "Iterations": 4000,
+      "BaselineBytes": 188544000,
+      "CandidateBytes": 43488000,
+      "BaselineTicks": 3226804,
+      "CandidateTicks": 310996
+    },
+    {
+      "Members": 64,
+      "Typed": true,
+      "Pair": 5,
+      "Iterations": 4000,
+      "BaselineBytes": 188544000,
+      "CandidateBytes": 43488000,
+      "BaselineTicks": 2795702,
+      "CandidateTicks": 334671
+    },
+    {
+      "Members": 64,
+      "Typed": true,
+      "Pair": 6,
+      "Iterations": 4000,
+      "BaselineBytes": 188544000,
+      "CandidateBytes": 43488000,
+      "BaselineTicks": 3021754,
+      "CandidateTicks": 381265
+    },
+    {
+      "Members": 64,
+      "Typed": false,
+      "Pair": 0,
+      "Iterations": 4000,
+      "BaselineBytes": 39040000,
+      "CandidateBytes": 22656000,
+      "BaselineTicks": 252573,
+      "CandidateTicks": 185677
+    },
+    {
+      "Members": 64,
+      "Typed": false,
+      "Pair": 1,
+      "Iterations": 4000,
+      "BaselineBytes": 39040000,
+      "CandidateBytes": 22656000,
+      "BaselineTicks": 260943,
+      "CandidateTicks": 176480
+    },
+    {
+      "Members": 64,
+      "Typed": false,
+      "Pair": 2,
+      "Iterations": 4000,
+      "BaselineBytes": 39040000,
+      "CandidateBytes": 22656000,
+      "BaselineTicks": 211883,
+      "CandidateTicks": 167618
+    },
+    {
+      "Members": 64,
+      "Typed": false,
+      "Pair": 3,
+      "Iterations": 4000,
+      "BaselineBytes": 39040000,
+      "CandidateBytes": 22656000,
+      "BaselineTicks": 254822,
+      "CandidateTicks": 193299
+    },
+    {
+      "Members": 64,
+      "Typed": false,
+      "Pair": 4,
+      "Iterations": 4000,
+      "BaselineBytes": 39040000,
+      "CandidateBytes": 22656000,
+      "BaselineTicks": 199508,
+      "CandidateTicks": 148113
+    },
+    {
+      "Members": 64,
+      "Typed": false,
+      "Pair": 5,
+      "Iterations": 4000,
+      "BaselineBytes": 39040000,
+      "CandidateBytes": 22656000,
+      "BaselineTicks": 264962,
+      "CandidateTicks": 174351
+    },
+    {
+      "Members": 64,
+      "Typed": false,
+      "Pair": 6,
+      "Iterations": 4000,
+      "BaselineBytes": 39040000,
+      "CandidateBytes": 22656000,
+      "BaselineTicks": 225316,
+      "CandidateTicks": 175534
+    }
+  ],
+  "baselineSourceCommit": "404ebcc8a738c3b4d958ad427c42ebdb627f8942",
+  "candidateSourceCommit": "6e6f79912f583d47de401de393662db6e972d62d",
+  "candidateMergeSourceSha256": "b65d63e4f95e62de7397e136a5d69bd728cdd6d99d38e8396f1350a426ccb74b",
+  "pairedSummary": [
+    {
+      "members": 1,
+      "typed": true,
+      "baselineBytesPerMerge": 768.0,
+      "candidateBytesPerMerge": 768.0,
+      "medianCandidateToBaselineTime": 1.0671318059610404
+    },
+    {
+      "members": 2,
+      "typed": true,
+      "baselineBytesPerMerge": 1504.0,
+      "candidateBytesPerMerge": 968.0,
+      "medianCandidateToBaselineTime": 0.677711283024376
+    },
+    {
+      "members": 4,
+      "typed": true,
+      "baselineBytesPerMerge": 2976.0,
+      "candidateBytesPerMerge": 1368.0,
+      "medianCandidateToBaselineTime": 0.40241863279381523
+    },
+    {
+      "members": 8,
+      "typed": true,
+      "baselineBytesPerMerge": 5920.0,
+      "candidateBytesPerMerge": 5944.0,
+      "medianCandidateToBaselineTime": 0.7410396032095132
+    },
+    {
+      "members": 16,
+      "typed": true,
+      "baselineBytesPerMerge": 11808.0,
+      "candidateBytesPerMerge": 6648.0,
+      "medianCandidateToBaselineTime": 0.4001072155251269
+    },
+    {
+      "members": 64,
+      "typed": false,
+      "baselineBytesPerMerge": 9760.0,
+      "candidateBytesPerMerge": 5664.0,
+      "medianCandidateToBaselineTime": 0.7423912825550855
+    },
+    {
+      "members": 64,
+      "typed": true,
+      "baselineBytesPerMerge": 47136.0,
+      "candidateBytesPerMerge": 10872.0,
+      "medianCandidateToBaselineTime": 0.12287265781267005
+    }
+  ]
+}

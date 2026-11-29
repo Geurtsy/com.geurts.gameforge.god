@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.2 — 2026-11-29
+
+- Document the remaining runtime lifecycle, bootstrap, scene, console and input suspension declarations.
+- Index known settings fields once per object merge while preserving unknown values and existing save guards.
+
 ## 0.48.1 — 2026-11-29
 
 - Document settings loading, schema validation, preserving unknown fields, concurrent saves, and provider registration lifetime.

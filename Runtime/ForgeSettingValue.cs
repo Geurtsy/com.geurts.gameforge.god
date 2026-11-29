@@ -15,6 +15,10 @@ namespace Geurts.GameForge.God
         public string Text { get; }
         public string Codec { get; }
 
+        /// <summary>Stores the canonical text and codec after the public factory has selected the value kind.</summary>
+        /// <param name="type">The closed setting representation.</param>
+        /// <param name="text">Canonical primitive text or the inert structured payload.</param>
+        /// <param name="codec">The registered codec identifier carried with the value.</param>
         private ForgeSettingValue(FORGE_SETTING_TYPE type, string text, string codec)
         { Type = type; Text = text; Codec = codec; }
 
