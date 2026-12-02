@@ -235,8 +235,14 @@ namespace Geurts.GameForge.God.Editor.Commandments
             if (offset != bytes.Length || commitOffset < 0)
                 throw new InvalidDataException("The Git advertisement has no unique main commit or contains trailing data.");
 
-            // Decode only the selected commit after all records and the final flush have passed.
-            return Encoding.ASCII.GetString(bytes, commitOffset, 40).ToLowerInvariant();
+            // Normalize the selected commit after all records and the final flush have passed.
+            Span<char> normalizedCommit = stackalloc char[40];
+            for (int index = 0; index < normalizedCommit.Length; index++)
+            {
+                char digit = (char)bytes[commitOffset + index];
+                normalizedCommit[index] = digit >= 'A' && digit <= 'F' ? (char)(digit + ('a' - 'A')) : digit;
+            }
+            return new string(normalizedCommit);
         }
 
         /// <summary>Advances over a strictly validated packet and returns its payload within the original response.</summary>
