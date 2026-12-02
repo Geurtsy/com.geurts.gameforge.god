@@ -1,0 +1,17 @@
+{
+  "control": 1,
+  "siblings": 128,
+  "iterations": 12,
+  "previousReads": 222169,
+  "updatedReads": 187872,
+  "previousPaths": 5220,
+  "updatedPaths": 4908,
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "429a5fa40a16cfc371c2c97cf99faa7ec8346852",
+  "baselineVersion": "0.48.19",
+  "baselineCommit": "e22b2445c07798eae0ec3d9ccc3ba86430924b1a",
+  "documentationAuthorityCommit": "a8f37fb7dd1a8bd7aee38920879f8e7609a0147d",
+  "scope": "Twelve warmed reads of both exact folder authorities with folder-conflict inspection disabled, plus twelve warmed single-path checks with 128 sibling directories. Unity GC.Alloc recorder calibrated with a managed allocation. No files were created by the measured calls.",
+  "parity": "Both readers returned the same ordered eight bootstrap folders and same accepted representative path. Separate focused tests exercised rejected names, incomplete authority, required scenes and existing folder spelling.",
+  "limits": "These measurements cover read and path preparation in the disposable Windows Editor fixture. No whole setup, frame, import or consumer performance inference."
+}
