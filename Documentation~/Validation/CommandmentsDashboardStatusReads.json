@@ -1,0 +1,87 @@
+{
+  "testedSourceCommit": "f36ec8cd76a025f40fae54e6d271e5ce446bbcc7",
+  "unityVersion": "6000.6.10f1",
+  "scope": "Warmed same-fixture Editor status reads of busy, failure, measured progress and the current transfer snapshot. Each allocation sample ran 4,096 batches of those four reads. Native UI frame time was outside this measurement.",
+  "baseline": {
+    "UnityVersion": "6000.6.10f1",
+    "Version": "0.48.11",
+    "Commit": "80658c5099f7b2201e1171a51cabdbdf95785332",
+    "TimedIterations": 100000,
+    "ProfiledIterations": 4096,
+    "Flags": 0,
+    "Frequency": 10000000,
+    "CalibrationEvents": 4,
+    "ThroughBridgeTicks": [
+      11504415,
+      11408283,
+      11426372,
+      10405285,
+      9794126,
+      10011617,
+      9645245,
+      10220929,
+      9738166
+    ],
+    "ThroughOwnerTicks": [
+      167008,
+      178893,
+      174314,
+      146739,
+      150465,
+      149532,
+      158414,
+      150782,
+      158667
+    ],
+    "BridgeAllocationEvents": 24576,
+    "DirectAllocationEvents": 0,
+    "BridgeAllocationBytes": 947700,
+    "DirectAllocationBytes": 0
+  },
+  "candidate": {
+    "UnityVersion": "6000.6.10f1",
+    "Version": "0.48.12",
+    "Commit": "f36ec8cd76a025f40fae54e6d271e5ce446bbcc7",
+    "TimedIterations": 100000,
+    "ProfiledIterations": 4096,
+    "Flags": 0,
+    "ActiveTransferVerified": true,
+    "Frequency": 10000000,
+    "CalibrationEvents": 4,
+    "ThroughBridgeTicks": [
+      198903,
+      208231,
+      242570,
+      216440,
+      224537,
+      228725,
+      213103,
+      209625,
+      222017
+    ],
+    "ThroughOwnerTicks": [
+      156206,
+      174456,
+      171264,
+      176633,
+      166182,
+      176907,
+      178496,
+      163768,
+      179063
+    ],
+    "BridgeAllocationEvents": 0,
+    "DirectAllocationEvents": 0,
+    "BridgeAllocationBytes": 0,
+    "DirectAllocationBytes": 0
+  },
+  "medianMicrosecondsPerBatch": {
+    "baseline": 10.220929,
+    "candidate": 0.21644
+  },
+  "statements": [
+    "The current-thread recorder detected all four calibration allocations in both runs.",
+    "The measured idle status values matched on the bridge and its owner.",
+    "An active 1,024 of 4,096 byte transfer returned the same snapshot and 25 percent progress."
+  ]
+}

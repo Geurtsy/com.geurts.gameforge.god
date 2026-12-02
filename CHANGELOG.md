@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.12 — 2026-12-03
+
+- Read Commandments busy, failure, progress and transfer state directly from God during dashboard refreshes.
+- Preserve the existing status values, compatibility fallbacks and explicit update actions.
+
 ## 0.48.11 — 2026-12-03
 
 - Show the official Commandments source, its checked commit and version, and their observation time before an update.
