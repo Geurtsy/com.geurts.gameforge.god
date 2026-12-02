@@ -11,8 +11,13 @@ using NUnit.Framework;
 
 namespace Geurts.GameForge.God.Editor.Commandments.Tests
 {
+    /// <summary>Exercises version metadata, project authority and exact Git comparison through controlled sources.</summary>
     internal sealed class UpdateVersionTests
     {
+        /// <summary>Verifies repository, revision and optional subfolder are preserved when building request routes.</summary>
+        /// <param name="url">The selected UPM Git reference.</param>
+        /// <param name="revision">The expected URL-encoded revision.</param>
+        /// <param name="path">The expected manifest subfolder.</param>
         [TestCase("https://github.com/Geurtsy/com.geurts.gameforge.commandments.git", "HEAD", "")]
         [TestCase("git+https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#main", "main", "")]
         [TestCase("git@github.com:Other/Fork.git?path=/Packages/docs#preview/ui", "preview%2Fui", "Packages/docs/")]
@@ -26,6 +31,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             if (url.Contains("Other")) Assert.That(source.CommitUrl, Does.Contain("/Other/Fork/"));
         }
 
+        /// <summary>Rejects unsupported source representations without fallback.</summary>
+        /// <param name="url">The unsupported source selection.</param>
         [TestCase("git+file:///C:/fixture#main")]
         [TestCase("https://github.com.example.com/Owner/Repo.git")]
         [TestCase("https://github.com/Owner/Repo.git?path=../../private#main")]
@@ -34,6 +41,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(() => GitHubPackageSource.Parse(url), Throws.InstanceOf<NotSupportedException>());
         }
 
+        /// <summary>Verifies the compact commit lookup selects the package manifest read.</summary>
+        /// <returns>The asynchronous fixture check.</returns>
         [Test]
         public async Task PackageVersionIsFetchedAtResolvedCommitWithCompactMetadata()
         {
@@ -53,6 +62,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Rejects mismatched identities and incomplete package metadata.</summary>
+        /// <param name="json">The invalid remote package manifest.</param>
         [TestCase("{\"name\":\"wrong.package\",\"version\":\"0.5.0\"}")]
         [TestCase("{\"name\":\"com.geurts.gameforge.god\"}")]
         public void InvalidRemotePackageVersionCannotReportCurrent(string json)
@@ -62,6 +73,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     GitVersionMetadata.OfficialPackageUrl, CancellationToken.None));
         }
 
+        /// <summary>Checks that the bounded metadata response is rejected before version parsing.</summary>
         [Test]
         public void OversizedMetadataIsRejectedBeforeParsing()
         {
@@ -70,6 +82,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     GitVersionMetadata.OfficialPackageUrl, CancellationToken.None));
         }
 
+        /// <summary>Verifies a failed check clears stale remote state and allows a new explicit observation.</summary>
         [Test]
         public void HttpFailureIsReportedAndCanBeRetried()
         {
@@ -93,6 +106,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(status.Failed, Is.False);
         }
 
+        /// <summary>Ensures equal version labels do not mask different source commits.</summary>
         [Test]
         public void SameVersionDifferentCommitStillOffersAnUpdate()
         {
@@ -104,6 +118,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(status.Availability, Is.EqualTo(DOCUMENTATION_AVAILABILITY.UNKNOWN), "Local installs cannot claim Git equality.");
         }
 
+        /// <summary>Verifies distinct explanations for changed commits and missing comparison state.</summary>
         [Test]
         public void DocumentationExplainsSameVersionRevisionChangesAndMissingRecordsSeparately()
         {
@@ -116,6 +131,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(DocumentationUpdaterController.BuildCheckMessage(unrecorded), Does.Not.Contain("different revision"));
         }
 
+        /// <summary>Exercises local manifest limits, authority precedence and malformed authority refusal.</summary>
         [Test]
         public void InstalledDocumentationReadsOnlyItsVersionManifest()
         {
@@ -217,6 +233,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             finally { System.Globalization.CultureInfo.CurrentCulture = old; }
         }
 
+        /// <summary>Queues bounded metadata replies and records request routes and media types.</summary>
         private sealed class FixtureHandler : HttpMessageHandler
         {
             private readonly Queue<string> _responses;
@@ -224,7 +241,13 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             internal readonly List<string> Accept = new List<string>();
             internal HttpStatusCode ResponseStatus = HttpStatusCode.OK;
             internal readonly Queue<HttpStatusCode> ResponseStatuses = new Queue<HttpStatusCode>();
+            /// <summary>Seeds the controlled HTTP response sequence.</summary>
+            /// <param name="responses">The successive fixture response bodies.</param>
             internal FixtureHandler(params string[] responses) { _responses = new Queue<string>(responses); }
+            /// <summary>Records the request and returns the next controlled response.</summary>
+            /// <param name="request">The metadata request under test.</param>
+            /// <param name="cancellationToken">The requested cancellation token.</param>
+            /// <returns>The generated HTTP response.</returns>
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             {
                 Urls.Add(request.RequestUri.AbsoluteUri);

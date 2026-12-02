@@ -204,12 +204,18 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             await update;
         }
 
+        /// <summary>Obtains the production readiness explanation for a named fixture blocker.</summary>
+        /// <param name="state">The controlled readiness condition.</param>
+        /// <returns>The visible blocking reason.</returns>
         private static string ReasonFor(string state) => DocumentationUpdaterController.EvaluateReadiness(
             state != "module", state != "tools", state == "owner" ? "External owner started work." : null,
             state == "package", state == "compilation", state == "play" || state == "import" || state == "build");
+        /// <summary>Captures every fixture file's identity and bytes for preservation comparisons.</summary>
+        /// <returns>The deterministically ordered project snapshot.</returns>
         private string[] Snapshot() => Directory.GetFiles(_project, "*", SearchOption.AllDirectories).OrderBy(path => path)
             .Select(path => path.Substring(_project.Length) + ":" + Convert.ToBase64String(File.ReadAllBytes(path)) + ":" + File.GetLastWriteTimeUtc(path).Ticks).ToArray();
 
+        /// <summary>Keeps a comparison commit and optional write failure in the test process.</summary>
         private sealed class MemoryCommitStore : IProjectInstallCommitStore
         {
             internal string Commit;
@@ -221,6 +227,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             /// <param name="commit">The exact verified installed commit.</param>
             public void Write(string commit) { if (WriteFailure != null) throw WriteFailure; Commit = commit; }
         }
+        /// <summary>Collects the structured owner outcomes submitted to the test logging route.</summary>
         private sealed class RecordingCapture : IForgeLogCapture
         {
             internal readonly List<ForgeLogMessage> Messages = new List<ForgeLogMessage>();
@@ -229,6 +236,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             /// <param name="message">The single owned record delivered by the shared facade.</param>
             public void Capture(ForgeLogMessage message) => Messages.Add(message);
         }
+        /// <summary>Supplies controlled source metadata and a download released explicitly by the test.</summary>
         private sealed class DeferredTransport : IDocumentationTransport
         {
             private readonly string _candidate;
@@ -241,6 +249,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             internal string WorkingDirectory;
             internal int Downloads;
             internal bool Pending => _download != null;
+            /// <summary>Binds the controlled transport to the fixture's candidate directory.</summary>
+            /// <param name="candidate">The staged documentation root.</param>
             internal DeferredTransport(string candidate) { _candidate = candidate; }
             /// <summary>Resolves the injected remote main without reading managed targets.</summary>
             /// <param name="token">The caller's cancellation token.</param>
@@ -271,6 +281,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 if (!DelayDownload) return Task.FromResult(_staged);
                 _download = new TaskCompletionSource<DocumentationDownload>(); return _download.Task;
             }
+            /// <summary>Completes the pending download after the test finishes changing readiness.</summary>
             internal void ReleaseDownload() { var pending = _download; _download = null; pending.SetResult(_staged); }
         }
     }

@@ -62,6 +62,25 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Is.EqualTo(DocumentationPackageConstants.RepositoryUrl + "/info/refs?service=git-upload-pack"));
         }
 
+        /// <summary>Strict UTF-8 applies to ignored reference names and first-record capability bytes.</summary>
+        /// <param name="insideCapabilities">Whether to corrupt the capability list instead of a later reference.</param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void InvalidUtf8InUnusedPacketCannotYieldAnInstallCommit(bool insideCapabilities)
+        {
+            string advertisement = Advertisement(new string('a', 40));
+            if (!insideCapabilities)
+                advertisement = advertisement.Substring(0, advertisement.Length - 4) +
+                    Packet(new string('c', 40) + " refs/heads/unused-marker\n") + "0000";
+            const string capabilities = "multi_ack";
+            const string name = "unused-marker";
+            byte[] bytes = Encoding.UTF8.GetBytes(advertisement);
+            int offset = advertisement.IndexOf(insideCapabilities ? capabilities : name, StringComparison.Ordinal);
+            Assert.That(offset, Is.GreaterThanOrEqualTo(0));
+            bytes[offset] = 0xFF;
+            Assert.Throws<DecoderFallbackException>(() => GitHubDocumentationTransport.ParseHeadCommitMetadata(bytes));
+        }
+
         /// <summary>Checks that malformed, ambiguous or oversized advertisements cannot select an installation revision.</summary>
         /// <param name="fault">Variation applied to the otherwise valid advertisement.</param>
         [TestCase("truncated")]

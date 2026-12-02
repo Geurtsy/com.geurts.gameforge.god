@@ -4,8 +4,12 @@ using System;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Captures the current stage and any measured download progress.</summary>
     internal sealed class UpdateProgress
     {
+        /// <summary>Creates a progress observation for a stage that may have no measurable total.</summary>
+        /// <param name="message">The visible stage detail.</param>
+        /// <param name="fraction">The measured fraction or a negative sentinel.</param>
         internal UpdateProgress(string message, float fraction = -1f)
         {
             Message = message;
@@ -17,6 +21,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal float Fraction { get; }
         internal CommandmentsDownloadProgress Download { get; private set; }
 
+        /// <summary>Builds the archive-transfer observation from measured bytes.</summary>
+        /// <param name="received">Received archive bytes.</param>
+        /// <param name="total">Optional declared or measured total.</param>
+        /// <param name="complete">Whether EOF verified the complete transfer.</param>
+        /// <returns>The stage and compressed-download snapshot.</returns>
         internal static UpdateProgress ForDownload(long received, long? total, bool complete = false)
         {
             var download = new CommandmentsDownloadProgress(received, total, complete);
@@ -24,6 +33,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         }
     }
 
+    /// <summary>Tracks local version observations, remote comparison and current operation progress for the owning Editor views.</summary>
     internal sealed class UpdateStatus
     {
         internal DOCUMENTATION_AVAILABILITY Availability { get; set; }
@@ -62,6 +72,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             SourceObservedAtUtc = DateTimeOffset.UtcNow;
         }
 
+        /// <summary>Clears retained transfer data before another operation.</summary>
         internal void ClearDownload() => Download = null;
 
         /// <summary>Discards the previous candidate before resolving the next remote action.</summary>
@@ -73,6 +84,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             AvailableVersion = "Not checked";
         }
 
+        /// <summary>Updates the current stage and retains the last measured transfer when later stages have no byte counts.</summary>
+        /// <param name="progress">The new stage or transfer observation.</param>
         internal void Report(UpdateProgress progress)
         {
             Progress = progress;
@@ -80,6 +93,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             Message = progress.Message;
         }
 
+        /// <summary>Resets candidate and progress state for an explicit check.</summary>
         internal void BeginCheck()
         {
             IsChecking = true;
@@ -92,6 +106,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
             Progress = new UpdateProgress(Message);
         }
 
+        /// <summary>Records the exact observed candidate and derives availability from the comparison commit.</summary>
+        /// <param name="version">The displayed candidate version.</param>
+        /// <param name="commit">The verified candidate commit.</param>
+        /// <param name="canCompare">Whether the installed source supports commit comparison.</param>
+        /// <param name="estimate">Optional candidate-bound size metadata.</param>
         internal void CompleteCheck(string version, string commit, bool canCompare, CommandmentsDownloadEstimate estimate = null)
         {
             ObserveCandidate(version, commit);
@@ -105,6 +124,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             FinishCheck();
         }
 
+        /// <summary>Clears the candidate, records a check failure and exposes the explicit retry action.</summary>
+        /// <param name="message">The actionable failure detail.</param>
         internal void FailCheck(string message)
         {
             ClearCandidate();
@@ -115,6 +136,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
             FinishCheck();
         }
 
+        /// <summary>Determines update availability using only the exact Git commit comparison.</summary>
+        /// <param name="installed">The recorded last-successful commit.</param>
+        /// <param name="remote">The currently checked remote commit.</param>
+        /// <param name="canCompare">Whether commit comparison is supported.</param>
+        /// <returns>Current, update available or unknown for this comparison.</returns>
         internal static DOCUMENTATION_AVAILABILITY Compare(string installed, string remote, bool canCompare)
         {
             if (!canCompare || string.IsNullOrEmpty(remote))
@@ -123,6 +149,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 ? DOCUMENTATION_AVAILABILITY.CURRENT : DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE;
         }
 
+        /// <summary>Ends temporary check progress and records when the attempt finished.</summary>
         private void FinishCheck()
         {
             IsChecking = false;

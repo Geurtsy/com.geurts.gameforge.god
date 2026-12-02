@@ -8,26 +8,46 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Globalization;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Owns bounded source metadata and exact-commit archive acquisition.</summary>
     internal interface IDocumentationTransport
     {
+        /// <summary>Resolves the current official main commit.</summary>
+        /// <param name="cancellationToken">Cancels the discovery request.</param>
+        /// <returns>The confirmed source commit in lowercase hexadecimal.</returns>
         Task<string> ResolveHeadCommitAsync(CancellationToken cancellationToken);
 
+        /// <summary>Reads the documentation package version from the selected commit.</summary>
+        /// <param name="commit">The previously resolved source revision.</param>
+        /// <param name="cancellationToken">Cancels the metadata request.</param>
+        /// <returns>The version declared by the selected authority.</returns>
         Task<string> ReadVersionAsync(string commit, CancellationToken cancellationToken);
 
+        /// <summary>Downloads and extracts one already selected content revision.</summary>
+        /// <param name="commit">The exact authoritative source commit.</param>
+        /// <param name="workingDirectory">The owned acquisition directory outside the project.</param>
+        /// <param name="cancellationToken">Cancels the download.</param>
+        /// <param name="progress">Optional transfer and extraction observations.</param>
+        /// <returns>The extracted candidate before contract validation.</returns>
         Task<DocumentationDownload> DownloadCommitAsync(
             string commit,
             string workingDirectory,
             CancellationToken cancellationToken, Action<UpdateProgress> progress = null);
     }
 
+    /// <summary>Uses the official Git discovery and pinned archive URLs with bounded reads.</summary>
     internal sealed class GitHubDocumentationTransport : IDocumentationTransport, IDocumentationSizeMetadataTransport, IDisposable
     {
+        private static readonly UTF8Encoding _strictUtf8 = new UTF8Encoding(false, true);
+        private static readonly byte[] _serviceDeclaration = Encoding.ASCII.GetBytes("# service=git-upload-pack");
+        private static readonly byte[] _mainReference = Encoding.ASCII.GetBytes("refs/heads/" + DocumentationPackageConstants.RepositoryBranch);
+        private static readonly byte[] _referenceSeparators = { (byte)' ', (byte)'\r', (byte)'\n', 0 };
         private readonly HttpClient _client;
 
+        /// <summary>Creates the non-redirecting official source client or uses the supplied transport fixture.</summary>
+        /// <param name="handler">An optional HTTP handler owned by the transport.</param>
         internal GitHubDocumentationTransport(HttpMessageHandler handler = null)
         {
             _client = new HttpClient(handler ?? new HttpClientHandler { AllowAutoRedirect = false });
@@ -151,69 +171,120 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return new DocumentationDownload(workingDirectory, candidateRoot);
         }
 
+        /// <summary>Disposes the owned HTTP client and its handler.</summary>
         public void Dispose()
         {
             _client.Dispose();
         }
 
+        /// <summary>Validates the complete advertisement and selects exactly one nonzero main identity.</summary>
+        /// <param name="bytes">The bounded UTF-8 Git packet sequence.</param>
+        /// <returns>The main commit in lowercase hexadecimal.</returns>
         internal static string ParseHeadCommitMetadata(byte[] bytes)
         {
             if (bytes == null)
-            {
                 throw new ArgumentNullException(nameof(bytes));
-            }
-
             if (bytes.Length > DocumentationPackageConstants.MetadataLimitBytes)
                 throw new InvalidDataException("The Git advertisement exceeds the metadata limit.");
+
             int offset = 0;
-            if (ReadGitPacket(bytes, ref offset)?.TrimEnd('\n') != "# service=git-upload-pack" ||
-                ReadGitPacket(bytes, ref offset) != null)
+            ReadOnlySpan<byte> service = ReadGitPacket(bytes, ref offset);
+            while (!service.IsEmpty && service[service.Length - 1] == '\n')
+                service = service.Slice(0, service.Length - 1);
+            if (!service.SequenceEqual(_serviceDeclaration) || !ReadGitPacket(bytes, ref offset).IsEmpty)
                 throw new InvalidDataException("The Git advertisement has an invalid service header.");
-            string commit = null;
+
+            int commitOffset = -1;
             bool firstReference = true;
             while (true)
             {
-                string packet = ReadGitPacket(bytes, ref offset);
-                if (packet == null) break;
-                if (!packet.EndsWith("\n", StringComparison.Ordinal))
+                ReadOnlySpan<byte> packet = ReadGitPacket(bytes, ref offset);
+                if (packet.IsEmpty) break;
+                if (packet[packet.Length - 1] != '\n')
                     throw new InvalidDataException("The Git reference record is incomplete.");
-                string record = packet.Substring(0, packet.Length - 1);
-                int capabilities = record.IndexOf('\0');
+                ReadOnlySpan<byte> record = packet.Slice(0, packet.Length - 1);
+                int capabilities = record.IndexOf((byte)0);
                 if (firstReference != (capabilities >= 0))
                     throw new InvalidDataException("The Git reference capabilities are misplaced.");
                 firstReference = false;
-                if (capabilities >= 0) record = record.Substring(0, capabilities);
-                if (record.Length < 42 || record[40] != ' ' ||
-                    !Regex.IsMatch(record.Substring(0, 40), "^[0-9a-fA-F]{40}$", RegexOptions.CultureInvariant) ||
-                    record.Substring(41).IndexOfAny(new[] { ' ', '\r', '\n', '\0' }) >= 0)
+                if (capabilities >= 0) record = record.Slice(0, capabilities);
+
+                if (record.Length < 42 || record[40] != ' ')
                     throw new InvalidDataException("The Git reference record is invalid.");
-                if (record.Substring(41) == "refs/heads/" + DocumentationPackageConstants.RepositoryBranch)
+
+                bool zeroCommit = true;
+                for (int index = 0; index < 40; index++)
                 {
-                    if (commit != null || record.Substring(0, 40) == new string('0', 40))
+                    int digit = HexDigit(record[index]);
+                    if (digit < 0)
+                        throw new InvalidDataException("The Git reference record is invalid.");
+                    zeroCommit &= digit == 0;
+                }
+
+                ReadOnlySpan<byte> reference = record.Slice(41);
+                if (reference.IndexOfAny(_referenceSeparators) >= 0)
+                    throw new InvalidDataException("The Git reference record is invalid.");
+                if (reference.SequenceEqual(_mainReference))
+                {
+                    if (commitOffset >= 0 || zeroCommit)
                         throw new InvalidDataException("The documentation main reference is ambiguous or invalid.");
-                    commit = record.Substring(0, 40).ToLowerInvariant();
+                    commitOffset = offset - packet.Length;
                 }
             }
-            if (offset != bytes.Length || commit == null)
+
+            if (offset != bytes.Length || commitOffset < 0)
                 throw new InvalidDataException("The Git advertisement has no unique main commit or contains trailing data.");
-            return commit;
+
+            // Decode only the selected commit after all records and the final flush have passed.
+            return Encoding.ASCII.GetString(bytes, commitOffset, 40).ToLowerInvariant();
         }
 
-        private static string ReadGitPacket(byte[] bytes, ref int offset)
+        /// <summary>Advances over a strictly validated packet and returns its payload within the original response.</summary>
+        /// <param name="bytes">The complete advertisement.</param>
+        /// <param name="offset">The byte cursor advanced past a packet or flush.</param>
+        /// <returns>The unchanged packet bytes, or an empty span for a flush marker.</returns>
+        private static ReadOnlySpan<byte> ReadGitPacket(byte[] bytes, ref int offset)
         {
-            if (bytes.Length - offset < 4 ||
-                !int.TryParse(Encoding.ASCII.GetString(bytes, offset, 4), NumberStyles.AllowHexSpecifier,
-                    CultureInfo.InvariantCulture, out int length))
+            if (bytes.Length - offset < 4)
                 throw new InvalidDataException("The Git packet length is invalid.");
+            int length = 0;
+            for (int index = 0; index < 4; index++)
+            {
+                int digit = HexDigit(bytes[offset + index]);
+                if (digit < 0)
+                    throw new InvalidDataException("The Git packet length is invalid.");
+                length = length * 16 + digit;
+            }
+
             offset += 4;
-            if (length == 0) return null;
+            if (length == 0) return default;
             if (length < 5 || length > 65520 || length - 4 > bytes.Length - offset)
                 throw new InvalidDataException("The Git packet is truncated or invalid.");
-            string packet = new UTF8Encoding(false, true).GetString(bytes, offset, length - 4);
-            offset += length - 4;
+
+            // Capabilities and ignored refs still need the same strict UTF-8 validation.
+            int payloadLength = length - 4;
+            _strictUtf8.GetCharCount(bytes, offset, payloadLength);
+            ReadOnlySpan<byte> packet = bytes.AsSpan(offset, payloadLength);
+            offset += payloadLength;
             return packet;
         }
 
+        /// <summary>Converts an ASCII hexadecimal digit without decoding the whole packet.</summary>
+        /// <param name="value">One candidate packet or commit digit.</param>
+        /// <returns>The hexadecimal value, or a negative value for any other byte.</returns>
+        private static int HexDigit(byte value)
+        {
+            if (value >= '0' && value <= '9') return value - '0';
+            if (value >= 'a' && value <= 'f') return value - 'a' + 10;
+            if (value >= 'A' && value <= 'F') return value - 'A' + 10;
+            return -1;
+        }
+
+        /// <summary>Reads remote metadata under the same declared and actual byte limit.</summary>
+        /// <param name="response">The HTTP response with the owned content stream.</param>
+        /// <param name="limit">Maximum admissible metadata bytes.</param>
+        /// <param name="cancellationToken">Cancels the streaming read.</param>
+        /// <returns>The complete bounded metadata body.</returns>
         internal static async Task<byte[]> ReadBoundedAsync(
             HttpResponseMessage response,
             long limit,
@@ -233,6 +304,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Copies a response stream incrementally and rejects oversized data before writing it.</summary>
+        /// <param name="input">The source response stream.</param>
+        /// <param name="output">The owned destination stream.</param>
+        /// <param name="limit">Maximum accepted bytes.</param>
+        /// <param name="cancellationToken">Cancels reads and writes.</param>
+        /// <param name="progress">An optional observer of accepted cumulative bytes.</param>
         private static async Task CopyBoundedAsync(
             Stream input,
             Stream output,
@@ -260,6 +337,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Extracts regular entries under the expected commit wrapper and verifies the result.</summary>
+        /// <param name="archivePath">The bounded downloaded archive.</param>
+        /// <param name="extractionRoot">The owned temporary destination.</param>
+        /// <param name="commit">The commit which owns the wrapper name.</param>
+        /// <returns>The extracted candidate directory.</returns>
         internal static string ExtractCommitArchive(string archivePath, string extractionRoot, string commit)
         {
             string expectedWrapper = "GeurtsGameForge_Commandments-" + commit;
@@ -348,6 +430,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return extractionRoot;
         }
 
+        /// <summary>Identifies ZIP entries marked as Unix symbolic links.</summary>
+        /// <param name="entry">The untrusted archive entry.</param>
+        /// <returns>Whether the stored file type represents a link.</returns>
         private static bool IsSymbolicLink(ZipArchiveEntry entry)
         {
             const int unixFileTypeMask = 0xF000;

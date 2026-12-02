@@ -19,6 +19,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal const string ManifestPath = "GeurtsTechniqueManifest.md";
         private readonly HttpClient _client;
 
+        /// <summary>Creates the bounded HTTP client used for version metadata.</summary>
+        /// <param name="handler">An optional controlled HTTP handler owned by the client.</param>
         internal GitVersionMetadata(HttpMessageHandler handler = null)
         {
             _client = handler == null ? new HttpClient() : new HttpClient(handler);
@@ -27,6 +29,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
             _client.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
         }
 
+        /// <summary>Reads one bounded UTF-8 metadata response using an optional request media type.</summary>
+        /// <param name="url">The selected metadata endpoint.</param>
+        /// <param name="token">Cancels the request and response read.</param>
+        /// <param name="accept">Optional request media type.</param>
+        /// <returns>The decoded response text.</returns>
         internal async Task<string> ReadTextAsync(string url, CancellationToken token, string accept = null)
         {
             using (var request = new HttpRequestMessage(HttpMethod.Get, url))
@@ -41,6 +48,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Resolves the selected package's Git revision and validates package.json at that exact commit.</summary>
+        /// <param name="gitReference">The configured UPM Git source and revision.</param>
+        /// <param name="token">Cancels the read-only metadata requests.</param>
+        /// <param name="progress">Optional observer of revision and manifest stages.</param>
+        /// <returns>The resolved commit and its declared package version.</returns>
         internal async Task<GitPackageVersion> ReadPackageAsync(string gitReference, CancellationToken token,
             Action<UpdateProgress> progress = null)
         {
@@ -110,12 +122,16 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Checks whether a metadata value has the supported version form.</summary>
+        /// <param name="version">The version text returned by a metadata source.</param>
+        /// <returns>Whether the text can be displayed as a package version.</returns>
         internal static bool IsVersion(string version) => !string.IsNullOrEmpty(version) &&
             Regex.IsMatch(version, @"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$", RegexOptions.CultureInvariant);
 
         /// <summary>Disposes the metadata HTTP client.</summary>
         public void Dispose() => _client.Dispose();
 
+        /// <summary>Carries only the Git package identity and version needed for version checks.</summary>
         [Serializable]
         private sealed class PackageVersionJson
         {
@@ -124,21 +140,32 @@ namespace Geurts.GameForge.God.Editor.Commandments
         }
     }
 
+    /// <summary>Pairs a validated package version with the exact Git commit that supplied it.</summary>
     internal sealed class GitPackageVersion
     {
+        /// <summary>Records the resolved source commit and its declared package version.</summary>
+        /// <param name="version">The valid package version.</param>
+        /// <param name="commit">The selected source commit.</param>
         internal GitPackageVersion(string version, string commit) { Version = version; Commit = commit; }
         internal string Version { get; }
         internal string Commit { get; }
     }
 
+    /// <summary>Retains a supported GitHub repository, revision and optional UPM subfolder.</summary>
     internal sealed class GitHubPackageSource
     {
         private string _repository;
         private string _revision;
         private string _path;
         internal string CommitUrl => "https://api.github.com/repos/" + _repository + "/commits/" + Uri.EscapeDataString(_revision);
+        /// <summary>Formats the package manifest route at the resolved commit.</summary>
+        /// <param name="commit">The exact revision obtained from the commit endpoint.</param>
+        /// <returns>The raw package.json URL with its selected subfolder.</returns>
         internal string VersionUrl(string commit) => "https://raw.githubusercontent.com/" + _repository + "/" + commit + "/" + _path + "package.json";
 
+        /// <summary>Parses a supported GitHub UPM reference without switching to another repository or revision.</summary>
+        /// <param name="reference">The installed or configured Git source string.</param>
+        /// <returns>The validated source selection used by subsequent metadata requests.</returns>
         internal static GitHubPackageSource Parse(string reference)
         {
             string value = reference ?? "";
