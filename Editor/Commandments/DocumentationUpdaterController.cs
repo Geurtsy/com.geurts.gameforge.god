@@ -32,13 +32,22 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal static string RemoteCommit => Status.RemoteCommit;
         internal static string InstalledCommit => Status.InstalledCommit;
 
+        /// <summary>Reads the local manifest for display outside remote checks and confirmed updates.</summary>
+        internal static void ObserveLocalVersionForDisplay()
+        {
+            if (IsBusy) return;
+            Status.ObserveLocalVersion(Service.ReadInstalledVersion());
+            NotifyChanged();
+        }
+
         /// <summary>Registers the owning log topic without running a content or metadata operation.</summary>
         static DocumentationUpdaterController() => ForgeLog.RegisterTopics(_logTopics);
 
         /// <summary>Runs a bounded metadata comparison without acquiring or replacing local content.</summary>
         /// <param name="showWindowWhenAvailable">Whether this authorized caller may reveal the owner view upon availability.</param>
+        /// <param name="includeSizeMetadata">True only for the explicit Check action.</param>
         /// <returns>The task completing the current display-only comparison.</returns>
-        internal static async Task CheckForUpdatesAsync(bool showWindowWhenAvailable)
+        internal static async Task CheckForUpdatesAsync(bool showWindowWhenAvailable, bool includeSizeMetadata = false)
         {
             if (!DocumentationIntegration.ModuleEnabled || IsBusy || PackageOperations.instance.Busy || DocumentationIntegration.ExternalOperationUnavailableReason != null)
             {
@@ -50,10 +59,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
 
             try
             {
-                DocumentationCheckResult result = await Service.CheckForUpdateAsync(CancellationToken.None, ReportProgress);
+                DocumentationCheckResult result = await Service.CheckForUpdateAsync(CancellationToken.None, ReportProgress, includeSizeMetadata);
                 Status.InstalledVersion = result.InstalledVersion;
                 Status.InstalledCommit = result.InstalledCommit;
-                Status.CompleteCheck(result.AvailableVersion, result.RemoteCommit, true);
+                Status.CompleteCheck(result.AvailableVersion, result.RemoteCommit, true, result.Estimate);
                 Status.Availability = result.Availability;
                 Status.Message = BuildCheckMessage(result);
             }
@@ -120,6 +129,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             _installing = true;
             Status.Failed = false;
             Status.ClearDownload();
+            Status.ClearCandidate();
             ReportProgress(new UpdateProgress("Preparing the documentation update..."));
 
             PreparedDocumentationUpdate prepared = null;
@@ -145,10 +155,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 Status.Availability = applyResult.CommitPersisted
                     ? DOCUMENTATION_AVAILABILITY.CURRENT
                     : DOCUMENTATION_AVAILABILITY.UNKNOWN;
-                Status.RemoteCommit = prepared.Commit;
+                Status.ObserveCandidate(prepared.Contract.PackageVersion, prepared.Commit);
                 Status.InstalledCommit = applyResult.CommitPersisted ? prepared.Commit : null;
-                Status.InstalledVersion = prepared.Contract.PackageVersion;
-                Status.AvailableVersion = prepared.Contract.PackageVersion;
+                Status.ObserveLocalVersion(prepared.Contract.PackageVersion);
                 Status.Message = applyResult.CommitPersisted
                     ? "Geurts Game Forge documentation and AI routes are current."
                     : applyResult.Warning;
@@ -168,7 +177,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             {
                 Status.Availability = DOCUMENTATION_AVAILABILITY.UNKNOWN;
                 Status.Failed = true;
-                Status.InstalledVersion = Service.ReadInstalledVersion();
+                Status.ObserveLocalVersion(Service.ReadInstalledVersion());
                 Status.Message = "Update failed: " + exception.Message;
                 if (ForgeLog.CaptureAvailable) ForgeLog.Exception(exception, null, _logTopics);
                 ShowOutcome(
@@ -208,7 +217,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal static string BuildCheckMessage(DocumentationCheckResult result)
         {
             if (result.Availability == DOCUMENTATION_AVAILABILITY.CURRENT)
-                return "Up to date with the checked Git revision. Local file contents have not been verified.";
+                return "The checked source matches the last successful Update commit. Local file integrity is unknown.";
             if (result.InstalledVersion == "Not installed")
                 return "Documentation is not installed. Use Update to install the available Git version.";
             if (string.IsNullOrEmpty(result.InstalledCommit))

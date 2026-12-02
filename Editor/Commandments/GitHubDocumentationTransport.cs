@@ -24,13 +24,13 @@ namespace Geurts.GameForge.God.Editor.Commandments
             CancellationToken cancellationToken, Action<UpdateProgress> progress = null);
     }
 
-    internal sealed class GitHubDocumentationTransport : IDocumentationTransport, IDisposable
+    internal sealed class GitHubDocumentationTransport : IDocumentationTransport, IDocumentationSizeMetadataTransport, IDisposable
     {
         private readonly HttpClient _client;
 
         internal GitHubDocumentationTransport(HttpMessageHandler handler = null)
         {
-            _client = handler == null ? new HttpClient() : new HttpClient(handler);
+            _client = new HttpClient(handler ?? new HttpClientHandler { AllowAutoRedirect = false });
             _client.Timeout = TimeSpan.FromSeconds(90);
             _client.DefaultRequestHeaders.UserAgent.ParseAdd(
                 DocumentationPackageConstants.PackageName);
@@ -68,6 +68,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 return await metadata.ReadDocumentationVersionAsync(commit, cancellationToken);
             }
         }
+
+        /// <summary>Reads only the candidate's permitted size metadata during an explicit Check action.</summary>
+        public Task<CommandmentsDownloadEstimate> ReadDownloadEstimateAsync(string commit, string version, CancellationToken cancellationToken) =>
+            new DocumentationSizeMetadata(_client).ReadAsync(commit, version, cancellationToken);
 
         /// <summary>Downloads the exact commit once, reporting measured archive bytes before safe extraction.</summary>
         /// <param name="commit">Resolved authoritative commit identity.</param>

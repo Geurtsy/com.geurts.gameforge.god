@@ -1,4 +1,4 @@
-# Commandments Editor API 0.48.10
+# Commandments Editor API 0.48.11
 God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
 Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
@@ -11,7 +11,7 @@ Normal use needs no code: God's Commandments view exposes local reading, module 
 | `DownloadProgress` (API 1.2) | Immutable latest archive snapshot: `ReceivedBytes`, nullable `TotalBytes`, `Complete`, nullable `Fraction` and wrapped `SizeLabel`. Reading starts no work. |
 | `ActionUnavailableReason`, `ModuleToggleUnavailableReason` | Visible reasons for guards, dependencies and legacy-owner transition. |
 | `Changed` | Shared notification; unsubscribe when the caller closes. |
-| `CheckForUpdatesAsync()` | Explicit metadata check through the shared service, no content installation. |
+| `CheckForUpdatesAsync()` | Explicit metadata check through the shared service, including bounded size metadata for the exact candidate. Does not acquire the archive or replace content. |
 | `UpdateCommandments()` / `UpdateDocumentation()` | Same manual action with one cancel-default confirmation identifying the managed targets for the selected schema before networking. |
 | `UpdateCommandmentsAutomaticallyAsync(Func<bool>)` | Retained compatibility entry point. Throws an explicit Update requirement before evaluating the callback or starting any work. |
 | `RegisterOperationGuard(Func<string>)` | Return a blocking reason or null; dispose the returned registration when the host ends. |
@@ -43,7 +43,7 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.10"
+  "packageVersion": "0.48.11"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
@@ -58,7 +58,9 @@ Update outcomes use the registered Commandments topic through God's capture-only
 
 ## Help for download size and progress
 
-Both the compact God card and standalone/embedded Commandments view show the actual compressed archive size. A supplied positive response length enables a measured percentage. When GitHub omits it, show received bytes and an animated activity bar; the exact total becomes known at the end of that one download. No HEAD/range probe or second archive request is added. Length mismatches fail before extraction.
+An explicit Check associates the authoritative repository, exact candidate commit and observed version with one bounded ZIP header request. When the server omits a usable length, a verified complete Git tree may provide uncompressed source-file bytes. The estimates use separate labels, and installed disk size remains unknown. Startup, passive checks, Update and transfer observers make no added size request. The confirmed Update resolves main again and clears old candidate metadata before streaming.
+
+Both the compact God card and standalone/embedded Commandments view show the actual compressed archive size. A supplied positive response length enables a measured percentage. When GitHub omits it, show received bytes and an animated activity bar; the exact total becomes known at the end of that one download. During transfer, the observer makes no size probe or second archive request. Length mismatches fail before extraction.
 
 Subscribe to Changed and read DownloadProgress alongside StatusMessage, Progress, IsBusy and Failed. The snapshot remains available through extraction, validation and the final outcome. A new check or started update clears it. Complete describes only the archive transfer; validation and replacement of the reviewed targets may still fail. Later stages use their own status and indeterminate bar, rather than retaining the download percentage. A download total is compressed archive bytes, not installed documentation size or a local-integrity certificate. The snapshot is in-memory only and adds no project file or preference.
 

@@ -173,16 +173,19 @@ namespace Geurts.GameForge.God.Editor.Commandments
         /// <param name="installedCommit">The last successful installation revision, if known.</param>
         /// <param name="installedVersion">The installed content version label.</param>
         /// <param name="availableVersion">The available content version label.</param>
+        /// <param name="estimate">Optional exact-candidate metadata from the explicit Check action.</param>
         internal DocumentationCheckResult(
             DOCUMENTATION_AVAILABILITY availability,
             string remoteCommit,
-            string installedCommit, string installedVersion, string availableVersion)
+            string installedCommit, string installedVersion, string availableVersion,
+            CommandmentsDownloadEstimate estimate = null)
         {
             Availability = availability;
             RemoteCommit = remoteCommit;
             InstalledCommit = installedCommit;
             InstalledVersion = installedVersion;
             AvailableVersion = availableVersion;
+            Estimate = estimate;
         }
 
         internal DOCUMENTATION_AVAILABILITY Availability { get; }
@@ -190,6 +193,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal string InstalledCommit { get; }
         internal string InstalledVersion { get; }
         internal string AvailableVersion { get; }
+        /// <summary>Candidate-bound size observation, available only from an explicit Check.</summary>
+        internal CommandmentsDownloadEstimate Estimate { get; }
     }
 
 }

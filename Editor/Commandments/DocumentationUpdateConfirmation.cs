@@ -42,6 +42,11 @@ namespace Geurts.GameForge.God.Editor.Commandments
             var warning = new HelpBox("Warning · " + DocumentationPackageConstants.BuildConfirmationMessage(), HelpBoxMessageType.Warning);
             warning.AddToClassList("forge-warning");
             message.Add(warning);
+            UpdateStatus evidence = DocumentationUpdaterController.Status;
+            var metadata = new Label(DocumentationSourcePresentation.Candidate(new CommandmentsSourceInformation(evidence)) +
+                "\n" + DocumentationSourcePresentation.Estimate(evidence.Estimate))
+            { name = "commandments_confirmation_estimate", style = { whiteSpace = WhiteSpace.Normal, marginTop = 8f } };
+            message.Add(metadata);
             root.Add(message);
             VisualElement buttons = new VisualElement();
             buttons.style.flexDirection = FlexDirection.Row;

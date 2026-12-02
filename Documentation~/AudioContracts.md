@@ -25,7 +25,7 @@ Audio 0.2.0 uses this API for ordinary player preference data. Shared project de
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.10"
+  "packageVersion": "0.48.11"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

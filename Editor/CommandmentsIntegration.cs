@@ -241,7 +241,8 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Formats a byte count with invariant binary units for the status view.</summary>
         /// <param name="bytes">The nonnegative byte count to display.</param>
         /// <returns>The size and its display unit.</returns>
-        private static string FormatSize(long bytes) => bytes >= 1048576
+        /// <summary>Formats measured and estimated byte values with consistent binary units.</summary>
+        internal static string FormatSize(long bytes) => bytes >= 1048576
             ? (bytes / 1048576d).ToString("0.00", CultureInfo.InvariantCulture) + " MiB"
             : bytes >= 1024 ? (bytes / 1024d).ToString("0.0", CultureInfo.InvariantCulture) + " KiB"
             : bytes.ToString(CultureInfo.InvariantCulture) + " B";

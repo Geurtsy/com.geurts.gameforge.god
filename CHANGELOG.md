@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.48.11 — 2026-12-03
+
+- Show the official Commandments source, its checked commit and version, and their observation time before an update.
+- Use one bounded archive header request on explicit Check. If the length is unavailable, show the separately labelled uncompressed source-file estimate only when exact tree metadata establishes it.
+- Reuse the current confirmation and transfer progress. Clear the earlier candidate when the confirmed operation begins.
+
 ## 0.48.10 — 2026-12-02
 
 - Require a current explicit package or Commandments Update confirmation. Retain the current-request background package API and refuse legacy automatic update entry points.
