@@ -14,9 +14,19 @@ namespace Geurts.GameForge.God.Editor
         internal readonly string ProgressLabel;
         internal readonly CARD_TONE Tone;
 
+        /// <summary>Creates the complete Editor activity display for one observed outcome.</summary>
+        /// <param name="heading">Visible stage or outcome title.</param>
+        /// <param name="detail">Current work or latest outcome explanation.</param>
+        /// <param name="working">Whether active work should animate.</param>
+        /// <param name="tone">Semantic severity of the outcome.</param>
+        /// <param name="progress">Measured progress, when supplied.</param>
+        /// <param name="progressLabel">Current stage shown beside progress.</param>
         internal ForgeActivityStatus(string heading, string detail, bool isWorking, CARD_TONE tone, float? progress = null, string progressLabel = null)
         { Heading = heading; Detail = detail; IsWorking = isWorking; Tone = tone; Progress = ForgeProgressBar.Normalize(progress); ProgressLabel = progressLabel ?? heading; }
 
+        /// <summary>Samples the dashboard's package, documentation, setup and Unity activity inputs.</summary>
+        /// <param name="controller">Dashboard controller providing current and retained metadata outcomes.</param>
+        /// <returns>The activity state with precedence applied.</returns>
         internal static ForgeActivityStatus Read(BrickManagerController controller) => Read(new ForgeActivitySnapshot
         {
             Operation = PackageOperations.instance.Record,
@@ -43,6 +53,9 @@ namespace Geurts.GameForge.God.Editor
         });
 
         // Pure precedence policy: read-only snapshots make reload and overlapping stages testable.
+        /// <summary>Selects the highest-priority activity or latest meaningful completed outcome.</summary>
+        /// <param name="state">Read-only inputs from the current Editor sampling pass.</param>
+        /// <returns>The visible stage, outcome and available progress.</returns>
         internal static ForgeActivityStatus Read(ForgeActivitySnapshot state)
         {
             if (state == null) throw new ArgumentNullException(nameof(state));
@@ -95,11 +108,29 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Computes the verified job count as a fraction when the retained range is valid.</summary>
+        /// <param name="record">Current package operation and completed job index.</param>
+        /// <returns>The fraction or null when unavailable.</returns>
         private static float? PackageFraction(OperationRecord record) => record.jobs != null && record.jobs.Count > 0 && record.index >= 0 && record.index <= record.jobs.Count
             ? (float)record.index / record.jobs.Count : (float?)null;
+        /// <summary>Formats the completed job count against the reported total.</summary>
+        /// <param name="record">Current package operation and its job list.</param>
+        /// <returns>The measured package progress label.</returns>
         private static string PackageLabel(OperationRecord record) => "Packages verified · " + record.index + " of " + (record.jobs?.Count ?? 0);
+        /// <summary>Computes measured update-check progress once a positive total is known.</summary>
+        /// <param name="state">Snapshot containing completed and total checks.</param>
+        /// <returns>The fraction or null before a total is known.</returns>
         private static float? CheckFraction(ForgeActivitySnapshot state) => state.CheckTotalCount > 0 ? (float)state.CheckCompletedCount / state.CheckTotalCount : (float?)null;
+        /// <summary>Formats measured check counts or the current indeterminate stage.</summary>
+        /// <param name="state">Snapshot containing completed and total checks.</param>
+        /// <returns>The check progress label.</returns>
         private static string CheckLabel(ForgeActivitySnapshot state) => state.CheckTotalCount > 0 ? "Packages checked · " + state.CheckCompletedCount + " of " + state.CheckTotalCount : "Checking packages";
+        /// <summary>Creates a running result with useful fallback detail while the owner reports its next stage.</summary>
+        /// <param name="heading">Active operation title.</param>
+        /// <param name="detail">Owner-supplied detail.</param>
+        /// <param name="progress">Measured fraction, when supplied.</param>
+        /// <param name="progressLabel">Stage label beside progress.</param>
+        /// <returns>The visible working result.</returns>
         private static ForgeActivityStatus Working(string heading, string detail, float? progress = null, string progressLabel = null) => new ForgeActivityStatus(heading,
             string.IsNullOrWhiteSpace(detail) ? "Waiting for the current operation to report its next stage." : detail, true, CARD_TONE.BLUE, progress, progressLabel);
     }

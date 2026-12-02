@@ -44,7 +44,7 @@ namespace Geurts.GameForge.God.Editor
         private Vector2 _scroll, _activityScroll;
         private ForgeActivityStatus _displayedActivity;
         private OperationRecord _displayedOperation;
-        private string[] _displayedHistory = Array.Empty<string>();
+        private readonly ActivityHistory _displayedHistory = new ActivityHistory();
         internal Action<BrickEntry, Rect> UpdateButtonDrawnForTests;
         internal Action<BrickEntry, Rect, bool> CatalogueCardDrawnForTests;
         internal Action<BrickEntry, Rect, Rect> BrickMenuDrawnForTests;
@@ -153,7 +153,7 @@ namespace Geurts.GameForge.God.Editor
                         _activityScroll = Vector2.zero;
                     _displayedActivity = activity;
                     _displayedOperation = ActivityRecordForTests?.Invoke() ?? PackageOperations.instance.Record;
-                    _displayedHistory = _displayedOperation.history?.Skip(Math.Max(0, _displayedOperation.history.Count - 8)).ToArray() ?? Array.Empty<string>();
+                    _displayedHistory.Update(_displayedOperation.history);
                 }
                 _furnaceAnimation.Advance(_displayedActivity?.IsWorking == true, EditorApplication.timeSinceStartup);
                 DrawEditorLayoutControls();
@@ -178,9 +178,9 @@ namespace Geurts.GameForge.God.Editor
             float contentWidth = Mathf.Max(1, textWidth - 16);
             bool hasDetails = !string.IsNullOrWhiteSpace(_displayedActivity.Detail);
             float detailHeight = hasDetails && _showActivityDetails ? _body.CalcHeight(new GUIContent(_displayedActivity.Detail), contentWidth) + 4 : 0;
-            string history = _showActivity ? string.Join("\n", _displayedHistory.Select(line => "• " + line)) : "";
+            string history = _showActivity ? _displayedHistory.Text : "";
             float historyHeight = history.Length > 0 ? _body.CalcHeight(new GUIContent(history), contentWidth) + 4 : 0;
-            float contentHeight = (hasDetails ? 22 : 0) + detailHeight + (_displayedHistory.Length > 0 ? 22 : 0) + historyHeight;
+            float contentHeight = (hasDetails ? 22 : 0) + detailHeight + (_displayedHistory.Count > 0 ? 22 : 0) + historyHeight;
             int jobCount = _displayedOperation?.jobs?.Count ?? 0;
             int jobIndex = _displayedOperation?.index ?? -1;
             string action = _controller.CanCancelMetadata ? "Cancel catalogue/update checks" :
@@ -218,10 +218,10 @@ namespace Geurts.GameForge.God.Editor
                     GUI.Label(new Rect(0, contentY, contentWidth, detailHeight - 4), new GUIContent(_displayedActivity.Detail, _displayedActivity.Detail), _body);
                 contentY += detailHeight;
             }
-            if (_displayedHistory.Length > 0)
+            if (_displayedHistory.Count > 0)
             {
                 _showActivity = EditorGUI.Foldout(new Rect(0, contentY, contentWidth, 18), _showActivity,
-                    "Recent results (" + _displayedHistory.Length + ")", true);
+                    _displayedHistory.Title, true);
                 if (historyHeight > 0)
                     GUI.Label(new Rect(0, contentY + 22, contentWidth, historyHeight - 4), new GUIContent(history, history), _body);
             }
@@ -646,7 +646,6 @@ namespace Geurts.GameForge.God.Editor
             var registration = BrickHost.Current?.Find(entry.Id);
             var authoring = SettingsFindings(entry, registration);
             var status = BrickCardStatus.Read(entry, PackageOperations.instance.Record);
-            string updateDisabledReason = entry.Installed != null ? _controller.UpdateDisabledReason(entry) : null;
             Color color = StatusColor(status.Tone);
             bool contentFailed = entry.Id == BrickHost.DocumentationId && DocumentationBridge.ContentFailed;
             bool lifecycleMissing = entry.Installed != null && registration == null && entry.Id != BrickHost.DocumentationId;
@@ -691,7 +690,7 @@ namespace Geurts.GameForge.God.Editor
                         GUILayout.Label("Catalogue release: " + entry.Catalogue.version + "  ·  Installed: " + (entry.Installed?.version ?? "Not installed"), _small);
                     GUILayout.Label(status.Label, _small);
                 }
-                if (next) DrawCardContent(entry, registration, status, color, updateDisabledReason);
+                if (next) DrawCardContent(entry, registration, status, color);
                 else
                 {
                     // Package currency must not conceal content or lifecycle problems when details are folded.
@@ -706,8 +705,10 @@ namespace Geurts.GameForge.God.Editor
 
         // A folded card keeps its live summary above; all existing details and actions remain together here.
         /// <summary>Draws an expanded brick's versions, lifecycle status, actions and optional details.</summary>
-        private void DrawCardContent(BrickEntry entry, BrickRegistration registration, BrickCardStatus status, Color color, string updateDisabledReason)
+        private void DrawCardContent(BrickEntry entry, BrickRegistration registration, BrickCardStatus status, Color color)
         {
+            // Update eligibility belongs to the expanded actions and their visible explanation.
+            string updateDisabledReason = entry.Installed != null ? _controller.UpdateDisabledReason(entry) : null;
             GUILayout.Space(6);
             GUILayout.Label(entry.Description, _body);
             if (entry.Id == BrickHost.DocumentationId)

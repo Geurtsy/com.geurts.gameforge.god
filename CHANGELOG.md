@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.48.17 — 2026-12-03
+
+- Prepare catalogue card status without per-card status objects or captured job-search delegates.
+- Defer package update eligibility to expanded actions and reuse unchanged formatted recent results.
+- Keep catalogue status available when the retained queue record is incomplete.
+
 ## 0.48.16 — 2026-12-03
 
 - Resolve installed Unity and third-party package prerequisites through one exact package registry lookup and the shared semantic-version comparison in the read-only project report.
