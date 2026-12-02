@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.14",
+  "packageVersion": "0.48.15",
   "publicationReady": true,
-  "recordedUtc": "2026-12-02T19:01:31.557716+00:00",
-  "documentationAuthorityCommit": "5c2b0ec250f2818794969b69287fb41af8f32add",
+  "recordedUtc": "2026-12-02T19:30:13.411569+00:00",
+  "documentationAuthorityCommit": "e1f60a7e281da508066ca8ae7b319395ce89085c",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "9e3518d30491cb43a523f1c5f5ea035e56e1b7a9",
+  "testedSourceCommit": "66096f8b4ba4683ad4d82048db0ef545b89f99b4",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.14",
+      "version": "0.48.15",
       "source": "git",
-      "commit": "9e3518d30491cb43a523f1c5f5ea035e56e1b7a9",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#9e3518d30491cb43a523f1c5f5ea035e56e1b7a9"
+      "commit": "66096f8b4ba4683ad4d82048db0ef545b89f99b4",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#66096f8b4ba4683ad4d82048db0ef545b89f99b4"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -37,25 +37,38 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 15,
+  "passed": 28,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
-    "Geurts.GameForge.God.Tests.CatalogueFailureTests.CompatibilityCoreIsIndependentWithoutExemptingOrdinaryBricks",
-    "Geurts.GameForge.God.Tests.CatalogueFailureTests.CompatibilityWarningOffersContinueAndCancelBeforeAnyMutation",
-    "Geurts.GameForge.God.Tests.CatalogueFailureTests.ExplicitValidationLoadDoesNotRedirectLaterRefresh",
-    "Geurts.GameForge.God.Tests.CatalogueFailureTests.LegacyDevelopmentSelectionCannotOverrideTheCatalogue",
-    "Geurts.GameForge.God.Tests.CatalogueFailureTests.LocalLoadNeverContactsNetwork",
-    "Geurts.GameForge.God.Tests.CatalogueFailureTests.MalformedOnlineCatalogueCannotReplaceCache",
-    "Geurts.GameForge.God.Tests.CatalogueFailureTests.NotificationFailureReleasesBusyAndAllowsRetry",
-    "Geurts.GameForge.God.Tests.CatalogueFailureTests.OfflineRefreshRetainsUsefulCacheAndRetryCanSucceed",
-    "Geurts.GameForge.God.Tests.CatalogueFailureTests.StalledDownloadReleasesBusyAndCannotOverwriteRetry",
-    "Geurts.GameForge.God.Tests.CatalogueFailureTests.ValidDocumentationSnapshotReplacesMalformedCacheStatus",
-    "Geurts.GameForge.God.Tests.ForgeProgressTests.CatalogueDownloadDecodesOnlyWrittenBytes",
-    "Geurts.GameForge.God.Tests.ForgeProgressTests.CatalogueDownloadMeasuresReceivedBytesOnlyWithAKnownLength",
-    "Geurts.GameForge.God.Tests.ForgeProgressTests.CatalogueDownloadRetainsDataAtTheResponseLimit",
-    "Geurts.GameForge.God.Tests.MetadataBufferFixture.OwnedMetadataBufferMatchesReleasedDecoder"
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.CatalogueIdentityCannotRedirectInstalledPackageToAnotherOpener",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.CompanionMenuSupportsStandaloneAndEmbeddedToolsWithOrWithoutTheLegacyRoute(False)",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.CompanionMenuSupportsStandaloneAndEmbeddedToolsWithOrWithoutTheLegacyRoute(True)",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DiscoveryFailureProvidesInformationInsteadOfHidingTheBrick",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DuplicateCurrentCompanionRoutesKeepInformationAvailableInsteadOfUsingTheLegacyRoute",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DuplicateInventoryRowsProduceOneInstalledMenu",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DuplicateRegistrationsDoNotSelectAnArbitraryOpener",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.GodUsesTheExistingBuildForgeMenu",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InformationWindowUsesTheThemeAndRefreshesRemovalState",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidCurrentCompanionRouteCannotFallBackToAConflictingLegacyOpener",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"InstanceFixture\")",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"ParameterFixture\")",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"ReturnFixture\")",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"GenericFixture\")",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.KnownMenuValidationIsRecheckedOnEverySelection(\"Tools/Geurts Game Forge/Commandments Companion\")",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.KnownMenuValidationIsRecheckedOnEverySelection(\"Tools/Geurts Game Forge/Documentation\")",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.KnownPathIndexPreservesOrdinalMatchingAndDuplicateValidators(False)",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.KnownPathIndexPreservesOrdinalMatchingAndDuplicateValidators(True)",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.OnlyInstalledBricksAppearIncludingUncataloguedAndUnreleasedPackages",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ProductionTypeCacheDiscoversAnEditorOnlyOpenerWithoutRuntimeRegistration",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.RegisteredOpenerRunsOnlyOnSelectionAndDiscoveryIsCached",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.RemovedPackageCannotInvokeACachedOpener",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ThrowingKnownMenuValidatorProvidesInformation(\"Tools/Geurts Game Forge/Commandments Companion\")",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ThrowingKnownMenuValidatorProvidesInformation(\"Tools/Geurts Game Forge/Documentation\")",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ThrowingOpenerShowsItsUnderlyingFailure",
+    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.UnknownOrMissingKnownMenuKeepsInformationAvailable",
+    "Geurts.GameForge.God.Tests.BrickMenuDiscoveryFixture.MatchedLocalRegistrationsReduceColdRouteAllocations"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -74,11 +87,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "9e3518d30491cb43a523f1c5f5ea035e56e1b7a9",
+    "testedSourceCommit": "66096f8b4ba4683ad4d82048db0ef545b89f99b4",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1840,
-    "sourceCount": 1472,
+    "verifiedInputCount": 1842,
+    "sourceCount": 1474,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -392,7 +405,7 @@
       },
       {
         "assembly": "Geurts.GameForge.God.Editor.Tests",
-        "sourceCount": 57,
+        "sourceCount": 59,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -458,17 +471,17 @@
     ]
   },
   "codeSummaryAudit": {
-    "previousMissing": 427,
-    "currentMissing": 416,
-    "closed": 11,
+    "previousMissing": 416,
+    "currentMissing": 390,
+    "closed": 26,
     "files": 158,
     "completedPaths": [
-      "Editor/CatalogueService.cs",
-      "Tests/Editor/ForgeProgressTests.cs"
+      "Editor/BrickEditorMenus.cs",
+      "Tests/Editor/BrickEditorMenuTests.cs"
     ]
   },
-  "metadataBufferEvidence": "Documentation~/Validation/MetadataBufferDecode.json",
-  "scope": "Isolated Windows Editor exercising bounded metadata decoding, catalogue retry and offline behavior, and the owner integration recipe.",
+  "menuDiscoveryEvidence": "Documentation~/Validation/BrickMenuDiscovery.json",
+  "scope": "Isolated Windows Editor covering local menu discovery, exact path and validator handling, priority and failure behavior, and the owner integration recipe.",
   "unverified": [
     "Standalone player and live consumer adoption were outside this release scope."
   ]

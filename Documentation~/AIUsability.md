@@ -61,7 +61,7 @@ public static class ForgeAutomationExample
 
 ## Release validation
 
-Installed brick menu discovery indexes the fixed local compatibility paths once per Editor domain. Existing menus retain their validation and information fallback behavior.
+Installed brick menu discovery indexes the fixed local compatibility paths once per Editor domain. Existing menus retain their validation and information fallback behavior. See [menu discovery evidence](Validation/BrickMenuDiscovery.json).
 
 Catalogue and package metadata decode only the bytes received by the bounded reader. The shared decoder uses the existing UTF-8 behavior and the existing 256 KiB response limit. See [metadata decode evidence](Validation/MetadataBufferDecode.json).
 
