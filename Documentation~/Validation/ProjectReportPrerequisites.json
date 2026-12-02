@@ -1,0 +1,54 @@
+{
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.48.16",
+  "testedSourceCommit": "50d9480a158573bb5c752447968a3104fde94974",
+  "unityVersion": "6000.6.10f1",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.16",
+      "source": "git",
+      "commit": "50d9480a158573bb5c752447968a3104fde94974",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#50d9480a158573bb5c752447968a3104fde94974"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "baseline": {
+    "version": "0.48.15",
+    "commit": "7025a793772251a558124030495ad8e35f572f7f",
+    "control": "Geurts.GameForge.ProjectReportFixture.Editor.ProjectReportPrerequisiteFixture.ReportsInstalledUnityPackagePrerequisites",
+    "observed": "com.unity.inputsystem=unavailable"
+  },
+  "candidate": {
+    "result": "passed",
+    "verifiedRegisteredPrerequisites": [
+      "com.unity.inputsystem",
+      "com.unity.ugui",
+      "com.unity.modules.jsonserialize",
+      "com.unity.modules.unitywebrequest"
+    ],
+    "resultForEachPrerequisite": "available",
+    "forgePackageRowsOnly": true,
+    "localDependencyProfile": {
+      "com.unity.inputsystem": {
+        "version": "1.20.3-geurts.1",
+        "source": "local prepared fixture input"
+      },
+      "com.unity.test-framework": {
+        "version": "1.8.1-geurts.1",
+        "source": "local prepared fixture input"
+      },
+      "com.unity.ugui": {
+        "version": "2.6.3-geurts.1",
+        "source": "local prepared fixture input"
+      }
+    }
+  },
+  "scope": "Read-only project capture in an isolated Unity Editor. External licensing and runtime behavior have separate evidence boundaries."
+}

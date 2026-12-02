@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.15",
+  "packageVersion": "0.48.16",
   "publicationReady": true,
-  "recordedUtc": "2026-12-02T19:30:13.411569+00:00",
-  "documentationAuthorityCommit": "e1f60a7e281da508066ca8ae7b319395ce89085c",
+  "recordedUtc": "2026-12-02T20:04:00.963919+00:00",
+  "documentationAuthorityCommit": "0a6db2c1f623e7b77db2630d81bf3a7f92973124",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "66096f8b4ba4683ad4d82048db0ef545b89f99b4",
+  "testedSourceCommit": "50d9480a158573bb5c752447968a3104fde94974",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.15",
+      "version": "0.48.16",
       "source": "git",
-      "commit": "66096f8b4ba4683ad4d82048db0ef545b89f99b4",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#66096f8b4ba4683ad4d82048db0ef545b89f99b4"
+      "commit": "50d9480a158573bb5c752447968a3104fde94974",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#50d9480a158573bb5c752447968a3104fde94974"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -37,38 +37,42 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 28,
+  "passed": 32,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.CatalogueIdentityCannotRedirectInstalledPackageToAnotherOpener",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.CompanionMenuSupportsStandaloneAndEmbeddedToolsWithOrWithoutTheLegacyRoute(False)",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.CompanionMenuSupportsStandaloneAndEmbeddedToolsWithOrWithoutTheLegacyRoute(True)",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DiscoveryFailureProvidesInformationInsteadOfHidingTheBrick",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DuplicateCurrentCompanionRoutesKeepInformationAvailableInsteadOfUsingTheLegacyRoute",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DuplicateInventoryRowsProduceOneInstalledMenu",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.DuplicateRegistrationsDoNotSelectAnArbitraryOpener",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.GodUsesTheExistingBuildForgeMenu",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InformationWindowUsesTheThemeAndRefreshesRemovalState",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidCurrentCompanionRouteCannotFallBackToAConflictingLegacyOpener",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"InstanceFixture\")",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"ParameterFixture\")",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"ReturnFixture\")",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.InvalidRegistrationExplainsTheContractWithoutInvokingIt(\"GenericFixture\")",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.KnownMenuValidationIsRecheckedOnEverySelection(\"Tools/Geurts Game Forge/Commandments Companion\")",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.KnownMenuValidationIsRecheckedOnEverySelection(\"Tools/Geurts Game Forge/Documentation\")",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.KnownPathIndexPreservesOrdinalMatchingAndDuplicateValidators(False)",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.KnownPathIndexPreservesOrdinalMatchingAndDuplicateValidators(True)",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.OnlyInstalledBricksAppearIncludingUncataloguedAndUnreleasedPackages",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ProductionTypeCacheDiscoversAnEditorOnlyOpenerWithoutRuntimeRegistration",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.RegisteredOpenerRunsOnlyOnSelectionAndDiscoveryIsCached",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.RemovedPackageCannotInvokeACachedOpener",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ThrowingKnownMenuValidatorProvidesInformation(\"Tools/Geurts Game Forge/Commandments Companion\")",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ThrowingKnownMenuValidatorProvidesInformation(\"Tools/Geurts Game Forge/Documentation\")",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.ThrowingOpenerShowsItsUnderlyingFailure",
-    "Geurts.GameForge.God.Tests.BrickEditorMenuTests.UnknownOrMissingKnownMenuKeepsInformationAvailable",
-    "Geurts.GameForge.God.Tests.BrickMenuDiscoveryFixture.MatchedLocalRegistrationsReduceColdRouteAllocations"
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.AuthoringErrorsRetainConfirmedChangesAsPartialAndUnknownVerification",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.CheckedSourceWithUnknownRuleNeverInventsAnIdentifierOrProperty",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.DuplicateOperationDescriptorsAreRejected",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityIsReadOnly",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRejectsUnsupportedClaims(\"missing\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRejectsUnsupportedClaims(\"extra\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRejectsUnsupportedClaims(\"duplicate\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRejectsUnsupportedClaims(\"consent\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRequiresPackageIdentity(null,\"1.0.0\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRequiresPackageIdentity(\"\",\"1.0.0\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRequiresPackageIdentity(\"com.geurts.fixture\",null)",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EditorActionParityRequiresPackageIdentity(\"com.geurts.fixture\",\"\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.ExactSerializedPathsResolveAndUnknownLabelsRemainUnknown",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.ExplicitReportScopeAndReadOnlySourceOperationDoNotMutateObject",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.FailedInspectionRetainsEarlierEvidenceAndOtherOwnerCanStillRun",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.InputCollectionsAndReturnedIdentityAreFrozen",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.InstalledIdentityAndVersionMustMatchDeclaration(\"com.geurts.gameforge.other\",\"0.35.0\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.InstalledIdentityAndVersionMustMatchDeclaration(\"com.geurts.gameforge.god\",\"0.34.0\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"duplicate_link\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"unknown_link\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"description\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"maturity\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"validation\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.MalformedCapabilityGraphsAreRejected(\"source\")",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.OmittedAndExplicitlyEmptySelectionsHaveDifferentScope",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.PersistentPrefabComponentKeepsAssetAndGlobalIdentity",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.PlannedFeaturesCannotAdvertiseOperations",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.ProjectReportResolvesRegisteredUnityPrerequisites",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.UnknownOperationDoesNotBecomeSuccess",
+    "Geurts.GameForge.ProjectReportFixture.Editor.ProjectReportPrerequisiteFixture.ReportsInstalledUnityPackagePrerequisites",
+    "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -87,11 +91,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "66096f8b4ba4683ad4d82048db0ef545b89f99b4",
+    "testedSourceCommit": "50d9480a158573bb5c752447968a3104fde94974",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1842,
-    "sourceCount": 1474,
+    "verifiedInputCount": 1845,
+    "sourceCount": 1475,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -467,21 +471,28 @@
           "-warn:0"
         ],
         "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.ProjectReportFixture.Editor",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
       }
     ]
   },
   "codeSummaryAudit": {
-    "previousMissing": 416,
-    "currentMissing": 390,
-    "closed": 26,
+    "previousMissing": 390,
+    "currentMissing": 374,
+    "closed": 16,
     "files": 158,
     "completedPaths": [
-      "Editor/BrickEditorMenus.cs",
-      "Tests/Editor/BrickEditorMenuTests.cs"
+      "Editor/ForgeProjectReport.cs",
+      "Tests/Editor/ForgeAutomationTests.cs"
     ]
   },
-  "menuDiscoveryEvidence": "Documentation~/Validation/BrickMenuDiscovery.json",
-  "scope": "Isolated Windows Editor covering local menu discovery, exact path and validator handling, priority and failure behavior, and the owner integration recipe.",
+  "projectReportPrerequisiteEvidence": "Documentation~/Validation/ProjectReportPrerequisites.json",
+  "scope": "Isolated Windows Editor covering version observations, capability declaration validation, read-only capture and the integration recipe.",
   "unverified": [
     "Standalone player and live consumer adoption were outside this release scope."
   ]

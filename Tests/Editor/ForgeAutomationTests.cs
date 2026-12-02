@@ -10,6 +10,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 namespace Geurts.GameForge.God.Tests
 {
@@ -153,11 +154,35 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(ForgeOperations.Inspect(empty).Status, Is.EqualTo(FORGE_OPERATION_STATUS.UNAVAILABLE));
             Assert.That(ForgeOperations.Inspect(omitted).Status, Is.Not.EqualTo(FORGE_OPERATION_STATUS.UNAVAILABLE), "God always inspects saved bootstrap setup when no selection was supplied.");
         }
-        /// <summary>Verifies every Installed Declaration Matches Real Owner Operations.</summary>
+        /// <summary>Verifies the public report can observe external dependencies while listing only Forge packages.</summary>
+        [Test]
+        public void ProjectReportResolvesRegisteredUnityPrerequisites()
+        {
+            var registered = PackageInfo.GetAllRegisteredPackages();
+            var source = JsonUtility.FromJson<PackageSnapshot>(ForgeProjectReport.Capture(Array.Empty<Object>()).Json);
+            Assert.That(source.packages.Select(package => package.packageId), Is.EqualTo(registered
+                .Select(package => package.name)
+                .Where(id => id.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal))
+                .OrderBy(id => id, StringComparer.Ordinal)));
+
+            var god = source.packages.Single(package => package.packageId == BrickHost.GodId);
+            Assert.That(god.declarationState, Is.EqualTo("matched"), god.detail);
+            string[] unityDependencies = { "com.unity.inputsystem", "com.unity.ugui", "com.unity.modules.jsonserialize", "com.unity.modules.unitywebrequest" };
+            foreach (string id in unityDependencies)
+            {
+                Assert.That(registered.Any(package => package.name == id), Is.True, "Unity registry is missing " + id);
+                Assert.That(god.prerequisites.Single(prerequisite => prerequisite.id == id).state, Is.EqualTo("available"), id);
+            }
+        }
+
+        /// <summary>Checks each installed Forge owner's supported actions and confirmation flags against its declaration.</summary>
         [Test]
         public void EveryInstalledDeclarationMatchesRealOwnerOperations()
         {
-            foreach (var package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Where(value => value.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal)))
+            var registered = PackageInfo.GetAllRegisteredPackages();
+            var installed = registered.ToLookup(package => package.name, StringComparer.Ordinal);
+            var providers = ForgeOperations.Providers.ToArray();
+            foreach (var package in registered.Where(value => value.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal)))
             {
                 var declaration = JsonUtility.FromJson<ForgeCapabilityDeclaration>(File.ReadAllText(Path.Combine(package.resolvedPath, "ForgeCapabilities.json")));
                 ForgeProjectReport.ValidateDeclaration(declaration, package.name, package.version);
@@ -165,7 +190,7 @@ namespace Geurts.GameForge.God.Tests
                 ForgeProjectReport.ValidateDeclaredOperations(declaration, actual);
                 Assert.That(actual.Select(value => value.Id), Is.EquivalentTo(declaration.operations.Select(value => value.id)), package.name);
                 foreach (var operation in actual) Assert.That(operation.ConfirmationRequired, Is.EqualTo(declaration.operations.Single(value => value.id == operation.Id).confirmationRequired), package.name + "/" + operation.Id);
-                var observation = ForgeProjectReport.InspectPackage(package, ForgeOperations.Providers.ToArray(), UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages());
+                var observation = ForgeProjectReport.InspectPackage(package, providers, installed);
                 Assert.That(observation.declarationState, Is.EqualTo("matched"), package.name + ": " + observation.detail);
                 foreach (var feature in observation.features.Where(value => !value.implemented)) Assert.That(feature.state, Is.EqualTo("planned"));
             }
@@ -217,6 +242,7 @@ namespace Geurts.GameForge.God.Tests
             Assert.DoesNotThrow(() => ForgeProjectReport.ValidateDeclaredOperations(OperationDeclaration(), new[] { action }));
             Assert.DoesNotThrow(() => ForgeProjectReport.ValidateDeclaredOperations(Declaration(), Array.Empty<ForgeOperation>()));
         }
+        /// <summary>Creates a valid declaration for one read-only operation and its feature.</summary>
         private static ForgeCapabilityDeclaration OperationDeclaration()
         {
             var declaration = Declaration();
@@ -224,7 +250,16 @@ namespace Geurts.GameForge.God.Tests
             declaration.features = new[] { new ForgeCapabilityFeature { id="inspection", description="Read-only fixture inspection.", maturity="pre_release", provider="editor", implemented=true, operations=new[] { "fixture_inspection" }, validation=new[] { "editor_interface_parity" } } };
             return declaration;
         }
+        /// <summary>Supplies a valid release declaration with no optional capabilities or dependencies.</summary>
         private static ForgeCapabilityDeclaration Declaration() => new ForgeCapabilityDeclaration { schemaVersion = "1.0.0", packageId = BrickHost.GodId, packageVersion = "0.35.0", maturity = "pre_release", operations = Array.Empty<ForgeCapabilityOperation>(), features = Array.Empty<ForgeCapabilityFeature>(), prerequisites = Array.Empty<ForgeCapabilityPrerequisite>(), validation = new ForgeCapabilityValidation { unityVersion="6000.6.3f1", scope="Editor fixture contracts only.", unverified=Array.Empty<string>() } };
+        /// <summary>Reads public report package observations with the production serialization schema.</summary>
+        [Serializable]
+        private sealed class PackageSnapshot
+        {
+            public ForgeProjectReport.PackageData[] packages = Array.Empty<ForgeProjectReport.PackageData>();
+        }
+
+        /// <summary>Supplies a read-only fixture provider with optional duplicates or a partial inspection failure.</summary>
         private sealed class FixtureProvider : IForgeAutomationProvider
         {
             public int ContractVersion => 1;

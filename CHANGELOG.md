@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.16 — 2026-12-03
+
+- Resolve installed Unity and third-party package prerequisites through one exact package registry lookup and the shared semantic-version comparison in the read-only project report.
+- Document the report declarations and exercise the public capture path against the Unity package registry.
+
 ## 0.48.15 — 2026-12-03
 
 - Index only the known local Unity menu paths during brick menu discovery.
