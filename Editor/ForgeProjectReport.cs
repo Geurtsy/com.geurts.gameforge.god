@@ -45,10 +45,12 @@ namespace Geurts.GameForge.God.Editor
     {
         public const string SchemaVersion = "1.0.0";
         public string Json { get; }
+        /// <summary>Serializes a completed report snapshot before returning it to callers.</summary>
+        /// <param name="data">Collected package, owner and foundation observations.</param>
         private ForgeProjectReport(ReportData data) { Json = JsonUtility.ToJson(data, true); }
         /// <summary>Inspects owned project assets and loaded scenes, or only explicitly supplied targets. Unopened scenes, runtime behavior and GDD are outside this report.</summary>
-        /// <param name="targets">Caller-supplied IEnumerable&lt;Object&gt; input selecting the targets for this operation.</param>
-        /// <returns>The ForgeProjectReport result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
+        /// <param name="targets">Explicit inspection targets. Null selects owned project assets and loaded scenes.</param>
+        /// <returns>The frozen JSON report with package, provider and target observations.</returns>
         public static ForgeProjectReport Capture(IEnumerable<Object> targets = null)
         {
             var selection = targets?.ToArray();
@@ -57,8 +59,14 @@ namespace Geurts.GameForge.God.Editor
             catch (Exception error) { data.foundation = new FoundationData { ready = false, detail = error.GetBaseException().Message }; }
             var providers = ForgeOperations.Providers.ToArray();
             data.discoveryIssues = ForgeOperations.Issues.ToArray();
-            var packages = PackageInfo.GetAllRegisteredPackages().Where(package => package.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal)).OrderBy(package => package.name, StringComparer.Ordinal).ToArray();
-            data.packages = packages.Select(package => InspectPackage(package, providers, packages)).ToArray();
+            var registered = PackageInfo.GetAllRegisteredPackages();
+            // Report Forge owners while resolving their prerequisites against the complete snapshot.
+            var installed = registered.ToLookup(package => package.name, StringComparer.Ordinal);
+            data.packages = registered
+                .Where(package => package.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal))
+                .OrderBy(package => package.name, StringComparer.Ordinal)
+                .Select(package => InspectPackage(package, providers, installed))
+                .ToArray();
             data.owners = providers.Select(provider => InspectOwner(provider, selection)).ToArray();
             return new ForgeProjectReport(data);
         }
@@ -70,6 +78,10 @@ namespace Geurts.GameForge.God.Editor
             if (string.IsNullOrEmpty(path)) return;
             var report = Capture(); File.WriteAllText(path, report.Json, new UTF8Encoding(false));
         }
+        /// <summary>Collects an owner's results and retains partial evidence if inspection fails.</summary>
+        /// <param name="provider">Owner supplying read-only inspection.</param>
+        /// <param name="selection">Explicit targets or null for the owner's default inspection scope.</param>
+        /// <returns>Owner state, inspected objects and any inspection failure.</returns>
         internal static OwnerData InspectOwner(IForgeAutomationProvider provider, IEnumerable<Object> selection)
         {
             var data = new OwnerData { ownerPackageId = provider.OwnerPackageId, state = "not_checked", detail = "No targets matched this owner's supported inspection scope.", objects = Array.Empty<ObjectData>() };
@@ -89,7 +101,12 @@ namespace Geurts.GameForge.God.Editor
             catch (Exception error) { data.state = results.Count == 0 ? "unavailable" : "partial"; data.detail = error.GetBaseException().Message; }
             data.objects = results.ToArray(); return data;
         }
-        internal static PackageData InspectPackage(PackageInfo package, IForgeAutomationProvider[] providers, PackageInfo[] installed)
+        /// <summary>Matches the local capability declaration to one installed Forge package and its available providers.</summary>
+        /// <param name="package">Forge package to report.</param>
+        /// <param name="providers">Discovered automation providers for this capture.</param>
+        /// <param name="installed">Complete registered package snapshot indexed by exact package ID.</param>
+        /// <returns>Package metadata and locally observable prerequisite, provider and feature states.</returns>
+        internal static PackageData InspectPackage(PackageInfo package, IForgeAutomationProvider[] providers, ILookup<string, PackageInfo> installed)
         {
             var data = new PackageData { packageId = package.name, installedVersion = package.version, declarationState = "unknown", providerState = providers.Any(provider => provider.OwnerPackageId == package.name) ? "available" : "unavailable", runtimeState = BrickHost.Current?.Find(package.name)?.Status.ToString() ?? "not_observed", features = Array.Empty<FeatureData>(), prerequisites = Array.Empty<PrerequisiteData>(), operations = Array.Empty<OperationData>() };
             try
@@ -113,11 +130,17 @@ namespace Geurts.GameForge.God.Editor
             catch (Exception error) { data.detail = error.GetBaseException().Message; }
             return data;
         }
-        private static string PackagePrerequisite(ForgeCapabilityPrerequisite prerequisite, PackageInfo[] installed)
+        /// <summary>Checks the registered version of a declared Unity package prerequisite.</summary>
+        /// <param name="prerequisite">Required package ID and minimum version from the declaration.</param>
+        /// <param name="installed">Complete registered package snapshot indexed by exact package ID.</param>
+        /// <returns>Available, unavailable or unobserved when a version cannot be compared.</returns>
+        private static string PackagePrerequisite(ForgeCapabilityPrerequisite prerequisite, ILookup<string, PackageInfo> installed)
         {
-            var match = installed.SingleOrDefault(package => package.name == prerequisite.id);
+            var match = installed[prerequisite.id].SingleOrDefault();
             if (match == null) return "unavailable";
-            return Version.TryParse(match.version, out var actual) && Version.TryParse(prerequisite.minimumVersion, out var minimum) ? actual >= minimum ? "available" : "unavailable" : "not_observed";
+            if (!SemanticVersion.TryParse(match.version, out var actual) ||
+                !SemanticVersion.TryParse(prerequisite.minimumVersion, out var minimum)) return "not_observed";
+            return actual.CompareTo(minimum) >= 0 ? "available" : "unavailable";
         }
         /// <summary>Rejects malformed or mismatched release claims before they can be treated as evidence.</summary>
         /// <param name="declaration">The parsed local release declaration.</param>
@@ -151,14 +174,23 @@ namespace Geurts.GameForge.God.Editor
                 if (operation.ConfirmationRequired != declaration.operations.Single(value => value.id == operation.Id).confirmationRequired)
                     throw new InvalidDataException("Declared Editor confirmation differs for " + declaration.packageId + "/" + operation.Id + ".");
         }
+        /// <summary>Collects the serialized report schema, scope and observation sections.</summary>
         [Serializable] private sealed class ReportData { public string schemaVersion, capturedUtc, scope; public FoundationData foundation; public string[] discoveryIssues; public PackageData[] packages; public OwnerData[] owners; }
+        /// <summary>Records local Commandments readiness and the evidence behind that assessment.</summary>
         [Serializable] private sealed class FoundationData { public bool ready; public string version, detail; }
+        /// <summary>Records a provider's inspection scope, result state and inspected objects.</summary>
         [Serializable] internal sealed class OwnerData { public string ownerPackageId, state, detail; public ObjectData[] objects; }
+        /// <summary>Links an inspected target to its owner result and findings.</summary>
         [Serializable] internal sealed class ObjectData { public string label, state, detail; public ForgeTarget target; public FindingData[] findings; }
+        /// <summary>Supplies a finding's rule identity, target and remediation details.</summary>
         [Serializable] internal sealed class FindingData { public string ownerPackageId, ruleId, ruleState, section, field, message, remedy, severity; public ForgeTarget target; }
+        /// <summary>Records installed release metadata and separately observed lifecycle and capability states.</summary>
         [Serializable] internal sealed class PackageData { public string packageId, installedVersion, declarationState, providerState, runtimeState, maturity, detail; public FeatureData[] features; public PrerequisiteData[] prerequisites; public OperationData[] operations; }
+        /// <summary>Records a feature's declared implementation and available provider evidence.</summary>
         [Serializable] internal sealed class FeatureData { public string id, maturity, state; public bool implemented; public string[] validation; }
+        /// <summary>Records whether a declared dependency could be observed and satisfied.</summary>
         [Serializable] internal sealed class PrerequisiteData { public string id, state, detail; public bool required; }
+        /// <summary>Records whether the declared action and confirmation policy match a discovered operation.</summary>
         [Serializable] internal sealed class OperationData { public string id, state; public bool confirmationRequired; }
     }
 }
