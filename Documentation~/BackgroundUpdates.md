@@ -1,6 +1,6 @@
 # AI background brick updates
 
-Release 0.48.14. Editor API `Geurts.GameForge.God.Editor.BrickUpdateIntegration` 1.0.0, assembly `Geurts.GameForge.God.Editor`. God owns updates for every installed Forge package: ordinary bricks, God itself, Compatibility, BigBang and the installed passive adapter. Peer sources need no duplicate updater or package bump.
+Release 0.48.15. Editor API `Geurts.GameForge.God.Editor.BrickUpdateIntegration` 1.0.0, assembly `Geurts.GameForge.God.Editor`. God owns updates for every installed Forge package: ordinary bricks, God itself, Compatibility, BigBang and the installed passive adapter. Peer sources need no duplicate updater or package bump.
 
 ## Help
 
@@ -24,7 +24,7 @@ The focused tests in `UpdateStatusTests.Background*` exercise authorization, exp
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.14",
+  "packageVersion": "0.48.15",
   "dependencies": {
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",
