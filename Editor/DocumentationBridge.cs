@@ -35,7 +35,9 @@ namespace Geurts.GameForge.God.Editor
         internal static string ModuleToggleUnavailableReason => Read<string>(ContentType, "ModuleToggleUnavailableReason", null);
         internal static void SetModuleEnabled(bool enabled) => Invoke(ContentType, "SetModuleEnabled", enabled);
         internal static bool SupportsAutomaticUpdates => false;
-        internal static bool IsBusy => SupportsContentActions && Read(ContentType, "IsBusy", false);
+        /// <summary>Reads the owned service directly during dashboard polling.</summary>
+        internal static bool IsBusy => ResolveTypeForTests == null ? CommandmentsIntegration.IsBusy :
+            SupportsContentActions && Read(ContentType, "IsBusy", false);
         internal static bool BlocksPackageOperations => SupportsContentActions ? IsBusy : IsInstalled && Read(SetupType, "IsBusy", false);
         internal static bool IsSetupBlocked => !IsInstalled || !ModuleEnabled || Read(SetupType, "IsBusy", false);
         internal static string StatusMessage => !IsInstalled ? MissingMessage : !SupportsContentActions ? UpgradeMessage :
@@ -43,9 +45,15 @@ namespace Geurts.GameForge.God.Editor
         internal static string InstalledContentVersion => Read(ContentType, "InstalledVersion", "Unknown");
         internal static string AvailableContentVersion => Read(ContentType, "AvailableVersion", "Not checked");
         internal static string ContentAvailability => Read(ContentType, "Availability", "Unknown");
-        internal static bool ContentFailed => Read(ContentType, "Failed", false);
-        internal static float? ContentProgress => Read<float?>(ContentType, "Progress", null);
-        internal static CommandmentsDownloadProgress ContentDownload => Read<CommandmentsDownloadProgress>(ContentType, "DownloadProgress", null);
+        /// <summary>Reads the current outcome for dashboard status and severity.</summary>
+        internal static bool ContentFailed => ResolveTypeForTests == null ? CommandmentsIntegration.Failed :
+            Read(ContentType, "Failed", false);
+        /// <summary>Reads the current measured progress when the operation supplies a total.</summary>
+        internal static float? ContentProgress => ResolveTypeForTests == null ? CommandmentsIntegration.Progress :
+            Read<float?>(ContentType, "Progress", null);
+        /// <summary>Reads the current immutable transfer snapshot without reflection in the dashboard.</summary>
+        internal static CommandmentsDownloadProgress ContentDownload => ResolveTypeForTests == null ? CommandmentsIntegration.DownloadProgress :
+            Read<CommandmentsDownloadProgress>(ContentType, "DownloadProgress", null);
         internal static string ContentActionUnavailableReason => !IsInstalled ? MissingMessage :
             !SupportsContentActions ? UpgradeMessage : PackageOperations.instance.Busy ? "Wait for the package operation to finish." :
             BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ? "Wait for Build Forge setup to finish." :
