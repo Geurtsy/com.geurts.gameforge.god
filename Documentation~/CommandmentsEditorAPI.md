@@ -1,4 +1,4 @@
-# Commandments Editor API 0.48.9
+# Commandments Editor API 0.48.10
 God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
 
 Normal use needs no code: God's Commandments view exposes local reading, module control, versions, status and explicit actions. This API is for integrations, including Angels tools, custom Editor tools and optional post-install BigBang capabilities.
@@ -13,7 +13,7 @@ Normal use needs no code: God's Commandments view exposes local reading, module 
 | `Changed` | Shared notification; unsubscribe when the caller closes. |
 | `CheckForUpdatesAsync()` | Explicit metadata check through the shared service, no content installation. |
 | `UpdateCommandments()` / `UpdateDocumentation()` | Same manual action with one cancel-default confirmation identifying the managed targets for the selected schema before networking. |
-| `UpdateCommandmentsAutomaticallyAsync(Func<bool>)` | Reserved for God's saved schema-3, deliberate-opening workflow. A true callback alone is not new user consent. |
+| `UpdateCommandmentsAutomaticallyAsync(Func<bool>)` | Retained compatibility entry point. Throws an explicit Update requirement before evaluating the callback or starting any work. |
 | `RegisterOperationGuard(Func<string>)` | Return a blocking reason or null; dispose the returned registration when the host ends. |
 | `OpenWindow()` / `CreateEmbeddedWindow(Action<string>)` | Standalone or independent hidden view; opening is offline. The embedding host must destroy its owned view and preserve existing windows. |
 | `LocalEntryPath`, `ReadLocalDocument(string)` | Offline bounded local reading only inside `GeurtsGameForgeCommandments`; no game-design discovery. |
@@ -43,7 +43,7 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.9"
+  "packageVersion": "0.48.10"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

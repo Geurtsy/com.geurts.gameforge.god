@@ -74,8 +74,7 @@ namespace Geurts.GameForge.God.Editor
                 return;
             }
             // Saved layouts contain window fields from another session. Transfer only our current opening state.
-            string session = _openingSession, operation = _automaticOperationId;
-            var stage = _automaticUpdateStage;
+            string session = _openingSession;
             bool refresh = _openingCatalogueRefreshPending, check = _needsCheck;
             _applyingEditorLayout = true;
             Exception failure = null;
@@ -90,8 +89,6 @@ namespace Geurts.GameForge.God.Editor
             var target = windows.FirstOrDefault(window => window == this) ?? windows.FirstOrDefault();
             if (target == null) target = ForgeEditorTheme.OpenWindow<BrickManagerWindow>(new Vector2(560, 440));
             target._openingSession = session;
-            target._automaticOperationId = operation;
-            target._automaticUpdateStage = stage;
             target._openingCatalogueRefreshPending = refresh;
             target._needsCheck = check;
             target._controller.ReportActionNotice(failure == null ? "Forge layout applied" : "Layout not applied",

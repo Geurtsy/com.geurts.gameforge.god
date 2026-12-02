@@ -5,7 +5,7 @@ Install the published **Geurts Game Forge Compatibility 0.4.0** prerequisite exp
 
 God installs without Commandments Companion. Import the licensed Odin Inspector and Quantum Console assets, then use Unity Package Manager's **Install package from git URL** with the immutable Git source for the current compatible God release selected from the [Commandments catalogue](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsBrickCatalogue.json). Optional FMOD attributes belong to Angels and require compatible Commandments 0.45.1. Develop in a separate source checkout and validate the Git candidate in an isolated project. Open **Tools → Geurts Game Forge → Game Forge God**. For existing saved bootstrap scenes, review the [God 0.31.0 ownership migration](BootstrapOwnership.md) after manually installing the release.
 
-Unity startup and restored windows load cached catalogue data and installed package state only. They do not refresh the catalogue or check for updates, even when automatic updates are enabled. Default God openings also stay offline. Select **Refresh Catalogue** or **Check All for Updates** when ready. The two saved automatic options apply only when you deliberately open God from its menu; it resumes an existing run across script reloads.
+Unity startup, restored windows and default God openings load cached catalogue data and installed package state. Use **Refresh Catalogue** or **Check All for Updates** to check availability. The separate **Automatically refresh the catalogue** preference allows only a catalogue read on the next deliberate God menu opening.
 
 ## Unity package dependencies
 
@@ -152,15 +152,13 @@ God's `IBrick`, `[Brick]`, `BrickContext` and per-brick settings store are the i
 
 Diagnostics owns console implantation into the saved retained bootstrap, presentation and input focus. God retains passive legacy bridge/marker identities for scene compatibility. ForgeLog is an optional capture contract: absent or faulted Diagnostics drops ordinary Forge messages without a Unity mirror or fallback. Important failures remain independently visible in owning status/health. Native Unity/vendor output retains its own route. God's verified read-only command-policy fallback is a separate security boundary.
 
-### Automatic updates on opening God
+### Explicit updates and catalogue refresh
 
-Enable **Automatically update packages and documentation** to save this project preference (off by default). Confirm the one-time explanation of package updates and the four documentation targets: `GeurtsGameForgeCommandments/`, `.github/copilot-instructions.md`, `.github/instructions/geurts-unity.instructions.md`, and `.github/instructions/geurts-game-design.instructions.md`. Local edits there are lost, without backup or rollback. Other paths, including `Docs/GameDesign/`, remain outside this operation.
+Use **Update** or **Update All** and confirm the exact package plan. A current request through the supported [background package API](BackgroundUpdates.md) can authorize its own invocation. Managed Commandments uses its separate cancel-default **Update Geurts Game Forge Commandments** confirmation. Legacy automatic-update settings remain readable for compatibility and grant no update permission.
 
-The separate **Automatically refresh the catalogue** checkbox is also off by default and saved for this project. It refreshes catalogue data only; it does not check package sources or install anything. Both settings apply on the next deliberate God menu opening, never at Unity startup or when toggled. Existing update consent is retained; the new catalogue option starts off.
+Script reload can continue the exact confirmed package plan within the same Editor session after God rechecks the targets. Following a restart, God records the observed outcome of a previously dispatched request. Remaining jobs require a new selection or reviewed Retry. Idle queues use no Editor update callback.
 
-All brick installations use immutable Git releases. Develop in a separate source checkout and isolated Git-backed validation project; keep the consumer on its previous release until publication and verification succeed. Local source replacement is unsupported and downgrades are blocked.
-
-The package queue survives script reloads; the same opening does not start another automatic run. Closing and reopening God through its menu begins a fresh run. Restoring it after restarting Unity stays offline, even with the option enabled. Turning automatic updates off prevents future update work and any documentation replacement that has not started; an active Unity package request must finish. Disabling catalogue refresh stops a queued refresh without disabling automatic updates; an already started read may finish. A selected catalogue refresh failure stops the combined opening run and remains visible for manual retry. Manual Refresh and Check for Updates remain checks only, and manual Update retains its confirmation.
+**Automatically refresh the catalogue** is a separate default-off project preference for a deliberate God menu opening. It refreshes catalogue data only. Changing the option starts no work. Disabling it clears a pending read. A failed read keeps its explanation and the explicit Refresh Catalogue action.
 
 ## Publish before updating the consumer
 
@@ -191,7 +189,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.9"
+  "packageVersion": "0.48.10"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

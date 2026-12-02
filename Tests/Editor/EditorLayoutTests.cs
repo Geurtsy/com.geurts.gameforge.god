@@ -25,7 +25,6 @@ namespace Geurts.GameForge.God.Tests
             {
                 var controller = (BrickManagerController)Field("_controller").GetValue(window);
                 controller.ExternalBusyReasonForTests = () => null;
-                Field("_autoUpdateEnabled").SetValue(window, false);
                 Field("_autoRefreshCatalogueEnabled").SetValue(window, false);
                 int loads = 0;
                 window.ApplyEditorLayoutForTests = () => loads++;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.48.10 — 2026-12-02
+
+- Require a current explicit package or Commandments Update confirmation. Retain the current-request background package API and refuse legacy automatic update entry points.
+- Continue only the exact package plan confirmed in this Editor session. Observe dispatched requests without reissuing them, and detach package polling when idle.
+- Preserve separate, read-only catalogue refresh and legacy saved settings.
+
 ## 0.48.9 — 2026-11-30
 
 - Reuse fixed Commandments contract and registry field definitions, track seen fields without per-object collections, and validate discarded string values without constructing them.
