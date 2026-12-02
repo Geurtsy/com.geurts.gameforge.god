@@ -233,11 +233,15 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         {
             internal int EstimateCalls { get; private set; }
 
+            /// <summary>Returns the fixed comparison candidate without contacting Git.</summary>
             public Task<string> ResolveHeadCommitAsync(CancellationToken cancellationToken) => Task.FromResult(Commit);
+            /// <summary>Returns the candidate version used by the service test.</summary>
             public Task<string> ReadVersionAsync(string commit, CancellationToken cancellationToken) => Task.FromResult("0.63.2");
+            /// <summary>Fails the test if an explicit metadata check tries to acquire the archive.</summary>
             public Task<DocumentationDownload> DownloadCommitAsync(string commit, string workingDirectory,
                 CancellationToken cancellationToken, Action<UpdateProgress> progress = null) => throw new InvalidOperationException("Check must not download.");
 
+            /// <summary>Counts the permitted probe and simulates unavailable optional metadata.</summary>
             public Task<CommandmentsDownloadEstimate> ReadDownloadEstimateAsync(string commit, string version, CancellationToken cancellationToken)
             {
                 EstimateCalls++;
@@ -245,6 +249,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Serves bounded Git metadata fixtures for scope, header and cancellation tests.</summary>
         private sealed class MetadataHandler : HttpMessageHandler
         {
             internal readonly List<string> Requests = new List<string>();
@@ -252,6 +257,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             internal bool HeadContentRead;
             internal string Fault, Attributes = "# safe source rules\n* text=auto eol=crlf\n";
 
+            /// <summary>Records and responds to each controlled candidate metadata request.</summary>
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
             {
                 token.ThrowIfCancellationRequested();
@@ -305,15 +311,20 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 if (Fault == "head-chunked") response.Headers.TransferEncodingChunked = true;
                 return Task.FromResult(response);
             }
+            /// <summary>Formats one fixture tree member with explicitly chosen identity and size.</summary>
             private static string Entry(string path, string type, string mode, string sha, string size) =>
                 "{\"path\":\"" + path + "\",\"type\":\"" + type + "\",\"mode\":\"" + mode + "\",\"sha\":\"" + sha + "\",\"size\":" + size + "}";
 
         }
+        /// <summary>Makes an attempted HEAD body read observable and fatal to the test.</summary>
         private sealed class UnreadableHead : HttpContent
         {
             private readonly Action _onRead;
+            /// <summary>Stores the callback used to detect any attempted body read.</summary>
             internal UnreadableHead(Action onRead) => _onRead = onRead;
+            /// <summary>Keeps fixture length unknown unless the response supplied a header.</summary>
             protected override bool TryComputeLength(out long length) { length = 0; return false; }
+            /// <summary>Rejects any attempt to consume HEAD response content.</summary>
             protected override Task SerializeToStreamAsync(Stream stream, TransportContext context)
             { _onRead(); throw new InvalidOperationException("HEAD response content must never be read."); }
         }

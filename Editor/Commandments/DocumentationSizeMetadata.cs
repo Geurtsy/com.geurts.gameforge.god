@@ -18,6 +18,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
     /// <summary>Optional metadata capability; legacy transports can still compare commits without an estimate.</summary>
     internal interface IDocumentationSizeMetadataTransport
     {
+        /// <summary>Reads the bounded size evidence for a single selected content revision.</summary>
         Task<CommandmentsDownloadEstimate> ReadDownloadEstimateAsync(string commit, string version, CancellationToken cancellationToken);
     }
 
@@ -182,20 +183,25 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Accepts the canonical lowercase Git object identifier used by the official API.</summary>
         private static bool IsSha(string value) => Regex.IsMatch(value ?? "", "^[0-9a-f]{40}$", RegexOptions.CultureInvariant);
 
+        /// <summary>Maps the exact resolved commit to its root tree identity.</summary>
         [DataContract] private sealed class CommitMetadata
         {
             [DataMember(IsRequired = true)] internal string sha { get; set; }
             [DataMember(IsRequired = true)] internal TreeIdentity tree { get; set; }
         }
+        /// <summary>Carries the root tree identifier from the commit response.</summary>
         [DataContract] private sealed class TreeIdentity { [DataMember(IsRequired = true)] internal string sha { get; set; } }
+        /// <summary>Carries the recursive tree inventory and its completeness flag.</summary>
         [DataContract] private sealed class TreeMetadata
         {
             [DataMember(IsRequired = true)] internal string sha { get; set; }
             [DataMember(IsRequired = true)] internal bool truncated { get; set; }
             [DataMember(IsRequired = true)] internal TreeEntry[] tree { get; set; }
         }
+        /// <summary>Carries the path, kind and logical blob size of one tracked item.</summary>
         [DataContract] private sealed class TreeEntry
         {
             [DataMember(IsRequired = true)] internal string path { get; set; }
@@ -204,6 +210,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             [DataMember(IsRequired = true)] internal string sha { get; set; }
             [DataMember] internal long? size { get; set; }
         }
+        /// <summary>Carries official Git attribute-file bytes and the reported blob identity.</summary>
         [DataContract] private sealed class BlobMetadata
         {
             [DataMember(IsRequired = true)] internal string sha { get; set; }
