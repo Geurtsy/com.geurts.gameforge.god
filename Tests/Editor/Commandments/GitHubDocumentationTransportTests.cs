@@ -14,10 +14,12 @@ using NUnit.Framework;
 
 namespace Geurts.GameForge.God.Editor.Commandments.Tests
 {
+    /// <summary>Verifies Commandments Git discovery, archive transfer and extraction with controlled HTTP responses.</summary>
     internal sealed class GitHubDocumentationTransportTests
     {
         private string _temporaryRoot;
 
+        /// <summary>Creates a unique temporary folder for archive test inputs and extraction outputs.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -27,19 +29,27 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Directory.CreateDirectory(_temporaryRoot);
         }
 
+        /// <summary>Removes the temporary workspace owned by the archive tests.</summary>
         [TearDown]
         public void TearDown()
         {
             DocumentationFileOperations.DeleteDirectoryBestEffort(_temporaryRoot);
         }
 
+        /// <summary>Encodes one Git protocol packet with the UTF-8 byte count of its payload and header.</summary>
+        /// <param name="text">Packet payload to frame.</param>
+        /// <returns>The hexadecimal length header followed by the original payload.</returns>
         private static string Packet(string text) => (Encoding.UTF8.GetByteCount(text) + 4).ToString("x4") + text;
 
+        /// <summary>Builds a Git service advertisement with distinct HEAD and main identities.</summary>
+        /// <param name="commit">Commit advertised for the main branch.</param>
+        /// <returns>The framed fixture response body.</returns>
         private static string Advertisement(string commit) =>
             Packet("# service=git-upload-pack\n") + "0000" +
             Packet(new string('b', 40) + " HEAD\0multi_ack symref=HEAD:refs/heads/main\n") +
             Packet(commit + " refs/heads/main\n") + "0000";
 
+        /// <summary>Checks that an advertisement selects main and normalizes its commit even when HEAD and another branch differ.</summary>
         [Test]
         public void GitReferenceDiscoverySelectsMainRatherThanHeadOrAnotherBranch()
         {
@@ -52,6 +62,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Is.EqualTo(DocumentationPackageConstants.RepositoryUrl + "/info/refs?service=git-upload-pack"));
         }
 
+        /// <summary>Checks that malformed, ambiguous or oversized advertisements cannot select an installation revision.</summary>
+        /// <param name="fault">Variation applied to the otherwise valid advertisement.</param>
         [TestCase("truncated")]
         [TestCase("trailing")]
         [TestCase("duplicate")]
@@ -82,6 +94,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.Throws<InvalidDataException>(() => GitHubDocumentationTransport.ParseHeadCommitMetadata(Encoding.UTF8.GetBytes(data)));
         }
 
+        /// <summary>Verifies that resolution calls the Git discovery endpoint once and honors cancellation.</summary>
         [Test]
         public async Task ResolutionUsesOnlyGitDiscoveryAndPropagatesCancellation()
         {
@@ -97,6 +110,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Verifies that an unsuccessful HTTP status or wrong media type cannot provide a commit.</summary>
+        /// <param name="status">HTTP status returned by the fixture.</param>
+        /// <param name="mediaType">Content type on the fixture response.</param>
         [TestCase(403, "application/x-git-upload-pack-advertisement")]
         [TestCase(200, "text/html")]
         public void HttpFailureOrUnexpectedContentCannotYieldACommit(int status, string mediaType)
@@ -183,6 +199,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Builds a deterministic archive large enough for the transfer tests to observe intermediate reads.</summary>
+        /// <param name="commit">Commit encoded in the archive's wrapper directory.</param>
+        /// <returns>The compressed archive bytes served to the transport.</returns>
         private static byte[] TransferArchive(string commit)
         {
             using (var output = new MemoryStream())
@@ -196,13 +215,21 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Serves fixture archive bytes with an optional advertised length and records the request path and count.</summary>
         private sealed class ArchiveHandler : HttpMessageHandler
         {
             private readonly byte[] _archive;
             private readonly long? _length;
             internal int RequestCount;
             internal string Url;
+            /// <summary>Configures the archive bytes and the optional length sent in the response header.</summary>
+            /// <param name="archive">Complete archive response body.</param>
+            /// <param name="length">Declared content length to send, or null to omit it.</param>
             internal ArchiveHandler(byte[] archive, long? length) { _archive = archive; _length = length; }
+            /// <summary>Records the archive request and returns the configured body and length unless cancelled.</summary>
+            /// <param name="request">Archive request under test.</param>
+            /// <param name="token">Cancellation token to observe before serving the response.</param>
+            /// <returns>The fixture archive response.</returns>
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
             {
                 token.ThrowIfCancellationRequested(); RequestCount++; Url = request.RequestUri.AbsoluteUri;
@@ -212,15 +239,28 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Provides an archive response body whose length cannot be inferred when the header is omitted.</summary>
         private sealed class ArchiveContent : HttpContent
         {
             private readonly byte[] _archive;
+            /// <summary>Binds a reusable fixture byte buffer to the response content.</summary>
+            /// <param name="archive">Archive bytes to serve.</param>
             internal ArchiveContent(byte[] archive) { _archive = archive; }
+            /// <summary>Tells the HTTP stack that the fixture body has no computed content length.</summary>
+            /// <param name="length">Unused computed length output.</param>
+            /// <returns>False, so the fixture can simulate omitted length metadata.</returns>
             protected override bool TryComputeLength(out long length) { length = 0; return false; }
+            /// <summary>Opens a read-only stream over the fixture archive.</summary>
+            /// <returns>A stream positioned at the start of the original archive bytes.</returns>
             protected override Task<Stream> CreateContentReadStreamAsync() => Task.FromResult<Stream>(new MemoryStream(_archive, false));
+            /// <summary>Writes the fixture archive body through HTTP content serialization.</summary>
+            /// <param name="stream">Destination stream supplied by the HTTP implementation.</param>
+            /// <param name="context">Transport context supplied by the HTTP implementation.</param>
+            /// <returns>The task that completes when all fixture bytes have been written.</returns>
             protected override Task SerializeToStreamAsync(Stream stream, TransportContext context) => stream.WriteAsync(_archive, 0, _archive.Length);
         }
 
+        /// <summary>Returns a controlled Git advertisement or HTTP failure and records metadata requests.</summary>
         private sealed class FixtureHandler : HttpMessageHandler
         {
             private readonly string _body;
@@ -228,8 +268,16 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             private readonly string _mediaType;
             internal string Url { get; private set; }
             internal int RequestCount { get; private set; }
+            /// <summary>Configures the body, status and media type of the metadata response.</summary>
+            /// <param name="body">Text to send in the response.</param>
+            /// <param name="status">HTTP status code to simulate.</param>
+            /// <param name="mediaType">Content type to advertise.</param>
             internal FixtureHandler(string body, int status = 200, string mediaType = "application/x-git-upload-pack-advertisement")
             { _body = body; _status = status; _mediaType = mediaType; }
+            /// <summary>Records the metadata request and returns the configured response unless cancelled.</summary>
+            /// <param name="request">Git discovery request under test.</param>
+            /// <param name="token">Cancellation token to observe before serving the response.</param>
+            /// <returns>The controlled HTTP response.</returns>
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
             {
                 token.ThrowIfCancellationRequested();
@@ -240,6 +288,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Verifies that explicit GitHub ZIP directory entries allow extraction of the expected contract under the candidate root.</summary>
         [Test]
         public void ExtractCommitArchiveAcceptsGitHubDirectoryEntries()
         {
@@ -276,6 +325,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Is.EqualTo("{}"));
         }
 
+        /// <summary>Verifies that archive traversal paths are rejected before any output can be written outside the extraction root.</summary>
         [Test]
         public void ExtractCommitArchiveRejectsTraversalBeforeWritingOutsideExtractionRoot()
         {

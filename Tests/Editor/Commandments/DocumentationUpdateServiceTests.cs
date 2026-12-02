@@ -12,6 +12,7 @@ using NUnit.Framework;
 
 namespace Geurts.GameForge.God.Editor.Commandments.Tests
 {
+    /// <summary>Verifies the Commandments service's read-only check, confirmed replacement and project preservation boundaries.</summary>
     internal sealed class DocumentationUpdateServiceTests
     {
         private string _temporaryRoot;
@@ -605,12 +606,20 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             finally { DocumentationUpdaterController.Service = original; }
         }
 
+        /// <summary>Creates a Windows hard link for the fixture that tests write containment.</summary>
+        /// <param name="fileName">Path at which to create the link.</param>
+        /// <param name="existingFileName">Path to the existing fixture file.</param>
+        /// <param name="securityAttributes">Optional Windows security attributes pointer.</param>
+        /// <returns>True when Windows creates the link.</returns>
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateHardLinkW")]
         private static extern bool CreateHardLink(
             string fileName,
             string existingFileName,
             IntPtr securityAttributes);
 
+        /// <summary>Prepares and applies a fixture update and disposes its owned acquisition directory.</summary>
+        /// <param name="targetService">Service under test for the target fixture.</param>
+        /// <returns>The task that completes after the prepared update has been applied.</returns>
         private async Task InstallAsync(DocumentationUpdateService targetService)
         {
             using (PreparedDocumentationUpdate prepared =
@@ -620,11 +629,16 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Reads the service's comparison-only record for the current fixture project.</summary>
+        /// <returns>The last successfully installed Git commit, or null when no successful installation was recorded.</returns>
         private string ReadInstalledCommit()
         {
             return new DocumentationInstaller(_projectRoot).ReadLastSuccessfulCommit();
         }
 
+        /// <summary>Captures the fixture guide and declared instruction targets for preservation assertions.</summary>
+        /// <param name="root">Project root containing the managed paths.</param>
+        /// <returns>Snapshots keyed by project-relative path.</returns>
         private static Dictionary<string, FileSnapshot> CaptureManagedFiles(string root)
         {
             List<string> paths = new List<string>
@@ -639,6 +653,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 StringComparer.Ordinal);
         }
 
+        /// <summary>Compares the expected and actual managed paths, file bytes, timestamps and attributes.</summary>
+        /// <param name="expected">Snapshots captured before the operation.</param>
+        /// <param name="actual">Snapshots captured after the operation.</param>
         private static void AssertSnapshotsEqual(
             IReadOnlyDictionary<string, FileSnapshot> expected,
             IReadOnlyDictionary<string, FileSnapshot> actual)
@@ -652,15 +669,22 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Constructs a deterministic 40-character identifier for fixture commits.</summary>
+        /// <param name="character">Character to repeat in the fixture identifier.</param>
+        /// <returns>The fixture commit identifier.</returns>
         private static string Commit(char character)
         {
             return new string(character, 40);
         }
 
+        /// <summary>Supplies controlled remote metadata and archive contents while counting requests from the service.</summary>
         private sealed class FixtureTransport : IDocumentationTransport
         {
             private readonly string _templateRoot;
 
+            /// <summary>Initializes the isolated transport with an extracted archive template and a synthetic head.</summary>
+            /// <param name="templateRoot">Folder containing the fixture archive members.</param>
+            /// <param name="headCommit">Identifier to return as the resolved Git head.</param>
             internal FixtureTransport(string templateRoot, string headCommit)
             {
                 _templateRoot = templateRoot;
@@ -723,6 +747,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     File.ReadAllText(Path.Combine(_templateRoot, GitVersionMetadata.ManifestPath))));
             }
 
+            /// <summary>Resets only the metadata-resolution and archive-download request counters.</summary>
             internal void ResetCounts()
             {
                 ResolveCalls = 0;
@@ -730,6 +755,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Simulates a missing installed commit and a preference-write failure for installer tests.</summary>
         private sealed class ThrowingCommitStore : IProjectInstallCommitStore
         {
             /// <summary>Returns no installed comparison value for the deliberately failing preference fixture.</summary>
@@ -747,8 +773,13 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Captures file data and metadata so fixtures can detect writes that preserve the original text.</summary>
         private sealed class FileSnapshot
         {
+            /// <summary>Stores the three observations used by the target-preservation tests.</summary>
+            /// <param name="bytes">File bytes at capture time.</param>
+            /// <param name="lastWriteUtc">File's UTC last-write timestamp.</param>
+            /// <param name="attributes">File attributes at capture time.</param>
             private FileSnapshot(byte[] bytes, DateTime lastWriteUtc, FileAttributes attributes)
             {
                 Bytes = bytes;
@@ -760,6 +791,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             internal DateTime LastWriteUtc { get; }
             internal FileAttributes Attributes { get; }
 
+            /// <summary>Reads a regular fixture file's bytes, last-write timestamp and attributes.</summary>
+            /// <param name="path">Resolved path to the managed fixture file.</param>
+            /// <returns>The captured file state.</returns>
             internal static FileSnapshot Capture(string path)
             {
                 return new FileSnapshot(
@@ -853,8 +887,13 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             File.WriteAllText(registryPath, "{\"schemaVersion\":\"1.0.0\",\"packageVersion\":\"0.11.0\",\"files\":[" + files + "],\"controlledSections\":[]}");
         }
 
+        /// <summary>Builds legacy-format Commandments candidates to exercise retained service compatibility.</summary>
         internal static class CandidateFixture
         {
+            /// <summary>Creates a fixture archive tree with a manifest, contract, guide and instruction templates inside the supplied root.</summary>
+            /// <param name="root">Owned candidate directory.</param>
+            /// <param name="guideText">Body of the fixture guide.</param>
+            /// <param name="routePrefix">Text identifying this variant in the instruction templates.</param>
             internal static void Write(string root, string guideText, string routePrefix)
             {
                 Dictionary<string, string> files = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -881,6 +920,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 }
             }
 
+            /// <summary>Builds the legacy fixture package file table with stable path ordering.</summary>
+            /// <param name="paths">The paths materialized for the legacy candidate.</param>
+            /// <returns>Manifest text that registers the supplied paths.</returns>
             private static string BuildManifest(IEnumerable<string> paths)
             {
                 StringBuilder builder = new StringBuilder();

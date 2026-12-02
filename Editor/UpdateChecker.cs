@@ -13,10 +13,15 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Checks the configured Git reference or verified catalogue release without changing packages.</summary>
     public static class UpdateChecker
     {
+        /// <summary>Carries the package identity and version from package.json at the selected revision.</summary>
         [Serializable] private sealed class Manifest { public string name = null; public string version = null; }
+        /// <summary>Carries the root package tree reference from Git commit metadata.</summary>
         [Serializable] private sealed class GitCommit { public GitObject tree = null; }
+        /// <summary>Carries a Git object identity and its path and kind when returned in a tree listing.</summary>
         [Serializable] private sealed class GitObject { public string sha = null; public string path = null; public string type = null; }
+        /// <summary>Carries a Git tree listing and its completeness signal.</summary>
         [Serializable] private sealed class GitTree { public GitObject[] tree = null; public bool truncated = false; }
+        /// <summary>Carries the ancestry status for the comparison between installed and candidate commits.</summary>
         [Serializable] private sealed class Comparison { public string status = null; }
 
         /// <summary>Checks one brick. Unknown, unreachable and development sources never become 'up to date'.</summary>
@@ -26,6 +31,11 @@ namespace Geurts.GameForge.God.Editor
         public static Task Check(BrickEntry entry, CancellationToken cancellation = default)
             => CheckConfigured(entry, null, cancellation);
 
+        /// <summary>Checks the configured package source and retries access-denied metadata using the existing Git credentials.</summary>
+        /// <param name="entry">Package row that receives the result.</param>
+        /// <param name="changed">Optional observer of progress and state changes.</param>
+        /// <param name="cancellation">Token for the metadata requests.</param>
+        /// <returns>The task that completes when the check has updated the row.</returns>
         internal static async Task CheckConfigured(BrickEntry entry, Action changed, CancellationToken cancellation = default)
         {
             await Check(entry, CatalogueService.ReadMetadata, changed, cancellation);
@@ -34,6 +44,12 @@ namespace Geurts.GameForge.God.Editor
                 await GitCredentialMetadata.Check(entry, changed, cancellation);
         }
 
+        /// <summary>Resolves and verifies one package candidate and records its availability without dispatching an update.</summary>
+        /// <param name="entry">Package row to inspect and update with the result.</param>
+        /// <param name="read">Reader of remote metadata by URL, cancellation token and accepted media type.</param>
+        /// <param name="changed">Optional observer of progress and state changes.</param>
+        /// <param name="cancellation">Token for the metadata requests.</param>
+        /// <returns>The task that completes after the row records an outcome.</returns>
         internal static async Task Check(BrickEntry entry, Func<string, CancellationToken, string, Task<string>> read,
             Action changed = null, CancellationToken cancellation = default)
         {
@@ -90,6 +106,7 @@ namespace Geurts.GameForge.God.Editor
                         SemanticVersion.TryParse(manifest.version, out var available) && installed.CompareTo(available) == 0 &&
                         IsCommit(entry.Installed.git?.hash) && entry.Installed.git.hash != commit)
                     {
+                        // Only equal versions at different known commits need a subtree and ancestry comparison.
                         Stage(entry, "Comparing package contents for the two Git revisions…", changed);
                         string oldTree = await PackageTree(target, entry.Installed.git.hash, read, cancellation);
                         string newTree = await PackageTree(target, commit, read, cancellation);
@@ -136,6 +153,10 @@ namespace Geurts.GameForge.God.Editor
             finally { entry.LastChecked = DateTime.Now; changed?.Invoke(); }
         }
 
+        /// <summary>Selects the source to check while retaining configured branches and tags and respecting the repository and folder boundary.</summary>
+        /// <param name="entry">Package row with installed and catalogue source information.</param>
+        /// <param name="catalogueSource">Whether the returned selection is a catalogue release.</param>
+        /// <returns>The selected source URL, or null when no source is known.</returns>
         internal static string SelectSource(BrickEntry entry, out bool catalogueSource)
         {
             catalogueSource = entry.Catalogue?.released == true;
@@ -153,6 +174,8 @@ namespace Geurts.GameForge.God.Editor
             return release;
         }
 
+        /// <summary>Classifies the verified target against Unity's installed version and revision and records the result.</summary>
+        /// <param name="entry">Package row with the checked target and the installed state.</param>
         internal static void Classify(BrickEntry entry)
         {
             if (entry.Installed != null && entry.Installed.source != PackageSource.Git)
@@ -174,6 +197,12 @@ namespace Geurts.GameForge.God.Editor
                 "The released version is installed.";
         }
 
+        /// <summary>Resolves the Git tree containing the package at one exact commit, rejecting incomplete folder listings.</summary>
+        /// <param name="source">Repository and package folder to resolve.</param>
+        /// <param name="commit">Exact Git revision to inspect.</param>
+        /// <param name="read">Reader of remote metadata by URL, cancellation token and accepted media type.</param>
+        /// <param name="cancellation">Token for the metadata requests.</param>
+        /// <returns>The identity of the root or selected package subtree.</returns>
         private static async Task<string> PackageTree(GitSource source, string commit,
             Func<string, CancellationToken, string, Task<string>> read, CancellationToken cancellation)
         {
@@ -191,15 +220,34 @@ namespace Geurts.GameForge.God.Editor
             return tree;
         }
 
+        /// <summary>Publishes the current stage to the row and notifies its optional observer.</summary>
+        /// <param name="entry">Package row being checked.</param>
+        /// <param name="message">Status text for the current stage.</param>
+        /// <param name="changed">Optional observer of row changes.</param>
         private static void Stage(BrickEntry entry, string message, Action changed) { entry.CheckMessage = message; changed?.Invoke(); }
+        /// <summary>Discards the proposed source, commit and version when a check cannot support that target.</summary>
+        /// <param name="entry">Package row whose target information is invalid.</param>
         private static void ClearTarget(BrickEntry entry) { entry.TargetSource = null; entry.TargetCommit = null; entry.AvailableVersion = null; }
+        /// <summary>Records that the installed source is ahead and saves the reason shown to the user.</summary>
+        /// <param name="entry">Package row being compared.</param>
+        /// <param name="message">Explanation of how the installed source is newer.</param>
         private static void SetInstalledNewer(BrickEntry entry, string message) { entry.UpdateState = UPDATE_STATE.INSTALLED_NEWER; entry.CheckMessage = message; }
+        /// <summary>Checks whether the value has the shape of a complete Git commit identifier.</summary>
+        /// <param name="value">Commit text from Unity or the metadata source.</param>
+        /// <returns>True when the text matches the expected hexadecimal shape.</returns>
         internal static bool IsCommit(string value) => Regex.IsMatch(value ?? "", "^[0-9a-fA-F]{40}$");
+        /// <summary>Formats a compact revision label for package status messages.</summary>
+        /// <param name="value">Revision text, which may be missing.</param>
+        /// <returns>Up to eight characters of the identifier, or unknown.</returns>
         internal static string Short(string value) => string.IsNullOrEmpty(value) ? "unknown" : value.Substring(0, Math.Min(8, value.Length));
 
+        /// <summary>Represents a GitHub repository, package subfolder and revision used by package metadata checks.</summary>
         internal sealed class GitSource
         {
             internal string Repository, PackagePath, Revision;
+            /// <summary>Parses a supported GitHub source URL into the repository, optional folder and revision selector.</summary>
+            /// <param name="source">Package URL in the configured or catalogue source format.</param>
+            /// <returns>The parsed repository, package folder and revision selector.</returns>
             internal static GitSource Parse(string source)
             {
                 if (!source.StartsWith("https://github.com/", StringComparison.Ordinal)) throw new InvalidOperationException("Only GitHub HTTPS metadata checks are supported for this source.");
@@ -211,6 +259,9 @@ namespace Geurts.GameForge.God.Editor
                 if (path.Contains("..") || path.Contains("\\") || path.Contains("&") || (uri.Query.Length > 0 && !uri.Query.StartsWith("?path="))) throw new InvalidDataException("Invalid Git package subfolder.");
                 return new GitSource { Repository = repository, PackagePath = path, Revision = uri.Fragment.Length > 1 ? Uri.UnescapeDataString(uri.Fragment.Substring(1)) : "HEAD" };
             }
+            /// <summary>Creates a package URL for the exact checked commit while retaining the package subfolder.</summary>
+            /// <param name="commit">Exact commit to pin in the resulting URL.</param>
+            /// <returns>The Git package URL at that commit.</returns>
             internal string Pinned(string commit) => "https://github.com/" + Repository + ".git" + (PackagePath.Length > 0 ? "?path=/" + PackagePath : "") + "#" + commit;
         }
     }

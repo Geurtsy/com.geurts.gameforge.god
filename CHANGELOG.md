@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.13 — 2026-12-03
+
+- Document package source selection, revision comparison and availability outcomes.
+- Describe the Commandments transport and update fixtures that verify discovery, consent and preservation.
+
 ## 0.48.12 — 2026-12-03
 
 - Read Commandments busy, failure, progress and transfer state directly from God during dashboard refreshes.
