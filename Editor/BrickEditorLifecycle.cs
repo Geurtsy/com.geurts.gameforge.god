@@ -8,6 +8,7 @@ namespace Geurts.GameForge.God.Editor
     [InitializeOnLoad]
     internal static class BrickEditorLifecycle
     {
+        /// <summary>Registers Editor initialization and shuts the brick host down at Unity lifecycle boundaries.</summary>
         static BrickEditorLifecycle()
         {
             EditorApplication.delayCall += InitializeEditor;
@@ -20,6 +21,7 @@ namespace Geurts.GameForge.God.Editor
             };
             Events.registeredPackages += _ => { if (!EditorApplication.isPlayingOrWillChangePlaymode) EditorApplication.delayCall += InitializeEditor; };
         }
+        /// <summary>Starts the brick host when the Editor is outside a Play Mode transition.</summary>
         private static void InitializeEditor() { if (!EditorApplication.isPlayingOrWillChangePlaymode) BrickHost.Initialize(); }
     }
 }

@@ -54,6 +54,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Releases cached validation and theme resources before disabling the Odin editor.</summary>
         protected override void OnDisable()
         {
             _validation?.Dispose(); _validation = null;
@@ -63,16 +64,22 @@ namespace Geurts.GameForge.God.Editor
         }
     }
 
+    /// <summary>Adds shared Help and authoring validation to retained bootstrap components.</summary>
     [CustomEditor(typeof(ForgeBootstrap)), CanEditMultipleObjects]
     internal sealed class ForgeBootstrapEditor : ForgeThemedEditor
     {
         protected override string Help => "Purpose: retain shared services in the ordinary SCN_BigBang scene and load the initial content scene additively.\n\nPrerequisites and setup: install God and its supported licensed libraries, validate local Commandments, then use Build Forge → Create project setup. Keep SCN_BigBang first in the Windows Build Profile and the selected content scene enabled.\n\nSettings and example: Load On Start controls automatic startup; Initial Scene Path selects the content scene. For example, retain SCN_BigBang and load SCN_DevPlayground. Save scene edits explicitly.\n\nProblems: an empty, self-referencing or disabled initial scene fails with Startup Failure and the authoring findings above. Keep one unambiguous loaded bootstrap.\n\nExtensions: InitialScenePath and LoadOnStart expose authored values; RequireOwnershipScene and CreateRuntimeHost let providers use the same retained scene. The creating owner must destroy its hosts when stopped.";
+        /// <summary>Validates each selected retained bootstrap component independently.</summary>
+        /// <returns>The current bootstrap authoring results.</returns>
         protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return GodAuthoringRules.Bootstrap((ForgeBootstrap)item); }
     }
 
+    /// <summary>Applies shared authoring validation to selected developer console bridge components.</summary>
     [CustomEditor(typeof(DeveloperConsoleBridge)), CanEditMultipleObjects]
     internal sealed class DeveloperConsoleBridgeEditor : ForgeThemedEditor
     {
+        /// <summary>Validates each selected developer console bridge independently.</summary>
+        /// <returns>The current bridge authoring results.</returns>
         protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring() { foreach (var item in targets) yield return GodAuthoringRules.ConsoleBridge((DeveloperConsoleBridge)item); }
     }
 }

@@ -44,16 +44,19 @@ namespace Geurts.GameForge.God.Tests
             var result = GodEditorHealthChecks.Check();
             Assert.That(result.Status, Is.EqualTo(FORGE_CHECK_STATUS.PASS), result.Details);
         }
+        /// <summary>Provides Odin fields from two sections for validation and presentation tests.</summary>
         private sealed class Draft : ScriptableObject
         {
             [ForgeSection("First", false), BoxGroup("First/Values", false)] public int Capacity = -1;
             [ForgeSection("Second", false), BoxGroup("Second/Values", false)] public string Description = null;
         }
+        /// <summary>Provides the nested transition settings used by Odin section routing tests.</summary>
         [Serializable]
         private sealed class NestedSettings
         {
             [ForgeSection("Transition", false), BoxGroup("Transition/Values", false)] public int Duration = -1;
         }
+        /// <summary>Exercises nested and explicitly assigned section paths on a serializable Unity object.</summary>
         private sealed class NestedDraft : ScriptableObject
         {
             [ForgeSection("Presentation", false), BoxGroup("Presentation/Values", false), InlineProperty] public NestedSettings Settings = new NestedSettings();
@@ -90,6 +93,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { Object.DestroyImmediate(draft); }
         }
+        /// <summary>Provides a deliberately invalid value for read-only brick settings validation.</summary>
         private sealed class SettingsDraft { public int Value = -1; }
         /// <summary>Asserts tracked Tool Draft Uses The Same Admission Rules Without Logging Or Saving using isolated fixture state.</summary>
         [Test]
@@ -102,12 +106,19 @@ namespace Geurts.GameForge.God.Tests
             StringAssert.Contains("already tracked", BrickManagerWindow.DependencyDraft("Fixture", "123", "", tracked).Findings[0].Message);
             LogAssert.NoUnexpectedReceived();
         }
+        /// <summary>Provides brick settings through the same read and save interface used by the dashboard.</summary>
         private sealed class SettingsBrick : IBrick, IBrickSettingsEditor
         {
             public SettingsDraft Draft = new SettingsDraft(); public object Settings => Draft;
             public string Id => "com.geurts.gameforge.settingsfixture";
             public string DisplayName => "Settings fixture"; public string Version => "1.0.0"; public string[] Dependencies => Array.Empty<string>();
-            public void Start(BrickContext context) { } public void Stop() { } public void Save() { throw new InvalidOperationException("Read-only checks must not save."); }
+            /// <summary>Starts the fixture without changing its intentionally invalid settings.</summary>
+            /// <param name="context">The unused brick context supplied by the host.</param>
+            public void Start(BrickContext context) { }
+            /// <summary>Stops the fixture without changing its settings.</summary>
+            public void Stop() { }
+            /// <summary>Fails any save attempted by a read-only validation path.</summary>
+            public void Save() { throw new InvalidOperationException("Read-only checks must not save."); }
         }
         /// <summary>Asserts dashboard Caches Hidden Settings And Disposes Replaced Owners And Rules using isolated fixture state.</summary>
         [Test]
@@ -159,6 +170,9 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { first?.Dispose(); second?.Dispose(); ForgeSettingsValidationRegistry.Changed -= changed; }
         }
+        /// <summary>Produces an authoring finding when the draft&apos;s capacity is negative.</summary>
+        /// <param name="draft">The draft object being validated.</param>
+        /// <returns>The checked result and any capacity finding.</returns>
         private static ForgeAuthoringObjectResult Validate(Draft draft) => ForgeAuthoringObjectResult.Checked(draft,
             draft.Capacity < 0 ? new[] { new ForgeAuthoringFinding("First", "Capacity", "Use a nonnegative capacity.") } : Array.Empty<ForgeAuthoringFinding>());
 
@@ -290,10 +304,12 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { Selection.objects = previousSelection; Undo.ClearUndo(first); Object.DestroyImmediate(first); Object.DestroyImmediate(second); }
         }
+        /// <summary>Hosts the Odin property tree and its scoped authoring validation for section tests.</summary>
         private sealed class SectionWindow : EditorWindow
         {
             public bool Drawn; public Draft Value;
             private PropertyTree _tree; private ForgeEditorTheme _theme; private ForgeAuthoringValidation _cache;
+            /// <summary>Draws the fixture&apos;s property tree inside the shared theme and validation scopes.</summary>
             private void OnGUI()
             {
                 _theme = _theme ?? new ForgeEditorTheme(); _tree = _tree ?? PropertyTree.Create(Value);
@@ -301,6 +317,7 @@ namespace Geurts.GameForge.God.Tests
                 using (_theme.Scope()) using (ForgeAuthoringPresentation.Scope(_cache, _theme)) _tree.Draw(false);
                 Drawn = true;
             }
+            /// <summary>Releases the property tree, validation subscription and theme on window disable.</summary>
             private void OnDisable() { _tree?.Dispose(); _cache?.Dispose(); _theme?.Dispose(); }
         }
         /// <summary>Asserts actual Odin Hierarchy Draws Boxed Collapsed Groups At Narrow Width using isolated fixture state.</summary>
@@ -313,11 +330,13 @@ namespace Geurts.GameForge.God.Tests
             try { for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; } Assert.That(window.Drawn, Is.True); }
             finally { window.Close(); Object.DestroyImmediate(draft); }
         }
+        /// <summary>Hosts a native UI Toolkit section whose findings and controls can be exercised together.</summary>
         private sealed class ToolkitSectionWindow : EditorWindow
         {
             public Draft Value;
             [NonSerialized] public ForgeAuthoringValidation Cache;
             [NonSerialized] public ForgeAuthoringSection Section;
+            /// <summary>Creates the toolkit section, its validation session and an authored text control.</summary>
             public void CreateGUI()
             {
                 ForgeEditorTheme.ApplyToolkit(rootVisualElement);
@@ -326,6 +345,7 @@ namespace Geurts.GameForge.God.Tests
                 Section.Controls.Add(new TextField("Authored label") { value = "Retain native control" });
                 rootVisualElement.Add(Section.Root);
             }
+            /// <summary>Disposes the test section and its validation cache.</summary>
             private void OnDisable() { Section?.Dispose(); Cache?.Dispose(); }
         }
         /// <summary>Asserts actual Toolkit Panel Refreshes Closed Header And Disposes Subscriptions using isolated fixture state.</summary>

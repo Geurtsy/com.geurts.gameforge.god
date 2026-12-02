@@ -135,13 +135,21 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(changes, Is.EqualTo(2));
         }
 
+        /// <summary>Simulates the optional setup interface for installed Git ignore observations and installer failures.</summary>
         private static class FakeSetup
         {
             public static bool IsBusy => false;
+            /// <summary>Reports the fixture project as containing the approved Git ignore.</summary>
+            /// <param name="root">The project root presented to the fake setup owner.</param>
+            /// <returns>Whether it is the designated fixture root.</returns>
             public static bool IsGitIgnoreInstalled(string root) => root == "project";
+            /// <summary>Simulates refusal to overwrite an existing project file.</summary>
+            /// <param name="root">The project root presented to the fake installer.</param>
+            /// <returns>This fixture always throws instead of installing a file.</returns>
             public static bool InstallGitIgnore(string root) => throw new InvalidOperationException("Preserved existing file.");
         }
 
+        /// <summary>Tracks calls to the optional Commandments content API and emits status changes.</summary>
         private static class FakeContent
         {
             public static int Checks, Updates, Opens;
@@ -149,10 +157,14 @@ namespace Geurts.GameForge.God.Tests
             public static string ActionUnavailableReason => null;
             public static float? Progress => .5f;
             public static event Action Changed;
+            /// <summary>Counts an explicit metadata check and publishes the resulting notification.</summary>
+            /// <returns>The completed check task.</returns>
             public static Task CheckForUpdatesAsync() { Checks++; Changed?.Invoke(); return Task.CompletedTask; }
+            /// <summary>Counts an explicit content update and publishes the resulting notification.</summary>
             public static void UpdateDocumentation() { Updates++; Changed?.Invoke(); }
             /// <summary>Records public API openings without displaying a native Editor window.</summary>
             public static void OpenWindow() { Opens++; }
+            /// <summary>Emits a fake content change without requesting an update.</summary>
             public static void RaiseChanged() => Changed?.Invoke();
         }
     }

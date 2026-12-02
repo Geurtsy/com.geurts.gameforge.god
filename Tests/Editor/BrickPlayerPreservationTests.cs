@@ -60,15 +60,36 @@ namespace Geurts.GameForge.God.Tests
         }
 
         private static int _constructed;
+        /// <summary>Provides a minimal brick used by player preservation type-discovery fixtures.</summary>
         private class Base : IBrick
         {
             public string Id => "game.validation"; public string DisplayName => "Validation"; public string Version => "1.0.0";
-            public string[] Dependencies => Array.Empty<string>(); public void Start(BrickContext context) { } public void Stop() { }
+            public string[] Dependencies => Array.Empty<string>();
+            /// <summary>Implements startup without side effects for preservation fixtures.</summary>
+            /// <param name="context">The unused brick context supplied by the host.</param>
+            public void Start(BrickContext context) { }
+            /// <summary>Implements shutdown without side effects for preservation fixtures.</summary>
+            public void Stop() { }
         }
-        private sealed class Unattributed : Base { public Unattributed() { _constructed++; } }
+        /// <summary>Supplies a concrete brick without a preservation annotation.</summary>
+        private sealed class Unattributed : Base {
+            /// <summary>Records construction so the preservation tests can detect instance creation.</summary>
+            public Unattributed() { _constructed++; } }
+        /// <summary>Supplies an abstract brick that preservation discovery should omit.</summary>
         private abstract class Abstract : Base { }
-        private sealed class Generic<T> : Base { public Generic() { } }
-        private sealed class ArgumentsRequired : Base { public ArgumentsRequired(int value) { } }
-        private sealed class NotBrick { public NotBrick() { } }
+        /// <summary>Supplies an open generic brick that is ineligible for player construction.</summary>
+        /// <typeparam name="T">The deliberately unbound type parameter.</typeparam>
+        private sealed class Generic<T> : Base {
+            /// <summary>Provides a public constructor on the open generic fixture.</summary>
+            public Generic() { } }
+        /// <summary>Supplies a concrete brick that cannot be constructed by a default constructor.</summary>
+        private sealed class ArgumentsRequired : Base {
+            /// <summary>Requires an argument so preservation discovery can test constructor eligibility.</summary>
+            /// <param name="value">The intentionally unused required argument.</param>
+            public ArgumentsRequired(int value) { } }
+        /// <summary>Supplies a constructible fixture without the brick interface.</summary>
+        private sealed class NotBrick {
+            /// <summary>Makes the non-brick fixture constructible so interface eligibility can be checked separately.</summary>
+            public NotBrick() { } }
     }
 }

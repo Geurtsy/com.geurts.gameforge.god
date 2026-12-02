@@ -1497,7 +1497,6 @@ namespace Geurts.GameForge.God.Tests
                         Assert.That(drawn, Is.True, "The native dashboard must draw its current report state.");
                         if (expanded) Assert.That(details.height, Is.InRange(175f, 185f));
                         else Assert.That(details.height, Is.EqualTo(0f));
-                        Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsViewTests.Capture(window, width, "compatibility_" + (expanded ? "expanded" : "collapsed"));
                     }
                 }
                 LogAssert.NoUnexpectedReceived();

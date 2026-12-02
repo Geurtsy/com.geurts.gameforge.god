@@ -9,6 +9,8 @@ namespace Geurts.GameForge.God.Tests
     /// <summary>Waits for real Editor work triggered by asset fixtures without bypassing production operation guards.</summary>
     internal static class EditorTestReadiness
     {
+        /// <summary>Waits for the Editor to finish import, compilation and other work before a fixture proceeds.</summary>
+        /// <returns>The Editor update sequence that waits for idle.</returns>
         internal static IEnumerator WaitForIdle()
         {
             // Asset changes can schedule an import for the following Editor update.

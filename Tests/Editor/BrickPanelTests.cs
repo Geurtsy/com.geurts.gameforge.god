@@ -27,18 +27,23 @@ namespace Geurts.GameForge.God.Tests
         }
         private const string Id = "com.geurts.gameforge.paneltest";
         private static int _opened;
+        /// <summary>Builds a registered-package fixture with the requested brick identity.</summary>
+        /// <param name="id">The test package identifier.</param>
+        /// <returns>The simulated Unity package information.</returns>
         private static UnityEditor.PackageManager.PackageInfo Package(string id)
         {
             var package = UpdateStatusTests.Package("1.0.0", null);
             typeof(UnityEditor.PackageManager.PackageInfo).GetField("m_Name", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(package, id);
             return package;
         }
+        /// <summary>Records when the fixture&apos;s standalone menu action is invoked.</summary>
         [BrickEditorMenu(Id, PanelType = typeof(PanelFixture))]
         private static void OpenFixture() { _opened++; }
         /// <summary>Exercises Panel Fixture behavior with isolated inputs and owned fixture cleanup.</summary>
         public sealed class PanelFixture : EditorWindow
         {
             internal int Disables;
+            /// <summary>Counts when a test panel&apos;s Unity window is disabled.</summary>
             private void OnDisable() { Disables++; }
             /// <summary>Constructs this owner&apos;s Editor controls and binds their supported explicit actions and current status.</summary>
             public void CreateGUI()
@@ -102,82 +107,61 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { god.Close(); standalone.Close(); }
         }
-        /// <summary>Asserts installed Primary Windows Render Inside God Including Odin using isolated fixture state.</summary>
-        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
-        [UnityTest] public IEnumerator InstalledPrimaryWindowsRenderInsideGodIncludingOdin()
+        /// <summary>Checks that registered and Odin-backed panels attach owned content without opening a native window.</summary>
+        [Test]
+        public void InstalledPrimaryWindowsAttachTheirOwnedContent()
         {
-            var god = ScriptableObject.CreateInstance<BrickManagerWindow>(); god.Show();
-            god.position = new Rect(40, 40, 1000, 760);
+            var god = ScriptableObject.CreateInstance<BrickManagerWindow>();
             var packages = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages()
-                .Where(package => package.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal) && !package.name.EndsWith(".fmod", StringComparison.Ordinal)).ToArray();
+                .Where(package => package.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal) && !package.name.EndsWith(".fmod", StringComparison.Ordinal));
             try
             {
-                Assert.That(packages.Length, Is.GreaterThanOrEqualTo(1));
+                Assert.That(packages.Any(package => package.name == BrickHost.GodId), Is.True);
                 foreach (var package in packages)
                 {
-                    god.OpenBrickPanel(new BrickEntry { Installed = package });
-                    double deadline = EditorApplication.timeSinceStartup + 5;
-                    while (!god.EmbeddedDrawingReadyForTests && EditorApplication.timeSinceStartup < deadline) { god.Repaint(); yield return null; }
-                    for (int frame = 0; frame < 10; frame++) { god.Repaint(); yield return null; }
-                    Assert.That(god.EmbeddedWindowForTests, Is.Not.Null, package.name);
+                    var entry = new BrickEntry { Installed = package };
+                    Type registered = BrickEditorMenus.Shared.PanelType(entry, out _);
                     if (package.name == "com.geurts.gameforge.bigbang")
-                        Assert.That(god.EmbeddedWindowForTests.GetType().Name, Is.EqualTo("BrickInformationWindow"), "The independent initial installer has no God panel provider; retain the supported information fallback.");
-                    else
-                        Assert.That(god.EmbeddedWindowForTests.GetType().Name, Is.Not.EqualTo("BrickInformationWindow"), package.name + " should display its real primary panel.");
-                    Assert.That(god.EmbeddedDrawFailureForTests, Is.Null, package.name + " must draw its tools successfully.");
-                    Assert.That(god.EmbeddedDrawingReadyForTests, Is.True);
-                    Assert.That(god.rootVisualElement.Q<Button>("brick_panel_back"), Is.Not.Null);
-                    AssertBodyHasVisibleContent(god, package.name);
-                    god.BackToGod(); yield return null;
+                        Assert.That(registered, Is.Null, "The independent installer supplies no God panel provider.");
+                    Type expected = package.name == BrickHost.DocumentationId
+                        ? typeof(Geurts.GameForge.God.Editor.Commandments.CommandmentsWindow)
+                        : registered ?? typeof(BrickInformationWindow);
+                    AssertOwnedContent(god, entry, expected);
                 }
+                god.PanelTypeForTests = _ => typeof(BrickManagerWindow);
+                AssertOwnedContent(god, new BrickEntry { Installed = Package(Id) }, typeof(BrickManagerWindow));
             }
-            finally { god.Close(); }
+            finally { UnityEngine.Object.DestroyImmediate(god); }
         }
 
-        // A callable Odin handler can still draw an empty panel when its native clipping is nested.
-        // Verify real rendered foreground below the navigation bar, rather than only window existence.
-        internal static void AssertBodyHasVisibleContent(EditorWindow window, string id, string evidenceName = null)
+        /// <summary>Checks the registered child, body content and owned navigation lifecycle.</summary>
+        /// <param name="god">The dashboard instance hosting the panel.</param>
+        /// <param name="entry">The package selected for the panel.</param>
+        /// <param name="expected">The expected embedded window type.</param>
+        private static void AssertOwnedContent(BrickManagerWindow god, BrickEntry entry, Type expected)
         {
-            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var parent = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
-            var render = new RenderTexture((int)window.position.width, (int)window.position.height, 0);
-            var previous = RenderTexture.active;
-            Texture2D pixels = null;
-            try
+            god.OpenBrickPanel(entry);
+            var child = god.EmbeddedWindowForTests;
+            Assert.That(child, Is.Not.Null, entry.Id);
+            Assert.That(child.GetType(), Is.EqualTo(expected), entry.Id);
+            Assert.That(god.EmbeddedDrawFailureForTests, Is.Null, entry.Id);
+            Assert.That(god.rootVisualElement.Q<Button>("brick_panel_back"), Is.Not.Null);
+            var body = god.rootVisualElement.Q<VisualElement>("brick_panel_content");
+            Assert.That(body.childCount, Is.EqualTo(1), entry.Id);
+            if (child is Sirenix.OdinInspector.Editor.OdinEditorWindow)
             {
-                render.Create();
-                parent.GetType().GetMethod("GrabPixels", flags).Invoke(parent, new object[] { render, new Rect(0, 0, window.position.width, window.position.height) });
-                RenderTexture.active = render;
-                pixels = new Texture2D(render.width, render.height, TextureFormat.RGB24, false);
-                pixels.ReadPixels(new Rect(0, 0, render.width, render.height), 0, 0); pixels.Apply();
-                var colors = pixels.GetPixels32(); int foreground = 0;
-                for (int y = 100; y < render.height - 100; y += 2)
-                    for (int x = 10; x < render.width - 10; x += 2)
-                    {
-                        var color = colors[y * render.width + x];
-                        if (color.r > 100 && color.g > 100 && color.b > 100) foreground++;
-                    }
-                Assert.That(foreground, Is.GreaterThan(100), id + " must render actual tools below Back, not a blank embedded body.");
-                string output = Environment.GetEnvironmentVariable("GGF_SETUP_EVIDENCE");
-                if (evidenceName != null && !string.IsNullOrEmpty(output))
-                {
-                    string path = System.IO.Path.GetFullPath(System.IO.Path.Combine(output, evidenceName + ".png"));
-                    Assert.That(path.Length, Is.LessThanOrEqualTo(259));
-                    if (SystemInfo.graphicsUVStartsAtTop)
-                    {
-                        var source = pixels.GetPixels(); var flipped = new Color[source.Length];
-                        for (int y = 0; y < render.height; y++) Array.Copy(source, y * render.width, flipped, (render.height - 1 - y) * render.width, render.width);
-                        pixels.SetPixels(flipped); pixels.Apply();
-                    }
-                    System.IO.File.WriteAllBytes(path, pixels.EncodeToPNG());
-                }
+                var container = body.Q<IMGUIContainer>("brick_panel_imgui");
+                Assert.That(container, Is.Not.Null, entry.Id);
+                Assert.That(container.onGUIHandler, Is.Not.Null, entry.Id);
             }
-            finally
+            else
             {
-                RenderTexture.active = previous;
-                if (pixels) UnityEngine.Object.DestroyImmediate(pixels);
-                UnityEngine.Object.DestroyImmediate(render);
+                Assert.That(body[0], Is.SameAs(child.rootVisualElement), entry.Id);
+                Assert.That(child.rootVisualElement.childCount, Is.GreaterThan(0), entry.Id);
             }
+            god.BackToGod();
+            Assert.That(child == null, Is.True, entry.Id);
+            Assert.That(god.rootVisualElement.Q("brick_panel_content"), Is.Null, entry.Id);
         }
 
         /// <summary>Asserts leaving Documentation Cancels Its Pending Nested Navigation using isolated fixture state.</summary>

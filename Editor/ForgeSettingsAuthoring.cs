@@ -19,6 +19,12 @@ namespace Geurts.GameForge.God.Editor
         public UnityEngine.Object Context { get; }
         public string Message { get; }
         public string Action { get; }
+        /// <summary>Creates an authoring issue with a stable code and a suggested remedy.</summary>
+        /// <param name="code">The identifying issue code.</param>
+        /// <param name="message">The message to show the author.</param>
+        /// <param name="action">The suggested corrective action.</param>
+        /// <param name="context">The associated Unity object, when known.</param>
+        /// <param name="severity">The finding severity.</param>
         public ForgeAuthoringIssue(string code, string message, string action, UnityEngine.Object context = null, FORGE_AUTHORING_SEVERITY severity = FORGE_AUTHORING_SEVERITY.ERROR)
         { Code = code; Message = message; Action = action; Context = context; Severity = severity; }
         /// <summary>Returns the current result&apos;s readable detail without performing another operation.</summary>

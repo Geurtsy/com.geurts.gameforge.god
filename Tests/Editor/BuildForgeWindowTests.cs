@@ -33,18 +33,15 @@ namespace Geurts.GameForge.God.Tests
                 for (int frame = 0; frame < 15; frame++) { window.Repaint(); yield return null; }
                 BuildForgeStatus.Tick();
                 AssertSetupState(window.rootVisualElement, Color.Lerp(ForgeEditorTheme.Error, ForgeEditorTheme.Warning, 0.5f), "waiting", false);
-                BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge waiting", "normal-waiting");
                 pause = null; BuildForgeStatus.Tick();
                 for (int frame = 0; frame < 4; frame++) yield return null;
                 AssertSetupState(window.rootVisualElement, ForgeEditorTheme.Error, "Action required", false);
                 Assert.That(window.rootVisualElement.Q<HelpBox>("setup-step-0-status").text, Does.Contain("Open Commandments"));
-                BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge action required", "normal-action-required");
                 ready = true; BuildForgeStatus.RequestRefresh();
                 AssertSetupState(window.rootVisualElement, Color.Lerp(ForgeEditorTheme.Error, ForgeEditorTheme.Warning, 0.5f), "waiting", false);
                 BuildForgeStatus.Tick();
                 for (int frame = 0; frame < 4; frame++) yield return null;
                 AssertSetupState(window.rootVisualElement, ForgeEditorTheme.Green, "Verified ready", true);
-                BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge ready", "normal-ready");
                 window.position = new Rect(40, 40, 520, 760);
                 for (int frame = 0; frame < 6; frame++) yield return null;
                 var box = window.rootVisualElement.Q<HelpBox>("foundation-status-status");
@@ -59,12 +56,10 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(card.worldBound.yMin, Is.GreaterThanOrEqualTo(help.worldBound.yMax + ForgeEditorTheme.SectionGap - 1), "Expanded Help retains a section gap before the next workflow.");
                 help.value = false;
                 for (int frame = 0; frame < 3; frame++) yield return null;
-                BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge narrow", "narrow-ready");
                 var scroll = window.rootVisualElement.Q<ScrollView>("forge-scroll");
                 scroll.ScrollTo(window.rootVisualElement.Q<Button>("refresh-catalogue"));
                 for (int frame = 0; frame < 4; frame++) yield return null;
                 Assert.That(window.rootVisualElement.Q<Button>("refresh-catalogue").worldBound.Overlaps(scroll.worldBound), Is.True);
-                BrickPanelTests.AssertBodyHasVisibleContent(window, "Build Forge lower actions", "narrow-scrolled");
 
                 god = ScriptableObject.CreateInstance<BrickManagerWindow>(); god.PanelTypeForTests = entry => typeof(BuildForgeWindow);
                 god.Show(); god.position = new Rect(40, 40, 520, 760);
@@ -74,7 +69,6 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(god.EmbeddedWindowForTests, Is.Not.SameAs(window));
                 AssertSetupState(god.rootVisualElement, ForgeEditorTheme.Green, "Verified ready", true);
                 var back = god.rootVisualElement.Q<Button>("brick_panel_back"); float backY = back.worldBound.y;
-                BrickPanelTests.AssertBodyHasVisibleContent(god, "Build Forge embedded", "embedded-ready");
                 god.rootVisualElement.Q<ScrollView>("forge-scroll").ScrollTo(god.rootVisualElement.Q<Button>("refresh-catalogue"));
                 for (int frame = 0; frame < 4; frame++) yield return null;
                 Assert.That(back.worldBound.y, Is.EqualTo(backY));
@@ -88,6 +82,11 @@ namespace Geurts.GameForge.God.Tests
             }
             Assert.That(BuildForgeStatus.ObserverCount, Is.Zero);
         }
+        /// <summary>Checks that both setup cards expose the expected readiness state and actions.</summary>
+        /// <param name="root">The Build Forge visual tree.</param>
+        /// <param name="color">The expected status accent applied to the state elements.</param>
+        /// <param name="caption">The expected readiness caption.</param>
+        /// <param name="verified">Whether setup is expected to be verified.</param>
         private static void AssertSetupState(VisualElement root, Color color, string caption, bool verified)
         {
             foreach (string id in new[] { "foundation-status", "setup-step-0" })

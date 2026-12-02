@@ -152,6 +152,9 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { UnityEngine.Object.DestroyImmediate(window); }
         }
+        /// <summary>Locates a private window field for layout fixture setup.</summary>
+        /// <param name="name">The field name to find.</param>
+        /// <returns>The reflected dashboard field.</returns>
         private static FieldInfo Field(string name) => typeof(BrickManagerWindow).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
     }
 }

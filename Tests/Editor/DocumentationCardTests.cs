@@ -144,7 +144,6 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(bounds.height, Is.GreaterThanOrEqualTo(ForgeProgressBar.Height));
                     Assert.That(bounds.width, Is.GreaterThan(200));
                     Assert.That(bounds.xMin, Is.GreaterThanOrEqualTo(12));
-                    CaptureCard(window, "dashboard_" + width + "_" + (expanded ? "expanded" : "collapsed") + "_" + (known ? "known" : "unknown"));
                     Assert.That(window.position.width, Is.EqualTo(width), "Match God's configured window minimum.");
                     Assert.That(bounds.xMax, Is.LessThanOrEqualTo(window.position.width - 12));
                 }
@@ -159,30 +158,8 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
-        private static void CaptureCard(EditorWindow window, string name)
-        {
-            string output = Environment.GetEnvironmentVariable("GGF_COMMANDMENTS_RENDER"); if (string.IsNullOrEmpty(output)) return;
-            System.IO.Directory.CreateDirectory(output);
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
-            object parent = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
-            var render = new RenderTexture((int)window.position.width, (int)window.position.height, 0);
-            var previous = RenderTexture.active; Texture2D pixels = null;
-            try
-            {
-                render.Create(); parent.GetType().GetMethod("GrabPixels", flags).Invoke(parent, new object[] { render, new Rect(0, 0, render.width, render.height) });
-                RenderTexture.active = render; pixels = new Texture2D(render.width, render.height, TextureFormat.RGB24, false);
-                pixels.ReadPixels(new Rect(0, 0, render.width, render.height), 0, 0); pixels.Apply();
-                if (SystemInfo.graphicsUVStartsAtTop)
-                {
-                    var source = pixels.GetPixels(); var flipped = new Color[source.Length];
-                    for (int y = 0; y < render.height; y++) Array.Copy(source, y * render.width, flipped, (render.height - 1 - y) * render.width, render.width);
-                    pixels.SetPixels(flipped); pixels.Apply();
-                }
-                System.IO.File.WriteAllBytes(System.IO.Path.Combine(output, name + ".png"), pixels.EncodeToPNG());
-            }
-            finally { RenderTexture.active = previous; if (pixels) UnityEngine.Object.DestroyImmediate(pixels); UnityEngine.Object.DestroyImmediate(render); }
-        }
-
+        /// <summary>Creates an installed Commandments catalogue entry for dashboard tests.</summary>
+        /// <returns>The entry representing the compatibility package in the fixture.</returns>
         private static BrickEntry DocumentationEntry()
         {
             const string source = "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git";
@@ -197,6 +174,9 @@ namespace Geurts.GameForge.God.Tests
             };
         }
 
+        /// <summary>Opens the real dashboard with a controlled package entry and suppresses its network opening action.</summary>
+        /// <param name="entry">The Commandments entry to supply.</param>
+        /// <returns>The configured dashboard window.</returns>
         private static BrickManagerWindow OpenDashboard(BrickEntry entry)
         {
             var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
@@ -213,14 +193,20 @@ namespace Geurts.GameForge.God.Tests
             return window;
         }
 
+        /// <summary>Overrides a private field in the disposable dashboard fixture.</summary>
+        /// <param name="target">The fixture object to configure.</param>
+        /// <param name="field">The private field to set.</param>
+        /// <param name="value">The value to assign.</param>
         private static void Set(object target, string field, object value) =>
             target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
 
+        /// <summary>Supplies an idle Commandments setup bridge for dashboard tests.</summary>
         private static class FakeSetup
         {
             public static bool IsBusy => false;
         }
 
+        /// <summary>Supplies Commandments content state and records calls made by the dashboard.</summary>
         private static class FakeContent
         {
             private static Action _changed;
@@ -233,6 +219,7 @@ namespace Geurts.GameForge.God.Tests
             public static string StatusMessage => "Documentation content 0.18.0 is available; installed guidance is 0.17.0.";
             public static int ObserverCount => _changed?.GetInvocationList().Length ?? 0;
             public static event Action Changed { add { _changed += value; } remove { _changed -= value; } }
+            /// <summary>Counts content updates and records whether invocation occurred during a GUI event.</summary>
             public static void UpdateDocumentation() { Updates++; InvokedDuringGui = Event.current != null; }
         }
     }

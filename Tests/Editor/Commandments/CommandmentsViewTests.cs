@@ -63,7 +63,6 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     Assert.That(progress.worldBound, Is.EqualTo(pinnedBounds));
                     scroll.scrollOffset = Vector2.zero;
                     for (int frame = 0; frame < 5; frame++) { window.Repaint(); yield return null; }
-                    Capture(window, width);
                     window.BackToGod();
                 }
                 Assert.That(transport.Calls, Is.Zero, "Viewing, resizing and restoring must remain offline.");
@@ -91,7 +90,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                     if (embedded) { host.position = new Rect(40, 40, width, 760); host.OpenCommandmentsPanel(); view = host.EmbeddedWindowForTests; }
                     else { standalone = ScriptableObject.CreateInstance<CommandmentsWindow>(); standalone.minSize = new Vector2(540, 560); standalone.Show(); standalone.position = new Rect(40, 40, width, 760); view = standalone; }
                     for (int frame = 0; frame < 12; frame++) { view.Repaint(); yield return null; }
-                    Assert.That((embedded ? host : view).position.width, Is.EqualTo(width), "Verify the actual capture width after native window restoration.");
+                    Assert.That((embedded ? host : view).position.width, Is.EqualTo(width), "Verify the actual window width after native window restoration.");
                     status.BeginCheck();
                     foreach (string mode in new[] { "known", "unknown", "validation", "failure" })
                     {
@@ -119,7 +118,6 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                         if (mode == "validation")
                             Assert.That(bar.Q<Label>("progress_stage").text, Does.Contain("Validating"));
                         var help = root.Q<Foldout>("commandments_help"); Assert.That(help, Is.Not.Null);
-                        Capture(embedded ? host : standalone, width, (embedded ? "embedded" : "standalone") + "_" + mode);
                     }
                     if (embedded) host.BackToGod(); else { standalone.Close(); standalone = null; }
                 }
@@ -135,46 +133,25 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
-        /// <summary>Captures the isolated native window's own render target for optional appearance review.</summary>
-        internal static void Capture(EditorWindow window, int width, string suffix = null)
-        {
-            string output = Environment.GetEnvironmentVariable("GGF_COMMANDMENTS_RENDER");
-            if (string.IsNullOrEmpty(output)) return;
-            Directory.CreateDirectory(output);
-            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
-            var parent = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
-            var render = new RenderTexture((int)window.position.width, (int)window.position.height, 0);
-            var previous = RenderTexture.active;
-            Texture2D pixels = null;
-            try
-            {
-                render.Create();
-                parent.GetType().GetMethod("GrabPixels", flags).Invoke(parent, new object[] { render, new Rect(0, 0, render.width, render.height) });
-                RenderTexture.active = render;
-                pixels = new Texture2D(render.width, render.height, TextureFormat.RGB24, false);
-                pixels.ReadPixels(new Rect(0, 0, render.width, render.height), 0, 0); pixels.Apply();
-                if (SystemInfo.graphicsUVStartsAtTop)
-                {
-                    var source = pixels.GetPixels(); var flipped = new Color[source.Length];
-                    for (int y = 0; y < render.height; y++)
-                        Array.Copy(source, y * render.width, flipped, (render.height - 1 - y) * render.width, render.width);
-                    pixels.SetPixels(flipped); pixels.Apply();
-                }
-                File.WriteAllBytes(Path.Combine(output, "commandments_" + width + (suffix == null ? "" : "_" + suffix) + ".png"), pixels.EncodeToPNG());
-            }
-            finally
-            {
-                RenderTexture.active = previous;
-                if (pixels) UnityEngine.Object.DestroyImmediate(pixels);
-                UnityEngine.Object.DestroyImmediate(render);
-            }
-        }
-
+        /// <summary>Fails unexpected Commandments transport calls so Windows view tests stay offline.</summary>
         private sealed class NoNetwork : IDocumentationTransport
         {
             internal int Calls;
+            /// <summary>Counts and rejects any attempt to resolve the remote head.</summary>
+            /// <param name="token">The cancellation signal supplied by the caller.</param>
+            /// <returns>This fixture throws before returning a head task.</returns>
             public Task<string> ResolveHeadCommitAsync(CancellationToken token) { Calls++; throw new InvalidOperationException("Unexpected network request."); }
+            /// <summary>Counts and rejects an attempt to read remote version metadata.</summary>
+            /// <param name="commit">The requested source commit.</param>
+            /// <param name="token">The cancellation signal supplied by the caller.</param>
+            /// <returns>This fixture throws before returning a metadata task.</returns>
             public Task<string> ReadVersionAsync(string commit, CancellationToken token) { Calls++; throw new InvalidOperationException("Unexpected network request."); }
+            /// <summary>Counts and rejects any attempt to download a content candidate.</summary>
+            /// <param name="commit">The requested source commit.</param>
+            /// <param name="directory">The proposed destination directory.</param>
+            /// <param name="token">The cancellation signal supplied by the caller.</param>
+            /// <param name="progress">The caller&apos;s progress callback.</param>
+            /// <returns>This fixture throws before returning a download task.</returns>
             public Task<DocumentationDownload> DownloadCommitAsync(string commit, string directory, CancellationToken token, Action<UpdateProgress> progress)
             { Calls++; throw new InvalidOperationException("Unexpected download."); }
         }

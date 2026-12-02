@@ -14,6 +14,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.God.Editor.Commandments.Tests
 {
+    /// <summary>Exercises confirmation and exactly-once installation through the public Commandments actions.</summary>
     internal sealed class DocumentationConfirmationTests
     {
         private const BindingFlags _static = BindingFlags.Static | BindingFlags.NonPublic;
@@ -29,6 +30,9 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         [UnityTest]
         public IEnumerator EmbeddedDashboardClickAcceptInstallsOnceAndThenReportsCurrent() => ConfirmDashboardUpdate(true);
 
+        /// <summary>Clicks the dashboard update action in a disposable project and tests its confirmation outcome.</summary>
+        /// <param name="embedded">Whether to use the embedded dashboard route.</param>
+        /// <returns>The sequence of Editor updates needed to observe the confirmation and installation.</returns>
         private IEnumerator ConfirmDashboardUpdate(bool embedded)
         {
             string root = Path.Combine(Path.GetTempPath(), "GeurtsConfirmation-" + Guid.NewGuid().ToString("N"));
@@ -158,6 +162,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             finally { DocumentationUpdateConfirmation.OpenedForTests = null; }
         }
 
+        /// <summary>Dispatches the pointer events used by a toolkit button&apos;s click handler.</summary>
+        /// <param name="button">The button receiving the pointer interaction.</param>
         private static void Click(Button button)
         {
             // Send the same pointer events handled by the Button's Clickable manipulator.
@@ -175,12 +181,15 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             }
         }
 
+        /// <summary>Provides the exact staged candidate and records whether acquisition ran outside the GUI event.</summary>
         private sealed class ConfirmationTransport : IDocumentationTransport
         {
             internal const string Commit = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
             private readonly string _candidate;
             internal int Downloads { get; private set; }
             internal bool OutsideGui { get; private set; }
+            /// <summary>Binds content acquisition to the fixture&apos;s staged candidate directory.</summary>
+            /// <param name="candidate">The local candidate used for the test installation.</param>
             internal ConfirmationTransport(string candidate) { _candidate = candidate; }
             /// <summary>Returns the injected remote head or its configured failure without inspecting project targets.</summary>
             /// <param name="token">The caller cancellation token for the isolated transport request.</param>

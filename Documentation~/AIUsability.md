@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge God
 
-Release 0.48.19. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update from Git through an explicit manual or current user-authorized AI request.
+Release 0.48.20. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update from Git through an explicit manual or current user-authorized AI request.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -78,7 +78,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.19"
+  "packageVersion": "0.48.20"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

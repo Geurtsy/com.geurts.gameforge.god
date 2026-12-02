@@ -20,6 +20,8 @@ namespace Geurts.GameForge.God.Editor
         internal string EmbeddedDrawFailureForTests => _brickPanel?.DrawFailureForTests;
         internal bool EmbeddedDrawingReadyForTests => _brickPanel?.DrawingReadyForTests == true;
 
+        /// <summary>Creates the owned embedded panel for the selected brick and replaces the previous panel.</summary>
+        /// <param name="entry">The brick whose Editor or information panel should open.</param>
         internal void OpenBrickPanel(BrickEntry entry)
         {
             DisposeBrickPanel();
@@ -51,11 +53,14 @@ namespace Geurts.GameForge.God.Editor
         }
 
         internal const string CommandmentsPanelId = "geurts_commandments";
+        /// <summary>Opens God&apos;s Commandments tool inside the brick panel host.</summary>
         internal void OpenCommandmentsPanel() => OpenBrickPanel(new BrickEntry
         {
             Catalogue = new CatalogueEntry { id = CommandmentsPanelId, name = "Geurts Game Forge Commandments", description = "God-owned Commandments tools" }
         });
 
+        /// <summary>Resolves a package identity and navigates the current dashboard to its panel.</summary>
+        /// <param name="id">The registered package or Commandments panel identity.</param>
         private void NavigateBrick(string id)
         {
             if (id == CommandmentsPanelId || id == BrickHost.DocumentationId) { OpenCommandmentsPanel(); return; }
@@ -65,6 +70,7 @@ namespace Geurts.GameForge.God.Editor
             Defer(() => { if (revision == _panelNavigationRevision) OpenBrickPanel(entry); });
         }
 
+        /// <summary>Closes the current panel, cancels pending navigation and restores the God dashboard.</summary>
         internal void BackToGod()
         {
             ++_panelNavigationRevision;
@@ -73,11 +79,13 @@ namespace Geurts.GameForge.God.Editor
             Repaint();
         }
 
+        /// <summary>Reopens an active panel whose embedded window was lost during a view rebuild.</summary>
         private void RestoreBrickPanel()
         {
             if (this != null && ViewingBrickPanel && _brickPanel == null) NavigateBrick(_activeBrickId);
         }
 
+        /// <summary>Disposes the embedded panel and removes its visual host from the window.</summary>
         private void DisposeBrickPanel()
         {
             _brickPanel?.Dispose(); _brickPanel = null;

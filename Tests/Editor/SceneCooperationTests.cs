@@ -106,6 +106,10 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(map.enabled, Is.True);
         }
 
+        /// <summary>Creates an owned input action map with a keyboard binding and optional enablement.</summary>
+        /// <param name="name">The fixture map name.</param>
+        /// <param name="enabled">Whether to enable the map immediately.</param>
+        /// <returns>The map registered for fixture cleanup.</returns>
         private InputActionMap Map(string name, bool enabled)
         {
             var map = Own(new InputActionMap(name));
@@ -113,6 +117,10 @@ namespace Geurts.GameForge.God.Tests
             if (enabled) map.Enable();
             return map;
         }
+        /// <summary>Registers a disposable input fixture for cleanup and returns it to the caller.</summary>
+        /// <param name="item">The disposable object to own.</param>
+        /// <typeparam name="T">The disposable fixture type.</typeparam>
+        /// <returns>The same fixture object.</returns>
         private T Own<T>(T item) where T : IDisposable { _owned.Add(item); return item; }
     }
 
@@ -151,7 +159,14 @@ namespace Geurts.GameForge.God.Tests
             if (Directory.Exists(_settingsRoot)) Directory.Delete(_settingsRoot, true);
         }
 
+        /// <summary>Records Editor log callback deliveries for later assertions.</summary>
+        /// <param name="text">The native log message.</param>
+        /// <param name="stack">The stack trace supplied by Unity.</param>
+        /// <param name="type">The native log severity.</param>
         private void ObserveNativeLog(string text, string stack, LogType type) => _nativeLogs.Enqueue((type, text));
+        /// <summary>Checks that the specified startup finding reaches the native callback exactly once.</summary>
+        /// <param name="type">The expected native log severity.</param>
+        /// <param name="text">A substring identifying the expected message.</param>
         private void AssertNativeLog(LogType type, string text) => Assert.That(_nativeLogs.Count(entry => entry.type == type && entry.text.Contains(text)), Is.EqualTo(1), "The actual native logging callback must receive this startup finding exactly once.");
 
         /// <summary>Asserts provider Claims Before Legacy Toggle And Runs Once Per Bootstrap using isolated fixture state.</summary>
@@ -176,6 +191,9 @@ namespace Geurts.GameForge.God.Tests
         [UnityTest]
         public IEnumerator DisabledProviderRetainsLegacyValidation() => CheckLegacyValidation(true);
 
+        /// <summary>Exercises legacy startup validation with either no provider or a disabled provider.</summary>
+        /// <param name="disabled">Whether to register and disable a startup provider in the fixture.</param>
+        /// <returns>The update sequence needed to observe native log delivery.</returns>
         private IEnumerator CheckLegacyValidation(bool disabled)
         {
             StartupBrick provider = null;
@@ -219,15 +237,20 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_object.GetComponent<ForgeBootstrap>().StartupFailure, Does.Contain("Provider failed"));
         }
 
+        /// <summary>Sets the automatic startup choice and clears the authored scene path in the fixture.</summary>
+        /// <param name="loadOnStart">Whether scene startup should run automatically.</param>
         private void Configure(bool loadOnStart)
         {
             var bootstrap = _object.GetComponent<ForgeBootstrap>();
             typeof(ForgeBootstrap).GetField("_loadOnStart", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(bootstrap, loadOnStart);
             typeof(ForgeBootstrap).GetField("_initialScenePath", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(bootstrap, string.Empty);
         }
+        /// <summary>Invokes the retained bootstrap&apos;s Unity startup routine for the fixture.</summary>
+        /// <returns>The bootstrap startup enumerator.</returns>
         private IEnumerator Start() => (IEnumerator)typeof(ForgeBootstrap).GetMethod("Start", BindingFlags.Instance | BindingFlags.NonPublic)
             .Invoke(_object.GetComponent<ForgeBootstrap>(), null);
 
+        /// <summary>Provides a controlled scene startup capability with configurable handling and failure.</summary>
         private sealed class StartupBrick : IBrick, IForgeSceneStartup
         {
             public int Calls;
@@ -236,8 +259,14 @@ namespace Geurts.GameForge.God.Tests
             public string DisplayName => "Scene startup test";
             public string Version => "1.0.0";
             public string[] Dependencies => Array.Empty<string>();
+            /// <summary>Registers the fixture as a provider of the scene startup capability.</summary>
+            /// <param name="context">The context that owns the capability registration.</param>
             public void Start(BrickContext context) { context.Provide<IForgeSceneStartup>(this); }
+            /// <summary>Stops the fixture without changing its configured startup result.</summary>
             public void Stop() { }
+            /// <summary>Counts handling attempts and returns the configured outcome or simulates provider failure.</summary>
+            /// <param name="bootstrap">The retained bootstrap calling this provider.</param>
+            /// <returns>Whether the provider accepted startup.</returns>
             public bool TryHandleStartup(ForgeBootstrap bootstrap)
             {
                 Calls++;

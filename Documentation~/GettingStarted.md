@@ -189,7 +189,7 @@ For related optional integrations, explicit Editor automation may call `PackageO
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.19"
+  "packageVersion": "0.48.20"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

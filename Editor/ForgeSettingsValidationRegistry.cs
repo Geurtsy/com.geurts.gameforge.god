@@ -31,10 +31,15 @@ namespace Geurts.GameForge.God.Editor
                 detail: "This settings owner has not registered read-only authoring rules.");
             return rule(settings) ?? new ForgeAuthoringObjectResult(owner, FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "The settings rule returned no result.");
         }
+        /// <summary>Owns one settings validation registration and removes it only while it remains current.</summary>
         private sealed class Registration : IDisposable
         {
             private readonly Type _type; private readonly Func<object, ForgeAuthoringObjectResult> _rule; private bool _disposed;
+            /// <summary>Binds a disposable registration to its exact settings type and rule instance.</summary>
+            /// <param name="type">The settings type covered by the rule.</param>
+            /// <param name="rule">The registered validation callback.</param>
             public Registration(Type type, Func<object, ForgeAuthoringObjectResult> rule) { _type = type; _rule = rule; }
+            /// <summary>Removes the owned rule if it is still current and notifies listeners.</summary>
             public void Dispose()
             {
                 if (_disposed) return; _disposed = true;

@@ -27,12 +27,16 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 return IsLegacyOwner(type) && type.GetProperty("IsBusy", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is bool busy && busy;
             }
         }
+        /// <summary>Identifies a companion type that still owns operations under the legacy protocol.</summary>
+        /// <param name="type">The discovered companion type, if present.</param>
+        /// <returns>Whether the type is present without passive adapter protocol version one.</returns>
         internal static bool IsLegacyOwner(Type type) => type != null &&
             !(type.GetProperty("AdapterProtocolVersion", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is int version && version == 1);
         internal static string UnavailableReason => LegacyOwnerPresent ? TransitionMessage :
             PackageOperations.instance.Busy ? "Wait for the Game Forge God package operation to finish." :
             BuildForgeSetup.Busy || DeveloperConsoleSetup.Busy ? "Wait for Build Forge setup to finish." : null;
 
+        /// <summary>Coordinates operation guards and package import events during the transition from the legacy companion.</summary>
         static CommandmentsHost()
         {
             // Older supported Companions honor this guard from every content/setup action.
@@ -48,9 +52,17 @@ namespace Geurts.GameForge.God.Editor.Commandments
             AssetDatabase.importPackageFailed += Failed;
             AssemblyReloadEvents.beforeAssemblyReload += Dispose;
         }
+        /// <summary>Records an active package import and notifies Commandments clients.</summary>
+        /// <param name="name">The package import name reported by Unity.</param>
         private static void Started(string name) { _imports.Add(name); Changed?.Invoke(); }
+        /// <summary>Removes a completed or cancelled import and notifies Commandments clients.</summary>
+        /// <param name="name">The package import name reported by Unity.</param>
         private static void Finished(string name) { _imports.Remove(name); Changed?.Invoke(); }
+        /// <summary>Clears the import guard when Unity reports a failed import.</summary>
+        /// <param name="name">The failed package import name.</param>
+        /// <param name="error">The error message supplied by Unity.</param>
         private static void Failed(string name, string error) => Finished(name);
+        /// <summary>Releases the legacy operation guard and unregisters package import event handlers.</summary>
         private static void Dispose()
         {
             _legacyGuard?.Dispose();

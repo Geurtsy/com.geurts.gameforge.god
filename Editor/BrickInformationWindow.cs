@@ -23,6 +23,9 @@ namespace Geurts.GameForge.God.Editor
         private Image _metadataIcon;
         internal Func<PackageInfo[]> PackagesForTests;
 
+        /// <summary>Opens a standalone information window and populates the current package details.</summary>
+        /// <param name="entry">The catalogue or installed brick to show.</param>
+        /// <param name="reason">The reason a dedicated package panel is unavailable.</param>
         internal static void ShowInformation(BrickEntry entry, string reason)
         {
             var window = ForgeEditorTheme.OpenWindow<BrickInformationWindow>(new Vector2(360, 320));
@@ -31,6 +34,9 @@ namespace Geurts.GameForge.God.Editor
             window.RefreshInformation();
         }
 
+        /// <summary>Stores the package identity and descriptive details for the information view.</summary>
+        /// <param name="entry">The brick used to populate the view.</param>
+        /// <param name="reason">The reason supplied by the caller.</param>
         internal void SetInformation(BrickEntry entry, string reason)
         {
             _packageId = entry.Installed?.name ?? entry.Id;
@@ -40,9 +46,14 @@ namespace Geurts.GameForge.God.Editor
             titleContent = new GUIContent("Brick Information");
         }
 
+        /// <summary>Subscribes the information window to package registration changes.</summary>
         private void OnEnable() => Events.registeredPackages += PackagesChanged;
+        /// <summary>Detaches the package registration callback when the information window closes.</summary>
         private void OnDisable() => Events.registeredPackages -= PackagesChanged;
+        /// <summary>Refreshes the view after Unity reports a package registration change.</summary>
+        /// <param name="args">The package registration event that triggered the refresh.</param>
         private void PackagesChanged(PackageRegistrationEventArgs args) => RefreshInformation();
+        /// <summary>Refreshes package observations when this information window gains focus.</summary>
         private void OnFocus() => RefreshInformation();
 
         /// <summary>Builds a themed, read-only information surface with selectable package metadata.</summary>
@@ -71,6 +82,7 @@ namespace Geurts.GameForge.God.Editor
             RefreshInformation();
         }
 
+        /// <summary>Updates the active view from Unity package data and the catalogue description supplied at opening.</summary>
         internal void RefreshInformation()
         {
             if (_heading == null) return;
@@ -95,6 +107,11 @@ namespace Geurts.GameForge.God.Editor
             _notice.text = "Information · " + (_reason ?? "Package information is available here.");
         }
 
+        /// <summary>Adds a selectable, read-only multiline value to the information panel.</summary>
+        /// <param name="parent">The parent that will contain the field.</param>
+        /// <param name="title">The visible field title.</param>
+        /// <param name="name">The element name for lookup.</param>
+        /// <returns>The attached text field.</returns>
         private static TextField ReadOnlyField(VisualElement parent, string title, string name)
         {
             var field = new TextField(title) { name = name, isReadOnly = true, multiline = true };

@@ -175,7 +175,6 @@ namespace Geurts.GameForge.God.Tests
                     var pinned = bar; scroll.SetValue(window, new Vector2(0, 1800));
                     for (int i = 0; i < 10; i++) { window.Repaint(); yield return null; }
                     Assert.That(bar, Is.EqualTo(pinned));
-                    Capture(window, (int)size.x);
                 }
                 LogAssert.NoUnexpectedReceived();
             }
@@ -202,33 +201,6 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(fill.resolvedStyle.width, Is.Zero);
             }
             finally { window.Close(); }
-        }
-
-        /// <summary>Writes the legacy opt-in progress fixture image and restores the previous render target.</summary>
-        /// <param name="window">Editor window owned by the legacy fixture.</param>
-        /// <param name="width">Window width used in the output filename.</param>
-        private static void Capture(EditorWindow window, int width)
-        {
-            string output = Environment.GetEnvironmentVariable("GGF_PROGRESS_RENDER"); if (string.IsNullOrEmpty(output)) return;
-            Directory.CreateDirectory(output);
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
-            object parent = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
-            var render = new RenderTexture((int)window.position.width, (int)window.position.height, 0);
-            var previous = RenderTexture.active; Texture2D pixels = null;
-            try
-            {
-                render.Create(); parent.GetType().GetMethod("GrabPixels", flags).Invoke(parent, new object[] { render, new Rect(0, 0, render.width, render.height) });
-                RenderTexture.active = render; pixels = new Texture2D(render.width, render.height, TextureFormat.RGB24, false);
-                pixels.ReadPixels(new Rect(0, 0, render.width, render.height), 0, 0); pixels.Apply();
-                if (SystemInfo.graphicsUVStartsAtTop)
-                {
-                    var source = pixels.GetPixels(); var flipped = new Color[source.Length];
-                    for (int y = 0; y < render.height; y++) Array.Copy(source, y * render.width, flipped, (render.height - 1 - y) * render.width, render.width);
-                    pixels.SetPixels(flipped); pixels.Apply();
-                }
-                File.WriteAllBytes(Path.Combine(output, "pinned_progress_" + width + ".png"), pixels.EncodeToPNG());
-            }
-            finally { RenderTexture.active = previous; if (pixels) UnityEngine.Object.DestroyImmediate(pixels); UnityEngine.Object.DestroyImmediate(render); }
         }
 
         /// <summary>Hosts a progress control independently of the God dashboard.</summary>

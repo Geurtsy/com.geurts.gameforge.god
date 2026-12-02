@@ -27,6 +27,7 @@ namespace Geurts.GameForge.God.Editor
             var window = ForgeEditorTheme.OpenWindow<BuildForgeWindow>(new Vector2(520, 420));
             window.titleContent = new GUIContent("Build Forge");
         }
+        /// <summary>Loads the local catalogue and binds the setup window to its status and documentation updates.</summary>
         private void OnEnable()
         {
             _lifetime = new CancellationTokenSource();
@@ -36,6 +37,7 @@ namespace Geurts.GameForge.God.Editor
             _statusSubscription = BuildForgeStatus.Subscribe(ApplyStatus);
             CommandmentsIntegration.Changed += RequestRefresh;
         }
+        /// <summary>Detaches status listeners and cancels work owned by the closing setup window.</summary>
         private void OnDisable()
         {
             _statusSubscription?.Dispose(); _statusSubscription = null;
@@ -43,8 +45,11 @@ namespace Geurts.GameForge.God.Editor
             if (_catalogue != null) _catalogue.Changed -= ApplyStatus;
             _lifetime?.Cancel(); _lifetime?.Dispose(); _lifetime = null;
         }
+        /// <summary>Requests a status refresh when the setup window gains focus.</summary>
         private void OnFocus() => RequestRefresh();
+        /// <summary>Asks the shared setup status service to refresh its observations.</summary>
         private void RequestRefresh() => BuildForgeStatus.RequestRefresh();
+        /// <summary>Refreshes setup contributor discovery and queues a new status observation.</summary>
         private void RefreshOwners() { ForgeSetupRegistry.Refresh(); RequestRefresh(); }
         /// <summary>Constructs this owner&apos;s Editor controls and binds their supported explicit actions and current status.</summary>
         public void CreateGUI()
@@ -66,6 +71,10 @@ namespace Geurts.GameForge.God.Editor
             _result = new HelpBox("", HelpBoxMessageType.Info) { name = "setup-result" }; _result.style.display = DisplayStyle.None; page.Add(_result);
             ApplyStatus();
         }
+        /// <summary>Creates a selectable label that wraps within the setup window.</summary>
+        /// <param name="text">The text to present.</param>
+        /// <param name="className">An optional visual style class.</param>
+        /// <returns>The configured label.</returns>
         private static Label Wrapped(string text, string className = null)
         {
             var label = new Label(text) { enableRichText = false }; label.style.whiteSpace = WhiteSpace.Normal;
@@ -74,9 +83,15 @@ namespace Geurts.GameForge.God.Editor
             return label;
         }
         // Reuse BigBang's border geometry and canonical theme colours for setup states.
+        /// <summary>Maps setup readiness to the shared Editor status palette.</summary>
+        /// <param name="status">The setup readiness value.</param>
+        /// <returns>The color for the readiness state.</returns>
         private static Color StatusColor(FORGE_SETUP_STATUS status) => status == FORGE_SETUP_STATUS.READY ? ForgeEditorTheme.Green :
             status == FORGE_SETUP_STATUS.UNKNOWN || status == FORGE_SETUP_STATUS.IN_PROGRESS
                 ? Color.Lerp(ForgeEditorTheme.Error, ForgeEditorTheme.Warning, 0.5f) : ForgeEditorTheme.Error;
+        /// <summary>Translates a setup readiness value into a user-facing status caption.</summary>
+        /// <param name="status">The setup readiness value.</param>
+        /// <returns>The display text for the state.</returns>
         private static string StatusCaption(FORGE_SETUP_STATUS status)
         {
             switch (status)
@@ -91,12 +106,25 @@ namespace Geurts.GameForge.God.Editor
                 default: return "Action required";
             }
         }
+        /// <summary>Creates a setup status callout with the supplied message and accent.</summary>
+        /// <param name="message">The status message.</param>
+        /// <param name="color">The accent color.</param>
+        /// <param name="failed">Whether to display error severity.</param>
+        /// <param name="name">The element name for lookup.</param>
+        /// <returns>The configured status callout.</returns>
         private static HelpBox StatusBox(string message, Color color, bool failed, string name)
         {
             var box = new HelpBox(message, failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info) { name = name };
             box.style.flexShrink = 0; box.style.borderLeftWidth = 4; box.style.borderLeftColor = color;
             return box;
         }
+        /// <summary>Adds a bordered setup card with a heading, detail and current readiness state.</summary>
+        /// <param name="parent">The parent container.</param>
+        /// <param name="heading">The card heading.</param>
+        /// <param name="detail">The descriptive text.</param>
+        /// <param name="name">The element name for lookup.</param>
+        /// <param name="status">The setup state used to style and label the card.</param>
+        /// <returns>The attached card.</returns>
         private static VisualElement Card(VisualElement parent, string heading, string detail, string name, FORGE_SETUP_STATUS status)
         {
             Color color = StatusColor(status);
@@ -110,6 +138,7 @@ namespace Geurts.GameForge.God.Editor
                 name + "-status"));
             parent.Add(card); return card;
         }
+        /// <summary>Rebuilds the setup view from the shared status snapshot and reports current discovery or diagnostics failures.</summary>
         private void ApplyStatus()
         {
             if (_body == null || this == null) return;
@@ -159,12 +188,14 @@ namespace Geurts.GameForge.God.Editor
             catalogue.Add(new Button(BrickManagerWindow.Open) { text = "Open God package dashboard" });
             _body.Add(Wrapped("Foundation readiness covers God, compatible local Commandments and bootstrap. Each optional tool reports its own status."));
         }
+        /// <summary>Refreshes catalogue metadata when the Editor is available and redraws the status from the result.</summary>
         private async void RefreshCatalogue()
         {
             if (EditorBusy || _catalogue == null || _catalogue.Busy) return;
             await _catalogue.Refresh(_lifetime.Token);
             if (this != null) ApplyStatus();
         }
+        /// <summary>Runs the Build Forge scene setup and refreshes readiness after the result is shown.</summary>
         private async void RunBootstrap()
         {
             if (_running || EditorBusy) return;
@@ -173,6 +204,9 @@ namespace Geurts.GameForge.God.Editor
             catch (Exception error) { ShowResult(error.Message, true); }
             finally { _running = false; RequestRefresh(); if (this != null) ApplyStatus(); }
         }
+        /// <summary>Shows the latest setup result in the existing callout.</summary>
+        /// <param name="message">The result or failure message.</param>
+        /// <param name="failed">Whether the operation failed.</param>
         private void ShowResult(string message, bool failed)
         {
             if (this == null || _result == null) return;

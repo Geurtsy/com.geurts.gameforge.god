@@ -9,6 +9,8 @@ namespace Geurts.GameForge.God.Editor
     {
         internal Action<BrickEntry, bool, bool, string, Rect> ModuleToggleDrawnForTests;
 
+        /// <summary>Displays the module state and applies changes through the dashboard controller when allowed.</summary>
+        /// <param name="entry">The installed brick represented by this control.</param>
         private void DrawModuleToggle(BrickEntry entry)
         {
             try

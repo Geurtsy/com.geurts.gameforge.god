@@ -7,11 +7,14 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Presents the confirmation for the exact Commandments content update.</summary>
     internal sealed class DocumentationUpdateConfirmation : EditorWindow
     {
         private bool _confirmed;
         internal static Action<DocumentationUpdateConfirmation> OpenedForTests;
 
+        /// <summary>Collects the user&apos;s modal confirmation before the caller starts an update.</summary>
+        /// <returns>Whether the user confirmed the requested update.</returns>
         internal static bool Confirm()
         {
             DocumentationUpdateConfirmation window = CreateInstance<DocumentationUpdateConfirmation>();
@@ -23,6 +26,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return window._confirmed;
         }
 
+        /// <summary>Builds the confirmation content with its listed destinations and the cancel and update actions.</summary>
         private void CreateGUI()
         {
             VisualElement root = rootVisualElement;

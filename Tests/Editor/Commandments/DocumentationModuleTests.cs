@@ -80,6 +80,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.Throws<InvalidOperationException>(() => DocumentationIntegration.SetModuleEnabled(false));
             Assert.That(DocumentationIntegration.ModuleEnabled, Is.True);
         }
+        /// <summary>Counts transport calls for module availability and offline behavior tests.</summary>
         private sealed class CountingTransport : IDocumentationTransport
         {
             internal int Calls;

@@ -12,6 +12,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal static readonly Color Working = ForgeEditorTheme.Green;
         internal static readonly Color Failed = ForgeEditorTheme.Error;
         internal static readonly Color Unknown = ForgeEditorTheme.Muted;
+        /// <summary>Creates a faint background tint from the specified accent.</summary>
+        /// <param name="accent">The source RGB color.</param>
+        /// <returns>The accent with low opacity.</returns>
         internal static Color Tint(Color accent) => new Color(accent.r, accent.g, accent.b, .09f);
     }
 }

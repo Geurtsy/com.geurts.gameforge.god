@@ -26,6 +26,15 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Creates a compatible source finding with unknown rule and target identity until an owner supplies that evidence.</summary>
         public ForgeAuthoringFinding(string section, string field, string message, FORGE_AUTHORING_SEVERITY severity = FORGE_AUTHORING_SEVERITY.ERROR)
             : this(section, field, message, severity, "", "", null, "") { }
+        /// <summary>Records a validation finding with its owner, target and remedy.</summary>
+        /// <param name="section">The affected section path.</param>
+        /// <param name="field">The affected field path.</param>
+        /// <param name="message">The user-facing finding message.</param>
+        /// <param name="severity">The finding severity.</param>
+        /// <param name="ruleId">The identifier of the emitting rule.</param>
+        /// <param name="ownerPackageId">The package that owns the rule.</param>
+        /// <param name="target">The object targeted by the finding.</param>
+        /// <param name="remedy">The suggested corrective action.</param>
         private ForgeAuthoringFinding(string section, string field, string message, FORGE_AUTHORING_SEVERITY severity,
             string ruleId, string ownerPackageId, ForgeTarget target, string remedy)
         { Section = section ?? ""; Field = field ?? ""; Message = message ?? throw new ArgumentNullException(nameof(message)); Severity = severity; RuleId = ruleId ?? ""; OwnerPackageId = ownerPackageId ?? ""; Target = target ?? ForgeTarget.Capture(null); Remedy = remedy ?? ""; }
@@ -136,6 +145,8 @@ namespace Geurts.GameForge.God.Editor
             ObjectChangeEvents.changesPublished += ObjectChanges;
             AssemblyReloadEvents.beforeAssemblyReload += Dispose;
         }
+        /// <summary>Invalidates cached findings when Unity reports object changes.</summary>
+        /// <param name="stream">The Editor object change notification.</param>
         private void ObjectChanges(ref ObjectChangeEventStream stream) => Invalidate();
         /// <summary>Call after an owned in-memory settings/draft edit as well as serialized-object changes.</summary>
         public void Invalidate() { if (_disposed || _dirty) return; _dirty = true; Invalidated?.Invoke(); }

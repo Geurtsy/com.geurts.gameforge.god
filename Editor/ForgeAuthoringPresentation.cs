@@ -17,12 +17,17 @@ namespace Geurts.GameForge.God.Editor
         /// <param name="theme">Caller-supplied ForgeEditorTheme input selecting the theme for this operation.</param>
         /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IDisposable Scope(ForgeAuthoringValidation validation, ForgeEditorTheme theme = null) => new ValidationScope(validation, theme);
+        /// <summary>Carries the previous authoring validation and theme state through a nested presentation scope.</summary>
         private sealed class ValidationScope : IDisposable
         {
             private readonly ForgeAuthoringValidation _previous;
             private readonly ForgeEditorTheme _previousTheme;
             private bool _disposed;
+            /// <summary>Refreshes the active validation and installs it with the current section theme.</summary>
+            /// <param name="current">The validation session for the current draw.</param>
+            /// <param name="theme">The theme selected for the current draw.</param>
             public ValidationScope(ForgeAuthoringValidation current, ForgeEditorTheme theme) { _previous = _current; _previousTheme = ForgeSectionTheme.Current; current?.Refresh(); _current = current; ForgeSectionTheme.Current = theme; }
+            /// <summary>Restores the previous authoring validation and theme state once.</summary>
             public void Dispose() { if (_disposed) return; _disposed = true; _current = _previous; ForgeSectionTheme.Current = _previousTheme; }
         }
         /// <summary>Resolves the selected asset icon for Editor presentation without changing the asset.</summary>
@@ -178,6 +183,8 @@ namespace Geurts.GameForge.God.Editor
             }
             return path;
         }
+        /// <summary>Draws an Odin section with its persisted expansion choice, property content and inline findings.</summary>
+        /// <param name="label">The Odin label supplied for the property.</param>
         protected override void DrawPropertyLayout(GUIContent label)
         {
             var expanded = Property.Context.GetPersistent(this, "ForgeSectionExpanded", Attribute.Expanded);

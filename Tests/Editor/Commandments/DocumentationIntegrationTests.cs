@@ -10,6 +10,7 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.God.Editor.Commandments.Tests
 {
+    /// <summary>Tests public Commandments operations, confirmation boundaries and host admission.</summary>
     internal sealed class DocumentationIntegrationTests
     {
         /// <summary>Legacy automatic consent declines without work; both public APIs share status and preferences.</summary>
@@ -100,6 +101,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(DocumentationIntegration.ExternalOperationUnavailableReason, Is.Null);
         }
 
+        /// <summary>Counts metadata and download calls for the Commandments integration assertions.</summary>
         private sealed class CountingTransport : IDocumentationTransport
         {
             internal int MetadataCalls, Downloads;
@@ -122,6 +124,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             { Downloads++; throw new InvalidOperationException("This check must not acquire content."); }
         }
 
+        /// <summary>Removes a fixture only after verifying it is a named Geurts directory under the temporary root.</summary>
+        /// <param name="root">The fixture directory to remove.</param>
         private static void DeleteFixture(string root)
         {
             string full = Path.GetFullPath(root);

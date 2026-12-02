@@ -29,6 +29,7 @@ namespace Geurts.GameForge.God.Editor
         public string PropertyPath => propertyPath;
         public string IdentityState => identityState;
         public string PropertyState => propertyState;
+        /// <summary>Creates an empty snapshot for a captured Editor target.</summary>
         private ForgeTarget() { }
         /// <summary>Captures a persistent identity only for a saved asset/scene; validates a supplied serialized path.</summary>
         /// <param name="value">The Object value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
@@ -136,6 +137,7 @@ namespace Geurts.GameForge.God.Editor
         /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string ToJson() => JsonUtility.ToJson(new OperationJson { schemaVersion = ForgeOperations.ApiVersion, result = this,
             findings = _findings.Select(value => new ForgeProjectReport.FindingData { ownerPackageId = string.IsNullOrEmpty(value.OwnerPackageId) ? ownerPackageId : value.OwnerPackageId, ruleId = value.RuleId, ruleState = string.IsNullOrEmpty(value.RuleId) ? "unknown" : "resolved", section = value.Section, field = value.Field, message = value.Message, remedy = value.Remedy, severity = value.Severity.ToString(), target = value.Target }).ToArray() }, true);
+        /// <summary>Carries the versioned JSON result and serialized authoring findings for an operation.</summary>
         [Serializable] private sealed class OperationJson { public string schemaVersion; public ForgeOperationResult result; public ForgeProjectReport.FindingData[] findings; }
     }
 
@@ -214,6 +216,7 @@ namespace Geurts.GameForge.God.Editor
         private static readonly List<IForgeAutomationProvider> _providers = new List<IForgeAutomationProvider>();
         private static readonly List<string> _issues = new List<string>();
         private static bool _discovered;
+        /// <summary>Marks the provider inventory stale when Unity registers package changes.</summary>
         static ForgeOperations() { Events.registeredPackages += _ => _discovered = false; }
         public static IReadOnlyList<string> Issues { get { Ensure(); return _issues.AsReadOnly(); } }
         internal static IReadOnlyList<IForgeAutomationProvider> Providers { get { Ensure(); return _providers.AsReadOnly(); } }
@@ -238,7 +241,10 @@ namespace Geurts.GameForge.God.Editor
             foreach (var group in candidates.GroupBy(value => value.OwnerPackageId))
                 if (group.Count() == 1 && !failedOwners.Contains(group.Key)) _providers.Add(group.Single()); else _issues.Add(group.Key + ": duplicate or invalid providers; all contributions for this owner are unavailable.");
         }
+        /// <summary>Discovers operation providers when the available inventory is stale.</summary>
         private static void Ensure() { if (!_discovered) Refresh(); }
+        /// <summary>Rejects incomplete or duplicated operation declarations from a provider.</summary>
+        /// <param name="provider">The provider whose declarations are checked.</param>
         internal static void Validate(IForgeAutomationProvider provider)
         {
             var operations = (provider.Operations() ?? Array.Empty<ForgeOperation>()).ToArray();
@@ -274,11 +280,19 @@ namespace Geurts.GameForge.God.Editor
             catch (OperationCanceledException error) { return ForgeOperationResult.For(request, FORGE_OPERATION_STATUS.CANCELLED, error.Message); }
             catch (Exception error) { return ForgeOperationResult.For(request, FORGE_OPERATION_STATUS.FAILED, error.GetBaseException().Message + " The owner may have made changes before failure; rollback is not implied."); }
         }
+        /// <summary>Checks that the provider returned a result for the requested owner and operation.</summary>
+        /// <param name="request">The dispatched operation request.</param>
+        /// <param name="result">The provider output to validate.</param>
+        /// <returns>The matching operation result.</returns>
         private static ForgeOperationResult CheckResult(ForgeOperationRequest request, ForgeOperationResult result)
         {
             if (result == null || result.OwnerPackageId != request.OwnerPackageId || result.OperationId != request.OperationId) throw new InvalidOperationException("The owner returned a missing or mismatched result.");
             return result;
         }
+        /// <summary>Checks project mutation permission and the owning brick&apos;s runtime state before an operation runs.</summary>
+        /// <param name="request">The request identifying the project operation.</param>
+        /// <param name="operation">The selected operation and its mutation declaration.</param>
+        /// <returns>A blocked result, or null when dispatch may proceed.</returns>
         private static ForgeOperationResult Gate(ForgeOperationRequest request, ForgeOperation operation)
         {
             if (!operation.MutatesProject) return null;
@@ -288,6 +302,10 @@ namespace Geurts.GameForge.God.Editor
             if (owner == null || owner.Status != BRICK_STATUS.RUNNING) return ForgeOperationResult.For(request, FORGE_OPERATION_STATUS.BLOCKED, "The installed owner is not observed running. Enable it through God and resolve its reported lifecycle state.");
             return null;
         }
+        /// <summary>Routes a request through the installed provider, applying mutation checks before execution.</summary>
+        /// <param name="request">The requested owner and operation.</param>
+        /// <param name="execute">Whether to execute the operation or inspect it.</param>
+        /// <returns>The outcome reported for the request.</returns>
         private static ForgeOperationResult Dispatch(ForgeOperationRequest request, bool execute)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));

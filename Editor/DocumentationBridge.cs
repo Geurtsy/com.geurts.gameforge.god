@@ -33,6 +33,8 @@ namespace Geurts.GameForge.God.Editor
             ContentType.GetProperty("ModuleEnabled", BindingFlags.Public | BindingFlags.Static) != null;
         internal static bool ModuleEnabled => Read(ContentType, "ModuleEnabled", true);
         internal static string ModuleToggleUnavailableReason => Read<string>(ContentType, "ModuleToggleUnavailableReason", null);
+        /// <summary>Forwards a module preference change to the active Commandments content owner.</summary>
+        /// <param name="enabled">Whether to enable the module.</param>
         internal static void SetModuleEnabled(bool enabled) => Invoke(ContentType, "SetModuleEnabled", enabled);
         internal static bool SupportsAutomaticUpdates => false;
         /// <summary>Reads the owned service directly during dashboard polling.</summary>
@@ -65,23 +67,30 @@ namespace Geurts.GameForge.God.Editor
             remove { ContentType?.GetEvent("Changed", BindingFlags.Public | BindingFlags.Static)?.RemoveEventHandler(null, value); }
         }
 
+        /// <summary>Checks content update availability through the compatible Commandments owner.</summary>
+        /// <returns>The asynchronous metadata check.</returns>
         internal static Task CheckContentForUpdatesAsync()
         {
             EnsureContent();
             return (Task)Invoke(ContentType, "CheckForUpdatesAsync");
         }
 
+        /// <summary>Invokes the Commandments owner&apos;s confirmed content update entry point.</summary>
         internal static void UpdateContent()
         {
             EnsureContent();
             Invoke(ContentType, "UpdateDocumentation");
         }
 
+        /// <summary>Rejects legacy automatic content update requests before any work begins.</summary>
+        /// <param name="stillAuthorized">The legacy caller&apos;s proposed authorization callback.</param>
+        /// <returns>This API always throws before returning a task.</returns>
         internal static Task UpdateContentAutomaticallyAsync(Func<bool> stillAuthorized)
         {
             throw new InvalidOperationException(CommandmentsIntegration.AutomaticUpdateUnavailableReason);
         }
 
+        /// <summary>Opens the installed content tool, a supported historical menu route or God when the content tool is absent.</summary>
         internal static void OpenDocumentation()
         {
             if (!IsInstalled) { BrickManagerWindow.Open(); return; }
@@ -94,12 +103,33 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Loads the Codex guide template through the compatible setup owner.</summary>
+        /// <param name="projectRoot">The Unity project whose documentation is read.</param>
+        /// <returns>The template bytes.</returns>
         internal static byte[] LoadCodexGuide(string projectRoot) => (byte[])InvokeSetup("LoadCodexGuide", projectRoot);
+        /// <summary>Tests the current Git ignore against the setup owner&apos;s approved template.</summary>
+        /// <param name="projectRoot">The Unity project to inspect.</param>
+        /// <returns>Whether its Git ignore is installed.</returns>
         internal static bool IsGitIgnoreInstalled(string projectRoot) => (bool)InvokeSetup("IsGitIgnoreInstalled", projectRoot);
+        /// <summary>Installs the approved Git ignore through the compatible setup owner.</summary>
+        /// <param name="projectRoot">The Unity project to update.</param>
+        /// <returns>Whether the setup owner reports success.</returns>
         internal static bool InstallGitIgnore(string projectRoot) => (bool)InvokeSetup("InstallGitIgnore", projectRoot);
+        /// <summary>Checks for the approved Codex guide at the supplied destination.</summary>
+        /// <param name="projectRoot">The Unity project owning the template.</param>
+        /// <param name="target">The guide location to inspect.</param>
+        /// <returns>Whether the expected guide is installed there.</returns>
         internal static bool IsCodexGuideInstalled(string projectRoot, string target) => (bool)InvokeSetup("IsCodexGuideInstalled", projectRoot, target);
+        /// <summary>Invokes installation of the approved guide at the selected destination.</summary>
+        /// <param name="projectRoot">The Unity project owning the template.</param>
+        /// <param name="target">The chosen guide destination.</param>
+        /// <returns>Whether the setup owner reports success.</returns>
         internal static bool InstallCodexGuide(string projectRoot, string target) => (bool)InvokeSetup("InstallCodexGuide", projectRoot, target);
 
+        /// <summary>Checks module availability before forwarding a selected setup call.</summary>
+        /// <param name="method">The public setup method to invoke.</param>
+        /// <param name="arguments">The caller-supplied setup arguments.</param>
+        /// <returns>The setup owner&apos;s result.</returns>
         private static object InvokeSetup(string method, params object[] arguments)
         {
             if (!IsInstalled) throw new InvalidOperationException(MissingMessage);
@@ -107,6 +137,7 @@ namespace Geurts.GameForge.God.Editor
             return Invoke(SetupType, method, arguments);
         }
 
+        /// <summary>Rejects content actions when the installed owner, supported protocol or current operation state cannot accept them.</summary>
         private static void EnsureContent()
         {
             if (!IsInstalled) throw new InvalidOperationException(MissingMessage);
@@ -114,12 +145,23 @@ namespace Geurts.GameForge.God.Editor
             if (ContentActionUnavailableReason != null) throw new InvalidOperationException(ContentActionUnavailableReason);
         }
 
+        /// <summary>Reads a compatible static property, using the caller&apos;s fallback if the member is missing.</summary>
+        /// <param name="type">The optional owner type.</param>
+        /// <param name="property">The public static property name.</param>
+        /// <param name="fallback">The value used for an absent property.</param>
+        /// <typeparam name="T">The expected property type.</typeparam>
+        /// <returns>The current property value or fallback.</returns>
         private static T Read<T>(Type type, string property, T fallback)
         {
             var member = type?.GetProperty(property, BindingFlags.Public | BindingFlags.Static);
             return member == null ? fallback : (T)member.GetValue(null);
         }
 
+        /// <summary>Calls a compatible public static member and propagates the original owner exception.</summary>
+        /// <param name="type">The compatible owner type.</param>
+        /// <param name="method">The public static method name.</param>
+        /// <param name="arguments">The arguments to pass.</param>
+        /// <returns>The result returned by the owner.</returns>
         private static object Invoke(Type type, string method, params object[] arguments)
         {
             var member = type.GetMethod(method, BindingFlags.Public | BindingFlags.Static);

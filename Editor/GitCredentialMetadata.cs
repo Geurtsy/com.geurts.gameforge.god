@@ -21,8 +21,13 @@ namespace Geurts.GameForge.God.Editor
         private static readonly string _generatedPathSuffix = Path.Combine("system-commandline-sentinel-files",
             "dotnet-suggest-registration-git-credential-manager, Version=" + new string('9', 32) +
             ", Culture=neutral, PublicKeyToken=null");
+        /// <summary>Reads the package identity and version from a remotely checked Unity manifest.</summary>
         [Serializable] private sealed class Manifest { public string name = null; public string version = null; }
 
+        /// <summary>Checks private Git package metadata and records progress on the selected catalogue entry.</summary>
+        /// <param name="entry">The brick to check.</param>
+        /// <param name="changed">An optional observer for progress notifications.</param>
+        /// <param name="cancellation">The cancellation signal for metadata operations.</param>
         internal static async Task Check(BrickEntry entry, Action changed, CancellationToken cancellation)
         {
             entry.UpdateState = UPDATE_STATE.CHECKING;
@@ -177,6 +182,9 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Rejects relative metadata paths and returns a normalized absolute path.</summary>
+        /// <param name="path">The candidate path.</param>
+        /// <returns>The normalized fully qualified path.</returns>
         private static string AbsolutePath(string path)
         {
             if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path))
@@ -184,6 +192,8 @@ namespace Geurts.GameForge.God.Editor
             return Path.GetFullPath(path);
         }
 
+        /// <summary>Rejects Git metadata paths outside the Forge Windows path-length limit.</summary>
+        /// <param name="path">The resolved path including any reserved output component.</param>
         private static void RequireShortPath(string path)
         {
             if (path.Length > MaximumPathLength)
@@ -191,6 +201,12 @@ namespace Geurts.GameForge.God.Editor
                     " characters; the maximum is 259, including reserved Git output names. Choose a shorter temporary directory and retry. This Git operation was not started.");
         }
 
+        /// <summary>Checks commit ancestry through the validated local Git metadata cache.</summary>
+        /// <param name="cache">The repository cache to query.</param>
+        /// <param name="older">The proposed ancestor commit.</param>
+        /// <param name="newer">The proposed descendant commit.</param>
+        /// <param name="cancellation">The cancellation signal for Git.</param>
+        /// <returns>Whether the older commit is an ancestor of the newer commit.</returns>
         private static async Task<bool> IsAncestor(string cache, string older, string newer, CancellationToken cancellation)
         {
             var result = await Execute(cache, cancellation, "merge-base", "--is-ancestor", older, newer);
@@ -198,6 +214,11 @@ namespace Geurts.GameForge.God.Editor
             return result.ExitCode == 0;
         }
 
+        /// <summary>Runs a Git metadata command and reports command failure without forwarding raw diagnostics.</summary>
+        /// <param name="cache">The repository cache to use as working directory.</param>
+        /// <param name="cancellation">The cancellation signal for Git.</param>
+        /// <param name="arguments">The Git arguments supplied by the current metadata operation.</param>
+        /// <returns>The bounded standard output on success.</returns>
         internal static async Task<string> Run(string cache, CancellationToken cancellation, params string[] arguments)
         {
             var result = await Execute(cache, cancellation, arguments);
@@ -205,7 +226,13 @@ namespace Geurts.GameForge.God.Editor
             return result.Output;
         }
 
+        /// <summary>Carries a Git metadata process exit code and bounded standard output.</summary>
         private sealed class GitResult { internal int ExitCode; internal string Output; }
+        /// <summary>Runs Git directly in the verified cache and captures its bounded process result.</summary>
+        /// <param name="cache">The repository cache to verify and use.</param>
+        /// <param name="cancellation">The cancellation signal for the process.</param>
+        /// <param name="arguments">Arguments for the scoped Git metadata operation.</param>
+        /// <returns>The exit code and standard output.</returns>
         private static async Task<GitResult> Execute(string cache, CancellationToken cancellation, params string[] arguments)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -254,6 +281,9 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Reads Git metadata text with a hard 256 KiB character-count limit.</summary>
+        /// <param name="reader">The process output reader.</param>
+        /// <returns>The bounded text read from the stream.</returns>
         internal static async Task<string> ReadBounded(StreamReader reader)
         {
             var text = new StringBuilder();
@@ -267,6 +297,9 @@ namespace Geurts.GameForge.God.Editor
             return text.ToString();
         }
 
+        /// <summary>Quotes one Windows process argument for direct Git invocation.</summary>
+        /// <param name="argument">The argument to encode.</param>
+        /// <returns>The quoted Windows argument.</returns>
         internal static string Quote(string argument)
         {
             // ProcessStartInfo invokes Git directly; quote Windows arguments without invoking a shell.

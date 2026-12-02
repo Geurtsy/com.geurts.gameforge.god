@@ -103,6 +103,7 @@ namespace Geurts.GameForge.God.Editor
         private static readonly List<IForgeSetupProvider> _providers = new List<IForgeSetupProvider>();
         private static readonly List<string> _issues = new List<string>();
         private static bool _discovered;
+        /// <summary>Invalidates cached setup contributor discovery on package registration changes.</summary>
         static ForgeSetupRegistry() { Events.registeredPackages += _ => { _discovered = false; }; }
         public static IReadOnlyList<string> Issues => _issues.AsReadOnly();
 
@@ -134,6 +135,7 @@ namespace Geurts.GameForge.God.Editor
                 catch (Exception error) { _issues.Add(type.FullName + ": " + error.GetBaseException().Message); }
             }
         }
+        /// <summary>Refreshes setup contributor discovery when the registry is stale.</summary>
         private static void EnsureDiscovered() { if (!_discovered) Refresh(); }
 
         /// <summary>Collects and validates the installed recommendation graph. Invalid contributions remain visible as issues.</summary>
@@ -162,6 +164,9 @@ namespace Geurts.GameForge.God.Editor
             foreach (string issue in ValidateGraph(steps)) AddIssue(issue);
             return OrderSteps(steps);
         }
+        /// <summary>Orders admissible recommendations after their prerequisites with stable owner and ID ordering.</summary>
+        /// <param name="steps">The setup recommendations to order.</param>
+        /// <returns>The valid recommendations in execution order.</returns>
         internal static IReadOnlyList<ForgeSetupStep> OrderSteps(IReadOnlyList<ForgeSetupStep> steps)
         {
             var invalid = InvalidStepIds(steps);
@@ -174,6 +179,8 @@ namespace Geurts.GameForge.God.Editor
             }
             return ordered;
         }
+        /// <summary>Records a setup discovery problem once.</summary>
+        /// <param name="issue">The issue description to retain.</param>
         private static void AddIssue(string issue) { if (!_issues.Contains(issue)) _issues.Add(issue); }
 
         /// <summary>Assesses one step with graph, foundation and owner lifecycle gates before asking the owning provider.</summary>
@@ -202,6 +209,9 @@ namespace Geurts.GameForge.God.Editor
             try { return step.Inspect() ?? new ForgeSetupAssessment(FORGE_SETUP_STATUS.UNKNOWN, "Owner supplied no assessment."); }
             catch (Exception error) { return new ForgeSetupAssessment(FORGE_SETUP_STATUS.FAILED, error.GetBaseException().Message); }
         }
+        /// <summary>Identifies setup steps with duplicate identities, cycles or invalid dependencies.</summary>
+        /// <param name="steps">The steps and prerequisites to inspect.</param>
+        /// <returns>The step identities excluded from ordering.</returns>
         private static HashSet<string> InvalidStepIds(IReadOnlyList<ForgeSetupStep> steps)
         {
             var invalid = new HashSet<string>(steps.GroupBy(item => item.Id).Where(item => item.Count() > 1).Select(item => item.Key));
@@ -222,6 +232,9 @@ namespace Geurts.GameForge.God.Editor
                 foreach (var step in steps) if (step.Dependencies.Any(invalid.Contains)) invalid.Add(step.Id);
             return invalid;
         }
+        /// <summary>Checks setup recommendations for nulls, duplicates and invalid prerequisite relationships.</summary>
+        /// <param name="steps">The setup steps in the graph.</param>
+        /// <returns>The reported graph problems.</returns>
         internal static IReadOnlyList<string> ValidateGraph(IReadOnlyList<ForgeSetupStep> steps)
         {
             var issues = new List<string>();

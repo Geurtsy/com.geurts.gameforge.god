@@ -10,6 +10,10 @@ namespace Geurts.GameForge.God.Tests
     public sealed class LocalPackageUpdateTests
     {
         private const string Commit = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        /// <summary>Creates a pinned documentation package update job for local update tests.</summary>
+        /// <param name="version">The requested package version.</param>
+        /// <param name="source">An optional source override.</param>
+        /// <returns>The update job with the fixture commit.</returns>
         private static PackageJob Job(string version, string source = null) => new PackageJob {
             id = "com.geurts.gameforge.documentation", version = version, commit = Commit,
             source = source ?? "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#" + Commit };

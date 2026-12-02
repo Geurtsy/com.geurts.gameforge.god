@@ -15,6 +15,10 @@ namespace Geurts.GameForge.God.Editor
         internal bool IsWorking { get; private set; }
         internal int Frame { get; private set; }
 
+        /// <summary>Samples the clock to update working state and the current animation frame.</summary>
+        /// <param name="working">Whether the activity is working.</param>
+        /// <param name="now">The current Editor clock sample.</param>
+        /// <returns>Whether the working state or frame changed.</returns>
         internal bool Advance(bool working, double now)
         {
             bool changed = working != IsWorking;
@@ -26,6 +30,7 @@ namespace Geurts.GameForge.God.Editor
             return changed;
         }
 
+        /// <summary>Returns the activity animation to its inactive first frame.</summary>
         internal void Reset()
         {
             IsWorking = false;
@@ -33,6 +38,9 @@ namespace Geurts.GameForge.God.Editor
             _startedAt = 0;
         }
 
+        /// <summary>Maps an animation frame to its texture coordinates in the furnace atlas.</summary>
+        /// <param name="frame">The zero-based frame index.</param>
+        /// <returns>The UV rectangle for that frame.</returns>
         internal static Rect FrameUv(int frame)
         {
             if (frame < 0 || frame >= FrameCount) throw new ArgumentOutOfRangeException(nameof(frame));

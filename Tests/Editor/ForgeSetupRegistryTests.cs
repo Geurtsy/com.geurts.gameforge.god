@@ -7,6 +7,11 @@ namespace Geurts.GameForge.God.Editor.Tests
     /// <summary>Exercises Forge Setup Registry behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeSetupRegistryTests
     {
+        /// <summary>Creates a ready God setup recommendation with a configurable order and prerequisites.</summary>
+        /// <param name="id">The setup step identity.</param>
+        /// <param name="order">The relative sort order.</param>
+        /// <param name="dependencies">The identities of required predecessor steps.</param>
+        /// <returns>The setup recommendation for graph tests.</returns>
         private static ForgeSetupStep Step(string id, int order = 0, params string[] dependencies) => new ForgeSetupStep(id, BrickHost.GodId, id, order, false, dependencies,
             () => new ForgeSetupAssessment(FORGE_SETUP_STATUS.READY, "ready"), () => { });
         /// <summary>Asserts prerequisites Come Before Low Order Dependent And Independent Order Is Stable using isolated fixture state.</summary>
