@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
@@ -10,6 +11,59 @@ namespace Geurts.GameForge.God.Tests
     /// <summary>Exercises Forge Activity Status behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeActivityStatusTests
     {
+        /// <summary>Keeps the latest eight entries in order and refreshes edited or cleared history.</summary>
+        [Test]
+        public void DashboardHistoryRefreshesOnlyWhenTheVisibleResultsChange()
+        {
+            var history = new List<string> { "older 1", "older 2", "one", "two", "three", null, "five", "six", "seven", "eight" };
+            var display = new BrickManagerWindow.ActivityHistory();
+            display.Update(history);
+            Assert.That(display.Count, Is.EqualTo(8));
+            Assert.That(display.Title, Is.EqualTo("Recent results (8)"));
+            string previous = display.Text;
+            Assert.That(previous, Is.EqualTo("• one\n• two\n• three\n• \n• five\n• six\n• seven\n• eight"));
+            history[0] = "outside the visible tail";
+            display.Update(history);
+            Assert.That(display.Text, Is.SameAs(previous));
+            history[9] = "edited without changing count";
+            display.Update(history);
+            Assert.That(display.Text, Does.EndWith("• edited without changing count"));
+            history.Add("new result");
+            display.Update(history);
+            Assert.That(display.Text, Does.StartWith("• two"));
+            Assert.That(display.Text, Does.EndWith("• new result"));
+            display.Update(null);
+            Assert.That(display.Count, Is.Zero);
+            Assert.That(display.Text, Is.Empty);
+            Assert.That(display.Title, Is.Empty);
+        }
+
+        /// <summary>Uses available package evidence when a retained queue cannot identify its active package.</summary>
+        [Test]
+        public void IncompleteRetainedQueueLeavesPackageCardsReadable()
+        {
+            var entry = new BrickEntry
+            {
+                Catalogue = new CatalogueEntry { id = "com.geurts.gameforge.fixture", released = true },
+                UpdateState = UPDATE_STATE.AVAILABLE
+            };
+            var invalid = new OperationRecord { state = OPERATION_STATE.RUNNING, jobs = null };
+            Assert.That(BrickCardStatus.Read(entry, invalid).Label, Is.EqualTo("READY TO INSTALL"));
+            Assert.That(BrickCardStatus.Read(entry, null).Label, Is.EqualTo("READY TO INSTALL"));
+
+            var active = new PackageJob { id = entry.Id, remove = true };
+            invalid.jobs = new List<PackageJob> { null, active };
+            Assert.That(BrickCardStatus.Read(entry, invalid).Busy, Is.False);
+            invalid.index = -1;
+            Assert.That(BrickCardStatus.Read(entry, invalid).Busy, Is.False);
+            invalid.index = 1;
+            Assert.That(BrickCardStatus.Read(entry, invalid).Label, Is.EqualTo("REMOVING"));
+            invalid.index = 2;
+            var status = BrickCardStatus.Read(entry, invalid);
+            Assert.That(status.Busy, Is.False);
+            Assert.That(status.Message, Is.EqualTo(entry.CheckMessage));
+        }
+
         /// <summary>Post-install Unity work must supersede a retained package success and keep activity running.</summary>
         /// <param name="compiling">Caller-supplied bool input selecting the compiling for this operation.</param>
         /// <param name="importing">Caller-supplied bool input selecting the importing for this operation.</param>

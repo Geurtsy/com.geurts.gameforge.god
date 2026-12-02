@@ -16,6 +16,7 @@ namespace Geurts.GameForge.God.Editor
         private float? _fraction;
         private bool _working;
 
+        /// <summary>Builds the shared progress element and owns its panel-dependent animation callbacks.</summary>
         internal ForgeProgressBar()
         {
             name = "forge_progress";
@@ -43,6 +44,11 @@ namespace Geurts.GameForge.God.Editor
             SetProgress(null, "Ready", false, ForgeEditorTheme.Green);
         }
 
+        /// <summary>Applies the latest stage, fill, label and animation state.</summary>
+        /// <param name="fraction">Measured progress, or null when unavailable.</param>
+        /// <param name="stage">Current work or outcome text.</param>
+        /// <param name="working">Whether an active stage may animate.</param>
+        /// <param name="color">Semantic fill color.</param>
         internal void SetProgress(float? fraction, string stage, bool working, Color color)
         {
             _fraction = Normalize(fraction); _working = working;
@@ -53,6 +59,7 @@ namespace Geurts.GameForge.God.Editor
             UpdateFill(); UpdateAnimation();
         }
 
+        /// <summary>Schedules motion only for an attached and active indeterminate bar.</summary>
         private void UpdateAnimation()
         {
             if (panel != null && _working && !_fraction.HasValue)
@@ -63,6 +70,7 @@ namespace Geurts.GameForge.God.Editor
             else _animation?.Pause();
         }
 
+        /// <summary>Places the measured fill or the moving segment inside the progress track.</summary>
         private void UpdateFill()
         {
             float width = _fraction ?? (_working ? .24f : 0);
@@ -71,14 +79,24 @@ namespace Geurts.GameForge.God.Editor
             _fill.style.width = Length.Percent(width * 100);
         }
 
+        /// <summary>Clamps finite nonnegative measurements to the display range.</summary>
+        /// <param name="fraction">Owner-supplied measurement.</param>
+        /// <returns>The usable fraction or null for indeterminate input.</returns>
         internal static float? Normalize(float? fraction) => !fraction.HasValue || float.IsNaN(fraction.Value) || float.IsInfinity(fraction.Value) || fraction < 0
             ? (float?)null : Mathf.Clamp01(fraction.Value);
+        /// <summary>Formats either the measured percentage or the available activity state.</summary>
+        /// <param name="fraction">Owner-supplied measurement.</param>
+        /// <param name="working">Whether an indeterminate operation is active.</param>
+        /// <returns>The visible value label.</returns>
         internal static string Percentage(float? fraction, bool working)
         {
             var measured = Normalize(fraction);
             return measured.HasValue ? Mathf.FloorToInt(measured.Value * 100) + "%" : working ? "Working" : "—";
         }
 
+        /// <summary>Maps the current documentation message to the concise progress label.</summary>
+        /// <param name="message">Latest message from the Commandments service.</param>
+        /// <returns>The readable current stage.</returns>
         internal static string DocumentationStage(string message)
         {
             if (message?.StartsWith("Downloaded archive", StringComparison.OrdinalIgnoreCase) == true) return "Archive download complete";
@@ -92,6 +110,12 @@ namespace Geurts.GameForge.God.Editor
             return "Preparing documentation";
         }
 
+        /// <summary>Computes the IMGUI fill for the same measured or indeterminate state as the Toolkit bar.</summary>
+        /// <param name="track">Available progress track rectangle.</param>
+        /// <param name="fraction">Measured progress, when supplied.</param>
+        /// <param name="working">Whether an indeterminate stage is active.</param>
+        /// <param name="time">Editor time used for the moving segment.</param>
+        /// <returns>The fill rectangle contained within the track.</returns>
         internal static Rect FillRect(Rect track, float? fraction, bool working, double time)
         {
             var measured = Normalize(fraction);
@@ -100,6 +124,13 @@ namespace Geurts.GameForge.God.Editor
             return new Rect(track.x + left, track.y, width, track.height);
         }
 
+        /// <summary>Draws the shared IMGUI stage, percentage or activity state and fill inside its reserved rectangle.</summary>
+        /// <param name="rect">Allocated progress region.</param>
+        /// <param name="fraction">Measured progress, when supplied.</param>
+        /// <param name="stage">Text identifying the operation stage.</param>
+        /// <param name="working">Whether the operation is active.</param>
+        /// <param name="color">Semantic fill color.</param>
+        /// <param name="textStyle">Existing shared Editor text style.</param>
         internal static void Draw(Rect rect, float? fraction, string stage, bool working, Color color, GUIStyle textStyle)
         {
             const float valueWidth = 66;

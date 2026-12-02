@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEditor;
 
 namespace Geurts.GameForge.God.Editor
@@ -22,6 +23,61 @@ namespace Geurts.GameForge.God.Editor
 
             /// <summary>Stores observed state without interpreting failures as fresh defaults.</summary>
             internal ModuleDisplay(bool enabled, string error) { Enabled = enabled; Error = error; }
+        }
+
+        /// <summary>Owns the formatted tail of the latest operation history for one dashboard.</summary>
+        internal sealed class ActivityHistory
+        {
+            private const int MaximumEntries = 8;
+            private string[] _entries = Array.Empty<string>();
+
+            internal int Count => _entries.Length;
+            internal string Text { get; private set; } = "";
+            internal string Title { get; private set; } = "";
+
+            /// <summary>Refreshes the recent results when their visible text or order changes.</summary>
+            /// <param name="history">Current operation history, which may be missing in a retained record.</param>
+            internal void Update(IReadOnlyList<string> history)
+            {
+                int total = history?.Count ?? 0;
+                int count = Math.Min(total, MaximumEntries);
+                int start = total - count;
+                if (Matches(history, start, count)) return;
+
+                if (count != Count)
+                {
+                    _entries = count == 0 ? Array.Empty<string>() : new string[count];
+                    Title = count == 0 ? "" : "Recent results (" + count + ")";
+                }
+                if (count == 0)
+                {
+                    Text = "";
+                    return;
+                }
+
+                var text = new StringBuilder();
+                for (int index = 0; index < count; index++)
+                {
+                    string entry = history[start + index];
+                    _entries[index] = entry;
+                    if (index > 0) text.Append('\n');
+                    text.Append("• ").Append(entry);
+                }
+                Text = text.ToString();
+            }
+
+            /// <summary>Checks the displayed tail directly without allocating a copy on unchanged passes.</summary>
+            /// <param name="history">Latest operation history, including any replaced entries.</param>
+            /// <param name="start">First visible history index.</param>
+            /// <param name="count">Number of visible results.</param>
+            /// <returns>True when the visible tail has the same values in the same order.</returns>
+            private bool Matches(IReadOnlyList<string> history, int start, int count)
+            {
+                if (Count != count) return false;
+                for (int index = 0; index < count; index++)
+                    if (_entries[index] != history[start + index]) return false;
+                return true;
+            }
         }
 
         /// <summary>Reads settings once per invalidation, shared by menu and catalogue drawing.</summary>
@@ -99,6 +155,7 @@ namespace Geurts.GameForge.God.Editor
             _moduleDisplays.Clear();
             _menuSource = null;
             _installedMenuEntries = null;
+            _displayedHistory.Update(null);
         }
     }
 }
