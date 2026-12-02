@@ -1,0 +1,50 @@
+{
+  "calibration": 4,
+  "baselineEvents": 512,
+  "candidateEvents": 0,
+  "passes": 256,
+  "scenesPerPass": 96,
+  "parityCases": 292,
+  "editor": "6000.6.10f1",
+  "releasedVersion": "0.48.17",
+  "releasedCommit": "cbd8169f6413d29dd20f48ea84c6dc8a753dee9f",
+  "testedVersion": "0.48.18",
+  "testedSourceCommit": "f333b3a32dbc5afaa9944afbed7563f7d9afda67",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.18",
+      "source": "git",
+      "commit": "f333b3a32dbc5afaa9944afbed7563f7d9afda67",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#f333b3a32dbc5afaa9944afbed7563f7d9afda67"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "measurement": "Unity GC.Alloc events on the owning Editor thread with a four-allocation positive control.",
+  "workload": "Verify the same 96-scene list 256 times after warming both implementations. Load no scene assets in the measured section.",
+  "parity": "Includes missing or reordered leading scenes, disabled canonical entries, null entries and uppercase duplicates at every tail position.",
+  "nativeRerun": {
+    "released": {
+      "preservedPendingEdit": false,
+      "stillDirty": false,
+      "diskBytesPreserved": false,
+      "reportedGlobalSceneNotifications": 0,
+      "result": "Forge ready. Created 0 folders; 8 already existed. Created 0 scenes.\n\nBuild index 0: SCN_BigBang (Boot)\nBuild index 1: SCN_DevPlayground (Test)\nUpdated the global scene list and 1 Build Profile overrides.\n\nThe bootstrap loads DevPlayground additively by default. Existing authored startup settings are preserved. Optional console setup is available through Diagnostics."
+    },
+    "candidate": {
+      "preservedPendingEdit": true,
+      "stillDirty": true,
+      "diskBytesPreserved": true,
+      "reportedGlobalSceneNotifications": 0,
+      "result": "Forge ready. Created 0 folders; 8 already existed. Created 0 scenes.\n\nBuild index 0: SCN_BigBang (Boot)\nBuild index 1: SCN_DevPlayground (Test)\nThe global scene list was already correct. Scene lists changed in 0 of 1 overriding Build Profiles.\n\nThe bootstrap loads DevPlayground additively by default. Existing authored startup settings are preserved. Optional console setup is available through Diagnostics."
+    },
+    "verification": "The same native setup entry point received a valid Build Profile with an unrelated unsaved define. An additional candidate integration test repaired a second profile and kept the first profile dirty and byte-identical on disk."
+  },
+  "excluded": "Wall-clock setup speed, player behaviour and adoption in live projects."
+}

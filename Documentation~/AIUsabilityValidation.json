@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.17",
+  "packageVersion": "0.48.18",
   "publicationReady": true,
-  "recordedUtc": "2026-12-02T20:39:46.446872+00:00",
-  "documentationAuthorityCommit": "9a3cac134c08fa3624f40af00c61b7cfab934c4c",
+  "recordedUtc": "2026-12-02T21:32:24.982873+00:00",
+  "documentationAuthorityCommit": "81a9b4647d134a0a885dd7b68927cfc3907313e0",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "e747228c7f81a83e9269d16d18ecde6fae4f42c7",
+  "testedSourceCommit": "f333b3a32dbc5afaa9944afbed7563f7d9afda67",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.17",
+      "version": "0.48.18",
       "source": "git",
-      "commit": "e747228c7f81a83e9269d16d18ecde6fae4f42c7",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#e747228c7f81a83e9269d16d18ecde6fae4f42c7"
+      "commit": "f333b3a32dbc5afaa9944afbed7563f7d9afda67",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#f333b3a32dbc5afaa9944afbed7563f7d9afda67"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -37,41 +37,30 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 31,
+  "passed": 20,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
-    "Geurts.GameForge.God.Tests.DashboardPreparationProbe.CurrentCataloguePreparationPreservesOutcomesAndAllocatesLess",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.ActionWarningOutranksOlderSuccessAndPendingSetup(\"Update Not Started\")",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.ActionWarningOutranksOlderSuccessAndPendingSetup(\"Update Check Not Started\")",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.CompileErrorOutranksPendingSetupButNotAnActiveCheck",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.CompletedCheckSummaryIsStableAndUnexpectedFailureReplacesIt",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.CurrentChecksCatalogueAndDocumentationShowChangingSourceMessages",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.DashboardHistoryRefreshesOnlyWhenTheVisibleResultsChange",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.FinalPackageMessageDoesNotWaitForNonexistentNextOperation",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.IncompleteRetainedQueueLeavesPackageCardsReadable",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.MalformedRunningRecordRemainsInspectable(-1,False)",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.MalformedRunningRecordRemainsInspectable(2,False)",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.MalformedRunningRecordRemainsInspectable(0,True)",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.MetadataWaitReportsReasonWithoutClaimingActiveWork",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.MostRecentCompletedWorkWinsWithoutLosingFailureSeverity",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.SerializedUpdateGroupReportsCurrentPackageAndVersion",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.UnavailableAndCancelledResultsRemainTruthful",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.UnityWorkSupersedesStalePackageSuccess(True,False,\"Compiling Scripts\")",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.UnityWorkSupersedesStalePackageSuccess(False,True,\"Importing Assets\")",
-    "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(0,\"0%\")",
-    "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(0.25f,\"25%\")",
-    "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(0.5f,\"50%\")",
-    "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(0.999f,\"99%\")",
-    "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(1,\"100%\")",
-    "Geurts.GameForge.God.Tests.ForgeProgressTests.MeasuredFillAndPercentageUseTheSameFraction(2,\"100%\")",
-    "Geurts.GameForge.God.Tests.PlannedCatalogueTests.BulkChecksSkipPlannedEntries",
-    "Geurts.GameForge.God.Tests.PlannedCatalogueTests.InstalledStateOverridesAnUnreleasedCatalogueEntry",
-    "Geurts.GameForge.God.Tests.PlannedCatalogueTests.PlannedChecksMakeNoRemoteRequestAndClearAnyStaleTarget",
-    "Geurts.GameForge.God.Tests.PlannedCatalogueTests.PublishedPackageRemainsAvailableWhileItsSourceCheckFails",
-    "Geurts.GameForge.God.Tests.PlannedCatalogueTests.UnreleasedEntriesParseAndStayPlannedWithoutInventedReleaseMetadata",
-    "Geurts.GameForge.God.Tests.UpdateStatusTests.CardSeparatesActiveQueuedCompletedAndFailedJobsAcrossRecordReload"
+    "Geurts.GameForge.God.Tests.BuildForgeStatusTests.BusyAndChangedInputsWithdrawCachedReadiness",
+    "Geurts.GameForge.God.Tests.BuildForgeStatusTests.FoundationAndBootstrapAreDistinctAndOptionalToolsAreNotCounted",
+    "Geurts.GameForge.God.Tests.BuildForgeStatusTests.ObserversShareOneEvaluationAndFinalDisposalStopsWork",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderCompletionIsReadOnlyAndDetectsLaterRemoval",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"../outside\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets/../outside\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets//Folder\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets/Folder.\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets\\\\Folder\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"C:/outside\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.OldOrIncompleteDocumentationCannotCreateProjectFolders",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.SceneCompletionRejectsMissingDisabledReorderedAndDuplicateEntries",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.SceneOrderingEnablesRequiredScenesAndPreservesOtherEntries",
+    "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.EditedUntitledSceneRetainsItsContentsAndDirtyState",
+    "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.FreshUntitledSceneRemainsOpenAndUnsaved",
+    "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.ReadyBuildProfileKeepsUnsavedChangesWhileAnotherIsRepaired",
+    "Geurts.GameForge.God.Tests.BuildForgeUntitledSceneTests.UntitledSceneSupportsThreeDimensionalProjects",
+    "Geurts.GameForge.Validation.BuildSceneQualification.RealRerunProfiles",
+    "Geurts.GameForge.Validation.BuildSceneQualification.ScenePredicateMatchesReleaseAndAvoidsAllocations"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -90,11 +79,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "e747228c7f81a83e9269d16d18ecde6fae4f42c7",
+    "testedSourceCommit": "f333b3a32dbc5afaa9944afbed7563f7d9afda67",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1844,
-    "sourceCount": 1476,
+    "verifiedInputCount": 1840,
+    "sourceCount": 1472,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -408,7 +397,7 @@
       },
       {
         "assembly": "Geurts.GameForge.God.Editor.Tests",
-        "sourceCount": 61,
+        "sourceCount": 57,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -473,23 +462,19 @@
       }
     ]
   },
-  "dashboardPreparationEvidence": "Documentation~/Validation/DashboardPreparation.json",
+  "buildSceneValidationEvidence": "Documentation~/Validation/BuildSceneLists.json",
   "codeSummaryAudit": {
-    "previousMissing": 374,
-    "currentMissing": 354,
-    "closed": 20,
+    "previousMissing": 354,
+    "currentMissing": 339,
+    "closed": 15,
     "files": 158,
     "completedPaths": [
-      "Editor/BrickCardStatus.cs",
-      "Editor/BrickManagerPresentation.cs",
-      "Editor/BrickManagerWindow.cs",
-      "Editor/ForgeActivityStatus.cs",
-      "Editor/ForgeProgressBar.cs",
-      "Tests/Editor/ForgeActivityStatusTests.cs"
+      "Editor/BuildForgeSetup.cs",
+      "Tests/Editor/BuildForgeUntitledSceneTests.cs"
     ]
   },
-  "scope": "Isolated Windows Editor coverage for card state parity, retained activity/history, progress values and the integration recipe.",
+  "scope": "Isolated Windows Editor validation of explicit bootstrap setup, scene-list validation and the existing integration recipe.",
   "unverified": [
-    "Native UI scrolling frame time, standalone player and live consumer adoption were outside this release scope."
+    "End-to-end setup timing, Windows player behavior and live consumer adoption were outside this validation scope."
   ]
 }

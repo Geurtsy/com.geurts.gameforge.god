@@ -13,7 +13,7 @@ Update God and Diagnostics manually as a compatible pair, save intended scene ch
 
 ## Validation
 
-See IntegratedSetup.md for current revision evidence and limits. BootstrapOwnershipValidation.md records historical God 0.31.0 checks and does not certify this ownership split. Physical keyboard, full desktop appearance and vendor FMOD lifetime remain separately unverified.
+See [build scene-list validation](Validation/BuildSceneLists.json) for the native setup rerun and allocation measurements and [release validation](AIUsabilityValidation.json) for scope and limits. IntegratedSetup.md and BootstrapOwnershipValidation.md record historical checks. Physical keyboard, full desktop appearance and vendor FMOD lifetime remain separately unverified.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
