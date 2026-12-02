@@ -1,0 +1,15 @@
+{
+  "commit": "9e3518d30491cb43a523f1c5f5ea035e56e1b7a9",
+  "version": "0.48.14",
+  "unity": "6000.6.10f1",
+  "parityCases": 257,
+  "iterations": 128,
+  "payloadBytes": 16341,
+  "calibrationEvents": 4,
+  "baselineEvents": 256,
+  "candidateEvents": 128,
+  "releasedVersion": "0.48.13",
+  "releasedCommit": "08756cdcec8a547c7989b8dcdaeb5c407380363d",
+  "allocationMetric": "Invocation count of Unity GC.Alloc on the calling thread, calibrated by four managed allocations.",
+  "scope": "Decoding one complete local catalogue already received into a buffer. Excludes transfer, buffering, parsing, caching and UI."
+}

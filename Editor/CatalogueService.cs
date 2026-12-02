@@ -28,7 +28,10 @@ namespace Geurts.GameForge.God.Editor
         internal TimeSpan RefreshTimeoutForTests = TimeSpan.FromSeconds(30);
         public event Action Changed;
 
-        /// <summary>Creates a catalogue reader; explicit paths/transport support isolated failure testing.</summary>
+        /// <summary>Creates a catalogue reader with optional isolated paths and transport.</summary>
+        /// <param name="cachePath">Path where a validated catalogue is cached.</param>
+        /// <param name="localPath">Installed catalogue path used when the cache is unavailable.</param>
+        /// <param name="readText">Optional cancellable transport for isolated callers.</param>
         public CatalogueService(string cachePath = null, string localPath = null, Func<string, CancellationToken, Task<string>> readText = null)
         { _cachePath = cachePath ?? CachePath; _localPath = localPath ?? LocalPath; _readText = readText ?? ((url, token) => ReadMetadata(url, token, "application/vnd.github+json", value => Progress = value)); }
 
@@ -45,8 +48,8 @@ namespace Geurts.GameForge.God.Editor
         }
 
         /// <summary>Refreshes the authoritative catalogue while retaining the last useful data on any failure.</summary>
-        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
-        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
+        /// <param name="cancellation">Caller-owned request cancellation token.</param>
+        /// <returns>A task completing after the catalogue status records success, cancellation or failure.</returns>
         public async Task Refresh(CancellationToken cancellation = default)
         {
             if (Busy) return;
@@ -109,12 +112,27 @@ namespace Geurts.GameForge.God.Editor
             Changed?.Invoke();
         }
 
+        /// <summary>Reads bounded GitHub JSON metadata through the shared downloader.</summary>
+        /// <param name="url">Metadata request URL.</param>
+        /// <param name="cancellation">Caller-owned request cancellation token.</param>
+        /// <returns>A task returning the decoded response body.</returns>
         internal static async Task<string> ReadText(string url, CancellationToken cancellation)
             => await ReadMetadata(url, cancellation, "application/vnd.github+json");
 
+        /// <summary>Reads bounded metadata for the supplied response media type.</summary>
+        /// <param name="url">Metadata request URL.</param>
+        /// <param name="cancellation">Caller-owned request cancellation token.</param>
+        /// <param name="accept">Accepted response media type.</param>
+        /// <returns>A task returning the decoded response body.</returns>
         internal static Task<string> ReadMetadata(string url, CancellationToken cancellation, string accept)
             => ReadMetadata(url, cancellation, accept, null);
 
+        /// <summary>Downloads bounded metadata and optionally reports measured progress.</summary>
+        /// <param name="url">Metadata request URL.</param>
+        /// <param name="cancellation">Caller-owned request cancellation token.</param>
+        /// <param name="accept">Accepted response media type.</param>
+        /// <param name="progress">Optional callback receiving a fraction or null when the total is unknown.</param>
+        /// <returns>A task returning the decoded body, or faulting when the transport fails.</returns>
         internal static async Task<string> ReadMetadata(string url, CancellationToken cancellation, string accept, Action<float?> progress)
         {
             using (var request = new UnityWebRequest(url, "GET"))
@@ -135,22 +153,43 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Accumulates a bounded UnityWebRequest response and reports measured progress.</summary>
         internal sealed class LimitedDownload : DownloadHandlerScript
         {
             private readonly MemoryStream _data = new MemoryStream();
-            internal string Text => System.Text.Encoding.UTF8.GetString(_data.ToArray());
+
+            /// <summary>Decodes only received bytes directly from the owned buffer.</summary>
+            internal string Text
+            {
+                get
+                {
+                    if (!_data.TryGetBuffer(out ArraySegment<byte> received))
+                        throw new InvalidOperationException("The metadata response buffer is unavailable.");
+                    return System.Text.Encoding.UTF8.GetString(received.Array, received.Offset, received.Count);
+                }
+            }
             private readonly Action<float?> _progress;
             private ulong _expected;
+            /// <summary>Allocates the reusable Unity transfer buffer for this request.</summary>
+            /// <param name="progress">Optional callback receiving the measured download fraction.</param>
             internal LimitedDownload(Action<float?> progress = null) : base(new byte[8192]) { _progress = progress; }
+            /// <summary>Records the advertised response size and refreshes progress.</summary>
+            /// <param name="contentLength">Advertised byte count, or zero when unavailable.</param>
             protected override void ReceiveContentLengthHeader(ulong contentLength)
             { _expected = contentLength; PublishProgress(); }
+            /// <summary>Reports a measured fraction only when the total is usable.</summary>
             private void PublishProgress() => _progress?.Invoke(_expected > 0 && (ulong)_data.Length <= _expected
                 ? (float)_data.Length / _expected : (float?)null);
+            /// <summary>Appends the valid portion of the current transfer chunk within the response limit.</summary>
+            /// <param name="data">Unity transfer buffer.</param>
+            /// <param name="length">Number of new bytes in that buffer.</param>
+            /// <returns>True when the chunk was accepted.</returns>
             protected override bool ReceiveData(byte[] data, int length)
             {
                 if (data == null || _data.Length + length > 262144) return false;
                 _data.Write(data, 0, length); PublishProgress(); return true;
             }
+            /// <summary>Disposes the owned stream and releases Unity's download handler.</summary>
             public override void Dispose() { _data.Dispose(); base.Dispose(); }
         }
     }

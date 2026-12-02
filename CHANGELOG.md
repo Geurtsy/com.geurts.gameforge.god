@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.14 — 2026-12-03
+
+- Decode bounded catalogue and package metadata from the written buffer without an intermediate byte copy.
+- Document metadata request, progress and lifecycle behavior, with targeted decoder and limit coverage.
+
 ## 0.48.13 — 2026-12-03
 
 - Document package source selection, revision comparison and availability outcomes.
