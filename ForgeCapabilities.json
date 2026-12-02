@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.10",
+  "packageVersion": "0.48.11",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -79,7 +79,7 @@
     },
     {
       "id": "commandments_content",
-      "description": "God-owned confirmed content service with measured archive bytes, totals when supplied, progress bars and offline local reading.",
+      "description": "God-owned confirmed content service with candidate identity and bounded size estimates on explicit Check, measured transfer progress, and offline local reading.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Geurts.GameForge.God.Editor.Commandments;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
@@ -36,7 +37,7 @@ namespace Geurts.GameForge.God.Editor
         [SerializeField, HideInInspector, Tooltip("Expansion of the complete compatibility findings; the action summary stays visible.")] private bool _showCompatibilityDetails;
         [SerializeField, HideInInspector, Tooltip("Expansion of local catalogue, update-check and cancellation Help.")] private bool _showUpdateHelp;
         private Vector2 _compatibilityScroll;
-        private string _measuredCompatibilityDetails;
+        private string _measuredCompatibilityDetails, _commandmentsIdentity, _commandmentsEstimate;
         private float _compatibilityDetailsWidth, _compatibilityDetailsHeight;
         private double _nextDependencyRefresh;
         private double _nextFurnaceRetry;
@@ -75,6 +76,7 @@ namespace Geurts.GameForge.God.Editor
             var window = ForgeEditorTheme.OpenWindow<BrickManagerWindow>(new Vector2(560, 440));
             window.titleContent = new GUIContent("Game Forge God", EditorGUIUtility.IconContent("Package Manager").image);
             window.Show();
+            DocumentationUpdaterController.ObserveLocalVersionForDisplay();
             window.Defer(window.RunLayoutOpening);
         }
 
@@ -283,7 +285,12 @@ namespace Geurts.GameForge.God.Editor
             Repaint();
         }
         /// <summary>Refreshes the foundation report and dashboard presentation when guidance changes.</summary>
-        private void DocumentationChanged() { BuildForgeStatus.RequestRefresh(); DashboardChanged(); }
+        private void DocumentationChanged()
+        {
+            _commandmentsIdentity = _commandmentsEstimate = null;
+            BuildForgeStatus.RequestRefresh();
+            DashboardChanged();
+        }
         /// <summary>Observes Editor transitions, advances activity animation and dispatches ready deferred checks.</summary>
         private void Tick()
         {
@@ -808,20 +815,21 @@ namespace Geurts.GameForge.God.Editor
             finally { EditorGUIUtility.labelWidth = previousLabelWidth; }
             if (_showDocumentationDetails)
             {
-            GUILayout.Label("Commandments tools are included in God. Content updates remain a separate, explicitly confirmed action.", _body);
-            if (DocumentationBridge.SupportsContentActions)
-            {
-                using (new EditorGUILayout.HorizontalScope())
+                if (DocumentationBridge.SupportsContentActions)
                 {
-                    VersionLabel("INSTALLED GUIDANCE", DocumentationBridge.InstalledContentVersion);
-                    VersionLabel("AVAILABLE GUIDANCE", DocumentationBridge.AvailableContentVersion);
+                    _commandmentsIdentity ??= DocumentationSourcePresentation.Identity(new CommandmentsSourceInformation(DocumentationUpdaterController.Status));
+                    GUILayout.Label(_commandmentsIdentity, _body);
                 }
-            }
             }
             Notice(DocumentationBridge.StatusMessage, DocumentationBridge.ContentFailed ? _red : _accent);
             var download = DocumentationBridge.ContentDownload;
             bool contentBusy = DocumentationBridge.IsBusy;
             if (download != null) GUILayout.Label(download.SizeLabel, _body);
+            else if (DocumentationBridge.SupportsContentActions)
+            {
+                _commandmentsEstimate ??= DocumentationSourcePresentation.Estimate(DocumentationUpdaterController.Status.Estimate);
+                GUILayout.Label(_commandmentsEstimate, _body);
+            }
             if (contentBusy || download != null)
             {
                 GUILayout.Space(8);

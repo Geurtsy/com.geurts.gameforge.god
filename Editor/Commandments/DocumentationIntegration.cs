@@ -72,7 +72,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         {
             string reason = ActionUnavailableReason;
             if (reason != null) throw new InvalidOperationException(reason);
-            return DocumentationUpdaterController.CheckForUpdatesAsync(false);
+            return DocumentationUpdaterController.CheckForUpdatesAsync(false, includeSizeMetadata: true);
         }
 
         /// <summary>Shows the existing cancel-default confirmation; acquisition and replacement require acceptance.</summary>

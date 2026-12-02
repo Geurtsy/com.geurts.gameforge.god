@@ -28,8 +28,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             _installer = new DocumentationInstaller(_projectRoot, installCommitStore);
         }
 
+        /// <summary>Compares the official commit and optionally probes its archive metadata for an explicit Check.</summary>
         internal async Task<DocumentationCheckResult> CheckForUpdateAsync(
-            CancellationToken cancellationToken, Action<UpdateProgress> progress = null)
+            CancellationToken cancellationToken, Action<UpdateProgress> progress = null, bool includeSizeMetadata = false)
         {
             progress?.Invoke(new UpdateProgress("Resolving the latest documentation commit on main..."));
             string remoteCommit = await _transport.ResolveHeadCommitAsync(cancellationToken);
@@ -48,7 +49,18 @@ namespace Geurts.GameForge.God.Editor.Commandments
             DOCUMENTATION_AVAILABILITY availability = sameCommit
                 ? DOCUMENTATION_AVAILABILITY.CURRENT : DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE;
 
-            return new DocumentationCheckResult(availability, remoteCommit, installedCommit, installedVersion, remoteVersion);
+            CommandmentsDownloadEstimate estimate = null;
+            if (includeSizeMetadata && _transport is IDocumentationSizeMetadataTransport metadata)
+            {
+                progress?.Invoke(new UpdateProgress("Checking download and source file sizes for the selected commit..."));
+                try { estimate = await metadata.ReadDownloadEstimateAsync(remoteCommit, remoteVersion, cancellationToken); }
+                catch (Exception error) when (!(error is OperationCanceledException))
+                {
+                    // A failed optional probe cannot invalidate the verified commit comparison.
+                }
+                if (estimate?.Commit != remoteCommit || estimate.Version != remoteVersion) estimate = null;
+            }
+            return new DocumentationCheckResult(availability, remoteCommit, installedCommit, installedVersion, remoteVersion, estimate);
         }
 
         // Deliberate local/offline display is separate from remote update checking.
