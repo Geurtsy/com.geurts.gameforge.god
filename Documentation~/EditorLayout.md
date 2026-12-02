@@ -17,7 +17,7 @@ Folded catalogue cards retain package and lifecycle status. Expanded cards show 
 
 ## Validation
 
-The release's [current evidence](AIUsabilityValidation.json) records the exact candidate sources, Editor checks, native appearance environments and remaining limits. Prior releases remain historical. The current catalogue selects published installation sources; consumer adoption remains manual.
+The release's [current evidence](AIUsabilityValidation.json) records the exact candidate sources, selected Editor checks and remaining limits. The [dashboard preparation evidence](Validation/DashboardPreparation.json) records the measured card and history workload. Prior releases remain historical. The current catalogue selects published installation sources; consumer adoption remains manual.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json

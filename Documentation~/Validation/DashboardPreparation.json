@@ -1,0 +1,38 @@
+{
+  "revision": "e747228c7f81a83e9269d16d18ecde6fae4f42c7",
+  "version": "0.48.17",
+  "unity": "6000.6.10f1",
+  "cards": 16,
+  "parityCases": 1408,
+  "iterations": 128,
+  "historyEntries": 24,
+  "displayedHistory": 8,
+  "calibration": 4,
+  "baselineCardEvents": 6144,
+  "candidateCardEvents": 0,
+  "baselineHistoryEvents": 1536,
+  "candidateHistoryEvents": 0,
+  "releasedVersion": "0.48.16",
+  "releasedCommit": "4114bae3aebe61f1ef59af54a0615f8e952770b9",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.17",
+      "source": "git",
+      "commit": "e747228c7f81a83e9269d16d18ecde6fae4f42c7",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#e747228c7f81a83e9269d16d18ecde6fae4f42c7"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "measurement": "Unity GC.Alloc calls on the owning Editor thread with a four-allocation positive control.",
+  "cardScope": "One preparation pass for each eligible catalogue card, repeated 128 times with no active jobs.",
+  "historyScope": "128 preparation passes over the same 24 saved results with the latest eight displayed.",
+  "parityScope": "Valid package-state combinations agree. A separate incomplete-record control raises on the released path and retains the version-check state on the candidate.",
+  "excluded": "Native rendering, frame time, package operations and installed consumer adoption."
+}
