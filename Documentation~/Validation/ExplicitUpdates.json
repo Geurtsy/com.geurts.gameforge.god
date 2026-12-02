@@ -1,0 +1,30 @@
+{
+  "testedSourceCommit": "fe79ed1cdd1257bf30a5711c65a31ca4f42e21ed",
+  "unityVersion": "6000.6.10f1",
+  "documentationAuthorityCommit": "0822fb694b28e718feb707e314251e9645dd728f",
+  "nativeQueueScope": "One current explicitly confirmed two-item native Unity Add queue for the fixture's already installed exact Git pins. Both native requests completed and were verified without changing the versions or candidate identity. The isolated startup/reload cases separately exercise legacy and modified pending records without dispatch.",
+  "editModeScope": "Retained schema-2 and schema-3 refusal, manual companion acquisition and confirmation, exact published five-target routing preservation, opening/layout and catalogue-only reads, retained package plans, manual and current user-requested background actions, and owner recipe.",
+  "nativeQueue": {
+    "state": "SUCCEEDED",
+    "exactTargets": [
+      {
+        "id": "com.geurts.gameforge.compatibility",
+        "version": "0.6.3",
+        "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb"
+      },
+      {
+        "id": "com.geurts.gameforge.god",
+        "version": "0.48.10",
+        "commit": "fe79ed1cdd1257bf30a5711c65a31ca4f42e21ed"
+      }
+    ],
+    "successfulRequests": 2,
+    "outcomes": [
+      "Geurts Game Forge Compatibility: Unity installed 0.6.3. Waiting for script import/reload before the next operation.",
+      "Geurts Game Forge God: Unity installed 0.48.10. All requested package operations are complete. Script compilation and asset import are reported separately."
+    ],
+    "pollingCallbacksWhileRunning": 1,
+    "pollingCallbacksAtCompletion": 0
+  },
+  "limits": "Tests ran in an isolated Unity fixture with licensed libraries and compatibility sources local. Queue-resume checks use controlled retained records. A full live consumer upgrade or forced OS restart was outside the fixture scope."
+}

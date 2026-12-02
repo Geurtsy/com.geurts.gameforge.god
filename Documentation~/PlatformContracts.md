@@ -46,7 +46,7 @@ These managed contracts and simulated drivers need no Steam AppID. They do not p
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.9"
+  "packageVersion": "0.48.10"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

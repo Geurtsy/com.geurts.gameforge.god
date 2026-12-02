@@ -27,7 +27,7 @@ namespace Geurts.GameForge.God.Tests
             string root = Path.Combine(Path.GetTempPath(), "GeurtsStartup-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(root);
             BrickManagerWindow window = null;
-            int reads = 0, checks = 0, content = 0;
+            int reads = 0, checks = 0;
             try
             {
                 SessionState.EraseString(SessionKey);
@@ -39,66 +39,58 @@ namespace Geurts.GameForge.God.Tests
                 controller.ExternalBusyReasonForTests = () => null;
                 controller.CheckForTests = (entry, changed, token) => { checks++; entry.UpdateState = UPDATE_STATE.UP_TO_DATE; return Task.CompletedTask; };
                 Set(window, "_controller", controller);
-                window.AutomaticDocumentationForTests = () => { content++; return Task.CompletedTask; };
                 // Layout loading replaces windows; this test owns an injected metadata controller.
                 window.ApplyEditorLayoutOnOpenForTests = () => false;
-                window.Show();
                 foreach (bool enabled in new[] { false, true })
                 {
-                    Set(window, "_autoUpdateEnabled", enabled);
+                    EditorJsonUtility.FromJsonOverwrite("{\"_automaticUpdateStage\":1,\"_automaticOperationId\":\"legacy\"}", window);
                     Set(window, "_autoRefreshCatalogueEnabled", enabled);
                     Set(window, "_openingCatalogueRefreshPending", true);
                     Set(window, "_openingSession", "a-previous-editor-session");
-                    Set(window, "_automaticUpdateStage", Enum.Parse(Get(window, "_automaticUpdateStage").GetType(), "CHECK_PACKAGES"));
                     Invoke(window, "PrepareOpeningResume");
                     Invoke(window, "PackagesChanged", new object[] { null });
                     for (int frame = 0; frame < 5; frame++) yield return null;
-                    Assert.That(Get(window, "_automaticUpdateStage").ToString(), Is.EqualTo("NONE"));
                     Assert.That(Get(window, "_openingCatalogueRefreshPending"), Is.False);
-                    Assert.That(reads + checks + content, Is.Zero);
+                    Assert.That(reads + checks, Is.Zero);
                     Assert.That(SessionState.GetString(SessionKey, ""), Is.Empty);
                 }
                 // A default explicit opening also stays cached; the manual control remains functional.
-                Set(window, "_autoUpdateEnabled", false);
                 Set(window, "_autoRefreshCatalogueEnabled", false);
-                BrickManagerWindow.Open();
+                Invoke(window, "RunLayoutOpening");
                 for (int frame = 0; frame < 3; frame++) yield return null;
-                Assert.That(reads + checks + content, Is.Zero);
+                Assert.That(reads + checks, Is.Zero);
                 Task refresh = controller.RefreshAndCheck();
                 while (!refresh.IsCompleted) yield return null;
                 Assert.That(refresh.IsFaulted, Is.False);
                 Assert.That(reads, Is.EqualTo(1));
                 Assert.That(checks, Is.EqualTo(1));
-                Assert.That(content, Is.Zero);
                 LogAssert.NoUnexpectedReceived();
             }
             finally
             {
-                if (window != null) window.Close();
+                if (window != null) UnityEngine.Object.DestroyImmediate(window);
                 SessionState.SetString(SessionKey, previousSession);
                 if (Directory.Exists(root)) Directory.Delete(root, true);
             }
         }
 
-        /// <summary>A same-session reload retains its already authorized stage; it does not invent a fresh opening.</summary>
+        /// <summary>A same-session reload discards legacy update stages without losing a separately selected catalogue read.</summary>
         [Test]
-        public void SameSessionReloadRetainsOpeningStage()
+        public void SameSessionReloadDiscardsLegacyUpdateStage()
         {
             string previous = SessionState.GetString(SessionKey, "");
             BrickManagerWindow window = null;
             try
             {
                 window = ScriptableObject.CreateInstance<BrickManagerWindow>();
-                window.Show();
                 SessionState.SetString(SessionKey, "current-session");
                 Set(window, "_openingSession", "current-session");
-                Set(window, "_automaticUpdateStage", Enum.Parse(Get(window, "_automaticUpdateStage").GetType(), "WAIT_FOR_PACKAGES"));
-                Set(window, "_automaticOperationId", "owned-group");
+                EditorJsonUtility.FromJsonOverwrite("{\"_automaticUpdateStage\":2,\"_automaticOperationId\":\"owned-group\"}", window);
                 Invoke(window, "PrepareOpeningResume");
-                Assert.That(Get(window, "_automaticUpdateStage").ToString(), Is.EqualTo("WAIT_FOR_PACKAGES"));
-                Assert.That(Get(window, "_automaticOperationId"), Is.EqualTo("owned-group"));
+                Invoke(window, "ResumeOpeningActions");
+                Assert.That(EditorJsonUtility.ToJson(window), Does.Not.Contain("_automaticUpdateStage").And.Not.Contain("_automaticOperationId"));
             }
-            finally { if (window != null) window.Close(); SessionState.SetString(SessionKey, previous); }
+            finally { if (window != null) UnityEngine.Object.DestroyImmediate(window); SessionState.SetString(SessionKey, previous); }
         }
 
         /// <summary>Every combination controls only its own work, and a completed opening is not repeated.</summary>
@@ -109,16 +101,14 @@ namespace Geurts.GameForge.God.Tests
         {
             using (var fixture = new OpeningFixture())
             {
-                fixture.Window.SetAutomaticUpdates(update);
+                fixture.SaveLegacyConsent(update);
                 fixture.Window.SetAutomaticCatalogueRefresh(refresh);
-                Assert.That(fixture.Reads + fixture.Checks + fixture.Content, Is.Zero, "Toggling must not start work.");
+                Assert.That(fixture.Reads + fixture.Checks, Is.Zero, "Toggling must not start work.");
                 Invoke(fixture.Window, "RunOpeningActions");
                 Assert.That(fixture.Reads, Is.EqualTo(refresh ? 1 : 0));
-                Assert.That(fixture.Checks, Is.EqualTo(update ? 1 : 0), "Only the installed brick is checked.");
-                Assert.That(fixture.Content, Is.EqualTo(update ? 1 : 0));
+                Assert.That(fixture.Checks, Is.Zero, "Saved consent cannot initiate package checks or updates.");
                 Invoke(fixture.Window, "RunOpeningActions");
                 Assert.That(fixture.Reads, Is.EqualTo(refresh ? 1 : 0));
-                Assert.That(fixture.Content, Is.EqualTo(update ? 1 : 0));
             }
         }
 
@@ -132,23 +122,22 @@ namespace Geurts.GameForge.God.Tests
                 fixture.FailRefresh = true;
                 fixture.Catalogue.Refresh().GetAwaiter().GetResult();
                 fixture.Reads = 0;
-                fixture.Window.SetAutomaticUpdates(true);
+                fixture.SaveLegacyConsent(true);
                 fixture.Window.SetAutomaticCatalogueRefresh(refresh);
                 Invoke(fixture.Window, "RunOpeningActions");
                 Assert.That(fixture.Reads, Is.EqualTo(refresh ? 1 : 0));
-                Assert.That(fixture.Checks, Is.EqualTo(refresh ? 0 : 1));
-                Assert.That(fixture.Content, Is.EqualTo(refresh ? 0 : 1));
+                Assert.That(fixture.Checks, Is.Zero);
                 if (refresh) Assert.That(fixture.Controller.ActionNoticeHeading, Does.Contain("failed"));
             }
         }
 
-        /// <summary>Disabling a pending refresh preserves separately authorized updates without a remote catalogue request.</summary>
+        /// <summary>Disabling a pending refresh stops that read and cannot uncover saved automatic update work.</summary>
         [Test]
-        public void DisablingPendingCatalogueRefreshPreservesUpdates()
+        public void DisablingPendingCatalogueRefreshStartsNoUpdates()
         {
             using (var fixture = new OpeningFixture())
             {
-                fixture.Window.SetAutomaticUpdates(true);
+                fixture.SaveLegacyConsent(true);
                 fixture.Window.SetAutomaticCatalogueRefresh(true);
                 fixture.Controller.ExternalBusyReasonForTests = () => "Controlled busy state";
                 Invoke(fixture.Window, "RunOpeningActions");
@@ -157,10 +146,11 @@ namespace Geurts.GameForge.God.Tests
                 fixture.Controller.ExternalBusyReasonForTests = () => null;
                 Invoke(fixture.Window, "TickAutomaticUpdates");
                 Assert.That(fixture.Reads, Is.Zero);
-                Assert.That(fixture.Content, Is.EqualTo(1));
+                Assert.That(fixture.Checks, Is.Zero);
             }
         }
 
+        /// <summary>Exercises the real opening handlers on an isolated, hidden EditorWindow.</summary>
         private sealed class OpeningFixture : IDisposable
         {
             private readonly string _root = Path.Combine(Path.GetTempPath(), "GeurtsOpening-" + Guid.NewGuid().ToString("N"));
@@ -170,9 +160,10 @@ namespace Geurts.GameForge.God.Tests
             internal readonly BrickManagerWindow Window;
             internal readonly BrickManagerController Controller;
             internal readonly CatalogueService Catalogue;
-            internal int Reads, Checks, Content;
+            internal int Reads, Checks;
             internal bool FailRefresh;
 
+            /// <summary>Creates a fixture window and injects deterministic catalogue and package read counters.</summary>
             internal OpeningFixture()
             {
                 _settings = File.Exists(_settingsPath) ? File.ReadAllBytes(_settingsPath) : null;
@@ -194,22 +185,41 @@ namespace Geurts.GameForge.God.Tests
                 Controller.BeginForTests = (jobs, confirmed) => throw new Exception("Current fixture packages need no mutation.");
                 Window = ScriptableObject.CreateInstance<BrickManagerWindow>();
                 ((BrickManagerController)Get(Window, "_controller")).Dispose(); Set(Window, "_controller", Controller);
-                Window.ConfirmAutoUpdateForTests = () => true;
-                Window.AutomaticDocumentationForTests = () => { Content++; return Task.CompletedTask; };
-                Window.Show();
             }
 
+            /// <summary>Writes the historical schema-3 preference to prove it no longer authorizes opening work.</summary>
+            /// <param name="enabled">The previously saved automatic update preference.</param>
+            internal void SaveLegacyConsent(bool enabled)
+            {
+                var store = new BrickSettingsStore(Path.GetDirectoryName(_settingsPath));
+                store.Save(BrickHost.GodId, new GodDependencySettings { autoUpdateOnOpen = enabled, automaticUpdateTargetConsent = "commandments_schema_3" });
+                Invoke(Window, "LoadAutomaticUpdateSetting");
+            }
+
+            /// <summary>Restores settings and destroys only the owned fixture window.</summary>
             public void Dispose()
             {
-                Window.Close();
+                UnityEngine.Object.DestroyImmediate(Window);
                 SessionState.SetString(SessionKey, _session);
                 if (_settings != null) File.WriteAllBytes(_settingsPath, _settings); else if (File.Exists(_settingsPath)) File.Delete(_settingsPath);
                 Directory.Delete(_root, true);
             }
         }
 
+        /// <summary>Reads one private field of the owned test window.</summary>
+        /// <param name="target">The fixture window.</param>
+        /// <param name="name">The field to inspect.</param>
+        /// <returns>The current field value.</returns>
         private static object Get(object target, string name) => typeof(BrickManagerWindow).GetField(name, Private).GetValue(target);
+        /// <summary>Sets one private field on the owned test window.</summary>
+        /// <param name="target">The fixture window.</param>
+        /// <param name="name">The field to set.</param>
+        /// <param name="value">The fixture field value.</param>
         private static void Set(object target, string name, object value) => typeof(BrickManagerWindow).GetField(name, Private).SetValue(target, value);
+        /// <summary>Invokes one production opening or lifecycle handler on the hidden fixture.</summary>
+        /// <param name="target">The fixture window.</param>
+        /// <param name="name">The handler to invoke.</param>
+        /// <param name="arguments">The exact handler arguments, if any.</param>
         private static void Invoke(object target, string name, object[] arguments = null) => typeof(BrickManagerWindow).GetMethod(name, Private).Invoke(target, arguments);
     }
 }

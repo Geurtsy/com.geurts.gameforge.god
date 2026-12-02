@@ -68,7 +68,7 @@ namespace Geurts.GameForge.God.Editor
         private static readonly Color _amber = ForgeEditorTheme.Warning;
         private static readonly Color _red = ForgeEditorTheme.Error;
 
-        /// <summary>Opens cached package state; saved independent options enable catalogue refresh and updates for deliberate menu openings.</summary>
+        /// <summary>Opens cached package state; the saved catalogue preference permits only a read on deliberate menu openings.</summary>
         [MenuItem("Tools/Geurts Game Forge/Game Forge God")]
         public static void Open()
         {
@@ -621,7 +621,13 @@ namespace Geurts.GameForge.God.Editor
             if (action == "Retry failed operation")
             {
                 if (record.state != OPERATION_STATE.FAILED || record.jobs == null || record.jobs.Any(job => job == null) || record.index < 0 || record.jobs.Count <= record.index || _controller.Busy || EditorApplication.isPlayingOrWillChangePlaymode) return;
+                string reviewed = JsonUtility.ToJson(record);
                 bool confirmed = EditorUtility.DisplayDialog("Retry package operation", string.Join("\n", record.jobs.Skip(record.index).Select(job => job.name + (job.remove ? " — remove package and its saved settings" : " — " + job.source))), "Retry", "Cancel");
+                if (confirmed && !string.Equals(reviewed, JsonUtility.ToJson(PackageOperations.instance.Record), StringComparison.Ordinal))
+                {
+                    ShowNotification(new GUIContent("The package plan changed during review. Select Retry again."));
+                    return;
+                }
                 try { PackageOperations.instance.Retry(confirmed); } catch (Exception error) { ShowNotification(new GUIContent(error.Message)); }
             }
             else if (action == "Cancel remaining queued operations") PackageOperations.instance.CancelRemaining();

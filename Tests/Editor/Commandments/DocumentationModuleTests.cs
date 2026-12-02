@@ -44,7 +44,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         /// <summary>Verifies a disabled module performs no check, confirmation, download or project write, and emits no Unity fallback.</summary>
         /// <returns>The task completing the inactive-action checks.</returns>
         [Test]
-        public async Task DisabledModuleDoesNotCheckOrConfirmAnUpdate()
+        public void DisabledModuleDoesNotCheckOrConfirmAnUpdate()
         {
             var original = DocumentationUpdaterController.Service;
             var transport = new CountingTransport();
@@ -57,7 +57,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             {
                 DocumentationIntegration.SetModuleEnabled(false);
                 Assert.Throws<InvalidOperationException>(() => DocumentationIntegration.CheckForUpdatesAsync());
-                await DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(() => true);
+                Assert.Throws<InvalidOperationException>(() => DocumentationIntegration.UpdateCommandmentsAutomaticallyAsync(() => true));
                 DocumentationIntegration.UpdateDocumentation();
                 Assert.That(DocumentationUpdaterController.StatusMessage, Does.Contain("Enable the Commandments module"));
                 LogAssert.NoUnexpectedReceived();

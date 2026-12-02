@@ -8,6 +8,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Owns read-only Commandments checks and separately confirmed acquisition and replacement for all God hosts.</summary>
     internal static class DocumentationUpdaterController
     {
         private static readonly GitHubDocumentationTransport _transport = new GitHubDocumentationTransport();
@@ -16,22 +17,27 @@ namespace Geurts.GameForge.God.Editor.Commandments
             DocumentationPackageConstants.GetProjectRootFromAssetsPath(Application.dataPath),
             _transport);
 
-        private static bool _installing, _updateQueued;
+        private static bool _installing, _updateQueued, _confirming;
         internal static Func<bool> ConfirmForTests;
         internal static Func<string> ReadinessForTests;
+        internal static Action<string, string> OutcomeDialogForTests;
         internal static UpdateStatus Status { get; } = new UpdateStatus();
 
         internal static event Action Changed;
 
         internal static bool IsInstalling => _installing;
-        internal static bool IsBusy => _installing || _updateQueued || Status.IsChecking;
+        internal static bool IsBusy => _installing || _updateQueued || _confirming || Status.IsChecking;
         internal static DOCUMENTATION_AVAILABILITY Availability => Status.Availability;
         internal static string StatusMessage => Status.Message;
         internal static string RemoteCommit => Status.RemoteCommit;
         internal static string InstalledCommit => Status.InstalledCommit;
 
+        /// <summary>Registers the owning log topic without running a content or metadata operation.</summary>
         static DocumentationUpdaterController() => ForgeLog.RegisterTopics(_logTopics);
 
+        /// <summary>Runs a bounded metadata comparison without acquiring or replacing local content.</summary>
+        /// <param name="showWindowWhenAvailable">Whether this authorized caller may reveal the owner view upon availability.</param>
+        /// <returns>The task completing the current display-only comparison.</returns>
         internal static async Task CheckForUpdatesAsync(bool showWindowWhenAvailable)
         {
             if (!DocumentationIntegration.ModuleEnabled || IsBusy || PackageOperations.instance.Busy || DocumentationIntegration.ExternalOperationUnavailableReason != null)
@@ -67,35 +73,48 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Records exactly one affirmative response to the current Commandments Update action.</summary>
         internal static void ConfirmAndUpdate()
         {
             if (!CanStartUpdate()) return;
-            if ((ConfirmForTests ?? DocumentationUpdateConfirmation.Confirm)())
-            {
-                _updateQueued = true;
-                Status.Message = "Commandments update confirmed; waiting to start.";
-                NotifyChanged();
-                EditorApplication.delayCall += BeginConfirmedUpdate;
-            }
+
+            bool confirmed;
+            _confirming = true;
+            try { confirmed = (ConfirmForTests ?? DocumentationUpdateConfirmation.Confirm)(); }
+            finally { _confirming = false; }
+
+            if (!confirmed) return;
+            _updateQueued = true;
+            Status.Message = "Commandments update confirmed. Waiting to start.";
+            EditorApplication.delayCall += BeginConfirmedUpdate;
+            NotifyChanged();
         }
 
-        internal static async void BeginConfirmedUpdate()
+        /// <summary>Runs the confirmed update after the modal event loop has returned.</summary>
+        internal static async void BeginConfirmedUpdate() => await RunConfirmedUpdateAsync();
+
+        /// <summary>Consumes one in-memory confirmation and starts replacement only if the owner is still ready.</summary>
+        /// <returns>The current confirmed operation, or a completed task when no action was confirmed.</returns>
+        internal static Task RunConfirmedUpdateAsync()
         {
+            EditorApplication.delayCall -= BeginConfirmedUpdate;
+            if (!_updateQueued) return Task.CompletedTask;
             _updateQueued = false;
-            await ApplyUpdateAsync(null);
+            return ApplyConfirmedUpdateAsync();
         }
 
-        internal static async Task UpdateAutomaticallyAsync(Func<bool> stillAuthorized)
+        /// <summary>Refuses legacy automatic callers before checking metadata or invoking their callback.</summary>
+        /// <param name="stillAuthorized">Retained compatibility argument, never evaluated.</param>
+        /// <returns>No task is started; an actionable refusal is thrown.</returns>
+        internal static Task UpdateAutomaticallyAsync(Func<bool> stillAuthorized)
         {
-            if (!DocumentationIntegration.ModuleEnabled || !stillAuthorized() || !CanStartUpdate()) return;
-            await CheckForUpdatesAsync(false);
-            if (!stillAuthorized() || Status.Failed || Availability != DOCUMENTATION_AVAILABILITY.UPDATE_AVAILABLE) return;
-            await ApplyUpdateAsync(stillAuthorized);
+            throw new InvalidOperationException(CommandmentsIntegration.AutomaticUpdateUnavailableReason);
         }
 
-        internal static async Task ApplyUpdateAsync(Func<bool> stillAuthorized)
+        /// <summary>Acquires the confirmed archive and revalidates readiness before applying the reviewed targets.</summary>
+        /// <returns>The task that reports the actual acquisition and installation outcome.</returns>
+        private static async Task ApplyConfirmedUpdateAsync()
         {
-            if (stillAuthorized != null && !stillAuthorized()) return;
             if (!CanStartUpdate()) return;
 
             _installing = true;
@@ -110,15 +129,14 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 ReportProgress(new UpdateProgress("Checking current readiness before replacing the confirmed managed targets..."));
                 await Task.Yield();
 
-                // Both confirmed paths recheck current owners and Unity immediately before writes.
+                // The confirmed manual action rechecks current owners and Unity immediately before writes.
                 // The controller's own installation is deliberately excluded from this guard.
                 string reason = ReadinessUnavailableReason();
-                if (reason == null && stillAuthorized != null && !stillAuthorized()) reason = "Automatic update consent was revoked.";
                 if (reason != null)
                 {
                     Status.Availability = DOCUMENTATION_AVAILABILITY.UNKNOWN;
                     Status.Failed = true;
-                    Status.Message = "Commandments update stopped before replacement: " + reason + " Use Update again when ready, or deliberately reopen God with automatic updates enabled.";
+                    Status.Message = "Commandments update stopped before replacement: " + reason + " Select Update again and confirm when ready.";
                     if (ForgeLog.CaptureAvailable) ForgeLog.Warning(Status.Message, FORGE_AUDIENCE.DEVELOPER, null, _logTopics);
                     return;
                 }
@@ -141,10 +159,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 else
                 {
                     if (ForgeLog.CaptureAvailable) ForgeLog.Warning(applyResult.Warning, FORGE_AUDIENCE.DEVELOPER, null, _logTopics);
-                    if (stillAuthorized == null) EditorUtility.DisplayDialog(
+                    ShowOutcome(
                         "Geurts Commandments Updated With Warning",
-                        applyResult.Warning + "\n\nThe content update succeeded and will not be undone.",
-                        "Close");
+                        applyResult.Warning + "\n\nThe content update succeeded and will not be undone.");
                 }
             }
             catch (Exception exception)
@@ -154,11 +171,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 Status.InstalledVersion = Service.ReadInstalledVersion();
                 Status.Message = "Update failed: " + exception.Message;
                 if (ForgeLog.CaptureAvailable) ForgeLog.Exception(exception, null, _logTopics);
-                if (stillAuthorized == null) EditorUtility.DisplayDialog(
+                ShowOutcome(
                     "Geurts Commandments Update Failed",
                     Status.Message +
-                    "\n\nNo successful installed-commit value was written. Failures before replacement leave the existing managed targets unchanged.",
-                    "Close");
+                    "\n\nNo successful installed-commit value was written. Failures before replacement leave the existing managed targets unchanged.");
             }
             finally
             {
@@ -169,12 +185,26 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Reports manual outcomes in the existing dialog, with a fixture observer for unattended validation.</summary>
+        /// <param name="title">The actual operation outcome heading.</param>
+        /// <param name="message">The complete outcome and preservation explanation.</param>
+        private static void ShowOutcome(string title, string message)
+        {
+            if (OutcomeDialogForTests != null) OutcomeDialogForTests(title, message);
+            else EditorUtility.DisplayDialog(title, message, "Close");
+        }
+
+        /// <summary>Publishes actual progress from the active owner operation.</summary>
+        /// <param name="progress">The reported stage and optional transfer measurements.</param>
         private static void ReportProgress(UpdateProgress progress)
         {
             Status.Report(progress);
             NotifyChanged();
         }
 
+        /// <summary>Explains the checked Git comparison without treating it as local-integrity evidence.</summary>
+        /// <param name="result">The observed remote and saved comparison state.</param>
+        /// <returns>The status for the current check.</returns>
         internal static string BuildCheckMessage(DocumentationCheckResult result)
         {
             if (result.Availability == DOCUMENTATION_AVAILABILITY.CURRENT)
@@ -190,6 +220,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return "Commandments update available. Install the latest Git revision using the button below.";
         }
 
+        /// <summary>Checks owner readiness and reports why the requested update cannot start.</summary>
+        /// <returns>Whether a new explicit update can proceed.</returns>
         private static bool CanStartUpdate()
         {
             string reason = ReadinessUnavailableReason() ?? (IsBusy ? "Another documentation operation is still running." : null);
@@ -206,11 +238,21 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return false;
         }
 
+        /// <summary>Rechecks owner and Unity operation blockers without treating this install as a conflicting owner.</summary>
+        /// <returns>An actionable reason or null when ready.</returns>
         private static string ReadinessUnavailableReason() => ReadinessForTests != null ? ReadinessForTests() :
             EvaluateReadiness(DocumentationIntegration.ModuleEnabled, DocumentationDependencies.RequiredToolsAvailable,
                 DocumentationIntegration.ExternalOperationUnavailableReason, PackageOperations.instance.Busy,
                 EditorUtility.scriptCompilationFailed, CommandmentsHost.EditorBusy);
 
+        /// <summary>Maps the actual module, tools, owner and Unity state to an update blocker.</summary>
+        /// <param name="moduleEnabled">Whether managed content operations are enabled.</param>
+        /// <param name="toolsAvailable">Whether the owner's licensed tools are ready.</param>
+        /// <param name="externalReason">The active external owner conflict.</param>
+        /// <param name="packageBusy">Whether Unity package work is active.</param>
+        /// <param name="compilationFailed">Whether Unity reports script compilation errors.</param>
+        /// <param name="editorBusy">Whether play, import or build blocks mutation.</param>
+        /// <returns>An actionable blocker or null when the owner is ready.</returns>
         internal static string EvaluateReadiness(bool moduleEnabled, bool toolsAvailable, string externalReason,
             bool packageBusy, bool compilationFailed, bool editorBusy) =>
             !moduleEnabled ? "Enable the Commandments module first." : externalReason ??
@@ -219,6 +261,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
              compilationFailed ? "Unity has script compilation errors." :
              editorBusy ? "Exit Play Mode and wait for compilation, imports and builds to finish." : null);
 
+        /// <summary>Notifies shared owner status listeners.</summary>
         private static void NotifyChanged()
         {
             Changed?.Invoke();

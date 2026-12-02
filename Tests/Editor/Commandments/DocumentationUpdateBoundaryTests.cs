@@ -27,6 +27,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             _restoreHost = BrickHost.Current != null;
             BrickHost.Shutdown();
             _reason = null;
+            DocumentationUpdaterController.OutcomeDialogForTests = (title, message) => { };
             _root = Path.Combine(Path.GetTempPath(), "GFUpdate-" + Guid.NewGuid().ToString("N"));
             _project = Path.Combine(_root, "Project"); _candidate = Path.Combine(_root, "Candidate");
             Directory.CreateDirectory(Path.Combine(_project, "Assets")); Directory.CreateDirectory(_candidate);
@@ -46,27 +47,27 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         {
             DocumentationUpdaterController.Service = _original;
             DocumentationUpdaterController.ReadinessForTests = null;
+            DocumentationUpdaterController.OutcomeDialogForTests = null;
+            DocumentationUpdaterController.ConfirmForTests = null;
             DocumentationFileOperations.DeleteDirectoryBestEffort(_root);
             if (_restoreHost) BrickHost.Initialize();
         }
 
-        /// <summary>Rechecks each injected readiness dimension after an asynchronous download on both confirmed paths.</summary>
+        /// <summary>Rechecks each injected readiness dimension after an asynchronous download on the confirmed manual path.</summary>
         /// <param name="state">The owner or Unity condition that becomes unavailable during acquisition.</param>
-        /// <param name="automatic">Whether the existing saved-consent path is selected instead of the confirmed manual path.</param>
         /// <returns>The task completing the stopped-replacement and preservation assertions.</returns>
-        [TestCase("module", false), TestCase("module", true)]
-        [TestCase("tools", false), TestCase("tools", true)]
-        [TestCase("owner", false), TestCase("owner", true)]
-        [TestCase("package", false), TestCase("package", true)]
-        [TestCase("compilation", false), TestCase("compilation", true)]
-        [TestCase("play", false), TestCase("play", true)]
-        [TestCase("import", false), TestCase("import", true)]
-        [TestCase("build", false), TestCase("build", true)]
-        public async Task ChangedReadinessDuringDownloadPreservesEveryTarget(string state, bool automatic)
+        [TestCase("module")]
+        [TestCase("tools")]
+        [TestCase("owner")]
+        [TestCase("package")]
+        [TestCase("compilation")]
+        [TestCase("play")]
+        [TestCase("import")]
+        [TestCase("build")]
+        public async Task ChangedReadinessDuringDownloadPreservesEveryTarget(string state)
         {
             var before = Snapshot(); _transport.DelayDownload = true;
-            Task update = automatic ? DocumentationUpdaterController.UpdateAutomaticallyAsync(() => true)
-                : DocumentationUpdaterController.ApplyUpdateAsync(null);
+            Task update = RunManualUpdate();
             Assert.That(_transport.Pending, Is.True);
             Assert.That(DocumentationUpdaterController.IsInstalling, Is.True);
             _reason = ReasonFor(state);
@@ -86,7 +87,7 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         public async Task ReadyManualUpdateIsNotBlockedByItsOwnInstallation()
         {
             _transport.DelayDownload = true;
-            Task update = DocumentationUpdaterController.ApplyUpdateAsync(null);
+            Task update = RunManualUpdate();
             Assert.That(DocumentationUpdaterController.IsBusy, Is.True);
             _transport.ReleaseDownload(); await update;
             Assert.That(_store.Commit, Is.EqualTo(_transport.Head));
@@ -135,10 +136,11 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             var capture = new RecordingCapture();
             using (ForgeLog.Attach(capture))
             {
-                if (outcome == "blocked") _reason = ReasonFor("owner");
+                if (outcome == "blocked")
+                    DocumentationUpdaterController.ConfirmForTests = () => { _reason = ReasonFor("owner"); return true; };
                 if (outcome == "warning") _store.WriteFailure = new IOException("preference fixture failure");
                 if (outcome == "failure") _transport.DownloadFailure = new IOException("download fixture failure");
-                await DocumentationUpdaterController.ApplyUpdateAsync(() => true);
+                await RunManualUpdate();
                 Assert.That(capture.Messages.Count, Is.EqualTo(1));
                 var message = capture.Messages.Single();
                 Assert.That(message.Topics, Does.Contain("Commandments"));
@@ -161,11 +163,45 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         {
             Assert.That(ForgeLog.CaptureAvailable, Is.False);
             var before = Snapshot(); _transport.DownloadFailure = new IOException("offline fixture failure");
-            await DocumentationUpdaterController.ApplyUpdateAsync(() => true);
+            await RunManualUpdate();
             Assert.That(DocumentationUpdaterController.Status.Failed, Is.True);
             Assert.That(DocumentationUpdaterController.StatusMessage, Does.Contain("offline fixture failure"));
             Assert.That(Snapshot(), Is.EqualTo(before));
             LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>Drives the actual current-action confirmation before any fixture acquisition.</summary>
+        /// <returns>The task for the one confirmed replacement, if admitted.</returns>
+        private static Task RunManualUpdate()
+        {
+            var previous = DocumentationUpdaterController.ConfirmForTests;
+            DocumentationUpdaterController.ConfirmForTests ??= () => true;
+            try
+            {
+                DocumentationUpdaterController.ConfirmAndUpdate();
+                return DocumentationUpdaterController.RunConfirmedUpdateAsync();
+            }
+            finally { DocumentationUpdaterController.ConfirmForTests = previous; }
+        }
+
+        /// <summary>Verifies no work begins without an accepted current confirmation and that it is consumed once.</summary>
+        /// <returns>The task completing the cancellation and single-acquisition assertions.</returns>
+        [Test]
+        public async Task ConfirmationIsRequiredAndConsumedOnce()
+        {
+            int before = _transport.Downloads;
+            await DocumentationUpdaterController.RunConfirmedUpdateAsync();
+            DocumentationUpdaterController.ConfirmForTests = () => false;
+            await RunManualUpdate();
+            Assert.That(_transport.Downloads, Is.EqualTo(before));
+
+            DocumentationUpdaterController.ConfirmForTests = () => true;
+            _transport.DelayDownload = true;
+            Task update = RunManualUpdate();
+            await DocumentationUpdaterController.RunConfirmedUpdateAsync();
+            Assert.That(_transport.Downloads, Is.EqualTo(before + 1));
+            _transport.ReleaseDownload();
+            await update;
         }
 
         private static string ReasonFor(string state) => DocumentationUpdaterController.EvaluateReadiness(

@@ -508,17 +508,22 @@ namespace Geurts.GameForge.God.Editor
                 : TryInstallOrUpdate(targets, true, Authorized);
         }
 
-        /// <summary>Runs an eligible automatic update only while the existing authorization still applies.</summary>
+        /// <summary>Refuses legacy automatic package callers without evaluating their callbacks.</summary>
+        /// <param name="stillAuthorized">The retained compatibility callback, which is never invoked.</param>
+        /// <returns>False after reporting the explicit Update requirement.</returns>
         internal bool UpdateAutomatically(Func<bool> stillAuthorized)
         {
-            if (!stillAuthorized()) return false;
-            var eligible = Entries.Where(item => item.Installed != null && !item.IsLocal && item.CanUpdate).ToArray();
-            if (eligible.Length == 0) return false;
-            return TryInstallOrUpdate(eligible, true, stillAuthorized);
+            ReportActionNotice("Automatic updates unavailable", CommandmentsIntegration.AutomaticUpdateUnavailableReason);
+            return false;
         }
 
         /// <summary>Plans and reviews verified package targets, then rechecks their identity and admission before dispatch.</summary>
-        private bool TryInstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating, Func<bool> automaticAuthorization,
+        /// <param name="selected">The cards selected by the current invocation.</param>
+        /// <param name="updating">Whether this is an update of installed packages.</param>
+        /// <param name="backgroundAuthorization">The current AI invocation's confirmation guard, or null for the manual dialog.</param>
+        /// <param name="externalDependencies">The verified external dependency plan for the selected package.</param>
+        /// <returns>Whether the native queue accepted the confirmed plan.</returns>
+        private bool TryInstallOrUpdate(IEnumerable<BrickEntry> selected, bool updating, Func<bool> backgroundAuthorization,
             MultiplayerInstallDependencies.Plan externalDependencies = null)
         {
             if (_disposed) return false;
@@ -548,15 +553,14 @@ namespace Geurts.GameForge.God.Editor
                 string warnings = string.Join("\n", dependencyWarnings.Concat(ordered.Select(item => Compatibility(item, true, ordered))).Where(text => text.Length > 0));
                 string details = string.Join("\n", ordered.Select(item => item.Name + ": " + (item.Installed?.version ?? "not installed") + " → " + (item.AvailableVersion ?? item.Catalogue.version)));
                 if (externalDependencies != null) details += "\n\nMultiplayer dependencies (newest verified compatible stable releases):\n" + externalDependencies.Summary;
-                if (automaticAuthorization != null && (warnings.Length > 0 || ordered.Any(item => item.UpdateState == UPDATE_STATE.VERSION_WARNING)))
+                if (backgroundAuthorization != null && (warnings.Length > 0 || ordered.Any(item => item.UpdateState == UPDATE_STATE.VERSION_WARNING)))
                 {
                     ReportActionNotice("Background packages need review", "Use Update All to review compatibility differences before updating.\n" + warnings);
                     return false;
                 }
-                bool confirmed = automaticAuthorization != null ? automaticAuthorization() : Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",
+                bool confirmed = backgroundAuthorization != null ? backgroundAuthorization() : Confirm(updating ? "Update Geurts Game Forge packages" : "Install Geurts Game Forge packages",
                     details + "\n\n" + warnings + "\nUnity may download dependencies and reload scripts. Existing settings are retained.", warnings.Length > 0 ? "Continue" : updating ? "Update" : "Install", "Cancel");
                 if (_disposed) return false;
-                if (automaticAuthorization != null && !confirmed) return false;
                 // Confirmation may yield control to other Editor work. Never defer a mutation past this gate.
                 blocked = UpdateBusyReason;
                 if (confirmed && blocked != null)
@@ -573,6 +577,7 @@ namespace Geurts.GameForge.God.Editor
                 if (confirmed) externalDependencies?.Validate(InstalledPackagesForTests != null ? InstalledPackagesForTests() : PackageInfo.GetAllRegisteredPackages());
                 if (confirmed && externalDependencies != null && InstalledPackagesForTests == null)
                     MultiplayerInstallDependencies.CheckExistingImports(PackageInfo.GetAllRegisteredPackages());
+                if (confirmed && backgroundAuthorization != null && !backgroundAuthorization()) return false;
                 var jobs = (externalDependencies?.Jobs ?? Array.Empty<PackageJob>()).Concat(targets.Select(target => target.Job)).ToArray();
                 bool grouped = externalDependencies != null;
                 bool started = BeginForTests != null ? BeginForTests(jobs, confirmed) : grouped ?
