@@ -60,6 +60,46 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Records an already completed legacy Unity request and prevents a second unconfirmed dispatch.</summary>
+        [Test]
+        public void VerifiedLegacyRequestDoesNotAuthorizeRemainingWork()
+        {
+            var queue = PackageOperations.instance;
+            Assert.That(queue.Busy, Is.False);
+            var installed = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(BrickHost).Assembly);
+            Assert.That(installed?.git?.hash, Is.Not.Null.And.Not.Empty);
+            const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
+            var field = typeof(PackageOperations).GetField("_record", instance);
+            var resume = typeof(PackageOperations).GetMethod("Resume", instance);
+            var original = field.GetValue(queue);
+            string path = Path.Combine(CatalogueService.ProjectRoot, "Library/GeurtsGameForge/operations.json");
+            byte[] originalBytes = File.Exists(path) ? File.ReadAllBytes(path) : null;
+            string originalConfirmation = SessionState.GetString(PackageOperations.ConfirmationSessionKey, "");
+            var record = new OperationRecord { operationId = "legacy_active", dispatched = true, state = OPERATION_STATE.RUNNING };
+            record.jobs.Add(new PackageJob { id = installed.name, name = installed.displayName,
+                version = installed.version, commit = installed.git.hash });
+            record.jobs.Add(new PackageJob { id = "com.geurts.gameforge.fixture-pending", name = "Pending fixture target" });
+            try
+            {
+                field.SetValue(queue, record);
+                resume.Invoke(queue, null);
+                Assert.That(record.state, Is.EqualTo(OPERATION_STATE.FAILED));
+                Assert.That(record.index, Is.EqualTo(1));
+                Assert.That(record.dispatched, Is.False);
+                Assert.That(record.history[0], Does.Contain("Verified the package result"));
+                Assert.That(record.message, Does.Contain("remaining packages require a new explicit confirmation"));
+                Assert.That(EditorApplication.update?.GetInvocationList().Any(callback =>
+                    ReferenceEquals(callback.Target, queue) && callback.Method.Name == "Poll") ?? false, Is.False);
+            }
+            finally
+            {
+                field.SetValue(queue, original);
+                resume.Invoke(queue, null);
+                SessionState.SetString(PackageOperations.ConfirmationSessionKey, originalConfirmation);
+                if (originalBytes != null) File.WriteAllBytes(path, originalBytes); else if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
         /// <summary>Duplicate identities and removals cannot enter a grouped install.</summary>
         [Test]
         public void GroupRejectsDuplicateIdentityAndRemovalBeforeDispatch()

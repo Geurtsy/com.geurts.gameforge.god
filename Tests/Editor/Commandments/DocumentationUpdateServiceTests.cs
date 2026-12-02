@@ -567,9 +567,20 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
         [TestCase("schema_two"), TestCase("schema_three"), TestCase("public"), TestCase("controller"), TestCase("bridge")]
         public void AutomaticContentEntryPointsRefuseWithoutWork(string entry)
         {
+            // Give every potentially writable target existing user-authored bytes.
+            var targets = DocumentationPackageConstants.ExpectedManagedAiRoutes.Select(route => route.Destination)
+                .Concat(new[] { "GeurtsGameForgeCommandments/Guide.md", "AGENTS.md", "Docs/GameDesign/Primary.md" });
+            var before = new Dictionary<string, FileSnapshot>(StringComparer.Ordinal);
+            foreach (string relative in targets)
+            {
+                string path = Path.Combine(_projectRoot, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path, "preserve " + relative);
+                before.Add(relative, FileSnapshot.Capture(path));
+            }
+
             var original = DocumentationUpdaterController.Service;
             DocumentationUpdaterController.Service = _service;
-            var before = CaptureManagedFiles(_projectRoot);
             Func<bool> consent = () => throw new Exception("Saved consent must never be evaluated.");
             try
             {
@@ -587,7 +598,8 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
                 Assert.That(error.Message, Does.Contain("Automatic updates are unavailable"));
                 Assert.That(_transport.ResolveCalls + _transport.DownloadCalls, Is.Zero);
                 Assert.That(ReadInstalledCommit(), Is.Null.Or.Empty);
-                AssertSnapshotsEqual(before, CaptureManagedFiles(_projectRoot));
+                AssertSnapshotsEqual(before, before.Keys.ToDictionary(relative => relative,
+                    relative => FileSnapshot.Capture(Path.Combine(_projectRoot, relative)), StringComparer.Ordinal));
                 Assert.That(DocumentationBridge.SupportsAutomaticUpdates, Is.False);
             }
             finally { DocumentationUpdaterController.Service = original; }

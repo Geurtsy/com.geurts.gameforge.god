@@ -41,7 +41,6 @@ namespace Geurts.GameForge.God.Tests
                 Set(window, "_controller", controller);
                 // Layout loading replaces windows; this test owns an injected metadata controller.
                 window.ApplyEditorLayoutOnOpenForTests = () => false;
-                window.Show();
                 foreach (bool enabled in new[] { false, true })
                 {
                     EditorJsonUtility.FromJsonOverwrite("{\"_automaticUpdateStage\":1,\"_automaticOperationId\":\"legacy\"}", window);
@@ -57,7 +56,7 @@ namespace Geurts.GameForge.God.Tests
                 }
                 // A default explicit opening also stays cached; the manual control remains functional.
                 Set(window, "_autoRefreshCatalogueEnabled", false);
-                BrickManagerWindow.Open();
+                Invoke(window, "RunLayoutOpening");
                 for (int frame = 0; frame < 3; frame++) yield return null;
                 Assert.That(reads + checks, Is.Zero);
                 Task refresh = controller.RefreshAndCheck();
@@ -69,7 +68,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally
             {
-                if (window != null) window.Close();
+                if (window != null) UnityEngine.Object.DestroyImmediate(window);
                 SessionState.SetString(SessionKey, previousSession);
                 if (Directory.Exists(root)) Directory.Delete(root, true);
             }
@@ -84,7 +83,6 @@ namespace Geurts.GameForge.God.Tests
             try
             {
                 window = ScriptableObject.CreateInstance<BrickManagerWindow>();
-                window.Show();
                 SessionState.SetString(SessionKey, "current-session");
                 Set(window, "_openingSession", "current-session");
                 EditorJsonUtility.FromJsonOverwrite("{\"_automaticUpdateStage\":2,\"_automaticOperationId\":\"owned-group\"}", window);
@@ -92,7 +90,7 @@ namespace Geurts.GameForge.God.Tests
                 Invoke(window, "ResumeOpeningActions");
                 Assert.That(EditorJsonUtility.ToJson(window), Does.Not.Contain("_automaticUpdateStage").And.Not.Contain("_automaticOperationId"));
             }
-            finally { if (window != null) window.Close(); SessionState.SetString(SessionKey, previous); }
+            finally { if (window != null) UnityEngine.Object.DestroyImmediate(window); SessionState.SetString(SessionKey, previous); }
         }
 
         /// <summary>Every combination controls only its own work, and a completed opening is not repeated.</summary>
@@ -152,6 +150,7 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
+        /// <summary>Exercises the real opening handlers on an isolated, hidden EditorWindow.</summary>
         private sealed class OpeningFixture : IDisposable
         {
             private readonly string _root = Path.Combine(Path.GetTempPath(), "GeurtsOpening-" + Guid.NewGuid().ToString("N"));
@@ -164,6 +163,7 @@ namespace Geurts.GameForge.God.Tests
             internal int Reads, Checks;
             internal bool FailRefresh;
 
+            /// <summary>Creates a fixture window and injects deterministic catalogue and package read counters.</summary>
             internal OpeningFixture()
             {
                 _settings = File.Exists(_settingsPath) ? File.ReadAllBytes(_settingsPath) : null;
@@ -185,7 +185,6 @@ namespace Geurts.GameForge.God.Tests
                 Controller.BeginForTests = (jobs, confirmed) => throw new Exception("Current fixture packages need no mutation.");
                 Window = ScriptableObject.CreateInstance<BrickManagerWindow>();
                 ((BrickManagerController)Get(Window, "_controller")).Dispose(); Set(Window, "_controller", Controller);
-                Window.Show();
             }
 
             /// <summary>Writes the historical schema-3 preference to prove it no longer authorizes opening work.</summary>
@@ -200,15 +199,27 @@ namespace Geurts.GameForge.God.Tests
             /// <summary>Restores settings and destroys only the owned fixture window.</summary>
             public void Dispose()
             {
-                Window.Close();
+                UnityEngine.Object.DestroyImmediate(Window);
                 SessionState.SetString(SessionKey, _session);
                 if (_settings != null) File.WriteAllBytes(_settingsPath, _settings); else if (File.Exists(_settingsPath)) File.Delete(_settingsPath);
                 Directory.Delete(_root, true);
             }
         }
 
+        /// <summary>Reads one private field of the owned test window.</summary>
+        /// <param name="target">The fixture window.</param>
+        /// <param name="name">The field to inspect.</param>
+        /// <returns>The current field value.</returns>
         private static object Get(object target, string name) => typeof(BrickManagerWindow).GetField(name, Private).GetValue(target);
+        /// <summary>Sets one private field on the owned test window.</summary>
+        /// <param name="target">The fixture window.</param>
+        /// <param name="name">The field to set.</param>
+        /// <param name="value">The fixture field value.</param>
         private static void Set(object target, string name, object value) => typeof(BrickManagerWindow).GetField(name, Private).SetValue(target, value);
+        /// <summary>Invokes one production opening or lifecycle handler on the hidden fixture.</summary>
+        /// <param name="target">The fixture window.</param>
+        /// <param name="name">The handler to invoke.</param>
+        /// <param name="arguments">The exact handler arguments, if any.</param>
         private static void Invoke(object target, string name, object[] arguments = null) => typeof(BrickManagerWindow).GetMethod(name, Private).Invoke(target, arguments);
     }
 }

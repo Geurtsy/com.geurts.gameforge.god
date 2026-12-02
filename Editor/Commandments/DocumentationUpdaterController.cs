@@ -8,6 +8,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Owns read-only Commandments checks and separately confirmed acquisition and replacement for all God hosts.</summary>
     internal static class DocumentationUpdaterController
     {
         private static readonly GitHubDocumentationTransport _transport = new GitHubDocumentationTransport();
@@ -31,8 +32,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal static string RemoteCommit => Status.RemoteCommit;
         internal static string InstalledCommit => Status.InstalledCommit;
 
+        /// <summary>Registers the owning log topic without running a content or metadata operation.</summary>
         static DocumentationUpdaterController() => ForgeLog.RegisterTopics(_logTopics);
 
+        /// <summary>Runs a bounded metadata comparison without acquiring or replacing local content.</summary>
+        /// <param name="showWindowWhenAvailable">Whether this authorized caller may reveal the owner view upon availability.</param>
+        /// <returns>The task completing the current display-only comparison.</returns>
         internal static async Task CheckForUpdatesAsync(bool showWindowWhenAvailable)
         {
             if (!DocumentationIntegration.ModuleEnabled || IsBusy || PackageOperations.instance.Busy || DocumentationIntegration.ExternalOperationUnavailableReason != null)
@@ -189,12 +194,17 @@ namespace Geurts.GameForge.God.Editor.Commandments
             else EditorUtility.DisplayDialog(title, message, "Close");
         }
 
+        /// <summary>Publishes actual progress from the active owner operation.</summary>
+        /// <param name="progress">The reported stage and optional transfer measurements.</param>
         private static void ReportProgress(UpdateProgress progress)
         {
             Status.Report(progress);
             NotifyChanged();
         }
 
+        /// <summary>Explains the checked Git comparison without treating it as local-integrity evidence.</summary>
+        /// <param name="result">The observed remote and saved comparison state.</param>
+        /// <returns>The status for the current check.</returns>
         internal static string BuildCheckMessage(DocumentationCheckResult result)
         {
             if (result.Availability == DOCUMENTATION_AVAILABILITY.CURRENT)
@@ -210,6 +220,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return "Commandments update available. Install the latest Git revision using the button below.";
         }
 
+        /// <summary>Checks owner readiness and reports why the requested update cannot start.</summary>
+        /// <returns>Whether a new explicit update can proceed.</returns>
         private static bool CanStartUpdate()
         {
             string reason = ReadinessUnavailableReason() ?? (IsBusy ? "Another documentation operation is still running." : null);
@@ -226,11 +238,21 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return false;
         }
 
+        /// <summary>Rechecks owner and Unity operation blockers without treating this install as a conflicting owner.</summary>
+        /// <returns>An actionable reason or null when ready.</returns>
         private static string ReadinessUnavailableReason() => ReadinessForTests != null ? ReadinessForTests() :
             EvaluateReadiness(DocumentationIntegration.ModuleEnabled, DocumentationDependencies.RequiredToolsAvailable,
                 DocumentationIntegration.ExternalOperationUnavailableReason, PackageOperations.instance.Busy,
                 EditorUtility.scriptCompilationFailed, CommandmentsHost.EditorBusy);
 
+        /// <summary>Maps the actual module, tools, owner and Unity state to an update blocker.</summary>
+        /// <param name="moduleEnabled">Whether managed content operations are enabled.</param>
+        /// <param name="toolsAvailable">Whether the owner's licensed tools are ready.</param>
+        /// <param name="externalReason">The active external owner conflict.</param>
+        /// <param name="packageBusy">Whether Unity package work is active.</param>
+        /// <param name="compilationFailed">Whether Unity reports script compilation errors.</param>
+        /// <param name="editorBusy">Whether play, import or build blocks mutation.</param>
+        /// <returns>An actionable blocker or null when the owner is ready.</returns>
         internal static string EvaluateReadiness(bool moduleEnabled, bool toolsAvailable, string externalReason,
             bool packageBusy, bool compilationFailed, bool editorBusy) =>
             !moduleEnabled ? "Enable the Commandments module first." : externalReason ??
@@ -239,6 +261,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
              compilationFailed ? "Unity has script compilation errors." :
              editorBusy ? "Exit Play Mode and wait for compilation, imports and builds to finish." : null);
 
+        /// <summary>Notifies shared owner status listeners.</summary>
         private static void NotifyChanged()
         {
             Changed?.Invoke();

@@ -303,8 +303,15 @@ namespace Geurts.GameForge.God.Editor
             SessionState.EraseString(ConfirmationSessionKey);
         }
 
+        /// <summary>Checks one job against Unity's currently registered packages.</summary>
+        /// <param name="job">The exact requested package target.</param>
+        /// <returns>Whether Unity has resolved the requested result.</returns>
         private static bool Matches(PackageJob job) => Matches(job, PackageInfo.GetAllRegisteredPackages());
 
+        /// <summary>Checks for absence after removal or the exact version, Git source and commit after installation.</summary>
+        /// <param name="job">The approved package target.</param>
+        /// <param name="packages">The observed registered or native request results.</param>
+        /// <returns>Whether the result matches the approved target.</returns>
         private static bool Matches(PackageJob job, IEnumerable<PackageInfo> packages)
         {
             var installed = packages.FirstOrDefault(item => item.name == job.id);
@@ -318,6 +325,9 @@ namespace Geurts.GameForge.God.Editor
             (BrickSettingsStore.ValidId(job.id) || !job.remove && MultiplayerInstallDependencies.IsOfficialSdkTarget(job));
 
         // Recheck at queue creation and dispatch so stale or reload-persisted jobs cannot downgrade a package.
+        /// <summary>Rejects changed, unverified, downgraded or incompatible sources before dispatch.</summary>
+        /// <param name="job">The exact approved source and version.</param>
+        /// <param name="installed">The actual current installed package, if any.</param>
         internal static void ValidateInstall(PackageJob job, PackageInfo installed)
         {
             if (job == null || !SemanticVersion.TryParse(job.version, out var next) || !UpdateChecker.IsCommit(job.commit))
@@ -334,6 +344,10 @@ namespace Geurts.GameForge.God.Editor
                 throw new InvalidOperationException("Downgrades are blocked. Publish a version newer than the installed package before updating.");
         }
 
+        /// <summary>Explains the verified Unity result and any remaining package work.</summary>
+        /// <param name="version">The installed package version.</param>
+        /// <param name="hasNext">Whether additional approved jobs remain.</param>
+        /// <returns>The visible package result message.</returns>
         internal static string InstalledItemMessage(string version, bool hasNext) => "Unity installed " + version +
             (hasNext ? ". Waiting for script import/reload before the next operation." :
             ". All requested package operations are complete. Script compilation and asset import are reported separately.");
@@ -366,13 +380,17 @@ namespace Geurts.GameForge.God.Editor
             Persist(); UnlockReload();
         }
 
+        /// <summary>Retains the actual failure, unlocks reload and ends active queue polling.</summary>
+        /// <param name="message">The actionable failure explanation.</param>
         private void Fail(string message)
         {
             Record.state = OPERATION_STATE.FAILED; Record.message = message;
             Record.history.Add(message); Record.dispatched = false; _add = null; _remove = null; _group = null;
             RetirePolling(); Persist(); UnlockReload(); GodLog.Warning(message);
         }
+        /// <summary>Releases this queue's assembly reload lock after a native removal.</summary>
         private void UnlockReload() { if (_reloadLocked) { _reloadLocked = false; EditorApplication.UnlockReloadAssemblies(); } }
+        /// <summary>Records current queue progress and notifies its owning status consumers.</summary>
         private void Persist()
         {
             Record.updatedUtcTicks = DateTime.UtcNow.Ticks;
@@ -380,6 +398,8 @@ namespace Geurts.GameForge.God.Editor
             File.WriteAllText(RecordPath, JsonUtility.ToJson(Record, true));
             Changed?.Invoke();
         }
+        /// <summary>Loads the retained queue or reports unreadable history without dispatching anything.</summary>
+        /// <returns>The last readable operation or an initial or failed status.</returns>
         private static OperationRecord Load()
         {
             if (!File.Exists(RecordPath)) return new OperationRecord();
