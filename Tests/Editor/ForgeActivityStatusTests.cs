@@ -257,12 +257,16 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(controller.Checking, Is.False);
         }
 
-        private static System.Collections.Generic.IEnumerable<BrickEntry> FailingEntries()
+        /// <summary>Returns one inventory result before failing to exercise partial observation.</summary>
+        /// <returns>A lazy source that fails after its first entry.</returns>
+        private static IEnumerable<BrickEntry> FailingEntries()
         {
             yield return new BrickEntry { Catalogue = new CatalogueEntry { released = false } };
             throw new InvalidOperationException("Inventory unavailable");
         }
 
+        /// <summary>Supplies a retained successful package result for precedence checks.</summary>
+        /// <returns>The completed package operation with a known observation time.</returns>
         private static OperationRecord Finished() => new OperationRecord
         { state = OPERATION_STATE.SUCCEEDED, message = "Previous success", updatedUtcTicks = 10 };
     }
