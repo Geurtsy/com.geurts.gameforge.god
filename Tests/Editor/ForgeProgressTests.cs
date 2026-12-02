@@ -204,6 +204,9 @@ namespace Geurts.GameForge.God.Tests
             finally { window.Close(); }
         }
 
+        /// <summary>Writes the legacy opt-in progress fixture image and restores the previous render target.</summary>
+        /// <param name="window">Editor window owned by the legacy fixture.</param>
+        /// <param name="width">Window width used in the output filename.</param>
         private static void Capture(EditorWindow window, int width)
         {
             string output = Environment.GetEnvironmentVariable("GGF_PROGRESS_RENDER"); if (string.IsNullOrEmpty(output)) return;
@@ -228,6 +231,7 @@ namespace Geurts.GameForge.God.Tests
             finally { RenderTexture.active = previous; if (pixels) UnityEngine.Object.DestroyImmediate(pixels); UnityEngine.Object.DestroyImmediate(render); }
         }
 
+        /// <summary>Hosts a progress control independently of the God dashboard.</summary>
         private sealed class ProgressTestWindow : EditorWindow { }
     }
 }
