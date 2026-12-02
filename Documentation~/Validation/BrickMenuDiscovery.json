@@ -1,0 +1,16 @@
+{
+  "revision": "66096f8b4ba4683ad4d82048db0ef545b89f99b4",
+  "version": "0.48.15",
+  "unity": "6000.6.10f1",
+  "methods": 350,
+  "unityRegistrations": 346,
+  "iterations": 32,
+  "matchingRoutes": 4,
+  "calibration": 4,
+  "baselineEvents": 116064,
+  "candidateEvents": 81888,
+  "releasedVersion": "0.48.14",
+  "releasedCommit": "c59cdbc67beae1a0ba3a0b8292f365f0c0dbd750",
+  "allocationMetric": "Invocation count of Unity GC.Alloc on the calling thread with a four-allocation positive control.",
+  "scope": "Cache construction with the same real Unity TypeCache method inventory and pre-collected MenuItem instances. Includes lookup and route creation, excludes TypeCache and attribute collection, menu invocation and UI timing."
+}

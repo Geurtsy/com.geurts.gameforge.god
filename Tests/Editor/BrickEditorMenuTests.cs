@@ -186,6 +186,30 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(_uniqueOpened, Is.Zero);
         }
 
+        /// <summary>Ignores differently cased paths and keeps all validators attached to a known path.</summary>
+        /// <param name="duplicateValidator">Whether the fixture declares the same validator twice.</param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void KnownPathIndexPreservesOrdinalMatchingAndDuplicateValidators(bool duplicateValidator)
+        {
+            const string path = "Tools/Geurts Game Forge/Commandments Companion";
+            var opener = typeof(CompanionWindowFixture).GetMethod(nameof(CompanionWindowFixture.Open));
+            var validator = Method(nameof(ValidateFixture));
+            _installed = new[] { Package(BrickHost.DocumentationId) };
+            _valid = true;
+            var validation = new MenuItem(path, true);
+            var validators = duplicateValidator ? new[] { validation, validation } : new[] { validation };
+            var menus = new BrickEditorMenus(() => _installed, () => new[] { opener, validator }, Capture,
+                method => method == opener
+                    ? new[] { new MenuItem(path), new MenuItem(path.ToLowerInvariant()) }
+                    : validators);
+
+            Assert.That(menus.Open(Entry()), Is.EqualTo(!duplicateValidator));
+            Assert.That(_opened, Is.EqualTo(duplicateValidator ? 0 : 1));
+            if (duplicateValidator)
+                Assert.That(_fallback, Does.Contain("Multiple Editor menus"));
+        }
+
         /// <summary>Asserts duplicate Registrations Do Not Select An Arbitrary Opener using isolated fixture state.</summary>
         [Test] public void DuplicateRegistrationsDoNotSelectAnArbitraryOpener()
         {
@@ -276,11 +300,25 @@ namespace Geurts.GameForge.God.Tests
             finally { UnityEngine.Object.DestroyImmediate(window); }
         }
 
+        /// <summary>Creates a router with isolated installed-package and menu-discovery inputs.</summary>
+        /// <param name="discover">Fixture source of locally visible methods.</param>
+        /// <returns>The router under test.</returns>
         private BrickEditorMenus Service(Func<IEnumerable<MethodInfo>> discover) => new BrickEditorMenus(() => _installed, discover, Capture);
+        /// <summary>Records which package and explanation were sent to the information fallback.</summary>
+        /// <param name="entry">Package shown by the fallback.</param>
+        /// <param name="reason">Unavailable-route explanation.</param>
         private void Capture(BrickEntry entry, string reason) { _shown = entry; _fallback = reason; }
+        /// <summary>Produces an inventory row for the first fixture package.</summary>
+        /// <returns>An installed package entry.</returns>
         private BrickEntry Entry() => new BrickEntry { Installed = _installed[0] };
+        /// <summary>Finds a fixture method with its real reflection metadata.</summary>
+        /// <param name="name">Declared fixture method name.</param>
+        /// <returns>The matching method.</returns>
         private static MethodInfo Method(string name) => typeof(BrickEditorMenuTests).GetMethod(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance);
 
+        /// <summary>Creates package metadata for an installed fixture brick.</summary>
+        /// <param name="id">Exact Unity package name for the fixture.</param>
+        /// <returns>The synthetic installed package record.</returns>
         private static PackageInfo Package(string id)
         {
             var package = UpdateStatusTests.Package("1.0.0", null);
@@ -296,15 +334,29 @@ namespace Geurts.GameForge.God.Tests
             public static void Open() { _opened++; }
         }
 
+        /// <summary>Counts a successful menu invocation for the original fixture package.</summary>
         [BrickEditorMenu(Id)] private static void OpenFixture() { _opened++; }
+        /// <summary>Provides a second opener for the same package to exercise ambiguity.</summary>
         [BrickEditorMenu(Id)] private static void DuplicateFixture() { _opened++; }
+        /// <summary>Counts calls to the independently registered fixture opener.</summary>
         [BrickEditorMenu(UniqueId)] private static void UniqueFixture() { _uniqueOpened++; }
+        /// <summary>Provides an instance method that the router must refuse.</summary>
         [BrickEditorMenu(Id)] private void InstanceFixture() { _opened++; }
+        /// <summary>Provides a method with an invalid menu parameter.</summary>
+        /// <param name="ignored">Unused parameter for the invalid-signature fixture.</param>
         [BrickEditorMenu(Id)] private static void ParameterFixture(string ignored) { _opened++; }
+        /// <summary>Provides a non-void opener that the router must refuse.</summary>
+        /// <returns>An intentionally invalid opener result.</returns>
         [BrickEditorMenu(Id)] private static int ReturnFixture() { _opened++; return 0; }
+        /// <summary>Provides an open generic method that the router must refuse.</summary>
+        /// <typeparam name="T">Unused argument on the invalid generic opener.</typeparam>
         [BrickEditorMenu(Id)] private static void GenericFixture<T>() { _opened++; }
+        /// <summary>Throws a controlled error from a deliberate opener invocation.</summary>
         [BrickEditorMenu(Id)] private static void ThrowFixture() => throw new InvalidOperationException("fixture failure");
+        /// <summary>Returns the fixture's current availability for a known route.</summary>
+        /// <returns>True when the fixture route is currently available.</returns>
         private static bool ValidateFixture() => _valid;
+        /// <summary>Throws a controlled error to exercise the validation fallback.</summary>
         private static bool ThrowingValidatorFixture() => throw new InvalidOperationException("validator failure");
     }
 }

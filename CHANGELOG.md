@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.48.15 — 2026-12-03
+
+- Index only the known local Unity menu paths during brick menu discovery.
+- Preserve validator checks, duplicate registration handling, and current-to-legacy fallback order.
+- Document the menu router and its verification fixture.
+
 ## 0.48.14 — 2026-12-03
 
 - Decode bounded catalogue and package metadata from the written buffer without an intermediate byte copy.

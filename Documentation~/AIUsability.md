@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge God
 
-Release 0.48.14. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update from Git through an explicit manual or current user-authorized AI request.
+Release 0.48.15. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update from Git through an explicit manual or current user-authorized AI request.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -61,6 +61,8 @@ public static class ForgeAutomationExample
 
 ## Release validation
 
+Installed brick menu discovery indexes the fixed local compatibility paths once per Editor domain. Existing menus retain their validation and information fallback behavior. See [menu discovery evidence](Validation/BrickMenuDiscovery.json).
+
 Catalogue and package metadata decode only the bytes received by the bounded reader. The shared decoder uses the existing UTF-8 behavior and the existing 256 KiB response limit. See [metadata decode evidence](Validation/MetadataBufferDecode.json).
 
 Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The check rejects stale identity/version/dependencies, unsupported operation claims, unclassified documentation, broken local links and source fingerprints that do not match Unity evidence. `ReleaseDocumentation.json` identifies current guides and historical records. See `AIUsabilityValidation.json` for actual results and limits; a plan is not validation evidence.
@@ -76,7 +78,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.14"
+  "packageVersion": "0.48.15"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

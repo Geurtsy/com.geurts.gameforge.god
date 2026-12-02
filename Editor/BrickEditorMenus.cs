@@ -27,6 +27,7 @@ namespace Geurts.GameForge.God.Editor
     /// <summary>Routes installed bricks to locally registered tools without optional package assembly dependencies.</summary>
     internal sealed class BrickEditorMenus
     {
+        /// <summary>Contains a verified opener and optional validator or an actionable information fallback.</summary>
         private sealed class Route
         {
             internal MethodInfo Open, Validate;
@@ -48,6 +49,11 @@ namespace Geurts.GameForge.God.Editor
         private Dictionary<string, Route> _routes;
         private string _discoveryFailure;
 
+        /// <summary>Binds the installed package inventory and local discovery inputs for this Editor session.</summary>
+        /// <param name="packages">Provides the current installed package list.</param>
+        /// <param name="discover">Enumerates local candidate menu methods.</param>
+        /// <param name="information">Displays the explanation when a package tool cannot be opened.</param>
+        /// <param name="menuAttributes">Enumerates Unity menu registrations for a discovered method.</param>
         internal BrickEditorMenus(Func<PackageInfo[]> packages = null, Func<IEnumerable<MethodInfo>> discover = null,
             Action<BrickEntry, string> information = null, Func<MethodInfo, IEnumerable<MenuItem>> menuAttributes = null)
         {
@@ -58,12 +64,18 @@ namespace Geurts.GameForge.God.Editor
             _menuAttributes = menuAttributes ?? (method => method.GetCustomAttributes<MenuItem>());
         }
 
+        /// <summary>Selects one entry per installed Forge package and orders God first.</summary>
+        /// <param name="entries">Catalogue and local inventory entries.</param>
+        /// <returns>The installed packages shown by the menu.</returns>
         internal static BrickEntry[] Installed(IEnumerable<BrickEntry> entries) => entries
             .Where(entry => entry?.Installed != null && entry.Installed.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal))
             .GroupBy(entry => entry.Installed.name, StringComparer.Ordinal).Select(group => group.First())
             .OrderBy(entry => entry.Installed.name == BrickHost.GodId ? 0 : 1)
             .ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToArray();
 
+        /// <summary>Returns the available action for an installed package without invoking a tool.</summary>
+        /// <param name="entry">Package whose action is displayed.</param>
+        /// <returns>The label for its tool or information fallback.</returns>
         internal string ActionLabel(BrickEntry entry)
         {
             string id = Identity(entry);
@@ -71,6 +83,9 @@ namespace Geurts.GameForge.God.Editor
             return route.Unavailable != null ? "Information" : id == BrickHost.GodId ? "Build Forge" : "Open panel";
         }
 
+        /// <summary>Rechecks package presence and validation before invoking the standalone opener.</summary>
+        /// <param name="entry">Installed package selected by the user.</param>
+        /// <returns>True when the opener completes successfully.</returns>
         internal bool Open(BrickEntry entry)
         {
             string id = Identity(entry);
@@ -102,6 +117,10 @@ namespace Geurts.GameForge.God.Editor
         }
 
         // Resolve only locally registered code. Never invoke a window opener while embedding a panel.
+        /// <summary>Resolves the concrete window type for an embedded view without opening it.</summary>
+        /// <param name="entry">Installed package selected for embedding.</param>
+        /// <param name="reason">Information fallback when a window cannot be resolved.</param>
+        /// <returns>The usable Editor window type, or null when unavailable.</returns>
         internal Type PanelType(BrickEntry entry, out string reason)
         {
             reason = null;
@@ -124,8 +143,14 @@ namespace Geurts.GameForge.God.Editor
             { reason = "The brick's panel could not be resolved: " + (error.InnerException ?? error).Message; return null; }
         }
 
+        /// <summary>Uses the installed package name ahead of catalogue display metadata.</summary>
+        /// <param name="entry">Package inventory entry.</param>
+        /// <returns>The identity used for local route lookup.</returns>
         private static string Identity(BrickEntry entry) => entry.Installed?.name ?? entry.Id;
 
+        /// <summary>Reads the cached route and remembers the information fallback for an unknown package.</summary>
+        /// <param name="id">Package identity.</param>
+        /// <returns>The local tool route or its fallback.</returns>
         private Route Resolve(string id)
         {
             EnsureRoutes();
@@ -139,6 +164,7 @@ namespace Geurts.GameForge.God.Editor
         }
 
         // Discovery is cached until the next assembly reload. Catalogue data never selects executable code.
+        /// <summary>Discovers explicit brick openers and indexes local Unity registrations for fixed compatibility paths.</summary>
         private void EnsureRoutes()
         {
             if (_routes != null) return;
@@ -151,17 +177,37 @@ namespace Geurts.GameForge.God.Editor
                 foreach (var group in custom.GroupBy(item => item.Attribute.PackageId, StringComparer.Ordinal))
                     _routes.Add(group.Key, BuildRoute(group.Select(item => item.Method).ToArray(), Array.Empty<MethodInfo>()));
 
-                var menuItems = methods.SelectMany(method => _menuAttributes(method)
-                    .Select(attribute => new { Method = method, Attribute = attribute })).ToArray();
+                // Keep only registrations that can participate in a fixed local compatibility route.
+                var knownPaths = new HashSet<string>(_knownMenuPaths.Values.SelectMany(paths => paths), StringComparer.Ordinal);
+                var registeredMenus = new Dictionary<string, List<(MethodInfo Method, bool Validate)>>(StringComparer.Ordinal);
+                foreach (var method in methods)
+                {
+                    foreach (var attribute in _menuAttributes(method))
+                    {
+                        string path = attribute.menuItem;
+                        if (!knownPaths.Contains(path)) continue;
+                        if (!registeredMenus.TryGetValue(path, out var registrations))
+                        {
+                            registrations = new List<(MethodInfo Method, bool Validate)>();
+                            registeredMenus.Add(path, registrations);
+                        }
+                        registrations.Add((method, attribute.validate));
+                    }
+                }
+
                 foreach (var known in _knownMenuPaths)
                 {
                     if (_routes.ContainsKey(known.Key)) continue;
-                    // Prefer the current fixed route, retaining the older companion route when it is absent.
-                    // A malformed current registration remains unavailable rather than bypassing its validation.
-                    string path = known.Value.FirstOrDefault(candidate => menuItems.Any(item => item.Attribute.menuItem == candidate));
-                    var matches = menuItems.Where(item => path != null && item.Attribute.menuItem == path).ToArray();
-                    _routes.Add(known.Key, BuildRoute(matches.Where(item => !item.Attribute.validate).Select(item => item.Method).ToArray(),
-                        matches.Where(item => item.Attribute.validate).Select(item => item.Method).ToArray()));
+                    // Presence selects the preferred route even when its registration is malformed.
+                    string path = known.Value.FirstOrDefault(registeredMenus.ContainsKey);
+                    if (path == null)
+                    {
+                        _routes.Add(known.Key, BuildRoute(Array.Empty<MethodInfo>(), Array.Empty<MethodInfo>()));
+                        continue;
+                    }
+                    var matches = registeredMenus[path];
+                    _routes.Add(known.Key, BuildRoute(matches.Where(item => !item.Validate).Select(item => item.Method).ToArray(),
+                        matches.Where(item => item.Validate).Select(item => item.Method).ToArray()));
                 }
             }
             catch (Exception error)
@@ -171,6 +217,10 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Accepts exactly one valid opener and at most one valid validator.</summary>
+        /// <param name="openers">Candidate methods that open the tool.</param>
+        /// <param name="validators">Matching validation methods.</param>
+        /// <returns>A validated route or an explanation when registration is unavailable.</returns>
         private static Route BuildRoute(MethodInfo[] openers, MethodInfo[] validators)
         {
             if (openers.Length == 0) return new Route { Unavailable = "This installed package does not provide its expected Editor menu. Check its setup or update the package; its information is available here." };
@@ -180,6 +230,10 @@ namespace Geurts.GameForge.God.Editor
             return new Route { Open = openers[0], Validate = validators.FirstOrDefault() };
         }
 
+        /// <summary>Checks the method signature and excludes asynchronous menu callbacks.</summary>
+        /// <param name="method">Menu opener or validator being checked.</param>
+        /// <param name="result">Required CLR return type.</param>
+        /// <returns>True for a synchronous static parameterless method with the expected result.</returns>
         private static bool ValidMethod(MethodInfo method, Type result) => method.IsStatic && !method.ContainsGenericParameters &&
             method.ReturnType == result && method.GetParameters().Length == 0 && !method.IsDefined(typeof(AsyncStateMachineAttribute), false);
     }
