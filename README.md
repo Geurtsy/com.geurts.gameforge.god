@@ -6,7 +6,7 @@ Reuse immutable validation summaries and callouts across all dependent brick vie
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-**Package:** com.geurts.gameforge.god · **Version:** 0.48.13 · **Unity minimum:** 6000.6.3f1 or newer
+**Package:** com.geurts.gameforge.god · **Version:** 0.48.14 · **Unity minimum:** 6000.6.3f1 or newer
 
 God is the required framework brick. It owns package management, lifecycle, shared runtime contracts, the Commandments Editor service and minimal BigBang bootstrap. Optional peers supply their own capabilities and setup recommendations. God has no dependency on Angels or Diagnostics.
 
@@ -56,7 +56,7 @@ Toolkit surfaces use the canonical spacious rhythm by default: 12-point content 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.13"
+  "packageVersion": "0.48.14"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

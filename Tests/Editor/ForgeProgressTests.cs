@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 using System.Threading.Tasks;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
@@ -93,6 +94,35 @@ namespace Geurts.GameForge.God.Tests
                 receive.Invoke(download, new object[] { new byte[25], 25 }); Assert.That(observed, Is.EqualTo(.5f));
                 length.Invoke(download, new object[] { (ulong)0 }); Assert.That(observed, Is.Null);
             }
+        }
+
+        /// <summary>Decodes only written bytes across chunks and retains the UTF-8 replacement behavior.</summary>
+        [Test]
+        public void CatalogueDownloadDecodesOnlyWrittenBytes()
+        {
+            using var download = new CatalogueService.LimitedDownload();
+            var receive = typeof(CatalogueService.LimitedDownload).GetMethod("ReceiveData", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(download.Text, Is.Empty);
+            var first = new byte[] { (byte)'A', 0xC3, 0xBB };
+            var second = new byte[] { 0xA9, 0xFF, (byte)'Z' };
+            Assert.That(receive.Invoke(download, new object[] { first, 2 }), Is.EqualTo(true));
+            Assert.That(receive.Invoke(download, new object[] { second, 2 }), Is.EqualTo(true));
+
+            Assert.That(download.Text, Is.EqualTo("Aé\uFFFD"));
+        }
+
+        /// <summary>Rejects bytes beyond the metadata limit and retains previously accepted content.</summary>
+        [Test]
+        public void CatalogueDownloadRetainsDataAtTheResponseLimit()
+        {
+            using var download = new CatalogueService.LimitedDownload();
+            var receive = typeof(CatalogueService.LimitedDownload).GetMethod("ReceiveData", BindingFlags.Instance | BindingFlags.NonPublic);
+            string expected = new string('X', 256 * 1024);
+            byte[] limit = Encoding.UTF8.GetBytes(expected);
+            Assert.That(receive.Invoke(download, new object[] { limit, limit.Length }), Is.EqualTo(true));
+            Assert.That(receive.Invoke(download, new object[] { new byte[] { 0xFF }, 1 }), Is.EqualTo(false));
+
+            Assert.That(download.Text, Is.EqualTo(expected));
         }
 
         /// <summary>Asserts checks Advance After Each Result And Reset For Another Request using isolated fixture state.</summary>
