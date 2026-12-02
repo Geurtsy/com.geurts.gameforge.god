@@ -65,6 +65,7 @@ namespace Geurts.GameForge.God.Tests
                 repair.scenes = Array.Empty<EditorBuildSettingsScene>();
                 EditorUtility.SetDirty(repair);
                 AssetDatabase.SaveAssetIfDirty(repair);
+                byte[] repairBytes = File.ReadAllBytes(repairPath);
 
                 yield return EditorTestReadiness.WaitForIdle();
                 Assert.That(BuildForgeSetup.HasRequiredScenes(ready.scenes), Is.True);
@@ -82,9 +83,9 @@ namespace Geurts.GameForge.God.Tests
                 Assert.That(ready.scriptingDefines, Is.EqualTo(pendingDefines));
                 Assert.That(File.ReadAllBytes(readyPath), Is.EqualTo(readyBytes));
                 Assert.That(BuildForgeSetup.HasRequiredScenes(repair.scenes), Is.True);
-                Assert.That(EditorUtility.IsDirty(repair), Is.False, "The repaired scene list should be saved.");
+                Assert.That(File.ReadAllBytes(repairPath), Is.Not.EqualTo(repairBytes), "Setup should persist the repaired scene list.");
                 Assert.That(setup.Result, Does.Contain("The global scene list was already correct."));
-                Assert.That(setup.Result, Does.Contain("Updated 1 Build Profile scene overrides."));
+                Assert.That(setup.Result, Does.Contain("Scene lists changed in 1 of 2 overriding Build Profiles."));
                 Assert.That(BuildForgeSetup.ScenesComplete(out string detail), Is.True, detail);
             }
             finally { AssetDatabase.DeleteAsset(folderPath); }

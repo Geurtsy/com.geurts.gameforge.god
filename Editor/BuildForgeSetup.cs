@@ -144,7 +144,7 @@ namespace Geurts.GameForge.God.Editor
                 return "Forge ready. Created " + created + " folders; " + (folders.Length - created) + " already existed. Created " + sceneCount + " scenes.\n\n" +
                     "Build index 0: SCN_BigBang (Boot)\nBuild index 1: SCN_DevPlayground (Test)\n" +
                     (updatedGlobalScenes ? "Updated the global scene list. " : "The global scene list was already correct. ") +
-                    "Updated " + updatedProfiles + " Build Profile scene overrides.\n\n" +
+                    "Scene lists changed in " + updatedProfiles + " of " + profiles.Length + " overriding Build Profiles.\n\n" +
                     "The bootstrap loads DevPlayground additively by default. Existing authored startup settings are preserved. Optional console setup is available through Diagnostics.";
             }
             finally
