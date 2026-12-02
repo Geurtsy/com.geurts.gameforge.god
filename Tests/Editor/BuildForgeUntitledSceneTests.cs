@@ -34,6 +34,66 @@ namespace Geurts.GameForge.God.Tests
         [UnityTest, Category("BuildForgeIntegration")]
         public IEnumerator UntitledSceneSupportsThreeDimensionalProjects() => BuildWithUntitledScene(false, EditorBehaviorMode.Mode3D);
 
+        /// <summary>Repairs only the profile that needs new scene entries and preserves pending edits in a correct profile.</summary>
+        /// <returns>The isolated Editor test routine for both profile states.</returns>
+        [UnityTest, Category("BuildForgeIntegration")]
+        public IEnumerator ReadyBuildProfileKeepsUnsavedChangesWhileAnotherIsRepaired()
+        {
+            if (!File.Exists(Path.Combine(Application.dataPath, "../BuildForgeValidation.marker")))
+                Assert.Ignore("Run only in the isolated Build Forge validation project.");
+            yield return EditorTestReadiness.WaitForIdle();
+
+            const string testingFolder = "Assets/_Project/Testing";
+            string folderName = "BuildProfileTest" + Guid.NewGuid().ToString("N");
+            string folderPath = testingFolder + "/" + folderName;
+            string readyPath = folderPath + "/DATA_BuildProfileReady.asset";
+            string repairPath = folderPath + "/DATA_BuildProfileRepair.asset";
+            Assert.That(AssetDatabase.CreateFolder(testingFolder, folderName), Is.Not.Empty);
+            try
+            {
+                var ready = ScriptableObject.CreateInstance<BuildProfile>();
+                AssetDatabase.CreateAsset(ready, readyPath);
+                ready.overrideGlobalScenes = true;
+                ready.scenes = BuildForgeSetup.WithRequiredScenes(Array.Empty<EditorBuildSettingsScene>());
+                EditorUtility.SetDirty(ready);
+                AssetDatabase.SaveAssetIfDirty(ready);
+                byte[] readyBytes = File.ReadAllBytes(readyPath);
+
+                var repair = ScriptableObject.CreateInstance<BuildProfile>();
+                AssetDatabase.CreateAsset(repair, repairPath);
+                repair.overrideGlobalScenes = true;
+                repair.scenes = Array.Empty<EditorBuildSettingsScene>();
+                EditorUtility.SetDirty(repair);
+                AssetDatabase.SaveAssetIfDirty(repair);
+
+                yield return EditorTestReadiness.WaitForIdle();
+                Assert.That(BuildForgeSetup.HasRequiredScenes(ready.scenes), Is.True);
+                Assert.That(BuildForgeSetup.HasRequiredScenes(repair.scenes), Is.False);
+                Assert.That(BuildForgeSetup.HasRequiredScenes(EditorBuildSettings.globalScenes), Is.True);
+                string[] pendingDefines = { "PENDING_FORGE_TEST_DEFINE" };
+                ready.scriptingDefines = pendingDefines;
+                EditorUtility.SetDirty(ready);
+                Assert.That(EditorUtility.IsDirty(ready), Is.True);
+
+                var setup = BuildForgeSetup.SetupScenesAsync();
+                Assert.That(setup.IsCompleted, Is.True);
+                Assert.That(setup.IsFaulted, Is.False, setup.Exception?.ToString());
+                Assert.That(EditorUtility.IsDirty(ready), Is.True, "Setup must preserve the unrelated unsaved profile edit.");
+                Assert.That(ready.scriptingDefines, Is.EqualTo(pendingDefines));
+                Assert.That(File.ReadAllBytes(readyPath), Is.EqualTo(readyBytes));
+                Assert.That(BuildForgeSetup.HasRequiredScenes(repair.scenes), Is.True);
+                Assert.That(EditorUtility.IsDirty(repair), Is.False, "The repaired scene list should be saved.");
+                Assert.That(setup.Result, Does.Contain("The global scene list was already correct."));
+                Assert.That(setup.Result, Does.Contain("Updated 1 Build Profile scene overrides."));
+                Assert.That(BuildForgeSetup.ScenesComplete(out string detail), Is.True, detail);
+            }
+            finally { AssetDatabase.DeleteAsset(folderPath); }
+        }
+
+        /// <summary>Exercises explicit Build Forge setup beside a controlled untitled scene, then restores the fixture.</summary>
+        /// <param name="dirty">Whether to author and retain an unsaved scene edit.</param>
+        /// <param name="mode">Unity's default behavior mode for the new development scene.</param>
+        /// <returns>The Editor test routine, including the checks after each setup pass.</returns>
         private static IEnumerator BuildWithUntitledScene(bool dirty, EditorBehaviorMode mode)
         {
             if (!File.Exists(Path.Combine(Application.dataPath, "../BuildForgeValidation.marker")))

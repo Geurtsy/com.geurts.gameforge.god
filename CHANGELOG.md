@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.18 — 2026-12-03
+
+- Skip rewriting correct build scene lists during explicit Build Forge setup. Leave unrelated unsaved changes pending in correct Build Profiles.
+- Check required scene order and duplicates without temporary allocations, and document the owned setup methods.
+
 ## 0.48.17 — 2026-12-03
 
 - Prepare catalogue card status without per-card status objects or captured job-search delegates.

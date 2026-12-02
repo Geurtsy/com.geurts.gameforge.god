@@ -1,4 +1,4 @@
-# Optional object pooling contracts — God 0.48.17
+# Optional object pooling contracts — God 0.48.18
 God declares `IForgeObjectPooling`, `IForgePoolScenePreparation`, immutable `ForgePoolLease`, structured `ForgePoolResult`, requests/snapshots and `IForgePoolLifetimeController`. These are optional cooperation boundaries; God does not implement prefab pooling and does not reference its package.
 
 God 0.24.0 also declares `IForgePoolLifecycle`, `IForgePoolCompletionSource` and `FORGE_POOL_COMPLETION_STATE`. Optional bricks can participate in initialization, prepare, spawn, return and dispose without referencing the Object Pooling assembly. Completion distinguishes waiting, running, paused, completed and failed; only completed is natural completion. Unknown or retired leases fail. Object Pooling 0.4.0 supports these contracts alongside its existing pool-local interfaces. Audio 0.5.0 owns the optional FMOD participant and explicit setup, requiring an active provider and an exact captured lease before playback.
@@ -22,7 +22,7 @@ See the owning packages' validation records for exact Git revisions, automated E
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.17"
+  "packageVersion": "0.48.18"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

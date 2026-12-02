@@ -1,7 +1,7 @@
-# Bootstrap ownership — God 0.48.17
+# Bootstrap ownership — God 0.48.18
 ## Help
 
-Create bootstrap through God's Build Forge after compatible local Commandments are available. It uses the eight-path bootstrap profile, creates or repairs saved SCN_BigBang and SCN_DevPlayground and preserves other build entries, authored scene content, loaded/active scenes and explicit play-start settings. A console is optional and owned by Diagnostics.
+Create bootstrap through God's Build Forge after compatible local Commandments are available. It uses the eight-path bootstrap profile, creates or repairs saved SCN_BigBang and SCN_DevPlayground and preserves other build entries, authored scene content, loaded/active scenes and explicit play-start settings. Re-running setup only saves global and overriding Build Profile scene lists that need repair. A correct profile's unrelated unsaved settings stay pending. A console is optional and owned by Diagnostics.
 
 Runtime first-party hosts remain in an ordinary loaded bootstrap scene. Content loads additively and must not unload bootstrap. ForgeBootstrap.RequireOwnershipScene resolves that retained scene; CreateRuntimeHost places an owning brick's root there. Each brick cleans its own root on Stop, including partial startup. No shared DontDestroyOnLoad path is introduced.
 
@@ -26,7 +26,7 @@ See IntegratedSetup.md for current revision evidence and limits. BootstrapOwners
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.17"
+  "packageVersion": "0.48.18"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
