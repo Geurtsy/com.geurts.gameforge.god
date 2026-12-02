@@ -61,7 +61,7 @@ public static class ForgeAutomationExample
 
 ## Release validation
 
-Catalogue and package metadata decode only the bytes received by the bounded reader. The shared decoder uses the existing UTF-8 behavior and the existing 256 KiB response limit.
+Catalogue and package metadata decode only the bytes received by the bounded reader. The shared decoder uses the existing UTF-8 behavior and the existing 256 KiB response limit. See [metadata decode evidence](Validation/MetadataBufferDecode.json).
 
 Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The check rejects stale identity/version/dependencies, unsupported operation claims, unclassified documentation, broken local links and source fingerprints that do not match Unity evidence. `ReleaseDocumentation.json` identifies current guides and historical records. See `AIUsabilityValidation.json` for actual results and limits; a plan is not validation evidence.
 
