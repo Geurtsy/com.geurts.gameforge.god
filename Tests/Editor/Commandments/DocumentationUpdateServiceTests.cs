@@ -674,7 +674,6 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             internal string VersionCommit { get; private set; }
             internal int ResolveCalls { get; private set; }
             internal int DownloadCalls { get; private set; }
-            internal Action Downloaded;
 
             /// <summary>Returns the injected remote head or its configured failure without inspecting project targets.</summary>
             /// <param name="cancellationToken">The caller cancellation token for the isolated transport request.</param>
@@ -709,7 +708,6 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
 
                 string candidate = Path.Combine(workingDirectory, "extracted");
                 DocumentationFileOperations.CopyDirectory(_templateRoot, candidate);
-                Downloaded?.Invoke();
                 return Task.FromResult(new DocumentationDownload(workingDirectory, candidate));
             }
 

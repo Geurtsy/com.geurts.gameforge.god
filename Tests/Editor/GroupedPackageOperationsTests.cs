@@ -15,7 +15,7 @@ namespace Geurts.GameForge.God.Tests
         /// <param name="grouped">Whether Unity would receive a grouped installation.</param>
         /// <param name="confirmation">Missing legacy authority, current manual confirmation or a previous Editor session.</param>
         [TestCase(false, "legacy"), TestCase(true, "legacy"), TestCase(false, "current"), TestCase(true, "current"), TestCase(false, "previous"), TestCase(true, "previous")]
-        [TestCase(false, "changed"), TestCase(true, "changed"), TestCase(false, "advanced")]
+        [TestCase(false, "changed"), TestCase(true, "changed"), TestCase(false, "advanced"), TestCase(false, "revived")]
         public void ReloadRequiresRecordedManualConfirmation(bool grouped, string confirmation)
         {
             var queue = PackageOperations.instance;
@@ -32,10 +32,13 @@ namespace Geurts.GameForge.God.Tests
                     groupedInstalls = grouped, confirmationPolicy = confirmation != "legacy" ? PackageOperations.ManualConfirmationPolicy : null,
                     confirmationSession = "confirmation_fixture" };
                 record.jobs.Add(new PackageJob { id = BrickHost.GodId, name = "God", updating = true });
-                if (confirmation == "current" || confirmation == "changed" || confirmation == "advanced")
+                if (confirmation == "revived") record.dispatched = true;
+                if (confirmation == "current" || confirmation == "changed" || confirmation == "advanced" || confirmation == "revived")
                     PackageOperations.RememberConfirmation(record);
                 if (confirmation == "changed") record.jobs[0].source = "https://example.test/other.git";
                 if (confirmation == "advanced") record.index = 1;
+                if (confirmation == "revived") record.dispatched = false;
+                record = UnityEngine.JsonUtility.FromJson<OperationRecord>(UnityEngine.JsonUtility.ToJson(record));
                 field.SetValue(queue, record);
                 typeof(PackageOperations).GetMethod("Resume", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(queue, null);
                 Assert.That(record.state, Is.EqualTo(confirmation == "current" ? OPERATION_STATE.RUNNING : OPERATION_STATE.FAILED));

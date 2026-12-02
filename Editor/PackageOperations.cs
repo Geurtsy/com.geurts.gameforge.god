@@ -196,6 +196,7 @@ namespace Geurts.GameForge.God.Editor
                     if (removing) ValidateRemoval(packageId);
                     else ValidateInstall(job, PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == job.id));
                     Record.dispatched = true;
+                    RememberConfirmation(Record);
                     Record.message = "Package " + (Record.index + 1) + " of " + Record.jobs.Count + ": " +
                         (job.remove ? "Removing " : job.updating ? "Installing update for " : "Installing ") + job.name +
                         (string.IsNullOrEmpty(job.version) ? "" : " " + job.version) +
@@ -231,7 +232,9 @@ namespace Geurts.GameForge.God.Editor
                 var installed = PackageInfo.GetAllRegisteredPackages();
                 foreach (var job in Record.jobs) ValidateInstall(job, installed.FirstOrDefault(item => item.name == job.id));
                 string[] sources = Record.jobs.Select(job => job.source).ToArray();
-                Record.dispatched = true; Record.message = "Resolving " + Record.jobs.Count + " related Git installations together. Compilation and import are reported separately."; Persist();
+                Record.dispatched = true;
+                RememberConfirmation(Record);
+                Record.message = "Resolving " + Record.jobs.Count + " related Git installations together. Compilation and import are reported separately."; Persist();
                 _group = Client.AddAndRemove(sources, Array.Empty<string>());
             }
             if (_group == null || !_group.IsCompleted) return;
@@ -283,7 +286,7 @@ namespace Geurts.GameForge.God.Editor
         private static string ConfirmationJson(OperationRecord record) => JsonUtility.ToJson(new ConfirmationPlan
         {
             operationId = record.operationId, session = record.confirmationSession,
-            index = record.index, grouped = record.groupedInstalls, jobs = record.jobs
+            index = record.index, grouped = record.groupedInstalls, dispatched = record.dispatched, jobs = record.jobs
         });
 
         /// <summary>Holds the package review scope retained separately from the disk queue.</summary>
@@ -292,7 +295,7 @@ namespace Geurts.GameForge.God.Editor
         {
             public string operationId, session;
             public int index;
-            public bool grouped;
+            public bool grouped, dispatched;
             public List<PackageJob> jobs;
         }
 
