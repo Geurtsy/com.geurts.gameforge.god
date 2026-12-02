@@ -1,0 +1,23 @@
+{
+  "testedSourceCommit": "9d5768433c2814aae26f761c812943ffef5563f9",
+  "unityVersion": "6000.6.10f1",
+  "documentationAuthorityCommit": "0822fb694b28e718feb707e314251e9645dd728f",
+  "realCandidate": {
+    "version": "0.81.52",
+    "commit": "0822fb694b28e718feb707e314251e9645dd728f",
+    "tree": "2feb166347d98edf804b7808f82a44c7f20467f7",
+    "compressedBytes": null,
+    "sourceFileBytes": 2521603,
+    "sourceFileCount": 92,
+    "installedDiskSize": null,
+    "archiveBodyReadByMetadataCheck": false,
+    "nativeTestLog": "0.81.52 0822fb694b28e718feb707e314251e9645dd728f Download size unavailable: the server supplied no Content-Length. Approximate uncompressed source file size: 2.40 MiB (92 tracked files, including embedded archives) sourceBytes=2521603 sourceTree=2feb166347d98edf804b7808f82a44c7f20467f7"
+  },
+  "verifiedBoundaries": [
+    "One explicit ZIP HEAD, no body, range request or retry. Reject unsuitable, inconsistent and unrelated headers.",
+    "Use bounded exact-commit tree metadata only for the source-file fallback. Reject unsupported, incomplete and inconsistent inventories.",
+    "Optional failure leaves the exact commit comparison available. Startup, offline views and comparison-only flows begin no size probe.",
+    "The existing confirmed Update still verifies exact archive acquisition, managed writes and preservation in its separate fixture test."
+  ],
+  "limits": "Windows batch-mode Unity fixture. Estimated source-file bytes describe the tracked archive inputs. Installed allocation and transfer size remained unknown for the live metadata response."
+}
