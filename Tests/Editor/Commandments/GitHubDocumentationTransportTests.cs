@@ -81,6 +81,16 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.Throws<DecoderFallbackException>(() => GitHubDocumentationTransport.ParseHeadCommitMetadata(bytes));
         }
 
+        /// <summary>Requires four literal hexadecimal digits even for a flush packet.</summary>
+        [Test]
+        public void NullPaddedFlushCannotYieldAnInstallCommit()
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(Advertisement(new string('a', 40)));
+            bytes[bytes.Length - 1] = 0;
+            var error = Assert.Throws<InvalidDataException>(() => GitHubDocumentationTransport.ParseHeadCommitMetadata(bytes));
+            Assert.That(error.Message, Is.EqualTo("The Git packet length is invalid."));
+        }
+
         /// <summary>Checks that malformed, ambiguous or oversized advertisements cannot select an installation revision.</summary>
         /// <param name="fault">Variation applied to the otherwise valid advertisement.</param>
         [TestCase("truncated")]
