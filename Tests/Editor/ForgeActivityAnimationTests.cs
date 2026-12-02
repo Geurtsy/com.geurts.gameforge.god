@@ -201,7 +201,6 @@ namespace Geurts.GameForge.God.Tests
                     Assert.That(action.yMin, Is.GreaterThanOrEqualTo(header.yMin));
                     Assert.That(action.yMax, Is.LessThanOrEqualTo(header.yMax));
                     Assert.That(action.width, Is.GreaterThanOrEqualTo(260));
-                    CaptureMetadataPanel(window, width);
                 }
                 // Invoke the owned action directly; no OS mouse/keyboard input is injected.
                 typeof(BrickManagerWindow).GetMethod("InvokeActivityAction", fields).Invoke(window, new object[] { "Cancel catalogue/update checks" });
@@ -220,30 +219,8 @@ namespace Geurts.GameForge.God.Tests
             }
         }
 
-        /// <summary>Captures the isolated native view render target only when the fixture explicitly opts into evidence output.</summary>
-        private static void CaptureMetadataPanel(BrickManagerWindow window, int width)
-        {
-            string root = CatalogueService.ProjectRoot;
-            if (!File.Exists(Path.Combine(root, "ComplianceValidation.marker"))) return;
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-            object view = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
-            var capture = view.GetType().GetMethod("GrabPixels", flags);
-            Assert.That(capture, Is.Not.Null, "The selected native Editor must expose its view render-target capture.");
-            int pixelsWide = Mathf.CeilToInt(window.position.width * EditorGUIUtility.pixelsPerPoint);
-            int pixelsHigh = Mathf.CeilToInt(window.position.height * EditorGUIUtility.pixelsPerPoint);
-            var target = new RenderTexture(pixelsWide, pixelsHigh, 0, RenderTextureFormat.ARGB32);
-            var pixels = new Texture2D(pixelsWide, pixelsHigh, TextureFormat.RGBA32, false);
-            RenderTexture previous = RenderTexture.active;
-            try
-            {
-                target.Create(); capture.Invoke(view, new object[] { target, new Rect(0, 0, pixelsWide, pixelsHigh) });
-                RenderTexture.active = target; pixels.ReadPixels(new Rect(0, 0, pixelsWide, pixelsHigh), 0, 0); pixels.Apply();
-                string output = Path.Combine(root, "Evidence"); Directory.CreateDirectory(output);
-                File.WriteAllBytes(Path.Combine(output, "metadata_cancel_" + width + ".png"), pixels.EncodeToPNG());
-            }
-            finally { RenderTexture.active = previous; target.Release(); Object.DestroyImmediate(target); Object.DestroyImmediate(pixels); }
-        }
-
+        /// <summary>Creates a dashboard fixture with its regular network refresh suppressed.</summary>
+        /// <returns>The isolated dashboard window.</returns>
         private static BrickManagerWindow CreateTestWindow()
         {
             var window = ScriptableObject.CreateInstance<BrickManagerWindow>();
@@ -254,6 +231,10 @@ namespace Geurts.GameForge.God.Tests
             window.Show();
             return window;
         }
+        /// <summary>Pumps Editor updates until the pinned panel reports the requested state or the test times out.</summary>
+        /// <param name="window">The dashboard refreshed while waiting.</param>
+        /// <param name="ready">The predicate that detects the requested state.</param>
+        /// <returns>The Editor update sequence used to wait.</returns>
         private static IEnumerator WaitForPaint(BrickManagerWindow window, System.Func<bool> ready)
         {
             double deadline = EditorApplication.timeSinceStartup + 5;

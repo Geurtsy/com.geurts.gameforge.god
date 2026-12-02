@@ -20,6 +20,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         private Image _updateIcon;
         private ForgeProgressBar _progress;
 
+        /// <summary>Opens the God-owned Commandments window from its Editor menu.</summary>
         [MenuItem("Tools/Geurts Game Forge/Commandments")]
 #if !GEURTS_LEGACY_COMPANION
         [MenuItem("Tools/Geurts Game Forge/Commandments Companion")]
@@ -28,14 +29,17 @@ namespace Geurts.GameForge.God.Editor.Commandments
 #endif
         internal static void ShowWindow() => ForgeEditorTheme.OpenWindow<CommandmentsWindow>(new Vector2(540, 560), "Commandments · God").Show();
 
+        /// <summary>Labels the window and subscribes it to current Commandments status changes.</summary>
         private void OnEnable()
         {
             titleContent = new GUIContent("Commandments · God");
             CommandmentsIntegration.Changed -= Refresh;
             CommandmentsIntegration.Changed += Refresh;
         }
+        /// <summary>Detaches the status callback when the window is disabled.</summary>
         private void OnDisable() => CommandmentsIntegration.Changed -= Refresh;
 
+        /// <summary>Builds the Commandments tool controls and their status and progress displays.</summary>
         internal void CreateGUI()
         {
             var root = rootVisualElement;
@@ -98,18 +102,27 @@ namespace Geurts.GameForge.God.Editor.Commandments
             Refresh();
         }
 
+        /// <summary>Creates a wrapped text label for the Commandments tool.</summary>
+        /// <param name="text">The text to display.</param>
+        /// <returns>The configured label.</returns>
         private static Label Text(string text) => new Label(text) { style = { whiteSpace = WhiteSpace.Normal, marginBottom = 8 } };
+        /// <summary>Adds a status icon beside the foldout&apos;s wrapped heading.</summary>
+        /// <param name="section">The section whose toggle owns the header.</param>
+        /// <returns>The new icon for later status updates.</returns>
         private static Image AddHeaderIcon(Foldout section)
         {
             var header = section.Q<Toggle>(); var label = header.Q<Label>(); if (label != null) { label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; }
             var icon = new Image(); icon.style.width = 20; icon.style.height = 20; icon.style.marginRight = 6; header.Add(icon); return icon;
         }
+        /// <summary>Runs the explicit Commandments update check and shows any error in the tool.</summary>
         private async void Check()
         {
             if (this == null) return;
             try { await CommandmentsIntegration.CheckForUpdatesAsync(); }
             catch (Exception error) { ShowError(error); }
         }
+        /// <summary>Invokes a Commandments action, then refreshes the panel or displays its failure.</summary>
+        /// <param name="action">The selected action to execute.</param>
         private void Run(Action action)
         {
             if (this == null) return;
@@ -117,6 +130,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             catch (Exception error) { ShowError(error); return; }
             Refresh();
         }
+        /// <summary>Displays a failed Commandments action in the status and update section.</summary>
+        /// <param name="error">The error to report.</param>
         private void ShowError(Exception error)
         {
             if (this == null) return;
@@ -124,6 +139,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
             _status.style.color = ForgeEditorTheme.Error;
             _updateSection.text = "Content updates · Error"; _updateIcon.image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.ERROR);
         }
+        /// <summary>Refreshes progress, confirmation availability and content status without reentering a redraw.</summary>
         private void Refresh()
         {
             if (this == null || _status == null || _drawing) return;

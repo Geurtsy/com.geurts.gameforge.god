@@ -30,6 +30,10 @@ namespace Geurts.GameForge.God.Editor
             return changed;
         }
         // Read-only compatibility helper for old internal validation fixtures; no installer remains here.
+        /// <summary>Finds components of the requested type across scene roots and inactive descendants.</summary>
+        /// <param name="scene">The scene to enumerate.</param>
+        /// <typeparam name="T">The component type to collect.</typeparam>
+        /// <returns>The matching scene components.</returns>
         internal static T[] Components<T>(Scene scene) where T : Component => scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<T>(true)).ToArray();
     }
 }

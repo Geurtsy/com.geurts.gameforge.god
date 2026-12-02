@@ -15,11 +15,16 @@ namespace Geurts.GameForge.God.Editor
     [InitializeOnLoad]
     internal static class GodEditorHealthChecks
     {
+        /// <summary>Registers the Editor-specific health check provider with God&apos;s shared diagnostics.</summary>
         static GodEditorHealthChecks() { GodHealthChecks.RegisterEditorChecks += Register; }
+        /// <summary>Registers the project setup check and ties its lifetime to the running God brick.</summary>
+        /// <param name="context">The owning brick registration context.</param>
         private static void Register(BrickContext context)
         {
             context.Own(ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = BrickHost.GodId, Id = "ProjectSetup", Description = "Saved bootstrap, development scene and build order", Run = Check }));
         }
+        /// <summary>Checks the enabled build scenes and retained bootstrap setup for the current project.</summary>
+        /// <returns>The current project setup health result.</returns>
         internal static ForgeCheckResult Check()
         {
             const string id = "ProjectSetup";

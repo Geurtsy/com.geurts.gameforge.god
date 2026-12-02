@@ -82,6 +82,26 @@ namespace Geurts.GameForge.God.Tests
             Assert.Throws<InvalidOperationException>(() => ForgeProjectLayout.SafePath(Path.GetTempPath(), path));
         }
 
+        /// <summary>Resolves an exact folder spelling and refuses an existing case-only alias.</summary>
+        [Test]
+        public void ExistingFolderCasingIsPreserved()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "ForgePathCase" + Guid.NewGuid().ToString("N"));
+            string actual = Path.Combine(root, "AssetSource");
+            Directory.CreateDirectory(actual);
+            try
+            {
+                Assert.That(ForgeProjectLayout.SafePath(root, "AssetSource"), Is.EqualTo(actual));
+                var conflict = Assert.Throws<InvalidOperationException>(() => ForgeProjectLayout.SafePath(root, "assetsource"));
+                Assert.That(conflict.Message, Is.EqualTo("Existing path differs only in case: " + actual));
+            }
+            finally
+            {
+                Directory.Delete(actual);
+                Directory.Delete(root);
+            }
+        }
+
         /// <summary>Requires a documentation definition that includes the scene baseline.</summary>
         [Test]
         public void OldOrIncompleteDocumentationCannotCreateProjectFolders()

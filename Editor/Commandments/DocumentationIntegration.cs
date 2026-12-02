@@ -119,9 +119,12 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return new OperationGuard(unavailableReason);
         }
 
+        /// <summary>Owns one registered operation guard until its disposable scope ends.</summary>
         private sealed class OperationGuard : IDisposable
         {
             private Func<string> _guard;
+            /// <summary>Retains the callback so the registration can be removed on disposal.</summary>
+            /// <param name="guard">The registered operation guard to own.</param>
             internal OperationGuard(Func<string> guard) { _guard = guard; }
             /// <summary>Removes this optional host's operation guard.</summary>
             public void Dispose()

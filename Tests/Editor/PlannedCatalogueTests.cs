@@ -10,6 +10,8 @@ namespace Geurts.GameForge.God.Tests
     /// <summary>Exercises Planned Catalogue behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class PlannedCatalogueTests
     {
+        /// <summary>Builds an unreleased Settings catalogue entry with no install source.</summary>
+        /// <returns>The planned brick entry used to test display and operation admission.</returns>
         internal static BrickEntry Planned() => new BrickEntry
         {
             Catalogue = new CatalogueEntry

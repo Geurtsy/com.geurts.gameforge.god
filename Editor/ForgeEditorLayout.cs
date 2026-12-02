@@ -14,6 +14,7 @@ namespace Geurts.GameForge.God.Editor
             .GetMethod("TryLoadWindowLayout", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
                 null, new[] { typeof(string), typeof(bool), typeof(bool), typeof(bool), typeof(bool) }, null);
 
+        /// <summary>Loads and applies the Editor layout shipped inside the installed package.</summary>
         internal static void Apply()
         {
             // Resolve the package asset, never a developer's Desktop or a consumer's source checkout.

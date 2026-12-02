@@ -26,6 +26,11 @@ namespace Geurts.GameForge.God.Editor
         private string _drawFailure;
         private const BindingFlags InstanceMethods = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
+        /// <summary>Creates the appropriate embedded window and limits its navigation callbacks to the session lifetime.</summary>
+        /// <param name="entry">The brick to present.</param>
+        /// <param name="type">The registered window type, or null for the information panel.</param>
+        /// <param name="reason">The reason used by the information fallback.</param>
+        /// <param name="navigate">The owning dashboard navigation callback.</param>
         internal BrickPanelSession(BrickEntry entry, Type type, string reason, Action<string> navigate)
         {
             Action<string> navigateWhileOwned = id => { if (!_disposed) navigate(id); };
@@ -79,6 +84,10 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Creates the fallback information view for a brick without a dedicated panel.</summary>
+        /// <param name="entry">The brick to describe.</param>
+        /// <param name="reason">The reason for using an information view.</param>
+        /// <returns>The populated information window.</returns>
         private static EditorWindow Information(BrickEntry entry, string reason)
         {
             var information = ScriptableObject.CreateInstance<BrickInformationWindow>();
@@ -87,6 +96,8 @@ namespace Geurts.GameForge.God.Editor
         }
 
         // Existing starter releases include one package-management card. Remove it only from this owned view.
+        /// <summary>Removes redundant package-management actions from the embedded tool view.</summary>
+        /// <param name="root">The root of the embedded view to adjust.</param>
         internal static void HidePackageManagement(VisualElement root)
         {
             foreach (var button in root.Query<Button>("open-game-forge-god").ToList())
@@ -99,6 +110,7 @@ namespace Geurts.GameForge.God.Editor
             foreach (var element in root.Query<VisualElement>(className: "forge-package-management").ToList()) element.RemoveFromHierarchy();
         }
 
+        /// <summary>Draws the embedded Odin editors using the active viewport and surfaces drawing failures.</summary>
         private void DrawOdin()
         {
             if (_disposed || !Window) return;
@@ -128,6 +140,7 @@ namespace Geurts.GameForge.God.Editor
         internal string DrawFailureForTests => _drawFailure;
         internal bool DrawingReadyForTests => _imgui == null || _odinReady;
 
+        /// <summary>Stops scheduled rendering and releases the embedded window and its owned UI.</summary>
         public void Dispose()
         {
             if (_disposed) return;

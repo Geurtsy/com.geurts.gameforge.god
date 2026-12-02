@@ -188,11 +188,14 @@ namespace Geurts.GameForge.God.Editor
         public readonly struct DrawScope : IDisposable
         {
             private readonly ForgeEditorTheme _owner;
+            /// <summary>Enters the scoped IMGUI theme and keeps the owner available for cleanup.</summary>
+            /// <param name="owner">The theme to activate.</param>
             internal DrawScope(ForgeEditorTheme owner) { _owner = owner; owner.Enter(); }
             /// <summary>Restores the caller's IMGUI state at the outermost scope boundary.</summary>
             public void Dispose() => _owner?.Leave();
         }
 
+        /// <summary>Applies the theme and saves the original shared styles at the outermost draw scope.</summary>
         private void Enter()
         {
             if (_scopeDepth++ != 0) return;
@@ -243,6 +246,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Restores shared IMGUI styles and skin as the outermost theme scope exits.</summary>
         private void Leave()
         {
             if (_scopeDepth == 0 || --_scopeDepth != 0) return;
@@ -263,12 +267,19 @@ namespace Geurts.GameForge.God.Editor
             GUI.skin = _previousSkin;
         }
 
+        /// <summary>Copies the four edge offsets into an existing offset object.</summary>
+        /// <param name="source">The offset values to copy.</param>
+        /// <param name="destination">The offset object to update.</param>
         private static void CopyOffset(RectOffset source, RectOffset destination)
         {
             destination.left = source.left; destination.right = source.right;
             destination.top = source.top; destination.bottom = source.bottom;
         }
 
+        /// <summary>Selects one of the eight interactive states of an IMGUI style.</summary>
+        /// <param name="style">The style containing the states.</param>
+        /// <param name="state">The state index, with unrecognized values using normal.</param>
+        /// <returns>The corresponding style state.</returns>
         private static GUIStyleState State(GUIStyle style, int state)
         {
             switch (state)
@@ -294,6 +305,8 @@ namespace Geurts.GameForge.God.Editor
             if (sheet != null && !root.styleSheets.Contains(sheet)) root.styleSheets.Add(sheet);
         }
 
+        /// <summary>Toggles the compact class based on the toolkit root&apos;s measured width.</summary>
+        /// <param name="evt">The geometry change supplying the new width.</param>
         private static void UpdateToolkitWidth(GeometryChangedEvent evt)
         {
             if (evt.target is VisualElement root && evt.newRect.width > 0)
@@ -329,6 +342,11 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Creates a label style with the same text color across interactive states.</summary>
+        /// <param name="size">The label font size.</param>
+        /// <param name="color">The label text color.</param>
+        /// <param name="bold">Whether to use bold text.</param>
+        /// <returns>The independent themed label style.</returns>
         private static GUIStyle Label(int size, Color color, bool bold = false)
         {
             var style = new GUIStyle(EditorStyles.label) { fontSize = size, fontStyle = bold ? FontStyle.Bold : FontStyle.Normal };
@@ -336,6 +354,10 @@ namespace Geurts.GameForge.God.Editor
             return style;
         }
 
+        /// <summary>Sets a style state&apos;s background and text without inherited scaled textures.</summary>
+        /// <param name="state">The style state to configure.</param>
+        /// <param name="texture">The background texture.</param>
+        /// <param name="color">The text color.</param>
         private static void SetState(GUIStyleState state, Texture2D texture, Color color)
         {
             state.background = texture;
@@ -344,6 +366,11 @@ namespace Geurts.GameForge.God.Editor
         }
 
         // Small nine-sliced textures avoid per-repaint allocations and do not ship bitmap assets.
+        /// <summary>Creates a point-filtered themed texture and registers it for cleanup.</summary>
+        /// <param name="fill">The interior color.</param>
+        /// <param name="edge">The edge color.</param>
+        /// <param name="thickness">The edge width in pixels.</param>
+        /// <returns>The texture owned by this theme.</returns>
         private Texture2D Texture(Color fill, Color edge, int thickness = 1)
         {
             var texture = new Texture2D(5, 5) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Point };

@@ -30,6 +30,9 @@ namespace Geurts.GameForge.God.Tests
         public IEnumerator BootstrapRetainsServicesWhenBothReloadsAreDisabled()
             => VerifyBootstrap(EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload);
 
+        /// <summary>Checks retained bootstrap behavior in the generated fixture across the selected Play Mode transition.</summary>
+        /// <param name="options">The domain and scene reload options to use.</param>
+        /// <returns>The sequence of Editor and Play Mode steps for the integration test.</returns>
         private IEnumerator VerifyBootstrap(EnterPlayModeOptions options)
         {
             if (!File.Exists(Path.Combine(Application.dataPath, "../BuildForgeValidation.marker")) || !File.Exists(BuildForgeSetup.BootScenePath))

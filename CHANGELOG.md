@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.48.20 — 2026-12-03
+
+- Reuse the parsed bootstrap folder definition and reduce allocations during folder-path checks.
+- Document the remaining first-party God classes, constructors and methods identified by the source audit.
+- Replace pixel capture and image assertions in Editor tests with checks of control state, hierarchy and owned panel behavior.
+
 ## 0.48.19 — 2026-12-03
 
 - Validate the complete Commandments Git advertisement directly from the response buffer and decode only the selected main commit. Reject NUL-padded packet lengths.

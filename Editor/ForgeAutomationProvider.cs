@@ -25,6 +25,9 @@ namespace Geurts.GameForge.God.Editor
             yield return new ForgeOperation("inspect_sources", "Inspect owned source rules; unopened scenes and runtime behavior remain unverified.", InspectSources, InspectSources, mutatesProject: false);
             foreach (var operation in Actions()) yield return operation;
         }
+        /// <summary>Aggregates the inspected targets and their authoring findings into an operation result.</summary>
+        /// <param name="request">The request and any explicitly selected targets.</param>
+        /// <returns>The inspection availability, details and findings.</returns>
         private ForgeOperationResult InspectSources(ForgeOperationRequest request)
         {
             var results = Inspect(request.HasExplicitTargets ? request.Targets : null).ToArray();
@@ -56,6 +59,8 @@ namespace Geurts.GameForge.God.Editor
                     status.Status == FORGE_SETUP_STATUS.READY ? null : new[] { ForgeAuthoringFinding.Detailed("Bootstrap", "Saved setup", status.Detail, ruleId: "bootstrap_setup", ownerPackageId: OwnerPackageId, target: ForgeTarget.File(BuildForgeSetup.BootScenePath), remedy: "Run the explicit God bootstrap setup after resolving its preflight.") }, status.Detail, ForgeTarget.File(BuildForgeSetup.BootScenePath), OwnerPackageId);
             }
         }
+        /// <summary>Exposes the setup and other supported project operations owned by God.</summary>
+        /// <returns>The God operation declarations.</returns>
         protected override IEnumerable<ForgeOperation> Actions()
         {
             yield return new ForgeOperation("setup_bootstrap", "Create/repair the retained bootstrap through God's existing scoped setup.",

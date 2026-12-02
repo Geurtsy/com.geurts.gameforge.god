@@ -23,6 +23,11 @@ namespace Geurts.GameForge.God.Editor
         /// <returns>A blocking ownership, spelling or occupancy reason, or null for a supported folder chain.</returns>
         public static string InspectFolder(string folderPath) => InspectPath(folderPath, true, true);
 
+        /// <summary>Checks the requested destination&apos;s syntax, ownership and existing file or folder state.</summary>
+        /// <param name="assetPath">The Unity asset path to inspect.</param>
+        /// <param name="allowNewFolders">Whether missing destination folders are permitted.</param>
+        /// <param name="folderOnly">Whether the target must be a folder.</param>
+        /// <returns>A description of any problem, or null when the target is admissible.</returns>
         private static string InspectPath(string assetPath, bool allowNewFolders, bool folderOnly)
         {
             try

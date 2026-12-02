@@ -4,6 +4,7 @@ using NUnit.Framework;
 
 namespace Geurts.GameForge.God.Editor.Tests
 {
+    /// <summary>Checks platform-neutral identity, status and assembly dependency contracts.</summary>
     internal sealed class ForgePlatformContractTests
     {
         /// <summary>Verifies the named lifecycle contract using isolated owned resources.</summary>

@@ -17,12 +17,14 @@ namespace Geurts.GameForge.God.Tests
     /// <summary>Exercises Forge Editor Theme behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeEditorThemeTests
     {
+        /// <summary>Hosts a native toolkit callout and controls for theme layout assertions.</summary>
         private sealed class ToolkitLayoutWindow : EditorWindow
         {
             internal TextField Field;
             internal Button Following;
             internal VisualElement Notice;
             internal bool Preclassified;
+            /// <summary>Builds the toolkit fixture with the shared theme, scroll container and representative controls.</summary>
             public void CreateGUI()
             {
                 if (Preclassified) rootVisualElement.AddToClassList(ForgeEditorTheme.RootClass);
@@ -120,6 +122,7 @@ namespace Geurts.GameForge.God.Tests
             }
             finally { UnityEngine.Object.DestroyImmediate(owner); }
         }
+        /// <summary>Exercises a shared IMGUI foldout with a large icon and neighboring field.</summary>
         private sealed class FoldoutLayoutWindow : EditorWindow
         {
             internal bool Drawn, SourcePreserved, FieldLayoutPreserved;
@@ -128,6 +131,7 @@ namespace Geurts.GameForge.God.Tests
             private GUIStyle _style;
             private Texture2D _largeIcon;
             private const string Heading = "Performance overlay — Warning · check configuration\nA long actionable explanation must remain fully visible when this section is collapsed, including its final words.";
+            /// <summary>Draws the foldout fixture and records layout metrics and original style properties.</summary>
             private void OnGUI()
             {
                 _largeIcon = _largeIcon ?? new Texture2D(256, 256);
@@ -154,6 +158,7 @@ namespace Geurts.GameForge.God.Tests
                 GUILayout.Button("Following control", GUILayout.Height(24));
                 if (Event.current.type == EventType.Repaint) { Following = GUILayoutUtility.GetLastRect(); Drawn = true; }
             }
+            /// <summary>Destroys the temporary icon owned by the foldout fixture.</summary>
             private void OnDisable() { if (_largeIcon) DestroyImmediate(_largeIcon); }
         }
 
@@ -180,11 +185,13 @@ namespace Geurts.GameForge.God.Tests
             finally { window.Close(); }
         }
 
+        /// <summary>Observes which shared IMGUI settings are scoped and restored after nested theme use.</summary>
         private sealed class ScopeWindow : EditorWindow
         {
             internal bool Drawn, NestedPreserved, SkinRestored, LabelRestored, ButtonRestored, BorderRestored, PanelRestored, BoxSpacingApplied, BoxSpacingRestored, ScaledBackgroundApplied, ScaledBackgroundRestored, ListSurfaceApplied, ListSurfaceRestored;
             private ForgeEditorTheme _theme;
             private Texture2D _scaledProbe;
+            /// <summary>Activates nested theme scopes and records the state of shared styles before and after disposal.</summary>
             private void OnGUI()
             {
                 _theme = _theme ?? new ForgeEditorTheme();
@@ -225,6 +232,7 @@ namespace Geurts.GameForge.God.Tests
                 ListSurfaceRestored = listStyle.normal.background == listBackground;
                 Drawn = true;
             }
+            /// <summary>Releases the theme and temporary texture used to check style restoration.</summary>
             private void OnDisable() { _theme?.Dispose(); _theme = null; if (_scaledProbe) DestroyImmediate(_scaledProbe); }
         }
 

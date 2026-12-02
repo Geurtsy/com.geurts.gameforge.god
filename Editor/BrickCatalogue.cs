@@ -44,7 +44,13 @@ namespace Geurts.GameForge.God.Editor
             return value;
         }
 
+        /// <summary>Accepts an absolute HTTPS address without embedded credentials.</summary>
+        /// <param name="value">The candidate address.</param>
+        /// <returns>Whether the address meets the transport and credential rules.</returns>
         internal static bool Https(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https" && string.IsNullOrEmpty(uri.UserInfo);
+        /// <summary>Admits remote Git catalogue entries with an explicit revision beyond the default alias or main branch.</summary>
+        /// <param name="entry">The catalogue entry to validate.</param>
+        /// <returns>Whether the source passes the catalogue checks.</returns>
         internal static bool ValidSource(CatalogueEntry entry)
         {
             if (entry.sourceKind != "git" || entry.developmentOnly || !Https(entry.source)) return false;

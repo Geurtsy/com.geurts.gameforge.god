@@ -41,6 +41,7 @@ namespace Geurts.GameForge.God.Tests
                 Directory.Delete(_root, true);
             }
         }
+        /// <summary>Provides a toggleable brick that records lifecycle calls and exposes one owned capability.</summary>
         private sealed class Module : IBrick
         {
             public string Id => "com.geurts.gameforge.toggle-test";
@@ -48,9 +49,15 @@ namespace Geurts.GameForge.God.Tests
             public string Version => "1.0.0";
             public string[] Dependencies => Array.Empty<string>();
             public int Starts, Stops;
+            /// <summary>Counts startup and publishes the fixture&apos;s capability through the brick context.</summary>
+            /// <param name="context">The owning context for the capability.</param>
             public void Start(BrickContext context) { Starts++; context.Provide<string>("owned capability"); }
+            /// <summary>Counts the fixture&apos;s shutdown callbacks.</summary>
             public void Stop() { Stops++; }
         }
+        /// <summary>Builds an installed catalogue entry for the module switch fixture.</summary>
+        /// <param name="id">The brick identity represented by the entry.</param>
+        /// <returns>The configured module entry.</returns>
         private static BrickEntry Entry(string id) => new BrickEntry
         {
             Installed = UpdateStatusTests.Package("1.0.0", new string('a', 40)),

@@ -13,7 +13,9 @@ namespace Geurts.GameForge.God.Editor
     {
         internal const string DefinitionPath = "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureDefinition.json";
         private const string Profile = "bootstrap";
+        private static readonly char[] _invalidPathCharacters = { ':', '*', '?', '"', '<', '>', '|', '\0' };
 
+        /// <summary>Carries the local folder registry and its declared bootstrap profile.</summary>
         [Serializable] private sealed class Definition
         {
             public string schemaVersion = null;
@@ -24,8 +26,11 @@ namespace Geurts.GameForge.God.Editor
             public string[] contentCategories = null;
             public Folder[] managedFolders = null;
         }
+        /// <summary>Declares the identity, owner and expected size of one creation profile.</summary>
         [Serializable] private sealed class ProfileDefinition { public string id = null, owner = null; public int folderCount = 0; }
+        /// <summary>Identifies the delegate allowed to use a managed folder for bootstrap.</summary>
         [Serializable] private sealed class DelegatedOwners { public string bootstrap = null; }
+        /// <summary>Carries one managed path, parent, requirement and creation permissions.</summary>
         [Serializable] private sealed class Folder
         {
             public string path = null;
@@ -34,6 +39,7 @@ namespace Geurts.GameForge.God.Editor
             public string contentCategory = null;
             public Automation automation = null;
         }
+        /// <summary>Declares who may create this folder and which profiles apply.</summary>
         [Serializable] private sealed class Automation
         {
             public bool mayCreate = false;
@@ -43,6 +49,10 @@ namespace Geurts.GameForge.God.Editor
             public DelegatedOwners delegatedOwners = null;
         }
 
+        /// <summary>Reads and validates both local folder authorities for God's bootstrap profile.</summary>
+        /// <param name="root">The Unity project containing the local Commandments.</param>
+        /// <param name="checkFolderConflicts">Whether to reject files occupying bootstrap paths.</param>
+        /// <returns>The verified bootstrap paths in parent-first order.</returns>
         internal static string[] Read(string root, bool checkFolderConflicts = true)
         {
             string source = SafePath(root, DefinitionPath);
@@ -55,9 +65,14 @@ namespace Geurts.GameForge.God.Editor
             if (!registry.Success || Regex.Matches(markdown, "GEURTS-FOLDER-PATHS:BEGIN").Count != 1 || Regex.Matches(markdown, "GEURTS-FOLDER-PATHS:END").Count != 1 || definition?.managedFolders == null ||
                 !registry.Groups[1].Value.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(item => item.Trim()).OrderBy(item => item, StringComparer.Ordinal).SequenceEqual(definition.managedFolders.Select(item => item.path).OrderBy(item => item, StringComparer.Ordinal)))
                 throw new InvalidOperationException("The Commandments folder definition and Markdown registry disagree.");
-            return Parse(root, json, checkFolderConflicts);
+            return Validate(root, definition, checkFolderConflicts);
         }
 
+        /// <summary>Checks whether all previously selected directories exist without creating them.</summary>
+        /// <param name="root">The selected Unity project.</param>
+        /// <param name="folders">The authorized template paths to inspect.</param>
+        /// <param name="detail">The current missing or complete count.</param>
+        /// <returns>Whether each selected directory exists.</returns>
         internal static bool Complete(string root, string[] folders, out string detail)
         {
             int missing = 0;
@@ -72,9 +87,21 @@ namespace Geurts.GameForge.God.Editor
             return missing == 0;
         }
 
-        internal static string[] Parse(string root, string json, bool checkFolderConflicts = true)
+        /// <summary>Parses one machine-readable definition and checks the bootstrap contract.</summary>
+        /// <param name="root">The Unity project used to validate regular paths.</param>
+        /// <param name="json">The machine-readable folder definition.</param>
+        /// <param name="checkFolderConflicts">Whether to reject files occupying bootstrap paths.</param>
+        /// <returns>The verified bootstrap paths in parent-first order.</returns>
+        internal static string[] Parse(string root, string json, bool checkFolderConflicts = true) =>
+            Validate(root, JsonUtility.FromJson<Definition>(json), checkFolderConflicts);
+
+        /// <summary>Verifies ownership, parent order, exact bootstrap selection and optional folder conflicts.</summary>
+        /// <param name="root">The selected Unity project.</param>
+        /// <param name="definition">The parsed managed folder registry.</param>
+        /// <param name="checkFolderConflicts">Whether occupying files should stop validation.</param>
+        /// <returns>The eight allowed parent-first bootstrap paths.</returns>
+        private static string[] Validate(string root, Definition definition, bool checkFolderConflicts)
         {
-            var definition = JsonUtility.FromJson<Definition>(json);
             if (definition == null || definition.schemaVersion != "1.0.0" ||
                 !Version.TryParse(definition.definitionVersion, out var version) || version < new Version(0, 13, 0) ||
                 definition.managedFolders == null || definition.managedFolders.Length != definition.managedFolderCount)
@@ -127,23 +154,35 @@ namespace Geurts.GameForge.God.Editor
                 .Select(item => item.path).ToArray();
         }
 
-        // Check every existing ancestor before writing; links cannot redirect setup outside this project.
+        /// <summary>Resolves a project-relative target after rejecting unsafe syntax, case aliases and linked components.</summary>
+        /// <param name="root">The project directory used to contain the target.</param>
+        /// <param name="relative">The forward-slash path to resolve below the project root.</param>
+        /// <returns>The checked absolute path.</returns>
         internal static string SafePath(string root, string relative)
         {
-            if (string.IsNullOrWhiteSpace(relative) || relative.Contains('\\') || Path.IsPathRooted(relative) ||
-                relative.Split('/').Any(part => string.IsNullOrWhiteSpace(part) || part == "." || part == ".." ||
-                    part.EndsWith(".", StringComparison.Ordinal) || part.EndsWith(" ", StringComparison.Ordinal) ||
-                    part.IndexOfAny(new[] { ':', '*', '?', '"', '<', '>', '|', '\0' }) >= 0 ||
-                    part.Any(char.IsControl) || Regex.IsMatch(part, @"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", RegexOptions.IgnoreCase)))
+            if (string.IsNullOrWhiteSpace(relative) || relative.Contains('\\') || Path.IsPathRooted(relative))
                 throw new InvalidOperationException("Invalid project-relative path: " + relative);
+
+            string[] parts = relative.Split('/');
+            foreach (string part in parts)
+                if (!IsSafeSegment(part)) throw new InvalidOperationException("Invalid project-relative path: " + relative);
+
             string current = Path.GetFullPath(root);
-            for (string ancestor = current; !string.IsNullOrEmpty(ancestor); ancestor = Path.GetDirectoryName(ancestor)) CheckLink(ancestor);
-            foreach (string part in relative.Split('/'))
+            for (string ancestor = current; !string.IsNullOrEmpty(ancestor); ancestor = Path.GetDirectoryName(ancestor))
+                CheckLink(ancestor);
+
+            foreach (string part in parts)
             {
                 if (Directory.Exists(current))
                 {
-                    string actual = Directory.EnumerateFileSystemEntries(current).Select(Path.GetFileName).FirstOrDefault(item => string.Equals(item, part, StringComparison.OrdinalIgnoreCase));
-                    if (actual != null && actual != part) throw new InvalidOperationException("Existing path differs only in case: " + Path.Combine(current, actual));
+                    foreach (string entry in Directory.EnumerateFileSystemEntries(current))
+                    {
+                        string name = Path.GetFileName(entry);
+                        if (!string.Equals(name, part, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (name != part)
+                            throw new InvalidOperationException("Existing path differs only in case: " + Path.Combine(current, name));
+                        break;
+                    }
                 }
                 current = Path.Combine(current, part);
                 CheckLink(current);
@@ -151,6 +190,23 @@ namespace Geurts.GameForge.God.Editor
             return current;
         }
 
+        /// <summary>Checks one path segment without following it or allocating a per-segment search table.</summary>
+        /// <param name="segment">The candidate pathname component.</param>
+        /// <returns>Whether the segment is an admissible project name under Windows path rules.</returns>
+        private static bool IsSafeSegment(string segment)
+        {
+            if (string.IsNullOrWhiteSpace(segment) || segment == "." || segment == ".." ||
+                segment.EndsWith(".", StringComparison.Ordinal) || segment.EndsWith(" ", StringComparison.Ordinal) ||
+                segment.IndexOfAny(_invalidPathCharacters) >= 0)
+                return false;
+            foreach (char character in segment)
+                if (char.IsControl(character)) return false;
+
+            return !Regex.IsMatch(segment, @"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>Rejects existing reparse points and tolerates a currently missing path.</summary>
+        /// <param name="path">One absolute root or descendant component.</param>
         private static void CheckLink(string path)
         {
             try

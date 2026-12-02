@@ -20,6 +20,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             HasType("QFSW.QC", "QFSW.QC.QuantumConsoleProcessor");
         internal static bool RequiredToolsAvailable => OdinInstalled && _odinAvailable && _quantumAvailable;
 
+        /// <summary>Reports tool availability and the corresponding dashboard background, deferring during compilation or import.</summary>
+        /// <param name="tool">The required Editor tool to inspect.</param>
+        /// <returns>The observation text and matching background color.</returns>
         internal static (string Message, Color Background) ToolStatus(string tool)
         {
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
@@ -37,6 +40,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 : ("Missing — required", DashboardColours.Attention);
         }
 
+        /// <summary>Explains how the Commandments dashboard uses the required tool.</summary>
+        /// <param name="tool">The Editor tool being described.</param>
+        /// <returns>The dependency rationale.</returns>
         internal static string Description(string tool) => tool == "Odin Inspector"
             ? "Required for the clearer layout, styled controls and enhanced documentation dashboard."
             : "Required for Geurts Game Forge's console integration and documentation status command.";

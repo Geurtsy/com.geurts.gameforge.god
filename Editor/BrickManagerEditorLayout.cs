@@ -13,6 +13,7 @@ namespace Geurts.GameForge.God.Editor
         internal Func<bool> ApplyEditorLayoutOnOpenForTests;
         internal Action<Rect, Rect, bool> EditorLayoutControlsDrawnForTests;
 
+        /// <summary>Draws the Forge layout action and explains any current availability constraint.</summary>
         private void DrawEditorLayoutControls()
         {
             using (new EditorGUILayout.VerticalScope(_frame))
@@ -37,6 +38,7 @@ namespace Geurts.GameForge.God.Editor
             }
         }
 
+        /// <summary>Applies the preferred Forge layout on opening, then resumes the dashboard opening workflow.</summary>
         private void RunLayoutOpening()
         {
             if (this == null || _applyingEditorLayout) return;
@@ -52,6 +54,8 @@ namespace Geurts.GameForge.God.Editor
             RunOpeningActions();
         }
 
+        /// <summary>Checks whether Unity or a Forge operation currently prevents layout changes.</summary>
+        /// <returns>The reason the action is unavailable, or null when ready.</returns>
         internal static string EditorLayoutBlockedReason()
         {
             if (_applyingEditorLayout) return "The Forge layout is being applied.";
@@ -64,6 +68,8 @@ namespace Geurts.GameForge.God.Editor
             return null;
         }
 
+        /// <summary>Applies the shared layout while carrying the current dashboard opening state into the replacement view.</summary>
+        /// <param name="opening">Whether this action belongs to the dashboard opening workflow.</param>
         private void ApplyEditorLayout(bool opening)
         {
             string blocked = EditorLayoutBlockedReason();

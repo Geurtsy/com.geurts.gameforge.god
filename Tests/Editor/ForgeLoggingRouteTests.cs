@@ -10,11 +10,14 @@ namespace Geurts.GameForge.God.Tests
     /// <summary>Exercises Forge Logging Route behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ForgeLoggingRouteTests
     {
+        /// <summary>Records routed log messages and can simulate provider failure or recursive logging.</summary>
         private sealed class Provider : IForgeLogCapture
         {
             public int ContractVersion => 1;
             public readonly ConcurrentQueue<ForgeLogMessage> Records = new ConcurrentQueue<ForgeLogMessage>();
             public bool Throw, Reenter;
+            /// <summary>Records one message unless the fixture is configured to fail and can trigger a recursive log.</summary>
+            /// <param name="message">The log message routed by God.</param>
             public void Capture(ForgeLogMessage message) { if (Throw) throw new InvalidOperationException("Provider fault"); if (Reenter) ForgeLog.Warning("recursive"); Records.Enqueue(message); }
         }
         /// <summary>Asserts available Provider Captures Once Without Unity Or Ordinary Stack Trace using isolated fixture state.</summary>
