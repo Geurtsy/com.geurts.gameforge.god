@@ -8,11 +8,15 @@ using System.Text.RegularExpressions;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Applies an already confirmed documentation candidate to the managed targets and verifies their replacement.</summary>
     internal sealed class DocumentationInstaller
     {
         private readonly string _projectRoot;
         private readonly IProjectInstallCommitStore _installCommitStore;
 
+        /// <summary>Binds the installer and comparison store to one Unity project.</summary>
+        /// <param name="projectRoot">Canonical Unity project root.</param>
+        /// <param name="installCommitStore">Optional project-specific comparison storage.</param>
         internal DocumentationInstaller(
             string projectRoot,
             IProjectInstallCommitStore installCommitStore = null)
@@ -31,6 +35,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             this._installCommitStore = installCommitStore ?? new ProjectInstallCommitStore(this._projectRoot);
         }
 
+        /// <summary>Preflights all owned targets, verifies installation and records the comparison commit after full success.</summary>
+        /// <param name="prepared">The validated exact-commit archive to materialize.</param>
+        /// <returns>The verification result and any separate comparison-store warning.</returns>
         internal DocumentationApplyResult Apply(PreparedDocumentationUpdate prepared)
         {
             if (prepared == null)
@@ -92,11 +99,15 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Reads the last fully successful content commit from the project-specific comparison store.</summary>
+        /// <returns>The commit or no prior comparison value.</returns>
         internal string ReadLastSuccessfulCommit()
         {
             return _installCommitStore.Read();
         }
 
+        /// <summary>Rejects unsafe managed folder and route paths before the first project mutation.</summary>
+        /// <param name="contract">The validated target and route declarations.</param>
         private void PreflightTargets(DocumentationCompanionContract contract)
         {
             DocumentationFileOperations.EnsureManagedTargetIsRegular(
@@ -113,6 +124,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Checks the installed contract identity and then compares each fully managed route with its source template.</summary>
+        /// <param name="documentationTarget">The materialized documentation directory.</param>
+        /// <param name="expectedContract">The verified contract retained from the candidate.</param>
         private void VerifyInstalledTargets(
             string documentationTarget,
             DocumentationCompanionContract expectedContract)
@@ -133,6 +147,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Rejects changes to the prepared content identity, destination or ordered route list.</summary>
+        /// <param name="expected">The contract read and reviewed during preparation.</param>
+        /// <param name="actual">The contract reloaded for the mutation or verification boundary.</param>
         private static void ValidatePreparedContract(
             DocumentationCompanionContract expected,
             DocumentationCompanionContract actual)

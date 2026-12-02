@@ -8,14 +8,21 @@ namespace Geurts.GameForge.God.Editor.Commandments
 {
     internal interface IProjectInstallCommitStore
     {
+        /// <summary>Reads the project-specific comparison commit without inspecting the managed files.</summary>
+        /// <returns>The last successful commit or no recorded value.</returns>
         string Read();
+        /// <summary>Persists only the commit that finished and verified every managed write.</summary>
+        /// <param name="commit">The exact successfully installed revision.</param>
         void Write(string commit);
     }
 
+    /// <summary>Stores the comparison-only commit in Editor preferences keyed by the normalized Unity project root.</summary>
     internal sealed class ProjectInstallCommitStore : IProjectInstallCommitStore
     {
         private readonly string _key;
 
+        /// <summary>Derives the established preference key from the project path without reading content.</summary>
+        /// <param name="projectRoot">The selected Unity project root.</param>
         internal ProjectInstallCommitStore(string projectRoot)
         {
             if (projectRoot == null)
@@ -34,12 +41,16 @@ namespace Geurts.GameForge.God.Editor.Commandments
                   ComputeSha256(normalizedRoot);
         }
 
+        /// <summary>Returns a valid normalized comparison commit from Editor preferences.</summary>
+        /// <returns>The lowercase commit or null for absent or malformed state.</returns>
         public string Read()
         {
             string value = EditorPrefs.GetString(_key, string.Empty);
             return IsCommit(value) ? value.ToLowerInvariant() : null;
         }
 
+        /// <summary>Persists the comparison commit and verifies its readback.</summary>
+        /// <param name="commit">The exact identity of the fully verified content update.</param>
         public void Write(string commit)
         {
             if (!IsCommit(commit))
@@ -56,11 +67,15 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Removes the comparison key owned by the isolated fixture.</summary>
         internal void ClearForTests()
         {
             EditorPrefs.DeleteKey(_key);
         }
 
+        /// <summary>Hashes the normalized root used to namespace the per-project preference.</summary>
+        /// <param name="value">The normalized project root.</param>
+        /// <returns>The lowercase hexadecimal digest.</returns>
         private static string ComputeSha256(string value)
         {
             using (SHA256 sha256 = SHA256.Create())
@@ -76,6 +91,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Checks the exact 40-character hexadecimal comparison format.</summary>
+        /// <param name="value">The candidate commit or stored preference value.</param>
+        /// <returns>Whether the value represents a well-formed identity.</returns>
         private static bool IsCommit(string value)
         {
             if (string.IsNullOrWhiteSpace(value) || value.Length != 40)

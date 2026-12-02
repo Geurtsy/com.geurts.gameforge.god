@@ -7,12 +7,17 @@ using System.Threading.Tasks;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Coordinates separate read-only metadata checks and acquisition for confirmed Commandments updates.</summary>
     internal sealed class DocumentationUpdateService
     {
         private readonly string _projectRoot;
         private readonly IDocumentationTransport _transport;
         private readonly DocumentationInstaller _installer;
 
+        /// <summary>Attaches the bounded transport and installer to one project.</summary>
+        /// <param name="projectRoot">The Unity root selected for this service.</param>
+        /// <param name="transport">The official or controlled documentation transport.</param>
+        /// <param name="installCommitStore">Optional comparison storage owned by the project.</param>
         internal DocumentationUpdateService(
             string projectRoot,
             IDocumentationTransport transport,
@@ -64,8 +69,14 @@ namespace Geurts.GameForge.God.Editor.Commandments
         }
 
         // Deliberate local/offline display is separate from remote update checking.
+        /// <summary>Reads the local authority for an offline display independent of remote comparison.</summary>
+        /// <returns>The declared version or an actionable unavailable state.</returns>
         internal string ReadInstalledVersion() => GitVersionMetadata.ReadInstalledDocumentationVersion(_projectRoot);
 
+        /// <summary>Resolves and acquires the exact latest candidate and validates its contract before application.</summary>
+        /// <param name="cancellationToken">Cancels the owned acquisition.</param>
+        /// <param name="progress">Optional observer of resolution, transfer and validation stages.</param>
+        /// <returns>The validated candidate and its owned temporary acquisition directory.</returns>
         internal async Task<PreparedDocumentationUpdate> PrepareLatestAsync(
             CancellationToken cancellationToken, Action<UpdateProgress> progress = null)
         {
@@ -95,6 +106,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
+        /// <summary>Delegates the prepared candidate to the sole managed-target installer.</summary>
+        /// <param name="prepared">The candidate returned by successful preparation after confirmation.</param>
+        /// <returns>The managed-target result and any comparison-store warning.</returns>
         internal DocumentationApplyResult Apply(PreparedDocumentationUpdate prepared)
         {
             return _installer.Apply(prepared);

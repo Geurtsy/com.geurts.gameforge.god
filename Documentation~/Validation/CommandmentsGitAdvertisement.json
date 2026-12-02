@@ -1,0 +1,20 @@
+{
+  "cases": 4766,
+  "accepted": 1136,
+  "references": 514,
+  "stricterNullHeaders": 11,
+  "malformedAcceptedByRelease": 2,
+  "inputBytes": 35917,
+  "passes": 64,
+  "calibration": 4,
+  "releasedEvents": 362688,
+  "candidateEvents": 64,
+  "releasedVersion": "0.48.18",
+  "releasedCommit": "a9bd90116bee6993b2db25277ef7faf4dd11f70c",
+  "testedSourceCommit": "39419dc62de3973ba6d4a2fc18960e1337f6f3f8",
+  "unityVersion": "6000.6.10f1",
+  "measurementScope": "The warmed synchronous parser reads an already buffered Git advertisement with 514 refs. Unity's thread-local GC.Alloc recorder reports allocation events and a four-allocation positive control.",
+  "parityScope": "Deterministic valid advertisements, all single-byte substitutions from the specified corpus and every shortened prefix of the small fixture. Commit, admission and diagnostic class agree, with exact application-authored error text, except for the stricter rejection of NUL-padded length fields.",
+  "stricterProtocol": "Lengths consist of four literal hexadecimal characters. The released general numeric parser accepts trailing NUL padding in some cases, including otherwise valid flush markers. Both terminal and service flush markers must use the literal wire form.",
+  "excluded": "Network transfer, archive extraction time, live metadata service availability and live consumer adoption."
+}

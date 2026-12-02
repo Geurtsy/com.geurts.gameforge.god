@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.19 — 2026-12-03
+
+- Validate the complete Commandments Git advertisement directly from the response buffer and decode only the selected main commit. Reject NUL-padded packet lengths.
+- Document the metadata, update, verification and comparison-store boundaries used by the Commandments service.
+
 ## 0.48.18 — 2026-12-03
 
 - Skip rewriting correct build scene lists during explicit Build Forge setup. Leave unrelated unsaved changes pending in correct Build Profiles.

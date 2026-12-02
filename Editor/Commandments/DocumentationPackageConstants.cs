@@ -6,6 +6,7 @@ using System.IO;
 
 namespace Geurts.GameForge.God.Editor.Commandments
 {
+    /// <summary>Defines the official source, fixed path mappings, limits and consent message for the content service.</summary>
     internal static class DocumentationPackageConstants
     {
         internal const string PackageName = "com.geurts.gameforge.god";
@@ -48,6 +49,9 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 "GeurtsTechniqueManifest.md"
             });
 
+        /// <summary>Resolves the owning Unity project from its Assets directory.</summary>
+        /// <param name="assetsPath">The Unity-provided absolute Assets path.</param>
+        /// <returns>The normalized parent project root.</returns>
         internal static string GetProjectRootFromAssetsPath(string assetsPath)
         {
             if (string.IsNullOrWhiteSpace(assetsPath))
@@ -64,6 +68,8 @@ namespace Geurts.GameForge.God.Editor.Commandments
             return parent.FullName;
         }
 
+        /// <summary>Explains the managed replacement paths and portable root preservation boundary.</summary>
+        /// <returns>The single update confirmation body.</returns>
         internal static string BuildConfirmationMessage()
         {
             return
