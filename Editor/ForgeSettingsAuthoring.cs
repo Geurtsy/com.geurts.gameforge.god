@@ -109,6 +109,8 @@ namespace Geurts.GameForge.God.Editor
     {
         public const string SettingsId = "com.geurts.gameforge.settings";
         public const string UiId = "com.geurts.gameforge.userinterface";
+        private static readonly Version MinimumSettingsVersion = new Version(0, 5, 0);
+        private static readonly Version MinimumUiVersion = new Version(0, 11, 0);
         /// <summary>Inspects shared authoring conflicts and the required local foundation immediately before a configuration mutation.</summary>
         /// <returns>The actionable blocking issue, or null when the inspected conditions allow authoring.</returns>
         public static ForgeAuthoringIssue MutationIssue()
@@ -146,11 +148,20 @@ namespace Geurts.GameForge.God.Editor
         /// <summary>Resolves the optional UI-owned Settings bridge only after shared foundation and module eligibility checks.</summary>
         /// <param name="authoring">Caller-supplied IForgeSettingsMenuAuthoring input selecting the authoring for this operation.</param>
         /// <returns>The blocking issue, or null with a compatible authoring bridge assigned to the output parameter.</returns>
-        public static ForgeAuthoringIssue MenuEligibility(out IForgeSettingsMenuAuthoring authoring)
+        public static ForgeAuthoringIssue MenuEligibility(out IForgeSettingsMenuAuthoring authoring) =>
+            MenuEligibility(out authoring, out _);
+
+        /// <summary>Observes setup and menu eligibility together using one current foundation and Settings check.</summary>
+        /// <param name="authoring">The compatible UI bridge when menu authoring is available.</param>
+        /// <param name="setupIssue">The setup blocker, or null when foundation and Settings checks pass.</param>
+        /// <returns>The menu blocker, or null when the bridge is ready. Recheck immediately before an authoring mutation.</returns>
+        public static ForgeAuthoringIssue MenuEligibility(out IForgeSettingsMenuAuthoring authoring, out ForgeAuthoringIssue setupIssue)
         {
             authoring = null;
-            var issue = MutationIssue() ?? ModuleIssue(SettingsId, new Version(0, 5, 0)) ?? ModuleIssue(UiId, new Version(0, 11, 0));
-            if (issue != null) return issue;
+            setupIssue = MutationIssue() ?? ModuleIssue(SettingsId, MinimumSettingsVersion);
+            if (setupIssue != null) return setupIssue;
+            var uiIssue = ModuleIssue(UiId, MinimumUiVersion);
+            if (uiIssue != null) return uiIssue;
             try
             {
                 var implementations = TypeCache.GetTypesDerivedFrom<IForgeSettingsMenuAuthoring>().Where(type => !type.IsAbstract && !type.IsInterface && PackageInfo.FindForAssembly(type.Assembly)?.name == UiId).ToArray();

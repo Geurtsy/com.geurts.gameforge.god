@@ -1,0 +1,538 @@
+{
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.48.21",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "13f1e6020875ce63d0f0f1afe5feca8d5bbbf497",
+  "commandmentsVersion": "0.81.74",
+  "commandmentsCommit": "b24bf53d75bbe44cdbabb31022cb628279e0ad8c",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.21",
+      "source": "git",
+      "commit": "13f1e6020875ce63d0f0f1afe5feca8d5bbbf497",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#13f1e6020875ce63d0f0f1afe5feca8d5bbbf497"
+    }
+  ],
+  "preparedLocalDependencies": {
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 46,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.CompleteArchiveRetainsMembershipAndSelectedMetadata(False)",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.CompleteArchiveRetainsMembershipAndSelectedMetadata(True)",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.InvalidSingleAuthorityNeverFallsBack(\"malformed\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.InvalidSingleAuthorityNeverFallsBack(\"missing\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.InvalidSingleAuthorityNeverFallsBack(\"partial\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"schema\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"package\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"duplicate\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"case-collision\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"escape\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"windows-alias\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"unknown-field\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"duplicate-key\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"null-array\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"wrong-type\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"protected\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"reserved-id\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"condition\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"missing\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"mixed\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"unknown-declaration\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationAcceptsEscapesAndReorderedFields",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsEscapedNestedDuplicateKey",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsMalformedStringValues(\"\\\"bad\\\\q\\\"\",\"unsupported escape\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsMalformedStringValues(\"\\\"bad\\\\u0g00\\\"\",\"non-hexadecimal\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsMalformedStringValues(\"\\\"bad\\nline\\\"\",\"invalid control\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.SingleEntryArchiveInstallsUsingAuthorityRatherThanLegacyRedirectMetadata",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ConsecutiveInspectionsObserveCurrentDirectoryCase",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesBomAndRejectsTraversalAndOversize",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesEmptyAndMaximumLengthSnapshots",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.IncompatibleApiAndMalformedBootstrapDelegationAreRejected",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.MissingSetupContractIsActionableAndInspectionWritesNothing",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.WrongCompatibilityOwnerRejectsTheNewSetupContract",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.ExistingFolderCasingIsPreserved",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderCompletionIsReadOnlyAndDetectsLaterRemoval",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"../outside\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets/../outside\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets//Folder\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets/Folder.\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets\\\\Folder\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"C:/outside\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.OldOrIncompleteDocumentationCannotCreateProjectFolders",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.SceneCompletionRejectsMissingDisabledReorderedAndDuplicateEntries",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.SceneOrderingEnablesRequiredScenesAndPreservesOtherEntries"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "compilerQualification": {
+    "unityVersion": "6000.6.10f1",
+    "profile": "Windows batch-mode Editor test fixture",
+    "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "testedSourceCommit": "13f1e6020875ce63d0f0f1afe5feca8d5bbbf497",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "verifiedInputCount": 1838,
+    "sourceCount": 1470,
+    "assemblies": [
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "sourceCount": 148,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "sourceCount": 89,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "sourceCount": 247,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "sourceCount": 42,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "sourceCount": 428,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "sourceCount": 59,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC",
+        "sourceCount": 114,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "sourceCount": 55,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "sourceCount": 27,
+        "ownerSources": [
+          "Runtime/BrickContext.cs",
+          "Runtime/BrickContracts.cs",
+          "Runtime/BrickHost.cs",
+          "Runtime/BrickRegistry.cs",
+          "Runtime/BrickSettings.cs",
+          "Runtime/BrickSettingsJson.cs",
+          "Runtime/DeveloperConsoleBridge.cs",
+          "Runtime/ForgeAudioContracts.cs",
+          "Runtime/ForgeBootstrap.cs",
+          "Runtime/ForgeDiagnosticsContracts.cs",
+          "Runtime/ForgeEventSystemLifetime.cs",
+          "Runtime/ForgeFallbackCommandGate.cs",
+          "Runtime/ForgeInputSuspension.cs",
+          "Runtime/ForgeNativeSessions.cs",
+          "Runtime/ForgeObjectPoolingContracts.cs",
+          "Runtime/ForgePlatformContracts.cs",
+          "Runtime/ForgePlatformServices.cs",
+          "Runtime/ForgeSceneContracts.cs",
+          "Runtime/ForgeSectionAttribute.cs",
+          "Runtime/ForgeSettingValue.cs",
+          "Runtime/ForgeSettingsCapture.cs",
+          "Runtime/ForgeSettingsContracts.cs",
+          "Runtime/ForgeSettingsFiles.cs",
+          "Runtime/ForgeSettingsPresets.cs",
+          "Runtime/ForgeSettingsProviderConnection.cs",
+          "Runtime/GodHealthChecks.cs",
+          "Runtime/IForgeSettingsCatalogue.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "sourceCount": 4,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "sourceCount": 8,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "sourceCount": 15,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "sourceCount": 13,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "sourceCount": 11,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "sourceCount": 5,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "sourceCount": 79,
+        "ownerSources": [
+          "Editor/AssemblyInfo.cs",
+          "Editor/BrickBuildSettings.cs",
+          "Editor/BrickCardStatus.cs",
+          "Editor/BrickCatalogue.cs",
+          "Editor/BrickDependencies.cs",
+          "Editor/BrickEditorLifecycle.cs",
+          "Editor/BrickEditorMenus.cs",
+          "Editor/BrickInformationWindow.cs",
+          "Editor/BrickInventory.cs",
+          "Editor/BrickManagerAutomaticUpdates.cs",
+          "Editor/BrickManagerController.cs",
+          "Editor/BrickManagerDependencies.cs",
+          "Editor/BrickManagerEditorLayout.cs",
+          "Editor/BrickManagerModuleToggles.cs",
+          "Editor/BrickManagerPanels.cs",
+          "Editor/BrickManagerPresentation.cs",
+          "Editor/BrickManagerWindow.cs",
+          "Editor/BrickPanelSession.cs",
+          "Editor/BrickPlayerPreservation.cs",
+          "Editor/BrickUpdateIntegration.cs",
+          "Editor/BuildForgeSetup.cs",
+          "Editor/BuildForgeStatus.cs",
+          "Editor/BuildForgeWindow.cs",
+          "Editor/CatalogueService.cs",
+          "Editor/Commandments/BuildForgeIntegration.cs",
+          "Editor/Commandments/CommandmentsHost.cs",
+          "Editor/Commandments/CommandmentsWindow.cs",
+          "Editor/Commandments/DashboardColours.cs",
+          "Editor/Commandments/DocumentationConsoleCommands.cs",
+          "Editor/Commandments/DocumentationContractJsonShapeValidator.cs",
+          "Editor/Commandments/DocumentationContractReader.cs",
+          "Editor/Commandments/DocumentationDependencies.cs",
+          "Editor/Commandments/DocumentationFileOperations.cs",
+          "Editor/Commandments/DocumentationInstaller.cs",
+          "Editor/Commandments/DocumentationIntegration.cs",
+          "Editor/Commandments/DocumentationModels.cs",
+          "Editor/Commandments/DocumentationModule.cs",
+          "Editor/Commandments/DocumentationPackageConstants.cs",
+          "Editor/Commandments/DocumentationSizeMetadata.cs",
+          "Editor/Commandments/DocumentationSourcePresentation.cs",
+          "Editor/Commandments/DocumentationUpdateConfirmation.cs",
+          "Editor/Commandments/DocumentationUpdateService.cs",
+          "Editor/Commandments/DocumentationUpdaterController.cs",
+          "Editor/Commandments/GitHubDocumentationTransport.cs",
+          "Editor/Commandments/GitVersionMetadata.cs",
+          "Editor/Commandments/ProjectInstallCommitStore.cs",
+          "Editor/Commandments/UpdateStatus.cs",
+          "Editor/CommandmentsIntegration.cs",
+          "Editor/CommandmentsPackageRegistry.cs",
+          "Editor/CommandmentsSourceInformation.cs",
+          "Editor/DeveloperConsoleSetup.cs",
+          "Editor/DocumentationBridge.cs",
+          "Editor/ForgeActivityAnimation.cs",
+          "Editor/ForgeActivityStatus.cs",
+          "Editor/ForgeAssetDestination.cs",
+          "Editor/ForgeAuthoringPresentation.cs",
+          "Editor/ForgeAuthoringSection.cs",
+          "Editor/ForgeAuthoringSpacing.cs",
+          "Editor/ForgeAuthoringValidation.cs",
+          "Editor/ForgeAutomation.cs",
+          "Editor/ForgeAutomationProvider.cs",
+          "Editor/ForgeEditorLayout.cs",
+          "Editor/ForgeEditorOperations.cs",
+          "Editor/ForgeEditorTheme.cs",
+          "Editor/ForgeProgressBar.cs",
+          "Editor/ForgeProjectLayout.cs",
+          "Editor/ForgeProjectPaths.cs",
+          "Editor/ForgeProjectReport.cs",
+          "Editor/ForgeSettingsAuthoring.cs",
+          "Editor/ForgeSettingsValidationRegistry.cs",
+          "Editor/ForgeSetupRegistry.cs",
+          "Editor/ForgeThemedEditor.cs",
+          "Editor/GitCredentialMetadata.cs",
+          "Editor/GodAuthoringRules.cs",
+          "Editor/GodEditorHealthChecks.cs",
+          "Editor/MultiplayerInstallDependencies.cs",
+          "Editor/PackageOperations.cs",
+          "Editor/UnityAssetStoreBridge.cs",
+          "Editor/UpdateChecker.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor.Tests",
+        "sourceCount": 55,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameIntegrationRecipe.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/BrickBehaviourTests.cs",
+          "Tests/Editor/BrickEditorMenuTests.cs",
+          "Tests/Editor/BrickPanelTests.cs",
+          "Tests/Editor/BrickPlayerPreservationTests.cs",
+          "Tests/Editor/BrickSettingsPreservationTests.cs",
+          "Tests/Editor/BuildForgeStatusTests.cs",
+          "Tests/Editor/BuildForgeTests.cs",
+          "Tests/Editor/BuildForgeUntitledSceneTests.cs",
+          "Tests/Editor/BuildForgeWindowTests.cs",
+          "Tests/Editor/CatalogueFailureTests.cs",
+          "Tests/Editor/Commandments/CommandmentsPackageRegistryTests.cs",
+          "Tests/Editor/Commandments/CommandmentsViewTests.cs",
+          "Tests/Editor/Commandments/DocumentationConfirmationTests.cs",
+          "Tests/Editor/Commandments/DocumentationIntegrationTests.cs",
+          "Tests/Editor/Commandments/DocumentationModuleTests.cs",
+          "Tests/Editor/Commandments/DocumentationSourceInformationTests.cs",
+          "Tests/Editor/Commandments/DocumentationUpdateBoundaryTests.cs",
+          "Tests/Editor/Commandments/DocumentationUpdateServiceTests.cs",
+          "Tests/Editor/Commandments/FolderGuidancePresentationTests.cs",
+          "Tests/Editor/Commandments/GitHubDocumentationTransportTests.cs",
+          "Tests/Editor/Commandments/LocalFoundationTests.cs",
+          "Tests/Editor/Commandments/OwnershipTests.cs",
+          "Tests/Editor/Commandments/UpdateVersionTests.cs",
+          "Tests/Editor/CompatibilityPrerequisiteTests.cs",
+          "Tests/Editor/DependencyTests.cs",
+          "Tests/Editor/DocumentationCardTests.cs",
+          "Tests/Editor/EditorLayoutTests.cs",
+          "Tests/Editor/EditorTestReadiness.cs",
+          "Tests/Editor/ForgeActivityAnimationTests.cs",
+          "Tests/Editor/ForgeActivityStatusTests.cs",
+          "Tests/Editor/ForgeAuthoringValidationTests.cs",
+          "Tests/Editor/ForgeAutomationTests.cs",
+          "Tests/Editor/ForgeBootstrapTests.cs",
+          "Tests/Editor/ForgeDestinationComplianceTests.cs",
+          "Tests/Editor/ForgeEditorThemeTests.cs",
+          "Tests/Editor/ForgeLoggingRouteTests.cs",
+          "Tests/Editor/ForgePlatformContractTests.cs",
+          "Tests/Editor/ForgeProgressTests.cs",
+          "Tests/Editor/ForgeSetupRegistryTests.cs",
+          "Tests/Editor/GroupedPackageOperationsTests.cs",
+          "Tests/Editor/InstalledBrickMenusWindowTests.cs",
+          "Tests/Editor/LocalPackageUpdateTests.cs",
+          "Tests/Editor/ModuleToggleTests.cs",
+          "Tests/Editor/MultiplayerDependencyTests.cs",
+          "Tests/Editor/NativeSessionTests.cs",
+          "Tests/Editor/OptionalDocumentationTests.cs",
+          "Tests/Editor/PlannedCatalogueTests.cs",
+          "Tests/Editor/PlatformServiceContractsTests.cs",
+          "Tests/Editor/PlayTransitionTests.cs",
+          "Tests/Editor/SceneCooperationTests.cs",
+          "Tests/Editor/StartupMetadataTests.cs",
+          "Tests/Editor/UpdateStatusTests.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      }
+    ]
+  },
+  "publicationReady": true,
+  "summaryAudit": {
+    "files": 161,
+    "missingSummaries": 0,
+    "syntaxErrors": 0,
+    "recipeSummariesAdded": 4
+  },
+  "foundationReadinessPerformance": {
+    "scope": "Complete local Commandments foundation inspections in disposable Windows Unity Editor fixtures. Both use the released 0.81.74 documentation tree, materialize all 78 declared directories and add 96 sibling directories to each of Assets, Assets/_Project and Assets/_Project/Scenes. Three warmed samples each run eight inspections. The timer runs with the allocation recorder stopped. A distinct three-pass current-thread GC.Alloc run uses the same inputs and a positive allocation control.",
+    "baselineCommit": "dfc5ca8ebdb0bb9ee3873546fa5c4664095f10a9",
+    "probeSha256": "4ccfbeeeecc0f850287c032f283f62b6aabd5f42e4b92c344941b78195e9bba6",
+    "baseline": {
+      "godVersion": "0.48.20",
+      "commandmentsVersion": "0.81.74",
+      "declaredFolders": 78,
+      "siblingsPerParent": 96,
+      "callsPerSample": 8,
+      "positiveControlEvents": 1,
+      "allocationEvents": [
+        457016,
+        457016,
+        457016
+      ],
+      "sampleTicks": [
+        15893957,
+        15190365,
+        14022276
+      ],
+      "timerFrequency": 10000000,
+      "medianMillisecondsPerCheck": 189.8795625,
+      "medianAllocationEventsPerSample": 457016
+    },
+    "candidate": {
+      "godVersion": "0.48.21",
+      "commandmentsVersion": "0.81.74",
+      "declaredFolders": 78,
+      "siblingsPerParent": 96,
+      "callsPerSample": 8,
+      "positiveControlEvents": 1,
+      "allocationEvents": [
+        251208,
+        251208,
+        251208
+      ],
+      "sampleTicks": [
+        7382038,
+        7044224,
+        6644291
+      ],
+      "timerFrequency": 10000000,
+      "medianMillisecondsPerCheck": 88.0528,
+      "medianAllocationEventsPerSample": 251208
+    }
+  },
+  "scope": "Exact Git-resolved disposable Editor tests cover local foundation readiness, fresh case validation, registry rejection paths, Build Forge and the executable God recipe.",
+  "unverified": [
+    "Consumer adoption, player behavior and whole-Editor frame performance."
+  ]
+}
