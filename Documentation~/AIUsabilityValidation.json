@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.50.3",
+  "packageVersion": "0.50.4",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T21:16:15.984564+00:00",
-  "documentationAuthorityCommit": "4d0c05c4c201c46028d1cf86f0e6e64696f46f41",
+  "recordedUtc": "2026-12-03T21:31:24.886838+00:00",
+  "documentationAuthorityCommit": "1c48aa10f40629623e17e7f38f68b53cf6d6cc26",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "0f2b30565e1168d973dfca1d74ffb5a5dce067ed",
+  "testedSourceCommit": "e31d9b02f31115c34fd75af151f5da89568f2c7f",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -73,10 +73,10 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.3",
+      "version": "0.50.4",
       "source": "git",
-      "commit": "0f2b30565e1168d973dfca1d74ffb5a5dce067ed",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#0f2b30565e1168d973dfca1d74ffb5a5dce067ed"
+      "commit": "e31d9b02f31115c34fd75af151f5da89568f2c7f",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#e31d9b02f31115c34fd75af151f5da89568f2c7f"
     },
     {
       "packageId": "com.geurts.gameforge.multiplayer",
@@ -138,15 +138,45 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 5,
+  "passed": 35,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsReadFailureStopsDependentsAndReleasesContextBeforeRetry(False,False)",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsReadFailureStopsDependentsAndReleasesContextBeforeRetry(False,True)",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsReadFailureStopsDependentsAndReleasesContextBeforeRetry(True,False)",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsReadFailureStopsDependentsAndReleasesContextBeforeRetry(True,True)",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.BriefReaderLockAllowsAtomicPromotionAfterRelease",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":\\\"false\\\",\\\"json\\\":\\\"{}\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":true,\\\"json\\\":\\\"{}\\\",\\\"formatVersion\\\":2}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":true,\\\"json\\\":{}}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"id\\\":\\\"OWNER\\\",\\\"enabled\\\":true,\\\"json\\\":\\\"{}\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"OWNER\\\",\\\"json\\\":\\\"{}\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidEnvelopeCannotBeReplacedWithDefaults(\"{\\\"id\\\":\\\"wrong\\\",\\\"enabled\\\":true,\\\"json\\\":\\\"{}\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"not JSON\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"child\\\":[]}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"children\\\":{}}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"co\\\\u0075nt\\\":1,\\\"count\\\":2}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":-1}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":1,\\\"count\\\":2}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":1,}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":1.5}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":2147483648}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"count\\\":\\\"bad\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"flag\\\":\\\"false\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"formatVersion\\\":2}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.InvalidSavedPayloadBlocksLoadAndSaveWithOriginalBytes(\"{\\\"formatVersion\\\":\\\"1\\\"}\")",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.MissingDefaultsAreReadOnlyAndSaveJsonIsStrict",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.OwnerValidationBlocksWritesBeforeFirstTypedLoad",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.RawTypedSaveRemovesOnlyUnderstoodFields",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.SettingsReadPreservesEscapedPayloadAndPlainText",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.UnknownCollectionFieldsBlockUnsafeReplacementAndReorder",
+    "Geurts.GameForge.God.Tests.BrickSettingsPreservationTests.UnknownSupportedDataSurvivesSaveAndToggle",
     "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
-    "Geurts.GameForge.God.Tests.ForgeAutomationTests.ProjectReportIdentifiesStaleRegisteredVersion",
-    "Geurts.GameForge.God.Tests.ForgeAutomationTests.ProjectReportResolvesRegisteredUnityPrerequisites",
-    "Geurts.GameForge.Validation.InstalledBrickVersionProbe.AllRegisteredVersionsMatchUnityPackages"
+    "Geurts.GameForge.Validation.InstalledBrickVersionProbe.AllRegisteredVersionsMatchUnityPackages",
+    "Geurts.GameForge.Validation.SettingsReadProbe.MeasureSettingsReads"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -163,7 +193,7 @@
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "0f2b30565e1168d973dfca1d74ffb5a5dce067ed",
+    "testedSourceCommit": "e31d9b02f31115c34fd75af151f5da89568f2c7f",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "assemblies": [
@@ -309,19 +339,17 @@
         "assembly": "Geurts.GameForge.God.Editor",
         "diagnostics": 0,
         "sourceCount": 79,
-        "ownerSources": [
-          "Editor/ForgeProjectReport.cs"
-        ]
+        "ownerSources": []
       },
       {
         "assembly": "Geurts.GameForge.God.Editor.Tests",
         "diagnostics": 0,
-        "sourceCount": 57,
+        "sourceCount": 58,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
           "Tools~/Examples/GameIntegrationRecipeTests.cs",
-          "Tests/Editor/ForgeAutomationTests.cs"
+          "Tests/Editor/BrickSettingsPreservationTests.cs"
         ]
       },
       {
@@ -329,7 +357,9 @@
         "diagnostics": 0,
         "sourceCount": 27,
         "ownerSources": [
-          "Runtime/BrickHost.cs"
+          "Runtime/BrickHost.cs",
+          "Runtime/BrickSettings.cs",
+          "Runtime/BrickSettingsJson.cs"
         ]
       },
       {
@@ -934,9 +964,9 @@
     },
     {
       "identity": "com.geurts.gameforge.god",
-      "packageVersion": "0.50.3",
-      "gitCommit": "0f2b30565e1168d973dfca1d74ffb5a5dce067ed",
-      "registeredVersion": "0.50.3",
+      "packageVersion": "0.50.4",
+      "gitCommit": "e31d9b02f31115c34fd75af151f5da89568f2c7f",
+      "registeredVersion": "0.50.4",
       "independent": false
     },
     {
@@ -989,9 +1019,151 @@
       "independent": false
     }
   ],
-  "previousValidation": "History/AIUsabilityValidation-0.50.2.json",
+  "settingsReadPerformance": {
+    "baselineSourceCommit": "1a8e9f6b91c489de3d976cf01ec047b2f1dabcd9",
+    "testedSourceCommit": "e31d9b02f31115c34fd75af151f5da89568f2c7f",
+    "probeSource": "Documentation~/Validation/SettingsReadPerformanceProbe.cs.txt",
+    "probeSha256": "173c3dc297056fe92755a1b830bbff6a45acb9184536282477082ec0bd200b46",
+    "measurement": "Calibrated Unity GC.Alloc events on the current Editor thread, with elapsed ticks retained.",
+    "scope": "Read 256 saved payloads or register and dispose 13 synthetic bricks through the actual settings store and registry.",
+    "readsPerSample": 256,
+    "bricksPerRegistrationSample": 13,
+    "sampleCount": 7,
+    "stopwatchFrequency": 10000000,
+    "workloads": {
+      "reads": {
+        "baselineMedianEvents": 91904,
+        "candidateMedianEvents": 80640,
+        "baselineSamples": [
+          {
+            "allocationEvents": 91904,
+            "ticks": 1580312
+          },
+          {
+            "allocationEvents": 91904,
+            "ticks": 1508580
+          },
+          {
+            "allocationEvents": 91904,
+            "ticks": 1392514
+          },
+          {
+            "allocationEvents": 91904,
+            "ticks": 1401390
+          },
+          {
+            "allocationEvents": 91904,
+            "ticks": 1442125
+          },
+          {
+            "allocationEvents": 91904,
+            "ticks": 1341259
+          },
+          {
+            "allocationEvents": 91904,
+            "ticks": 1243321
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 80640,
+            "ticks": 1528841
+          },
+          {
+            "allocationEvents": 80640,
+            "ticks": 1520411
+          },
+          {
+            "allocationEvents": 80640,
+            "ticks": 1421690
+          },
+          {
+            "allocationEvents": 80640,
+            "ticks": 1460908
+          },
+          {
+            "allocationEvents": 80640,
+            "ticks": 1476547
+          },
+          {
+            "allocationEvents": 80640,
+            "ticks": 1528165
+          },
+          {
+            "allocationEvents": 80640,
+            "ticks": 1377233
+          }
+        ]
+      },
+      "registerAndDispose": {
+        "baselineMedianEvents": 32837,
+        "candidateMedianEvents": 28833,
+        "baselineSamples": [
+          {
+            "allocationEvents": 32837,
+            "ticks": 485899
+          },
+          {
+            "allocationEvents": 32837,
+            "ticks": 468531
+          },
+          {
+            "allocationEvents": 32837,
+            "ticks": 449216
+          },
+          {
+            "allocationEvents": 32837,
+            "ticks": 531881
+          },
+          {
+            "allocationEvents": 32837,
+            "ticks": 474498
+          },
+          {
+            "allocationEvents": 32837,
+            "ticks": 511655
+          },
+          {
+            "allocationEvents": 32837,
+            "ticks": 542491
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 28833,
+            "ticks": 512551
+          },
+          {
+            "allocationEvents": 28833,
+            "ticks": 491224
+          },
+          {
+            "allocationEvents": 28833,
+            "ticks": 591323
+          },
+          {
+            "allocationEvents": 28833,
+            "ticks": 657527
+          },
+          {
+            "allocationEvents": 28833,
+            "ticks": 519626
+          },
+          {
+            "allocationEvents": 28833,
+            "ticks": 457317
+          },
+          {
+            "allocationEvents": 28833,
+            "ticks": 533490
+          }
+        ]
+      }
+    }
+  },
+  "previousValidation": "History/AIUsabilityValidation-0.50.3.json",
   "limits": [
-    "This isolated Unity Editor check covers local report observations and loaded brick versions.",
+    "This Unity Editor workload isolates settings and synthetic lifecycle work. It does not measure a player startup, frame time, or real brick activation.",
     "Player behavior, frame time, and consumer adoption require their own evidence."
   ]
 }

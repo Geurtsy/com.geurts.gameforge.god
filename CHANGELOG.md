@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.4 — 2026-12-04
+
+- Reduce temporary allocations when reading brick settings during registration, reconciliation and normal settings access.
+
 ## 0.50.3 — 2026-12-04
 
 - Include stale registered brick versions in the existing package details of the read-only project report.

@@ -1,0 +1,134 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using Geurts.GameForge.God;
+using NUnit.Framework;
+using Unity.Profiling;
+using UnityEngine;
+
+namespace Geurts.GameForge.Validation
+{
+    /// <summary>Measures allocations in saved settings reads and first-time brick registration in an isolated Editor.</summary>
+    public sealed class SettingsReadProbe
+    {
+        private const int BrickCount = 13;
+        private const int ReadCount = 256;
+        private const int Samples = 7;
+        private const int RecorderCapacity = 131072;
+        private const string Payload = "{\"mode\":\"active\",\"count\":12,\"gain\":0.8,\"escape\":\"reef\\nline\",\"enabled\":true,\"future\":{\"array\":[1,2,3],\"name\":\"cave\"}}";
+
+        /// <summary>Measures warmed, production-path calls from two distinct settings workloads.</summary>
+        [Test]
+        public void MeasureSettingsReads()
+        {
+            Assert.That(Application.isBatchMode && File.Exists("ForgeSettingsMeasurement.marker"), Is.True);
+            string root = Path.Combine("Temp", "ForgeSettingsMeasurement", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            try
+            {
+                var bricks = Enumerable.Range(0, BrickCount).Select(index => new FixtureBrick(index)).ToArray();
+                foreach (var brick in bricks)
+                {
+                    var record = new BrickSettingsRecord { id = brick.Id, enabled = true, json = Payload };
+                    File.WriteAllText(Path.Combine(root, brick.Id + ".json"), JsonUtility.ToJson(record));
+                }
+
+                var store = new BrickSettingsStore(root);
+                Action read = () =>
+                {
+                    for (int index = 0; index < ReadCount; index++)
+                    {
+                        var record = store.Read(bricks[index % BrickCount].Id);
+                        if (!record.enabled || record.json != Payload)
+                            throw new InvalidOperationException("Saved payload or enabled state changed.");
+                    }
+                };
+                Action register = () =>
+                {
+                    using var registry = new BrickRegistry(store);
+                    foreach (var brick in bricks)
+                    {
+                        if (!registry.Register(brick) || registry.Find(brick.Id)?.Status != BRICK_STATUS.RUNNING)
+                            throw new InvalidOperationException("Fixture brick did not start.");
+                    }
+                };
+
+                for (int warm = 0; warm < 3; warm++) { read(); register(); }
+                using (var calibration = RecordAllocations())
+                {
+                    GC.KeepAlive(new byte[32768]);
+                    calibration.Stop();
+                    Assert.That(calibration.Valid && calibration.Count > 0, Is.True);
+                }
+
+                var result = new Measurements
+                {
+                    readCount = ReadCount,
+                    brickCount = BrickCount,
+                    stopwatchFrequency = Stopwatch.Frequency,
+                    reads = new Sample[Samples],
+                    registerAndDispose = new Sample[Samples]
+                };
+                for (int sample = 0; sample < Samples; sample++)
+                {
+                    result.reads[sample] = Measure(read);
+                    result.registerAndDispose[sample] = Measure(register);
+                }
+                File.WriteAllText("Evidence/SettingsAllocations.json", JsonUtility.ToJson(result, true));
+            }
+            finally { Directory.Delete(root, true); }
+        }
+
+        /// <summary>Records thread-local allocation events and elapsed ticks around a warmed action.</summary>
+        /// <param name="action">Work that checks its observable settings or lifecycle outputs.</param>
+        /// <returns>The allocation and duration sample for one invocation.</returns>
+        private static Sample Measure(Action action)
+        {
+            using var recorder = RecordAllocations();
+            long start = Stopwatch.GetTimestamp();
+            action();
+            long ticks = Stopwatch.GetTimestamp() - start;
+            recorder.Stop();
+            if (!recorder.Valid || recorder.Count <= 0 || recorder.Count >= RecorderCapacity)
+                throw new InvalidOperationException("The allocation recorder returned an empty or saturated sample.");
+            return new Sample { allocationEvents = recorder.Count, ticks = ticks };
+        }
+
+        /// <summary>Records managed allocation events on the thread running settings operations.</summary>
+        /// <returns>A disposable recorder with capacity beyond the warmed sample.</returns>
+        private static ProfilerRecorder RecordAllocations() => ProfilerRecorder.StartNew(
+            ProfilerCategory.Internal, "GC.Alloc", RecorderCapacity, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+
+        /// <summary>Runs the real registry lifecycle without adding owner work to the measurement.</summary>
+        private sealed class FixtureBrick : IBrick
+        {
+            /// <summary>Assigns a distinct package settings identity for the measurement.</summary>
+            /// <param name="index">Position in the populated settings store.</param>
+            public FixtureBrick(int index) { Id = "com.geurts.gameforge.measurement" + index; }
+            public string Id { get; }
+            public string DisplayName => Id;
+            public string Version => "1.0.0";
+            public string[] Dependencies => Array.Empty<string>();
+
+            /// <summary>Allows the real registry to transition the fixture to running.</summary>
+            /// <param name="context">The registry-owned lifetime, unused by the fixture.</param>
+            public void Start(BrickContext context) { }
+
+            /// <summary>Allows registry disposal without adding custom stop work.</summary>
+            public void Stop() { }
+        }
+
+        /// <summary>Records one comparable allocation and elapsed-time observation.</summary>
+        [Serializable] private struct Sample { public long allocationEvents, ticks; }
+
+        /// <summary>Records the exact workload sizes and all measurements.</summary>
+        [Serializable] private sealed class Measurements
+        {
+            public int readCount, brickCount;
+            public long stopwatchFrequency;
+            public Sample[] reads, registerAndDispose;
+        }
+    }
+}

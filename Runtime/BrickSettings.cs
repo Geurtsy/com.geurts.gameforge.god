@@ -107,8 +107,9 @@ namespace Geurts.GameForge.God
                 throw new InvalidDataException("The saved package identity is missing or does not match " + id + ".");
             if (!document.Members.TryGetValue("enabled", out var enabled) || enabled.Kind != "bool") throw new InvalidDataException("An explicit boolean enabled preference is required.");
             if (!document.Members.TryGetValue("json", out var payload) || payload.Kind != "string") throw new InvalidDataException("The json field must contain an object payload as a string.");
-            BrickSettingsJson.Object(payload.Text);
-            return new BrickSettingsRecord { id = id, enabled = enabled.Raw == "true", json = payload.Text };
+            string json = payload.Text;
+            BrickSettingsJson.Object(json);
+            return new BrickSettingsRecord { id = id, enabled = enabled.Raw == "true", json = json };
         }
 
         /// <summary>Adds the file path and original failure to a settings diagnostic.</summary>

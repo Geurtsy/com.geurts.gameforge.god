@@ -120,6 +120,8 @@ namespace Geurts.GameForge.God
                 else if (raw == "null") node.Kind = "null";
                 else if (Regex.IsMatch(raw, @"^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$")) node.Kind = "number";
                 else throw new InvalidDataException("Invalid JSON value.");
+                node.Raw = raw;
+                return node;
             }
             node.Raw = json.Substring(start, position - start); return node;
         }
@@ -139,13 +141,17 @@ namespace Geurts.GameForge.God
             return text.Append('"').ToString();
         }
 
-        /// <summary>Decodes escapes from a JSON string token already accepted by the parser.</summary>
+        /// <summary>Decodes an accepted JSON string, allocating a temporary buffer only for escaped content.</summary>
         /// <param name="raw">The validated quoted token.</param>
         /// <returns>The string content without surrounding quotes.</returns>
         private static string Decode(string raw)
         {
+            int firstEscape = raw.IndexOf('\\');
+            if (firstEscape < 0) return raw.Substring(1, raw.Length - 2);
+
             var text = new StringBuilder();
-            for (int position = 1; position < raw.Length - 1; position++)
+            text.Append(raw, 1, firstEscape - 1);
+            for (int position = firstEscape; position < raw.Length - 1; position++)
             {
                 char character = raw[position];
                 if (character != '\\') { text.Append(character); continue; }
