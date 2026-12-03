@@ -10,13 +10,17 @@ namespace Geurts.GameForge.Examples.Tests
     public sealed class GodIntegrationRecipeTests
     {
         private interface IValue { }
+        /// <summary>Supplies an optional capability through the same registry path as a real brick.</summary>
         private sealed class Provider : IBrick, IValue
         {
             public string Id => "com.geurts.gameforge.recipe";
             public string DisplayName => "Fixture";
             public string Version => "1.0.0";
             public string[] Dependencies => Array.Empty<string>();
+            /// <summary>Publishes the fixture capability under its active brick context.</summary>
+            /// <param name="context">The God-owned capability context for this fixture.</param>
             public void Start(BrickContext context) => context.Provide<IValue>(this);
+            /// <summary>Ends the fixture lease without disposing borrowed consumer references directly.</summary>
             public void Stop() { }
         }
         /// <summary>Verifies the real consumer observes absence, enable, disable, replacement and final cleanup.</summary>

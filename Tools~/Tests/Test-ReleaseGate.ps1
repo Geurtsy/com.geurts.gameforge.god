@@ -44,7 +44,14 @@ try {
     Check-Rejection 'stale current banner' 'README.md' { param($p) [IO.File]::AppendAllText($p,"`r`n**Version:** 0.0.1`r`n") }
     Check-Rejection 'missing recipe tests' 'ReleaseDocumentation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.integrationRecipes[0].testSource='Tools~/Examples/Missing.cs'; $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $p }
     Check-Rejection 'compile-only recipe evidence' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.integrationRecipes=@(); $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
-    Check-Rejection 'embedded source instead of exact Git candidate' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.testedPackageSources[0].source='embedded'; $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
+    Check-Rejection 'embedded source instead of exact Git candidate' 'Documentation~/AIUsabilityValidation.json' {
+        param($p)
+        $data = Get-Content -LiteralPath $p -Raw | ConvertFrom-Json
+        $godSources = @($data.testedPackageSources | Where-Object { $_.packageId -ceq 'com.geurts.gameforge.god' })
+        if ($godSources.Count -ne 1) { throw 'Expected exactly one God package source in Unity evidence.' }
+        $godSources[0].source = 'embedded'
+        $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p
+    } -UnityEvidence
     Check-Rejection 'source changed after Unity evidence' 'Editor/BuildForgeStatus.cs' { param($p) [IO.File]::AppendAllText($p, "`r`n// Unqualified source change.") } -UnityEvidence
     Check-Rejection 'default compiler diagnostics remain blocking' 'Documentation~/AIUsabilityValidation.json' { param($p) $data=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json; $data.compilerQualification.diagnostics=1; $data | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $p } -UnityEvidence
     $documents = Get-Content -LiteralPath (Join-Path $fixture 'ReleaseDocumentation.json') -Raw | ConvertFrom-Json

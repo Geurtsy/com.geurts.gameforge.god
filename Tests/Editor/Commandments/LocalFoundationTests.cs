@@ -34,6 +34,28 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             Assert.That(File.Exists(Path.Combine(_root, "AGENTS.md")), Is.False);
             Assert.That(Directory.Exists(Path.Combine(_root, "Docs")), Is.False);
         }
+        /// <summary>Observes a changed directory spelling on each readiness check and recovers after correction.</summary>
+        [Test] public void ConsecutiveInspectionsObserveCurrentDirectoryCase()
+        {
+            string assets = Path.Combine(_root, "Assets");
+            string expected = Path.Combine(assets, "_Project");
+            string intermediate = Path.Combine(assets, "FoundationRename");
+            string mismatched = Path.Combine(assets, "_project");
+            Directory.CreateDirectory(expected);
+            var initial = CommandmentsIntegration.InspectLocalFoundationAt(_root);
+            Assert.That(initial.Ready, Is.True, initial.Reason);
+
+            Directory.Move(expected, intermediate);
+            Directory.Move(intermediate, mismatched);
+            var changed = CommandmentsIntegration.InspectLocalFoundationAt(_root);
+            Assert.That(changed.Ready, Is.False);
+            Assert.That(changed.Reason, Does.Contain("Existing path differs only in case"));
+
+            Directory.Move(mismatched, intermediate);
+            Directory.Move(intermediate, expected);
+            var restored = CommandmentsIntegration.InspectLocalFoundationAt(_root);
+            Assert.That(restored.Ready, Is.True, restored.Reason);
+        }
         /// <summary>Verifies missing Setup Contract Is Actionable And Inspection Writes Nothing.</summary>
         [Test] public void MissingSetupContractIsActionableAndInspectionWritesNothing()
         {
