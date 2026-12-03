@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.1 — 2026-12-03
+
+- Compare root guide and route bytes with bounded reusable buffers during confirmed Commandments updates.
+
 ## 0.50.0 — 2026-12-03
 
 - Expose a reusable read-only snapshot of registered log topics for frequent readers.

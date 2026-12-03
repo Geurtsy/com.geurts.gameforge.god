@@ -272,7 +272,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal void Apply()
         {
             Recheck();
-            if (_expected != null && _expected.SequenceEqual(_replacement)) return;
+            if (_expected != null && _expected.AsSpan().SequenceEqual(_replacement)) return;
             string temporary = Path.Combine(_projectRoot, ".ggf-root-guide-" + Guid.NewGuid().ToString("N") + ".tmp");
             try
             {
@@ -288,8 +288,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         private void Recheck()
         {
             DocumentationFileOperations.EnsureManagedTargetIsRegular(_projectRoot, "AGENTS.md", false);
-            byte[] actual = Read(_target);
-            if (_expected == null ? actual != null : actual == null || !_expected.SequenceEqual(actual))
+            if (!DocumentationFileOperations.MatchesFileBytes(_target, _expected))
                 throw new IOException("Root AGENTS.md changed during installation; its newer instructions were preserved.");
         }
 
@@ -297,8 +296,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
         internal void Verify()
         {
             DocumentationFileOperations.EnsureManagedTargetIsRegular(_projectRoot, "AGENTS.md", false);
-            byte[] actual = Read(_target);
-            if (actual == null || !_replacement.SequenceEqual(actual)) throw new IOException("The installed root AGENTS.md did not verify.");
+            if (!DocumentationFileOperations.MatchesFileBytes(_target, _replacement)) throw new IOException("The installed root AGENTS.md did not verify.");
         }
     }
 }
