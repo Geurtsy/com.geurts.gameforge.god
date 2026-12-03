@@ -1,10 +1,13 @@
 {
+  "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.49.0",
+  "packageVersion": "0.50.0",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T05:41:32.049292+00:00",
+  "documentationAuthorityCommit": "a9a0af5a7dd7844424dd8f7aabafadda53e71b24",
+  "fixtureCommandmentsVersion": "0.81.91",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "a70fb8901adc3348f461373f9d76ed6377b62ea1",
-  "commandmentsVersion": "0.81.79",
-  "commandmentsCommit": "09220880944f1c433b797543f69dd399f02319c0",
+  "testedSourceCommit": "2b4cb016e864fa3d2854eb9b06a7f1fd7e0bf34c",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -14,22 +17,76 @@
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
     },
     {
-      "packageId": "com.geurts.gameforge.god",
-      "version": "0.49.0",
+      "packageId": "com.geurts.gameforge.diagnostics",
+      "version": "0.11.17",
       "source": "git",
-      "commit": "a70fb8901adc3348f461373f9d76ed6377b62ea1",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a70fb8901adc3348f461373f9d76ed6377b62ea1"
+      "commit": "db2af67cec2fe43a187f2a2b64b294975dad5347",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#db2af67cec2fe43a187f2a2b64b294975dad5347"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.50.0",
+      "source": "git",
+      "commit": "2b4cb016e864fa3d2854eb9b06a7f1fd7e0bf34c",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2b4cb016e864fa3d2854eb9b06a7f1fd7e0bf34c"
     }
   ],
-  "preparedLocalDependencies": {
-    "com.unity.inputsystem": "1.20.3-geurts.1",
-    "com.unity.test-framework": "1.8.1-geurts.1",
-    "com.unity.ugui": "2.6.3-geurts.1"
+  "localDependencyProfile": {
+    "com.rlabrecque.steamworks.net": {
+      "version": "2025.165.1-geurts.1",
+      "source": "local prepared fixture input"
+    },
+    "com.unity.inputsystem": {
+      "version": "1.20.3-geurts.1",
+      "source": "local prepared fixture input"
+    },
+    "com.unity.test-framework": {
+      "version": "1.8.1-geurts.1",
+      "source": "local prepared fixture input"
+    },
+    "com.unity.ugui": {
+      "version": "2.6.3-geurts.1",
+      "source": "local prepared fixture input"
+    }
   },
-  "passed": 41,
+  "passed": 67,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.ActualQcRouterCapturesResponsesAndErrorsWithExplicitAudience",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.AttributedFieldCommandsUseSafeMetadata",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.CheatFlagIsStickySavedAndScenePreflightDoesNotCommit",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.DefaultsAudienceOverridesAndOrTopics",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.ExplicitDeferredResponseSurvivesDisplayPauseAndRespectsAudience",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.ForgeDoesNotMirrorAndExternalUnityLogsAreCapturedOnce",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.FullHistoryPagesGroupingAndPausedResponses",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.GpuEngineGroupingKeepsPhysicalEngineIdentity",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.HealthChecksAreOnDemandAndGameplayChangesAreExplicit",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.InvalidPoliciesFailClosed",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.LegacyOverlaySettingsKeepDefaultTransparencyThroughGodStore(False)",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.LegacyOverlaySettingsKeepDefaultTransparencyThroughGodStore(True)",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.MalformedNestedPreferencesAreRetainedWithoutLeakingProvider",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.NonMatchingHundredThousandRecordsSkipDeserialization",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayLayoutClampsManualSizeAndPositionInsideCanvas",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayPreferencesRepairInvalidPersistedLayoutWithoutOverwritingValidManualChoice",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayReportsStalenessOnlyWhenWindowsMetricsAreSelected",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayResizeGripUsesFontSafeBasicAscii",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayTransparencyPersistsThroughFreshGodStore(0.0f)",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayTransparencyPersistsThroughFreshGodStore(100.0f)",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayTransparencyPersistsThroughFreshGodStore(37.5f)",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayTransparencyRepairsInvalidValues(-10.0f,0.0f)",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayTransparencyRepairsInvalidValues(110.0f,100.0f)",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayTransparencyRepairsInvalidValues(float.NaN,12.0f)",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayTransparencyRepairsInvalidValues(float.NegativeInfinity,12.0f)",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.OverlayTransparencyRepairsInvalidValues(float.PositiveInfinity,12.0f)",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.PreferencesPersistTopicsBeforeLoggingAndIndependentTabs",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.RealQcExecutionAndHelpRespectPolicyAndRejectNestedCommands",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.StoppedPolicyPreservesReadOnlyGodFallback",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.StoppedServiceCannotAdvancePreviouslyYieldedHealthWork",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.TemporaryHistoryDeletesOnlyItsOwnFile",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.TestingOverrideNeverBypassesHostAuthority",
+    "Geurts.GameForge.Diagnostics.Tests.DiagnosticsContractTests.WorkerBurstLargerThanTickBudgetFullyDrainsOnDispose",
+    "Geurts.GameForge.Examples.Tests.DiagnosticsIntegrationRecipeTests.TargetReadinessAndTeardownRemainIndependentOfCapture",
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.BulkDependencyCycleReportsUsefulFailure",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.BulkOperationsOrderGodBeforeConsumer",
@@ -47,30 +104,22 @@
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.RemovingSettingsDeletesOnlyItsOwnFileAndReinstallUsesDefaults",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.ReplacingImplementationPreservesSettings",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsReadFailureStopsDependentsAndReleasesContextBeforeRetry(False,False)",
-    "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsReadFailureStopsDependentsAndReleasesContextBeforeRetry(True,False)",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsReadFailureStopsDependentsAndReleasesContextBeforeRetry(False,True)",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsReadFailureStopsDependentsAndReleasesContextBeforeRetry(True,False)",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsReadFailureStopsDependentsAndReleasesContextBeforeRetry(True,True)",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsRejectTraversal(\"../outside\")",
-    "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsRejectTraversal(\"com.geurts.gameforge.../outside\")",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsRejectTraversal(\"C:/outside\")",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.SettingsRejectTraversal(\"com.geurts.gameforge.../outside\")",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.StartupFailureCleansResourcesAndCanBeRetried(False)",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.StartupFailureCleansResourcesAndCanBeRetried(True)",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.VersionsUseSemanticPrecedence(\"1.0.0+build1\",\"1.0.0+build2\",0)",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.VersionsUseSemanticPrecedence(\"1.0.0-alpha.2\",\"1.0.0-alpha.10\",-1)",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.VersionsUseSemanticPrecedence(\"1.0.0-beta\",\"1.0.0\",-1)",
     "Geurts.GameForge.God.Tests.BrickBehaviourTests.VersionsUseSemanticPrecedence(\"2.0.0\",\"1.9.9\",1)",
-    "Geurts.GameForge.God.Tests.BrickBehaviourTests.VersionsUseSemanticPrecedence(\"1.0.0+build1\",\"1.0.0+build2\",0)",
-    "Geurts.GameForge.God.Tests.NativeSessionTests.ActivationRequiresObservedMatchingContext",
-    "Geurts.GameForge.God.Tests.NativeSessionTests.CachedDisconnectRemainsDistinctFromIdentityWithdrawal",
-    "Geurts.GameForge.God.Tests.NativeSessionTests.ChangedIdentityAndPumpFailureWithdrawTheSession(False)",
-    "Geurts.GameForge.God.Tests.NativeSessionTests.ChangedIdentityAndPumpFailureWithdrawTheSession(True)",
-    "Geurts.GameForge.God.Tests.NativeSessionTests.EitherOwnerSharesOnePumpAndConsumerReleasePreservesProvider(\"com.geurts.gameforge.steam\")",
-    "Geurts.GameForge.God.Tests.NativeSessionTests.EitherOwnerSharesOnePumpAndConsumerReleasePreservesProvider(\"com.geurts.gameforge.multiplayer\")",
-    "Geurts.GameForge.God.Tests.NativeSessionTests.OwnerWithdrawalClosesEveryDependentBeforeShutdown",
-    "Geurts.GameForge.God.Tests.NativeSessionTests.ReservationBlocksReentrantAndMismatchedInitialization",
-    "Geurts.GameForge.God.Tests.NativeSessionTests.StableSharedPumpHasNoManagedArbitrationAllocation",
-    "Geurts.GameForge.God.Tests.NativeSessionTests.WithdrawalDuringPumpDefersShutdownUntilCallbackReturns",
     "Geurts.GameForge.God.Tests.PlayTransitionTests.RegistryChangesPublishSettledStateAndIsolateObserverFailure",
-    "Geurts.GameForge.God.Tests.PlayTransitionTests.RepeatedPlayTransitionsWithoutDomainReloadKeepOneRunningGod"
+    "Geurts.GameForge.God.Tests.PlayTransitionTests.RepeatedPlayTransitionsWithoutDomainReloadKeepOneRunningGod",
+    "Geurts.GameForge.Validation.TopicLookupProbe.RegistrationAndColourEditsStayLive",
+    "Geurts.GameForge.Validation.TopicLookupProbe.WarmTopicLookupAllocationsAndTime"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -87,13 +136,13 @@
   "compilerQualification": {
     "unityVersion": "6000.6.10f1",
     "profile": "Windows batch-mode Editor test fixture",
-    "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
+    "scope": "Complete resolved Unity Roslyn response closure with checked exact God and Diagnostics source bytes.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "a70fb8901adc3348f461373f9d76ed6377b62ea1",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1838,
-    "sourceCount": 1470,
+    "verifiedInputCount": 2025,
+    "sourceCount": 1641,
+    "testedSourceCommit": "2b4cb016e864fa3d2854eb9b06a7f1fd7e0bf34c",
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -119,6 +168,13 @@
       {
         "assembly": "UnityEditor.UI",
         "sourceCount": 42,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net",
+        "sourceCount": 108,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [],
         "diagnostics": 0
@@ -156,6 +212,13 @@
       {
         "assembly": "Unity.InternalAPIEngineBridge.004",
         "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net.editor",
+        "sourceCount": 5,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [],
         "diagnostics": 0
@@ -317,6 +380,15 @@
         "diagnostics": 0
       },
       {
+        "assembly": "Geurts.GameForge.Diagnostics.Runtime",
+        "sourceCount": 30,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
         "assembly": "Geurts.GameForge.God.Editor",
         "sourceCount": 79,
         "ownerSources": [
@@ -406,6 +478,24 @@
         "diagnostics": 0
       },
       {
+        "assembly": "Geurts.GameForge.Diagnostics.Editor",
+        "sourceCount": 11,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Diagnostics.PlayModeTests",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
         "assembly": "Geurts.GameForge.God.Editor.Tests",
         "sourceCount": 55,
         "ownerSources": [
@@ -469,28 +559,129 @@
           "-warn:0"
         ],
         "diagnostics": 0
+      },
+      {
+        "assembly": "Assembly-CSharp",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Diagnostics.EditModeTests",
+        "sourceCount": 14,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Assembly-CSharp-Editor",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
       }
     ]
   },
-  "publicationReady": true,
+  "topicSynchronizationBenchmark": {
+    "scope": "Matched Unity Editor fixtures timing the actual warmed service topic synchronization method; no log enqueues or preference saves in counted calls.",
+    "timing": "Seven batches per topic count, 1024 calls per batch.",
+    "allocation": "Unity GC.Alloc events on the calling thread for 16 warmed calls per count, with an actual allocation positive control.",
+    "baselineCommits": {
+      "god": "93f20e354820331be2a2670d1f32f17609ece239",
+      "diagnostics": "0ddd5ba1f66b7f3805b137b05d220ea97e4f1662"
+    },
+    "candidateCommits": {
+      "god": "2b4cb016e864fa3d2854eb9b06a7f1fd7e0bf34c",
+      "diagnostics": "db2af67cec2fe43a187f2a2b64b294975dad5347"
+    },
+    "probeSha256": "402aa167b988b69576235eb7beb5ad1d9b2921ba65fd07185b774d401c95eba1",
+    "workloads": [
+      {
+        "baseline": {
+          "topics": 38,
+          "callsPerBatch": 1024,
+          "frequency": 10000000,
+          "allocationCalls": 16,
+          "allocationEvents": 1968,
+          "elapsedTicks": [
+            5544075,
+            5057298,
+            4734562,
+            4581918,
+            4433694,
+            4431541,
+            4556020
+          ]
+        },
+        "candidate": {
+          "topics": 38,
+          "callsPerBatch": 1024,
+          "frequency": 10000000,
+          "allocationCalls": 16,
+          "allocationEvents": 0,
+          "elapsedTicks": [
+            1030724,
+            1361553,
+            987304,
+            1070566,
+            1028645,
+            979290,
+            932689
+          ]
+        },
+        "baselineMedianMicroseconds": 447.45,
+        "candidateMedianMicroseconds": 100.45,
+        "medianReductionPercent": 77.55
+      },
+      {
+        "baseline": {
+          "topics": 262,
+          "callsPerBatch": 1024,
+          "frequency": 10000000,
+          "allocationCalls": 16,
+          "allocationEvents": 12720,
+          "elapsedTicks": [
+            97351731,
+            98125849,
+            100253331,
+            96885334,
+            102119196,
+            102747212,
+            97938957
+          ]
+        },
+        "candidate": {
+          "topics": 262,
+          "callsPerBatch": 1024,
+          "frequency": 10000000,
+          "allocationCalls": 16,
+          "allocationEvents": 0,
+          "elapsedTicks": [
+            7131887,
+            7242701,
+            6612527,
+            6468881,
+            6417404,
+            6602604,
+            6568861
+          ]
+        },
+        "baselineMedianMicroseconds": 9582.6,
+        "candidateMedianMicroseconds": 644.79,
+        "medianReductionPercent": 93.27
+      }
+    ]
+  },
   "summaryAudit": {
     "files": 161,
     "missingSummaries": 0,
-    "syntaxErrors": 0,
-    "supportedExamplesIncluded": true
+    "syntaxErrors": 0
   },
-  "registryLifecycle": {
-    "scope": "God host discovery, shutdown, replacement, notification failure isolation and subscriber detach in a disposable Unity Editor project. The retained no-domain-reload fixture exercises two Play Mode transitions with one running God owner.",
-    "checks": [
-      "Geurts.GameForge.God.Tests.PlayTransitionTests.RegistryChangesPublishSettledStateAndIsolateObserverFailure",
-      "Geurts.GameForge.God.Tests.PlayTransitionTests.RepeatedPlayTransitionsWithoutDomainReloadKeepOneRunningGod"
-    ],
-    "newApi": [
-      "BrickHost.CurrentChanged",
-      "BrickHost.CurrentObserverFailure"
-    ]
-  },
-  "unverified": [
-    "Dependent package adoption, real native Steam acceptance and consumer frame-time effects."
+  "limits": [
+    "Performance covers topic synchronization in isolated Unity Editor fixtures.",
+    "Whole-game frame time, actual device behavior, and consumer adoption are outside this qualification."
   ]
 }
