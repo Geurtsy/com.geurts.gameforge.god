@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.3 — 2026-12-04
+
+- Include stale registered brick versions in the existing package details of the read-only project report.
+
 ## 0.50.2 — 2026-12-04
 
 - Reuse update version comparisons in Brick Manager controls. Refresh the result when either version changes and preserve current source and update guards.

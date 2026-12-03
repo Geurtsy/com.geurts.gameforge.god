@@ -60,12 +60,13 @@ namespace Geurts.GameForge.God.Editor
             var providers = ForgeOperations.Providers.ToArray();
             data.discoveryIssues = ForgeOperations.Issues.ToArray();
             var registered = PackageInfo.GetAllRegisteredPackages();
+            var registry = BrickHost.Current;
             // Report Forge owners while resolving their prerequisites against the complete snapshot.
             var installed = registered.ToLookup(package => package.name, StringComparer.Ordinal);
             data.packages = registered
                 .Where(package => package.name.StartsWith("com.geurts.gameforge.", StringComparison.Ordinal))
                 .OrderBy(package => package.name, StringComparer.Ordinal)
-                .Select(package => InspectPackage(package, providers, installed))
+                .Select(package => InspectPackage(package, providers, installed, registry?.Find(package.name)))
                 .ToArray();
             data.owners = providers.Select(provider => InspectOwner(provider, selection)).ToArray();
             return new ForgeProjectReport(data);
@@ -105,10 +106,11 @@ namespace Geurts.GameForge.God.Editor
         /// <param name="package">Forge package to report.</param>
         /// <param name="providers">Discovered automation providers for this capture.</param>
         /// <param name="installed">Complete registered package snapshot indexed by exact package ID.</param>
+        /// <param name="registration">The observed brick registration for this package, if present.</param>
         /// <returns>Package metadata and locally observable prerequisite, provider and feature states.</returns>
-        internal static PackageData InspectPackage(PackageInfo package, IForgeAutomationProvider[] providers, ILookup<string, PackageInfo> installed)
+        internal static PackageData InspectPackage(PackageInfo package, IForgeAutomationProvider[] providers, ILookup<string, PackageInfo> installed, BrickRegistration registration)
         {
-            var data = new PackageData { packageId = package.name, installedVersion = package.version, declarationState = "unknown", providerState = providers.Any(provider => provider.OwnerPackageId == package.name) ? "available" : "unavailable", runtimeState = BrickHost.Current?.Find(package.name)?.Status.ToString() ?? "not_observed", features = Array.Empty<FeatureData>(), prerequisites = Array.Empty<PrerequisiteData>(), operations = Array.Empty<OperationData>() };
+            var data = new PackageData { packageId = package.name, installedVersion = package.version, declarationState = "unknown", providerState = providers.Any(provider => provider.OwnerPackageId == package.name) ? "available" : "unavailable", runtimeState = registration?.Status.ToString() ?? "not_observed", features = Array.Empty<FeatureData>(), prerequisites = Array.Empty<PrerequisiteData>(), operations = Array.Empty<OperationData>() };
             try
             {
                 string path = ForgeProjectPaths.RequireRegularTarget(package.resolvedPath, "ForgeCapabilities.json", false);
@@ -126,6 +128,15 @@ namespace Geurts.GameForge.God.Editor
                 data.features = declaration.features.Select(value => new FeatureData { id = value.id, implemented = value.implemented, maturity = value.maturity, validation = value.validation,
                     state = !value.implemented ? "planned" : missing ? "blocked" : value.operations.Any(id => !data.operations.Any(operation => operation.id == id && operation.state == "available")) ? "unavailable" : value.provider == "editor" ? data.providerState == "available" ? unknown ? "provider_available_prerequisites_unknown" : "provider_available" : "unavailable" : value.provider == "runtime" ? data.runtimeState == BRICK_STATUS.RUNNING.ToString() ? "owner_running_feature_not_exercised" : "not_observed" : "declared_only" }).ToArray();
                 data.detail = "Declaration matches the installed release. Provider availability and lifecycle are separate observations; prerequisites and feature execution may remain unverified.";
+                if (registration != null)
+                {
+                    string registeredVersion = registration.Brick.Version;
+                    if (!string.Equals(registeredVersion, package.version, StringComparison.Ordinal))
+                    {
+                        string reportedVersion = string.IsNullOrWhiteSpace(registeredVersion) ? "<empty>" : registeredVersion;
+                        data.detail += $" Registered brick reports {reportedVersion}. Unity resolved {package.version}. Verify the installed brick source.";
+                    }
+                }
             }
             catch (Exception error) { data.detail = error.GetBaseException().Message; }
             return data;

@@ -190,10 +190,33 @@ namespace Geurts.GameForge.God.Tests
                 ForgeProjectReport.ValidateDeclaredOperations(declaration, actual);
                 Assert.That(actual.Select(value => value.Id), Is.EquivalentTo(declaration.operations.Select(value => value.id)), package.name);
                 foreach (var operation in actual) Assert.That(operation.ConfirmationRequired, Is.EqualTo(declaration.operations.Single(value => value.id == operation.Id).confirmationRequired), package.name + "/" + operation.Id);
-                var observation = ForgeProjectReport.InspectPackage(package, providers, installed);
+                var registration = BrickHost.Current?.Find(package.name);
+                var observation = ForgeProjectReport.InspectPackage(package, providers, installed, registration);
                 Assert.That(observation.declarationState, Is.EqualTo("matched"), package.name + ": " + observation.detail);
+                if (registration != null)
+                    Assert.That(registration.Brick.Version, Is.EqualTo(package.version), package.name + ": " + observation.detail);
                 foreach (var feature in observation.features.Where(value => !value.implemented)) Assert.That(feature.state, Is.EqualTo("planned"));
             }
+        }
+
+        /// <summary>Distinguishes a successful declaration check from a stale registered version.</summary>
+        [Test]
+        public void ProjectReportIdentifiesStaleRegisteredVersion()
+        {
+            var installed = PackageInfo.GetAllRegisteredPackages().ToLookup(package => package.name, StringComparer.Ordinal);
+            var package = installed[BrickHost.GodId].Single();
+            var providers = ForgeOperations.Providers.ToArray();
+            using var registry = new BrickRegistry(new BrickSettingsStore(Path.GetTempPath()));
+            Assert.That(registry.Register(new StaleVersionBrick()), Is.True);
+
+            var observation = ForgeProjectReport.InspectPackage(package, providers, installed, registry.Find(package.name));
+            Assert.That(observation.declarationState, Is.EqualTo("matched"));
+            Assert.That(observation.runtimeState, Is.EqualTo(BRICK_STATUS.RUNNING.ToString()));
+            Assert.That(observation.detail, Does.Contain(StaleVersionBrick.ReportedVersion).And.Contain(package.version));
+
+            var unobserved = ForgeProjectReport.InspectPackage(package, providers, installed, null);
+            Assert.That(unobserved.runtimeState, Is.EqualTo("not_observed"));
+            Assert.That(unobserved.detail, Does.Not.Contain(StaleVersionBrick.ReportedVersion));
         }
         /// <summary>Rejects duplicate links, unknown actions and incomplete feature metadata instead of publishing ambiguous claims.</summary>
         /// <param name="failure">The capability graph defect to introduce.</param>
@@ -257,6 +280,23 @@ namespace Geurts.GameForge.God.Tests
         private sealed class PackageSnapshot
         {
             public ForgeProjectReport.PackageData[] packages = Array.Empty<ForgeProjectReport.PackageData>();
+        }
+
+        /// <summary>Reports an intentionally stale version for God in a private test registry.</summary>
+        private sealed class StaleVersionBrick : IBrick
+        {
+            internal const string ReportedVersion = "0.0.0-fixture";
+            public string Id => BrickHost.GodId;
+            public string DisplayName => "Fixture brick";
+            public string Version => ReportedVersion;
+            public string[] Dependencies => Array.Empty<string>();
+
+            /// <summary>Allows the test registry to report a running brick without owning any resources.</summary>
+            /// <param name="context">The unused private test lifecycle context.</param>
+            public void Start(BrickContext context) { }
+
+            /// <summary>Completes the resource-free test lifecycle.</summary>
+            public void Stop() { }
         }
 
         /// <summary>Supplies a read-only fixture provider with optional duplicates or a partial inspection failure.</summary>
