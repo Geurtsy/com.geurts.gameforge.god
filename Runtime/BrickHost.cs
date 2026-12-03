@@ -16,6 +16,10 @@ namespace Geurts.GameForge.God
         public const string GodId = "com.geurts.gameforge.god";
         public const string DocumentationId = "com.geurts.gameforge.documentation";
         public static BrickRegistry Current { get; private set; }
+        /// <summary>Notifies main-thread scene consumers when the discovered registry becomes available or finishes shutting down.</summary>
+        public static event Action CurrentChanged;
+        /// <summary>Retains an observer failure from the latest registry transition even when Diagnostics is unavailable.</summary>
+        public static string CurrentObserverFailure { get; private set; }
         private static readonly List<string> _discoveryIssues = new List<string>();
         public static IReadOnlyList<string> DiscoveryIssues => _discoveryIssues.AsReadOnly();
         /// <summary>Retains the first 32 discovery issues and forwards each warning to available Diagnostics.</summary>
@@ -52,10 +56,33 @@ namespace Geurts.GameForge.God
                         }
                         catch (Exception error) { DiscoveryIssue("Could not register " + type.FullName + ": " + error.GetBaseException().Message); }
             }
+            NotifyCurrentChanged();
         }
 
         /// <summary>Stops all owned services before reload, exit or a context change.</summary>
-        public static void Shutdown() { Current?.Dispose(); Current = null; }
+        public static void Shutdown()
+        {
+            if (Current == null) return;
+            Current.Dispose();
+            Current = null;
+            NotifyCurrentChanged();
+        }
+
+        /// <summary>Delivers the settled host change and isolates individual observer failures.</summary>
+        private static void NotifyCurrentChanged()
+        {
+            CurrentObserverFailure = null;
+            var observers = CurrentChanged;
+            if (observers == null) return;
+
+            foreach (Action observer in observers.GetInvocationList())
+                try { observer(); }
+                catch (Exception error)
+                {
+                    CurrentObserverFailure = "Registry observer failed: " + error.GetBaseException().Message;
+                    GodLog.Warning(CurrentObserverFailure);
+                }
+        }
 
         /// <summary>Stops the previous registry before a Unity execution context starts.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -82,7 +109,7 @@ namespace Geurts.GameForge.God
         {
             public string Id => GodId;
             public string DisplayName => "Geurts Game Forge God";
-            public string Version => "0.48.23";
+            public string Version => "0.49.0";
             public string[] Dependencies => Array.Empty<string>();
             /// <summary>Starts the owned brick through its existing God lifecycle context.</summary>
             /// <param name="context">The God-owned lifetime, settings and capability context.</param>

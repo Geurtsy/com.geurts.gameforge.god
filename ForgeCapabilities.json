@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.23",
+  "packageVersion": "0.49.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -165,7 +165,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Git-resolved Unity 6000.6.10f1 archive validation, exact archive acquisition and installation, local readiness, Build Forge and recipe checks with zero-diagnostic compilation and matched polling workloads.",
+    "scope": "Unity 6000.6.10f1 exact-source registry lifecycle, repeated Play Mode without domain reload, native-session coordination, checked recipe and default compiler diagnostics.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.49.0 — 2026-12-03
+
+- Publish BrickHost.CurrentChanged after registry startup and shutdown so scene consumers can replace their registry bindings on lifecycle events.
+
 ## 0.48.23 — 2026-12-03
 
 - Reuse the enumerated file inventory to verify exact Commandments membership and read each file's size and attributes from the same metadata lookup.

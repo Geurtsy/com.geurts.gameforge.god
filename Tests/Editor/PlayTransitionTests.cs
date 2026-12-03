@@ -1,5 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
@@ -10,6 +12,51 @@ namespace Geurts.GameForge.God.Tests
     /// <summary>Exercises Play Transition behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class PlayTransitionTests
     {
+        /// <summary>Verifies that observers see settled startup and shutdown, and that a failed observer leaves later consumers connected.</summary>
+        [Test]
+        public void RegistryChangesPublishSettledStateAndIsolateObserverFailure()
+        {
+            BrickHost.Initialize();
+            var previous = BrickHost.Current;
+            var states = new List<BrickRegistry>();
+            var godStates = new List<BRICK_STATUS?>();
+            Action failing = () => throw new InvalidOperationException("Observer fixture failure");
+            Action observe = () =>
+            {
+                states.Add(BrickHost.Current);
+                godStates.Add(BrickHost.Current?.Find(BrickHost.GodId)?.Status);
+            };
+            BrickHost.CurrentChanged += failing;
+            BrickHost.CurrentChanged += observe;
+            try
+            {
+                BrickHost.Shutdown();
+                BrickHost.Shutdown();
+                CollectionAssert.AreEqual(new BrickRegistry[] { null }, states);
+                Assert.That(previous.Registrations, Is.Empty);
+                StringAssert.Contains("Observer fixture failure", BrickHost.CurrentObserverFailure);
+
+                BrickHost.Initialize();
+                var replacement = BrickHost.Current;
+                Assert.That(replacement, Is.Not.SameAs(previous));
+                CollectionAssert.AreEqual(new[] { null, replacement }, states);
+                CollectionAssert.AreEqual(new BRICK_STATUS?[] { null, BRICK_STATUS.RUNNING }, godStates);
+                StringAssert.Contains("Observer fixture failure", BrickHost.CurrentObserverFailure);
+
+                BrickHost.CurrentChanged -= failing;
+                BrickHost.CurrentChanged -= observe;
+                BrickHost.Initialize();
+                Assert.That(states, Has.Count.EqualTo(2));
+                Assert.That(BrickHost.CurrentObserverFailure, Is.Null);
+            }
+            finally
+            {
+                BrickHost.CurrentChanged -= failing;
+                BrickHost.CurrentChanged -= observe;
+                if (BrickHost.Current == null) BrickHost.Initialize();
+            }
+        }
+
         /// <summary>Asserts repeated Play Transitions Without Domain Reload Keep One Running God using isolated fixture state.</summary>
         /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
