@@ -1,10 +1,10 @@
 # AI usability in Geurts Game Forge God
 
-Release 0.50.2. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update from Git through an explicit manual or current user-authorized AI request.
+Release 0.50.3. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update from Git through an explicit manual or current user-authorized AI request.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
-`ForgeProjectReport.Capture()` in God reads owned assets and loaded scenes. Pass an explicit target collection to restrict scope. It never opens other scenes, runs deep checks, repairs assets or reads game-design files. Object/property identity remains unknown when it cannot be resolved. Metadata/owner-running observations do not certify runtime behavior. The package section lists Forge owners and checks their declared Unity package prerequisites against the complete installed registry using semantic versions. Licensed dependencies retain their separate evidence boundary. See [project report prerequisite evidence](Validation/ProjectReportPrerequisites.json).
+`ForgeProjectReport.Capture()` in God reads owned assets and loaded scenes. Pass an explicit target collection to restrict scope. It never opens other scenes, runs deep checks, repairs assets or reads game-design files. Object/property identity remains unknown when it cannot be resolved. Metadata/owner-running observations do not certify runtime behavior. The package section lists Forge owners and checks their declared Unity package prerequisites against the complete installed registry using semantic versions. If a registered brick reports a different version from Unity's installed package record, the package detail shows both versions. Inspect the installed source for a stale version declaration. Licensed dependencies retain their separate evidence boundary. See [project report prerequisite evidence](Validation/ProjectReportPrerequisites.json).
 
 ## Read only for the task
 
@@ -78,7 +78,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.50.2"
+  "packageVersion": "0.50.3"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
