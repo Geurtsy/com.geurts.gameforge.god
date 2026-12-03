@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.2 — 2026-12-04
+
+- Reuse update version comparisons in Brick Manager controls. Refresh the result when either version changes and preserve current source and update guards.
+
 ## 0.50.1 — 2026-12-03
 
 - Compare root guide and route bytes with bounded reusable buffers during confirmed Commandments updates.
