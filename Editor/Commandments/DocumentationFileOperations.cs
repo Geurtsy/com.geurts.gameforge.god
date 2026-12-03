@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -268,49 +269,93 @@ namespace Geurts.GameForge.God.Editor.Commandments
             }
         }
 
-        /// <summary>Compares regular file contents in bounded blocks and reports a missing or different file.</summary>
+        private const int ComparisonBlockSize = 64 * 1024;
+
+        /// <summary>Compares regular files byte for byte using at most two reusable blocks.</summary>
         /// <param name="left">The first file path.</param>
         /// <param name="right">The second file path.</param>
         /// <returns>Whether both files exist and contain the same bytes.</returns>
         internal static bool FilesEqual(string left, string right)
         {
-            FileInfo leftInfo = new FileInfo(left);
-            FileInfo rightInfo = new FileInfo(right);
-            if (!leftInfo.Exists || !rightInfo.Exists || leftInfo.Length != rightInfo.Length)
-            {
-                return false;
-            }
+            var leftInfo = new FileInfo(left);
+            var rightInfo = new FileInfo(right);
+            if (!leftInfo.Exists || !rightInfo.Exists || leftInfo.Length != rightInfo.Length) return false;
 
-            const int bufferSize = 81920;
-            byte[] leftBuffer = new byte[bufferSize];
-            byte[] rightBuffer = new byte[bufferSize];
+            using var leftStream = File.OpenRead(left);
+            using var rightStream = File.OpenRead(right);
+            long remaining = leftStream.Length;
+            if (remaining != rightStream.Length) return false;
+            if (remaining == 0) return true;
 
-            using (FileStream leftStream = File.OpenRead(left))
-            using (FileStream rightStream = File.OpenRead(right))
+            int capacity = (int)Math.Min(remaining, ComparisonBlockSize);
+            var leftBuffer = ArrayPool<byte>.Shared.Rent(capacity);
+            byte[] rightBuffer = null;
+            try
             {
-                while (true)
+                rightBuffer = ArrayPool<byte>.Shared.Rent(capacity);
+                while (remaining > 0)
                 {
-                    int leftRead = leftStream.Read(leftBuffer, 0, leftBuffer.Length);
-                    int rightRead = rightStream.Read(rightBuffer, 0, rightBuffer.Length);
-                    if (leftRead != rightRead)
-                    {
-                        return false;
-                    }
-
-                    if (leftRead == 0)
-                    {
-                        return true;
-                    }
-
-                    for (int index = 0; index < leftRead; index++)
-                    {
-                        if (leftBuffer[index] != rightBuffer[index])
-                        {
-                            return false;
-                        }
-                    }
+                    int count = (int)Math.Min(remaining, capacity);
+                    if (!ReadComparisonBlock(leftStream, leftBuffer, count) ||
+                        !ReadComparisonBlock(rightStream, rightBuffer, count) ||
+                        !leftBuffer.AsSpan(0, count).SequenceEqual(rightBuffer.AsSpan(0, count))) return false;
+                    remaining -= count;
                 }
+                return true;
             }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(leftBuffer, clearArray: true);
+                if (rightBuffer != null) ArrayPool<byte>.Shared.Return(rightBuffer, clearArray: true);
+            }
+        }
+
+        /// <summary>Checks a reviewed byte sequence against the current complete file with bounded scratch space.</summary>
+        /// <param name="path">The authorized file to check.</param>
+        /// <param name="expected">The exact expected bytes, or null when the file must be absent.</param>
+        /// <returns>Whether the target matches the reviewed bytes or absence.</returns>
+        internal static bool MatchesFileBytes(string path, byte[] expected)
+        {
+            if (!File.Exists(path)) return expected == null;
+            if (expected == null) return false;
+
+            using var stream = File.OpenRead(path);
+            if (stream.Length != expected.Length) return false;
+            if (expected.Length == 0) return true;
+
+            int capacity = Math.Min(expected.Length, ComparisonBlockSize);
+            var buffer = ArrayPool<byte>.Shared.Rent(capacity);
+            try
+            {
+                for (int offset = 0; offset < expected.Length;)
+                {
+                    int count = Math.Min(expected.Length - offset, capacity);
+                    if (!ReadComparisonBlock(stream, buffer, count) ||
+                        !buffer.AsSpan(0, count).SequenceEqual(expected.AsSpan(offset, count))) return false;
+                    offset += count;
+                }
+                return true;
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+            }
+        }
+
+        /// <summary>Fills the requested part of a comparison buffer or reports an early end of file.</summary>
+        /// <param name="stream">The locked read stream.</param>
+        /// <param name="buffer">Scratch storage for the exact requested count.</param>
+        /// <param name="count">The bytes to read into the buffer.</param>
+        /// <returns>Whether the full block was read.</returns>
+        private static bool ReadComparisonBlock(Stream stream, byte[] buffer, int count)
+        {
+            for (int offset = 0; offset < count;)
+            {
+                int read = stream.Read(buffer, offset, count - offset);
+                if (read == 0) return false;
+                offset += read;
+            }
+            return true;
         }
 
         /// <summary>Creates a missing parent and writes the complete owned file as UTF-8 without a BOM.</summary>
