@@ -39,6 +39,7 @@ namespace Geurts.GameForge.Examples
             _unsubscribe = registry.Subscribe<CapabilityChanged>(message => { if (message.Contract == typeof(T)) Refresh(); });
             try { Refresh(); } catch { _unsubscribe(); _unsubscribe = null; throw; }
         }
+        /// <summary>Publishes the provider currently visible in the existing registry.</summary>
         private void Refresh() { _registry.TryGet<T>(out var value); _changed(value); }
         /// <summary>Unsubscribes once and tells the consumer to release its borrowed reference.</summary>
         public void Dispose() { var release = _unsubscribe; if (release == null) return; _unsubscribe = null; release(); _changed(null); }
