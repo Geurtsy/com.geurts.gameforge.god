@@ -1,10 +1,10 @@
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.22",
+  "packageVersion": "0.48.23",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "331a69140cd2277bb94f9bd7ddd58e2381416b31",
-  "commandmentsVersion": "0.81.75",
-  "commandmentsCommit": "fb983976b3f3cdaa0c602648a34c99ab127e4fdc",
+  "testedSourceCommit": "d800a37ed13a37c3fb353f131e3c872a38771956",
+  "commandmentsVersion": "0.81.76",
+  "commandmentsCommit": "142236d136287eeb30790061bd591e62c77f4e0e",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -15,39 +15,85 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.22",
+      "version": "0.48.23",
       "source": "git",
-      "commit": "331a69140cd2277bb94f9bd7ddd58e2381416b31",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#331a69140cd2277bb94f9bd7ddd58e2381416b31"
-    },
-    {
-      "packageId": "com.geurts.gameforge.settings",
-      "version": "0.9.6",
-      "source": "git",
-      "commit": "1dd30b3a93b8ccfb7fa842ff38bc8c5aa3786704",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#1dd30b3a93b8ccfb7fa842ff38bc8c5aa3786704"
-    },
-    {
-      "packageId": "com.geurts.gameforge.userinterface",
-      "version": "0.15.3",
-      "source": "git",
-      "commit": "85bdab1e152eb05cb7458c1ab9d871bc50572edf",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#85bdab1e152eb05cb7458c1ab9d871bc50572edf"
+      "commit": "d800a37ed13a37c3fb353f131e3c872a38771956",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#d800a37ed13a37c3fb353f131e3c872a38771956"
     }
   ],
   "preparedLocalDependencies": {
     "com.unity.inputsystem": "1.20.3-geurts.1",
-    "com.unity.render-pipelines.core": "17.6.3-geurts.1",
-    "com.unity.render-pipelines.universal": "17.6.2-geurts.1",
-    "com.unity.shadergraph": "17.6.1-geurts.1",
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 20,
+  "passed": 82,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.CompleteArchiveRetainsMembershipAndSelectedMetadata(False)",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.CompleteArchiveRetainsMembershipAndSelectedMetadata(True)",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.InvalidSingleAuthorityNeverFallsBack(\"malformed\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.InvalidSingleAuthorityNeverFallsBack(\"missing\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.InvalidSingleAuthorityNeverFallsBack(\"partial\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"schema\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"package\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"duplicate\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"case-collision\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"escape\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"windows-alias\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"unknown-field\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"duplicate-key\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"null-array\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"wrong-type\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"protected\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"reserved-id\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"condition\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"missing\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"mixed\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.MalformedDeclaredRegistryFailsWithoutFallback(\"unknown-declaration\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.RegisteredFileRequiresAnExactInventoryMatch(False)",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.RegisteredFileRequiresAnExactInventoryMatch(True)",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationAcceptsEscapesAndReorderedFields",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsEscapedNestedDuplicateKey",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsMalformedStringValues(\"\\\"bad\\\\q\\\"\",\"unsupported escape\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsMalformedStringValues(\"\\\"bad\\\\u0g00\\\"\",\"non-hexadecimal\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.ShapeValidationRejectsMalformedStringValues(\"\\\"bad\\nline\\\"\",\"invalid control\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.SingleEntryArchiveInstallsUsingAuthorityRatherThanLegacyRedirectMetadata",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.CommandmentsPackageRegistryTests.SubsequentArchiveReadRejectsAnOversizedRegisteredFile",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentEntryPointsRefuseWithoutWork(\"schema_two\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentEntryPointsRefuseWithoutWork(\"schema_three\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentEntryPointsRefuseWithoutWork(\"public\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentEntryPointsRefuseWithoutWork(\"controller\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.AutomaticContentEntryPointsRefuseWithoutWork(\"bridge\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.BackslashValidationPathFailsBeforeAnyProjectMutation",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.BareProjectInstallCreatesDocumentationAndEveryDeclaredRoute",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.CommitPreferenceFailureDoesNotFailOrUndoVerifiedContentUpdate",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ConfirmedUpdateReplacesOnlyDocumentationAndDeclaredAiRoutes",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ContractAndManifestVersionMismatchFailsBeforeAnyProjectMutation",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.DocumentationUpdatePreservesRootGuidesAndDoesNotCreateThem",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.DocumentationVersionsCanDifferAndMetadataFailureDoesNotInstall",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ExactPublishedGitCandidateAcquisitionRoutesAiAndPreservesUserContent",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.GitMetadataFileFailsBeforeAnyProjectMutation",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.InvalidContractFailsBeforeAnyProjectMutation",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.LastSuccessfulCommitSignalIsScopedPerUnityProject",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.LaterValidationListMayReplaceAnInitialReleaseEntry",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ManagedHardLinkCannotRedirectAWriteOutsideTheProject",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.MatchingInstalledCommitNeedsNoArchiveRequest",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.NewerPackageVersionAndAdditionalValidationEntryRemainSupported",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ReadOnlyManagedAiFileIsDirectlyReplacedAfterConfirmation",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RemoteAcquisitionFailurePreservesAllManagedTargetsAndInstallSignal",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RemoteConfirmationTargetMismatchFailsBeforeAnyProjectMutation",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RemoteManagedTargetMismatchFailsBeforeAnyProjectMutation",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RenamePreservesLegacyContentAndUserGuide",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConcurrentEditIsPreserved",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConflictPreservesAllExistingTargets(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"9.0.0\\\" -->\\ncustom\\n<!-- GEURTS-CODEX-ROOT:END -->\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConflictPreservesAllExistingTargets(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"1.2.0\\\" -->\\nmodified\\n<!-- GEURTS-CODEX-ROOT:END -->\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConflictPreservesAllExistingTargets(\"Use GeurtsGameForgeCommandments/AI_READ_FIRST.md instead.\")",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingInstallationCreatesMissingProjectGuide",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingInstallationPreservesUserInstructionsAndIsIdempotent",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.StartupMetadataCheckDoesNotDownloadOrMutateProjectFiles",
+    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.UnknownContractFieldFailsBeforeAnyProjectMutation",
     "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.CompatibleLocalFoundationDoesNotRequireCopilotRoutesGuideOrGameDesign",
     "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ConsecutiveInspectionsObserveCurrentDirectoryCase",
     "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.ExactByteReadPreservesBomAndRejectsTraversalAndOversize",
@@ -55,18 +101,17 @@
     "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.IncompatibleApiAndMalformedBootstrapDelegationAreRejected",
     "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.MissingSetupContractIsActionableAndInspectionWritesNothing",
     "Geurts.GameForge.God.Editor.Commandments.Tests.LocalFoundationTests.WrongCompatibilityOwnerRejectsTheNewSetupContract",
-    "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication",
-    "Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.PanelCreatesConnectedSettingsThroughItsReviewControls",
-    "Geurts.GameForge.Settings.Tests.SettingsBeginnerWindowTests.PanelControlsCreateNumericSettingAndWireScriptableObjectWithoutCode",
-    "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.ClosedSectionAndInactiveTabRefreshThroughNativeSerializedObjectEvents",
-    "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.MetadataReviewCannotAuthorizeACommitOrInvokeProviderFactories",
-    "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.MultiObjectSourceRulesKeepIndependentOwnerEvidenceAndNeverCreateRuntimeObjects",
-    "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.NewDefaultNamesAreBoundedAndExplicitDestinationsArePreserved",
-    "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.PolicyFeedbackUsesRuntimeAdmissionAndNeverNormalizes",
-    "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.ProviderBrowserRequiresExplicitInspectionAndReleasesOnlyItsLease",
-    "Geurts.GameForge.Settings.Tests.SettingsComplianceTests.TabSwitchesAndCreateGuiRetainActualControlsAndPinnedReviewOwnership",
-    "Geurts.GameForge.Settings.Tests.SettingsModuleEligibilityTests.InstalledMissingIncompatibleDisabledAndMalformedEvidenceRemainDistinct",
-    "Geurts.GameForge.Settings.Tests.SettingsModuleEligibilityTests.PanelPollObservesSettingsPreferenceChangesAcrossAuthoringAreas"
+    "Geurts.GameForge.God.Tests.BuildForgeTests.ExistingFolderCasingIsPreserved",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderCompletionIsReadOnlyAndDetectsLaterRemoval",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"../outside\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets/../outside\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets//Folder\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets/Folder.\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"Assets\\\\Folder\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.FolderPathsCannotEscapeOrUseAmbiguousNames(\"C:/outside\")",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.OldOrIncompleteDocumentationCannotCreateProjectFolders",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.SceneCompletionRejectsMissingDisabledReorderedAndDuplicateEntries",
+    "Geurts.GameForge.God.Tests.BuildForgeTests.SceneOrderingEnablesRequiredScenesAndPreservesOtherEntries"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -85,10 +130,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "testedSourceCommit": "d800a37ed13a37c3fb353f131e3c872a38771956",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 4158,
-    "sourceCount": 3688,
+    "verifiedInputCount": 1838,
+    "sourceCount": 1470,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -142,33 +188,8 @@
         "diagnostics": 0
       },
       {
-        "assembly": "Unity.Burst",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.GraphAuthoring.Editor",
-        "sourceCount": 17,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
-        ],
-        "diagnostics": 0
-      },
-      {
         "assembly": "Unity.InputSystem",
         "sourceCount": 428,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.InternalAPIEditorBridge.ShaderGraph.Editor",
-        "sourceCount": 3,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [],
         "diagnostics": 0
@@ -178,98 +199,6 @@
         "sourceCount": 3,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.InternalAPIEngineBridge.ObjectDispatcher.Runtime",
-        "sourceCount": 2,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.InternalAPIEngineBridge.RenderPipelines.Core.Editor",
-        "sourceCount": 3,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime.Shared",
-        "sourceCount": 2,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.PerformanceTesting",
-        "sourceCount": 38,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.Profiling.Core",
-        "sourceCount": 8,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.Rendering.LightTransport.Editor",
-        "sourceCount": 2,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.Core.ShaderLibrary",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.Universal.Shaders",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.Searcher.Editor",
-        "sourceCount": 10,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.ShaderGraph.Utilities",
-        "sourceCount": 4,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.Collections",
-        "sourceCount": 70,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
-        ],
         "diagnostics": 0
       },
       {
@@ -294,15 +223,6 @@
         "diagnostics": 0
       },
       {
-        "assembly": "Unity.PerformanceTesting.Editor",
-        "sourceCount": 14,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
-      },
-      {
         "assembly": "Unity.TextMeshPro",
         "sourceCount": 59,
         "ownerSources": [],
@@ -317,60 +237,6 @@
         "diagnostics": 0
       },
       {
-        "assembly": "Unity.Collections.CodeGen",
-        "sourceCount": 4,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.Collections.Editor",
-        "sourceCount": 2,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.Collections.Tests.CoreCLR.InternalJobNestedPrivate",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.Collections.Tests.CoreCLR.PrivateJobNested",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.Collections.Tests.CoreCLR.ProtectedJobNested",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.Collections.Tests.CoreCLR.PublicJobPrivateGeneric",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
-        ],
-        "diagnostics": 0
-      },
-      {
         "assembly": "Unity.InputSystem.ForUI.Editor",
         "sourceCount": 2,
         "ownerSources": [],
@@ -378,8 +244,8 @@
         "diagnostics": 0
       },
       {
-        "assembly": "Unity.RenderPipelines.Core.Runtime",
-        "sourceCount": 252,
+        "assembly": "Unity.TextMeshPro.Editor",
+        "sourceCount": 55,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [],
         "diagnostics": 0
@@ -492,50 +358,6 @@
         "diagnostics": 0
       },
       {
-        "assembly": "Unity.RenderPipeline.Universal.ShaderLibrary",
-        "sourceCount": 3,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.Core.Runtime.Shared",
-        "sourceCount": 5,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.GPUDriven.Runtime",
-        "sourceCount": 59,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.Universal.Config.Runtime",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-ruleset:\"F:/Projects/GFSF96/Library/ImmutablePackage.ruleset\""
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.TextMeshPro.Editor",
-        "sourceCount": 55,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.UnifiedRayTracing.Runtime",
-        "sourceCount": 34,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
         "assembly": "Geurts.GameForge.God.Editor",
         "sourceCount": 79,
         "ownerSources": [
@@ -625,31 +447,6 @@
         "diagnostics": 0
       },
       {
-        "assembly": "Geurts.GameForge.Settings",
-        "sourceCount": 35,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Geurts.GameForge.UserInterface",
-        "sourceCount": 37,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.PathTracing.Runtime",
-        "sourceCount": 37,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
         "assembly": "Geurts.GameForge.God.Editor.Tests",
         "sourceCount": 55,
         "ownerSources": [
@@ -713,245 +510,91 @@
           "-warn:0"
         ],
         "diagnostics": 0
-      },
-      {
-        "assembly": "Geurts.GameForge.Settings.Editor",
-        "sourceCount": 18,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Geurts.GameForge.Settings.PlayMode.Tests",
-        "sourceCount": 4,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Geurts.GameForge.UserInterface.Editor",
-        "sourceCount": 16,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.PathTracing.Editor",
-        "sourceCount": 10,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.SurfaceCache.Runtime",
-        "sourceCount": 4,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Geurts.GameForge.Settings.Editor.Tests",
-        "sourceCount": 20,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.Core.Editor",
-        "sourceCount": 188,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.Universal.Runtime",
-        "sourceCount": 217,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Geurts.GameForge.Settings.Universal",
-        "sourceCount": 4,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.Core.Editor.Shared",
-        "sourceCount": 21,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.Universal.2D.Runtime",
-        "sourceCount": 73,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.ShaderGraph.Editor",
-        "sourceCount": 733,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Geurts.GameForge.Settings.Universal.Editor",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.Universal.2D.Editor.Overrides",
-        "sourceCount": 5,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Unity.RenderPipelines.Universal.Editor",
-        "sourceCount": 251,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Assembly-CSharp-Editor",
-        "sourceCount": 2,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
-        "assembly": "Geurts.GameForge.Settings.Universal.Tests",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [
-          "-warn:0"
-        ],
-        "diagnostics": 0
       }
-    ],
-    "testedSourceCommit": "331a69140cd2277bb94f9bd7ddd58e2381416b31"
+    ]
   },
   "publicationReady": true,
   "summaryAudit": {
     "files": 161,
     "missingSummaries": 0,
-    "syntaxErrors": 0
+    "syntaxErrors": 0,
+    "supportedExamplesIncluded": true
   },
-  "settingsPanelPollPerformance": {
-    "scope": "Complete warmed Settings panel availability polls with one open unsaved draft and the menu tab selected. UI Foundations 0.15.3 is installed and its live bridge is verified. Both profiles use the same God candidate, documentation and local Unity dependency versions, plus 48 sibling directories under each of three project folders. Three samples per condition run four polls, with time and current-thread GC.Alloc events collected separately. The invalidated condition invalidates feedback before every poll.",
-    "baselineSettingsCommit": "fbcb0b3078da993397ee9e477f78e46943ce3a00",
-    "probeSha256": "5cb4597d6b8b539d37273ced0fa307a201ec5eb4ac3b42970c1e531200af20a7",
+  "documentationInventoryPerformance": {
+    "scope": "Complete local Commandments foundation inspections and standalone archive validation in disposable Windows Unity Editor fixtures. Both archive fixtures hold the same 92 registered files. Both use the released 0.81.76 documentation tree, materialize all 78 declared directories and add 96 sibling directories to each of Assets, Assets/_Project and Assets/_Project/Scenes. Three warmed samples each run eight inspections. The timer runs with the allocation recorder stopped. A distinct three-pass current-thread GC.Alloc run uses the same inputs and a positive allocation control.",
+    "baselineCommit": "0b6e6f265ea44b64d42eb18709c3d12ee59d0c86",
+    "probeSha256": "e3685918a449ef0d3e1bdea68a7c20c816658df8c04b628f50c2fae0d4794b67",
     "baseline": {
-      "version": "0.9.5",
-      "count": 4,
-      "frequency": 10000000,
-      "positiveControl": 7,
-      "idle": {
-        "elapsed": [
-          6433773,
-          7006911,
-          6998557
-        ],
-        "events": [
-          250112,
-          250112,
-          250112
-        ],
-        "medianMillisecondsPerPoll": 174.963925,
-        "medianEvents": 250112
-      },
-      "dirty": {
-        "elapsed": [
-          12953279,
-          11944087,
-          12617158
-        ],
-        "events": [
-          504356,
-          504356,
-          504357
-        ],
-        "medianMillisecondsPerPoll": 315.42895,
-        "medianEvents": 504356
-      }
+      "godVersion": "0.48.22",
+      "commandmentsVersion": "0.81.76",
+      "declaredFolders": 78,
+      "siblingsPerParent": 96,
+      "callsPerSample": 8,
+      "positiveControlEvents": 1,
+      "archiveFiles": 92,
+      "allocationEvents": [
+        251232,
+        251232,
+        251232
+      ],
+      "archiveEvents": [
+        121720,
+        121720,
+        121720
+      ],
+      "sampleTicks": [
+        7400159,
+        7502668,
+        6495995
+      ],
+      "archiveTicks": [
+        2595374,
+        2618508,
+        2563141
+      ],
+      "timerFrequency": 10000000,
+      "medianMillisecondsPerArchiveValidation": 32.442175,
+      "medianArchiveAllocationEventsPerSample": 121720,
+      "medianMillisecondsPerCheck": 92.5019875,
+      "medianAllocationEventsPerSample": 251232
     },
     "candidate": {
-      "version": "0.9.6",
-      "count": 4,
-      "frequency": 10000000,
-      "positiveControl": 7,
-      "idle": {
-        "elapsed": [
-          2359286,
-          2185638,
-          2233039
-        ],
-        "events": [
-          131461,
-          131460,
-          131460
-        ],
-        "medianMillisecondsPerPoll": 55.825975,
-        "medianEvents": 131460
-      },
-      "dirty": {
-        "elapsed": [
-          2901417,
-          2524680,
-          2601730
-        ],
-        "events": [
-          135588,
-          135588,
-          135588
-        ],
-        "medianMillisecondsPerPoll": 65.04325,
-        "medianEvents": 135588
-      }
+      "godVersion": "0.48.23",
+      "commandmentsVersion": "0.81.76",
+      "declaredFolders": 78,
+      "siblingsPerParent": 96,
+      "callsPerSample": 8,
+      "positiveControlEvents": 1,
+      "archiveFiles": 92,
+      "allocationEvents": [
+        208448,
+        208449,
+        208448
+      ],
+      "archiveEvents": [
+        78960,
+        78960,
+        78960
+      ],
+      "sampleTicks": [
+        5998491,
+        6098149,
+        6154304
+      ],
+      "archiveTicks": [
+        1769253,
+        1879854,
+        1936190
+      ],
+      "timerFrequency": 10000000,
+      "medianMillisecondsPerArchiveValidation": 23.498175,
+      "medianArchiveAllocationEventsPerSample": 78960,
+      "medianMillisecondsPerCheck": 76.2268625,
+      "medianAllocationEventsPerSample": 208448
     }
   },
-  "olderGodFallback": {
-    "god": {
-      "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.21",
-      "source": "git",
-      "commit": "ea50796709ec2883f2e21987f1c913a619012152",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#ea50796709ec2883f2e21987f1c913a619012152"
-    },
-    "settings": {
-      "packageId": "com.geurts.gameforge.settings",
-      "version": "0.9.6",
-      "source": "git",
-      "commit": "1dd30b3a93b8ccfb7fa842ff38bc8c5aa3786704",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#1dd30b3a93b8ccfb7fa842ff38bc8c5aa3786704"
-    },
-    "scope": "Unity Editor with optional UI Foundations and rendering absent.",
-    "passedTests": [
-      "Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication",
-      "Geurts.GameForge.Settings.Tests.SettingsBeginnerWindowTests.PanelControlsCreateNumericSettingAndWireScriptableObjectWithoutCode",
-      "Geurts.GameForge.Settings.Tests.SettingsModuleEligibilityTests.InstalledMissingIncompatibleDisabledAndMalformedEvidenceRemainDistinct",
-      "Geurts.GameForge.Settings.Tests.SettingsModuleEligibilityTests.PanelPollObservesSettingsPreferenceChangesAcrossAuthoringAreas"
-    ],
-    "sharedCompileSymbol": false
-  },
-  "scope": "Exact Git-resolved disposable Windows Editor qualification for God and Settings. Covers current readiness, combined eligibility, nonvisual UI refresh and save guards, and both supported game integration recipes."
+  "scope": "Exact Git-resolved disposable Editor tests cover local foundation readiness, fresh case validation, registry rejection paths, oversize file refusal, Build Forge, exact Git archive acquisition and isolated installation, and the executable God recipe.",
+  "unverified": [
+    "Consumer adoption, player behavior and whole-Editor frame performance."
+  ]
 }

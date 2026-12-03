@@ -38,6 +38,40 @@ namespace Geurts.GameForge.God.Editor.Commandments.Tests
             File.WriteAllText(Path.Combine(_root, "Unregistered.md"), "Must fail exact inventory.");
             Assert.Catch<Exception>(() => DocumentationContractReader.LoadAndValidate(_root));
         }
+
+        /// <summary>Reports a registered file when its exact spelling is absent from the archive inventory.</summary>
+        /// <param name="rename">Whether the file remains under a different capitalization.</param>
+        [TestCase(false)] [TestCase(true)]
+        public void RegisteredFileRequiresAnExactInventoryMatch(bool rename)
+        {
+            ConvertToJson();
+            string path = Path.Combine(_root, "README.md");
+            if (rename)
+            {
+                string intermediate = Path.Combine(_root, "Renamed.md");
+                File.Move(path, intermediate);
+                File.Move(intermediate, Path.Combine(_root, "readme.md"));
+            }
+            else
+            {
+                File.Delete(path);
+            }
+
+            var error = Assert.Throws<InvalidDataException>(() => DocumentationContractReader.LoadAndValidate(_root));
+            Assert.That(error.Message, Does.Contain("missing package file: README.md"));
+        }
+
+        /// <summary>A subsequent archive read enforces the file size bound using current filesystem metadata.</summary>
+        [Test]
+        public void SubsequentArchiveReadRejectsAnOversizedRegisteredFile()
+        {
+            Assert.DoesNotThrow(() => DocumentationContractReader.LoadAndValidate(_root));
+            using (var file = File.OpenWrite(Path.Combine(_root, "README.md")))
+                file.SetLength(4L * 1024 * 1024 + 1);
+
+            var error = Assert.Throws<InvalidDataException>(() => DocumentationContractReader.LoadAndValidate(_root));
+            Assert.That(error.Message, Does.Contain("per-file or complete-content size bound"));
+        }
         /// <summary>New-format errors cannot silently select the historical table or conceal a malformed source.</summary>
         [TestCase("schema")] [TestCase("package")] [TestCase("duplicate")] [TestCase("case-collision")]
         [TestCase("escape")] [TestCase("windows-alias")] [TestCase("unknown-field")] [TestCase("duplicate-key")]

@@ -96,7 +96,10 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 foreach (string child in Directory.EnumerateFileSystemEntries(directory))
                 {
                     if (++entries > 10000) throw new InvalidDataException("Commandments exceed the supported 10000-entry inspection bound.");
-                    FileAttributes attributes = File.GetAttributes(child);
+                    var entry = new FileInfo(child);
+                    FileAttributes attributes = entry.Attributes;
+                    if (attributes == (FileAttributes)(-1))
+                        throw new IOException("A documentation entry is no longer readable: " + child);
                     if ((attributes & FileAttributes.ReparsePoint) != 0)
                     {
                         throw new InvalidDataException("The documentation candidate contains a linked entry.");
@@ -113,7 +116,7 @@ namespace Geurts.GameForge.God.Editor.Commandments
                     }
                     else
                     {
-                        long length = new FileInfo(child).Length;
+                        long length = entry.Length;
                         if (length > 4L * 1024 * 1024 || (bytes += length) > DocumentationPackageConstants.ExtractedLimitBytes)
                             throw new InvalidDataException("Commandments exceed the supported per-file or complete-content size bound.");
                     }
