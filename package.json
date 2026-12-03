@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.god",
-  "version": "0.48.22",
+  "version": "0.48.23",
   "displayName": "Geurts Game Forge God",
   "description": "Required Forge lifecycle, shared contracts, Commandments Editor service, minimal bootstrap and optional setup-owner navigation. Requires separately installed Odin Inspector and Quantum Console.",
   "unity": "6000.6",

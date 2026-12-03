@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.23 — 2026-12-03
+
+- Reuse the enumerated file inventory to verify exact Commandments membership and read each file's size and attributes from the same metadata lookup.
+- Retain fresh checks for archive readability, link refusal, size limits and case-sensitive membership.
+
 ## 0.48.22 — 2026-12-03
 
 - Observe Settings setup and menu authoring eligibility with one fresh shared guard. Existing commit entry points still check the current project.

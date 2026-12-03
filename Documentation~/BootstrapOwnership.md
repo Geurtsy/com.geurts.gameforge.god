@@ -1,4 +1,4 @@
-# Bootstrap ownership — God 0.48.22
+# Bootstrap ownership — God 0.48.23
 ## Help
 
 Create bootstrap through God's Build Forge after compatible local Commandments are available. It uses the eight-path bootstrap profile, creates or repairs saved SCN_BigBang and SCN_DevPlayground and preserves other build entries, authored scene content, loaded/active scenes and explicit play-start settings. Re-running setup only saves global and overriding Build Profile scene lists that need repair. A correct profile's unrelated unsaved settings stay pending. A console is optional and owned by Diagnostics.
@@ -26,7 +26,7 @@ See [build scene-list validation](Validation/BuildSceneLists.json) for the nativ
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.48.22"
+  "packageVersion": "0.48.23"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

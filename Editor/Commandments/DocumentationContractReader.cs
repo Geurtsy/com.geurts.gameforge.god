@@ -238,17 +238,17 @@ namespace Geurts.GameForge.God.Editor.Commandments
                 path => File.ReadAllBytes(DocumentationFileOperations.GetSafeFullPath(candidateRoot, path)), entryPath);
             if (registry.PackageVersion != contractPackageVersion)
                 throw new InvalidDataException("The contract packageVersion does not match the archive manifest.");
-            var registered = new HashSet<string>(registry.Paths, StringComparer.Ordinal);
-            foreach (string relativePath in registry.Paths)
-                if (!File.Exists(DocumentationFileOperations.GetSafeFullPath(candidateRoot, relativePath)))
-                    throw new InvalidDataException("The registry references a missing package file: " + relativePath);
 
             HashSet<string> candidateFiles = new HashSet<string>(
                 Directory.EnumerateFiles(candidateRoot, "*", SearchOption.AllDirectories)
                     .Select(path => DocumentationFileOperations.GetRelativePath(candidateRoot, path)
                         .Replace('\\', '/')),
                 StringComparer.Ordinal);
-            if (!candidateFiles.SetEquals(registered))
+            foreach (string relativePath in registry.Paths)
+                if (!candidateFiles.Contains(relativePath))
+                    throw new InvalidDataException("The registry references a missing package file: " + relativePath);
+
+            if (candidateFiles.Count != registry.Paths.Count)
             {
                 throw new InvalidDataException(
                     "The documentation candidate does not exactly match its package-file registry.");
