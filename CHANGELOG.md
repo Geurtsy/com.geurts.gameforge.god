@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.50.5 — 2026-12-04
+
+- Count package states in one dashboard pass and reuse the summary labels until their displayed counts change.
+- Verify committed Unity metadata in the existing release job.
+
 ## 0.50.4 — 2026-12-04
 
 - Reduce temporary allocations when reading brick settings during registration, reconciliation and normal settings access.

@@ -383,12 +383,9 @@ namespace Geurts.GameForge.God.Editor
             GUILayout.Label("Game Forge God", _theme.Title);
             GUILayout.Label("Install, coordinate and maintain your game development bricks.", _body);
             GUILayout.Space(14);
-            int installed = _controller.Entries.Count(item => item.Installed != null);
-            int available = _controller.Entries.Count(item => item.PackageState == PACKAGE_STATE.AVAILABLE);
-            int planned = _controller.Entries.Count(item => item.IsPlanned);
-            int running = BrickHost.Current?.Registrations.Count(item => item.Status == BRICK_STATUS.RUNNING) ?? 0;
-            GUILayout.Label(installed + " INSTALLED     ·     " + available + " AVAILABLE     ·     " + planned + " PLANNED", _small);
-            GUILayout.Label(running + " RUNNING     ·     UNITY " + Application.unityVersion, _small);
+            _dashboardSummary.Refresh(_controller.Entries, BrickHost.Current?.Registrations);
+            GUILayout.Label(_dashboardSummary.Inventory, _small);
+            GUILayout.Label(_dashboardSummary.Lifecycle, _small);
             GUILayout.Space(14);
             DrawDocumentationContent(null);
             GUILayout.Space(10);
@@ -410,7 +407,7 @@ namespace Geurts.GameForge.God.Editor
             }
             if (!string.IsNullOrEmpty(_controller.Message) && _controller.Message != _controller.Catalogue.Message) Notice(_controller.Message,
                 _controller.ActionNoticeUtcTicks > 0 || _controller.MetadataWaitReason != null ? _amber : _controller.CheckFailed ? _red : _accent);
-            if (_controller.Entries.Any(item => item.IsLocal))
+            if (_dashboardSummary.HasLocalPackages)
                 Notice("Unsupported local installations detected. Preserve and publish their changes to Git, then install verified Git releases with Unity Package Manager.", _amber);
             GUILayout.Space(10);
             DrawDependencies();

@@ -9,6 +9,7 @@ namespace Geurts.GameForge.God.Editor
     public sealed partial class BrickManagerWindow
     {
         private readonly Dictionary<string, ModuleDisplay> _moduleDisplays = new Dictionary<string, ModuleDisplay>();
+        private readonly DashboardSummary _dashboardSummary = new DashboardSummary();
         private BrickRegistry _dashboardRegistry;
         private BrickManagerController _displayController;
         private List<BrickEntry> _menuSource;
@@ -23,6 +24,59 @@ namespace Geurts.GameForge.God.Editor
 
             /// <summary>Stores observed state without interpreting failures as fresh defaults.</summary>
             internal ModuleDisplay(bool enabled, string error) { Enabled = enabled; Error = error; }
+        }
+
+        /// <summary>Reuses dashboard labels while the observed package and lifecycle counts remain stable.</summary>
+        internal sealed class DashboardSummary
+        {
+            private (int Installed, int Available, int Planned) _inventory = (-1, -1, -1);
+            private int _running = -1;
+
+            internal string Inventory { get; private set; }
+            internal string Lifecycle { get; private set; }
+            internal bool HasLocalPackages { get; private set; }
+
+            /// <summary>Reads current rows once and rebuilds only the labels whose counts changed.</summary>
+            /// <param name="entries">The dashboard's current package inventory.</param>
+            /// <param name="registrations">Current runtime registrations, when a host is present.</param>
+            internal void Refresh(List<BrickEntry> entries, IReadOnlyCollection<BrickRegistration> registrations)
+            {
+                int installed = 0, available = 0, planned = 0;
+                bool hasLocalPackages = false;
+                foreach (var entry in entries)
+                {
+                    switch (entry.PackageState)
+                    {
+                        case PACKAGE_STATE.INSTALLED:
+                            installed++;
+                            hasLocalPackages |= entry.IsLocal;
+                            break;
+                        case PACKAGE_STATE.AVAILABLE:
+                            available++;
+                            break;
+                        case PACKAGE_STATE.PLANNED:
+                            planned++;
+                            break;
+                    }
+                }
+
+                HasLocalPackages = hasLocalPackages;
+                if (_inventory != (installed, available, planned))
+                {
+                    _inventory = (installed, available, planned);
+                    Inventory = installed + " INSTALLED     ·     " + available + " AVAILABLE     ·     " + planned + " PLANNED";
+                }
+
+                int running = 0;
+                if (registrations != null)
+                    foreach (var registration in registrations)
+                        if (registration.Status == BRICK_STATUS.RUNNING) running++;
+                if (_running != running)
+                {
+                    _running = running;
+                    Lifecycle = running + " RUNNING     ·     UNITY " + UnityEngine.Application.unityVersion;
+                }
+            }
         }
 
         /// <summary>Owns the formatted tail of the latest operation history for one dashboard.</summary>
