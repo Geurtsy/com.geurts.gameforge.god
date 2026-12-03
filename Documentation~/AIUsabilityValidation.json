@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.50.1",
+  "packageVersion": "0.50.2",
   "publicationReady": true,
-  "recordedUtc": "2026-12-03T14:57:39.971962+00:00",
-  "documentationAuthorityCommit": "4a1c8ef0babdf0e1bf6262e9f8d05ebe64096b14",
+  "recordedUtc": "2026-12-03T18:37:55.024002+00:00",
+  "documentationAuthorityCommit": "d5a4f6dea733f8eb0717e1af079e855280983767",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "85d2e9f9be9d265e2db45c28f71a2de8e714f541",
+  "testedSourceCommit": "3b01682ee1af957f484fcf77f63d0b454bab2a93",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -24,10 +24,10 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.1",
+      "version": "0.50.2",
       "source": "git",
-      "commit": "85d2e9f9be9d265e2db45c28f71a2de8e714f541",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#85d2e9f9be9d265e2db45c28f71a2de8e714f541"
+      "commit": "3b01682ee1af957f484fcf77f63d0b454bab2a93",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#3b01682ee1af957f484fcf77f63d0b454bab2a93"
     }
   ],
   "localDependencyProfile": {
@@ -44,25 +44,27 @@
       "source": "local prepared fixture input"
     }
   },
-  "passed": 9,
+  "passed": 11,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationIntegrationTests.CancelledPublicUpdateDoesNothing",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ConfirmedUpdateReplacesOnlyDocumentationAndDeclaredAiRoutes",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.ManagedHardLinkCannotRedirectAWriteOutsideTheProject",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingConcurrentEditIsPreserved",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingInstallationCreatesMissingProjectGuide",
-    "Geurts.GameForge.God.Editor.Commandments.Tests.DocumentationUpdateServiceTests.RootRoutingInstallationPreservesUserInstructionsAndIsIdempotent",
-    "Geurts.GameForge.Validation.CommandmentsComparisonProbe.ConfirmedComparisonKeepsExactBytes(4096)",
-    "Geurts.GameForge.Validation.CommandmentsComparisonProbe.ConfirmedComparisonKeepsExactBytes(2097152)"
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.FailedRecheckClearsPreviousAvailableVersionAndAction",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.NewerReleaseIsOrangeAndPinsVerifiedCommit",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.OlderPinnedCatalogueIsNeverAnUpdateOrDowngradeAction",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.ReusedUpdateComparisonsFollowBothVersionsAndCurrentGuards",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.SameVersionChangedContentsUsesGitHistory(\"ahead\",AVAILABLE,True)",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.SameVersionChangedContentsUsesGitHistory(\"behind\",INSTALLED_NEWER,False)",
+    "Geurts.GameForge.God.Tests.UpdateStatusTests.SameVersionChangedContentsUsesGitHistory(\"diverged\",VERSION_WARNING,True)",
+    "Geurts.GameForge.God.Tests.UpdateVersionProbe.MeasureUpdateControlReads(1)",
+    "Geurts.GameForge.God.Tests.UpdateVersionProbe.MeasureUpdateControlReads(17)",
+    "Geurts.GameForge.God.Tests.UpdateVersionProbe.RecordUpdateDecisionParity"
   ],
   "examplesCompiled": true,
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "85d2e9f9be9d265e2db45c28f71a2de8e714f541",
+    "testedSourceCommit": "3b01682ee1af957f484fcf77f63d0b454bab2a93",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "assemblies": [
@@ -83,8 +85,8 @@
         "diagnostics": 0,
         "sourceCount": 79,
         "ownerSources": [
-          "Editor/Commandments/DocumentationFileOperations.cs",
-          "Editor/Commandments/DocumentationInstaller.cs"
+          "Editor/BrickInventory.cs",
+          "Editor/BrickManagerController.cs"
         ]
       },
       {
@@ -94,7 +96,8 @@
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
-          "Tools~/Examples/GameIntegrationRecipeTests.cs"
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/UpdateStatusTests.cs"
         ]
       },
       {
@@ -266,244 +269,184 @@
       "skipped": 0
     }
   ],
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.50.0.json",
-  "byteComparison": {
-    "baselineCommit": "75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
-    "probeSha256": "ab7bd34d5d088dbb23e134ec8660fcd30ee09df58a10b70197faac7c5124d44c",
-    "scope": "Matched disposable Unity Editor file comparisons. The current-thread GC.Alloc event count was calibrated with a known managed allocation and excludes setup and cleanup. The byte counter failed calibration and byte totals are unavailable.",
-    "comparisonsPerSample": 8,
-    "samplesPerWorkload": 5,
-    "managedEditsPreserved": true,
-    "byteCounterCalibrated": false,
-    "rootScratchBlockBytes": 65536,
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.50.1.json",
+  "dashboardUpdateEligibility": {
+    "baselineCommit": "a88642380e1c3cfe98f0849f9f0a095d8d93f116",
+    "candidateCommit": "3b01682ee1af957f484fcf77f63d0b454bab2a93",
+    "probeSha256": "d29f53e2ca26e821f63a9a0a51bbbb6b88517914927cab997dd2390acfc87126",
+    "scope": "Bulk toolbar and last expanded card read once per pass in a one- or 17-entry Git inventory. The last entry is the only eligible update.",
+    "measurementBasis": "Calibrated current-thread Unity GC.Alloc event counts, with elapsed ticks retained. Setup, rendering, and network activity are excluded.",
+    "passesPerSample": 32,
+    "samplesPerWorkload": 7,
+    "decisionCasesCompared": 6912,
+    "decisionDigestSha256": "5dd4842e261849cba485b3b41de9605413c4696fa1625ce66892415e411e6fb4",
     "workloads": [
       {
-        "comparison": "root",
-        "authoredBytes": 4096,
-        "medianAllocationEvents": {
-          "baseline": 1152,
-          "candidate": 1048
-        },
-        "medianMillisecondsPerComparison": {
-          "baseline": 0.8257125,
-          "candidate": 0.4855
-        },
+        "installedEntries": 1,
+        "baselineMedianAllocationEvents": 7200,
+        "candidateMedianAllocationEvents": 32,
         "baselineSamples": [
           {
-            "allocationEvents": 1152,
-            "millisecondsPerComparison": 0.8257125
+            "allocationEvents": 7200,
+            "elapsedTicks": 53822,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1152,
-            "millisecondsPerComparison": 0.85945
+            "allocationEvents": 7200,
+            "elapsedTicks": 70285,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1152,
-            "millisecondsPerComparison": 1.024075
+            "allocationEvents": 7200,
+            "elapsedTicks": 55302,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1152,
-            "millisecondsPerComparison": 0.75365
+            "allocationEvents": 7200,
+            "elapsedTicks": 58405,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1152,
-            "millisecondsPerComparison": 0.7563375
+            "allocationEvents": 7200,
+            "elapsedTicks": 51339,
+            "ticksPerSecond": 10000000
+          },
+          {
+            "allocationEvents": 7200,
+            "elapsedTicks": 51593,
+            "ticksPerSecond": 10000000
+          },
+          {
+            "allocationEvents": 7200,
+            "elapsedTicks": 58984,
+            "ticksPerSecond": 10000000
           }
         ],
         "candidateSamples": [
           {
-            "allocationEvents": 1048,
-            "millisecondsPerComparison": 0.4855
+            "allocationEvents": 32,
+            "elapsedTicks": 439,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1048,
-            "millisecondsPerComparison": 0.43145
+            "allocationEvents": 32,
+            "elapsedTicks": 325,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1048,
-            "millisecondsPerComparison": 0.5477375
+            "allocationEvents": 32,
+            "elapsedTicks": 218,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1048,
-            "millisecondsPerComparison": 0.4105625
+            "allocationEvents": 32,
+            "elapsedTicks": 228,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1048,
-            "millisecondsPerComparison": 0.6516375
+            "allocationEvents": 32,
+            "elapsedTicks": 341,
+            "ticksPerSecond": 10000000
+          },
+          {
+            "allocationEvents": 32,
+            "elapsedTicks": 222,
+            "ticksPerSecond": 10000000
+          },
+          {
+            "allocationEvents": 32,
+            "elapsedTicks": 193,
+            "ticksPerSecond": 10000000
           }
         ]
       },
       {
-        "comparison": "root",
-        "authoredBytes": 2097152,
-        "medianAllocationEvents": {
-          "baseline": 1152,
-          "candidate": 1048
-        },
-        "medianMillisecondsPerComparison": {
-          "baseline": 118.2238875,
-          "candidate": 17.273425
-        },
+        "installedEntries": 17,
+        "baselineMedianAllocationEvents": 64544,
+        "candidateMedianAllocationEvents": 32,
         "baselineSamples": [
           {
-            "allocationEvents": 1152,
-            "millisecondsPerComparison": 118.2238875
+            "allocationEvents": 64544,
+            "elapsedTicks": 683025,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1152,
-            "millisecondsPerComparison": 117.528125
+            "allocationEvents": 64544,
+            "elapsedTicks": 528418,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1152,
-            "millisecondsPerComparison": 119.4741625
+            "allocationEvents": 64544,
+            "elapsedTicks": 887073,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1152,
-            "millisecondsPerComparison": 118.46035
+            "allocationEvents": 64544,
+            "elapsedTicks": 761885,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1152,
-            "millisecondsPerComparison": 114.6056375
+            "allocationEvents": 64544,
+            "elapsedTicks": 573658,
+            "ticksPerSecond": 10000000
+          },
+          {
+            "allocationEvents": 64544,
+            "elapsedTicks": 446398,
+            "ticksPerSecond": 10000000
+          },
+          {
+            "allocationEvents": 64544,
+            "elapsedTicks": 522783,
+            "ticksPerSecond": 10000000
           }
         ],
         "candidateSamples": [
           {
-            "allocationEvents": 1048,
-            "millisecondsPerComparison": 18.3305875
+            "allocationEvents": 32,
+            "elapsedTicks": 1334,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1048,
-            "millisecondsPerComparison": 17.0008375
+            "allocationEvents": 32,
+            "elapsedTicks": 709,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1048,
-            "millisecondsPerComparison": 17.273425
+            "allocationEvents": 32,
+            "elapsedTicks": 799,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1048,
-            "millisecondsPerComparison": 18.45565
+            "allocationEvents": 32,
+            "elapsedTicks": 1522,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 1048,
-            "millisecondsPerComparison": 14.476575
-          }
-        ]
-      },
-      {
-        "comparison": "route",
-        "authoredBytes": 4096,
-        "medianAllocationEvents": {
-          "baseline": 888,
-          "candidate": 872
-        },
-        "medianMillisecondsPerComparison": {
-          "baseline": 0.53635,
-          "candidate": 0.5973
-        },
-        "baselineSamples": [
-          {
-            "allocationEvents": 888,
-            "millisecondsPerComparison": 1.83405
+            "allocationEvents": 32,
+            "elapsedTicks": 1616,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 888,
-            "millisecondsPerComparison": 0.4854875
+            "allocationEvents": 32,
+            "elapsedTicks": 754,
+            "ticksPerSecond": 10000000
           },
           {
-            "allocationEvents": 888,
-            "millisecondsPerComparison": 0.506075
-          },
-          {
-            "allocationEvents": 888,
-            "millisecondsPerComparison": 0.53635
-          },
-          {
-            "allocationEvents": 888,
-            "millisecondsPerComparison": 1.4338375
-          }
-        ],
-        "candidateSamples": [
-          {
-            "allocationEvents": 872,
-            "millisecondsPerComparison": 0.4495875
-          },
-          {
-            "allocationEvents": 872,
-            "millisecondsPerComparison": 0.6506125
-          },
-          {
-            "allocationEvents": 872,
-            "millisecondsPerComparison": 0.8103625
-          },
-          {
-            "allocationEvents": 872,
-            "millisecondsPerComparison": 0.5973
-          },
-          {
-            "allocationEvents": 872,
-            "millisecondsPerComparison": 0.5487875
-          }
-        ]
-      },
-      {
-        "comparison": "route",
-        "authoredBytes": 2097152,
-        "medianAllocationEvents": {
-          "baseline": 888,
-          "candidate": 872
-        },
-        "medianMillisecondsPerComparison": {
-          "baseline": 22.227,
-          "candidate": 13.766525
-        },
-        "baselineSamples": [
-          {
-            "allocationEvents": 888,
-            "millisecondsPerComparison": 22.227
-          },
-          {
-            "allocationEvents": 888,
-            "millisecondsPerComparison": 20.3507375
-          },
-          {
-            "allocationEvents": 888,
-            "millisecondsPerComparison": 23.3085625
-          },
-          {
-            "allocationEvents": 888,
-            "millisecondsPerComparison": 20.8802625
-          },
-          {
-            "allocationEvents": 888,
-            "millisecondsPerComparison": 22.333425
-          }
-        ],
-        "candidateSamples": [
-          {
-            "allocationEvents": 872,
-            "millisecondsPerComparison": 14.985925
-          },
-          {
-            "allocationEvents": 872,
-            "millisecondsPerComparison": 13.143625
-          },
-          {
-            "allocationEvents": 872,
-            "millisecondsPerComparison": 12.6424125
-          },
-          {
-            "allocationEvents": 872,
-            "millisecondsPerComparison": 14.938975
-          },
-          {
-            "allocationEvents": 872,
-            "millisecondsPerComparison": 13.766525
+            "allocationEvents": 32,
+            "elapsedTicks": 1202,
+            "ticksPerSecond": 10000000
           }
         ]
       }
     ]
   },
   "limits": [
-    "The benchmark covers byte verification rather than complete archive acquisition and installation. Consumer adoption and player behavior are outside this fixture."
-  ]
+    "This Editor workload measures update decisions. Frame time, rendering, and consumer adoption have separate acceptance."
+  ],
+  "summaryAudit": {
+    "changedImplementationAndTestFiles": 3,
+    "missing": 0,
+    "syntaxErrors": 0
+  }
 }

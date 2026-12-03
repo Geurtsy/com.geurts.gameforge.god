@@ -27,6 +27,7 @@ namespace Geurts.GameForge.God.Editor
         public UPDATE_STATE UpdateState;
         public string CheckMessage = "Update availability has not been checked.";
         private string _searchName, _searchDescription, _searchText;
+        private VersionComparison _versionComparison;
 
         /// <summary>Matches a query against the current name and description using the dashboard's case-insensitive search.</summary>
         internal bool MatchesCatalogueSearch(string query)
@@ -51,8 +52,40 @@ namespace Geurts.GameForge.God.Editor
         public bool IsInstallable => Installed == null && Catalogue != null && Catalogue.released && !Catalogue.compatibilityOnly && BrickCatalogue.ValidSource(Catalogue) &&
             UpdateState == UPDATE_STATE.AVAILABLE && !string.IsNullOrEmpty(TargetSource);
         public bool CanUpdate => Installed?.source == PackageSource.Git && !string.IsNullOrEmpty(TargetSource) &&
-            SemanticVersion.TryParse(Installed.version, out var current) && SemanticVersion.TryParse(AvailableVersion, out var next) && next.CompareTo(current) >= 0 &&
-            (UpdateState == UPDATE_STATE.AVAILABLE || UpdateState == UPDATE_STATE.VERSION_WARNING);
+            (UpdateState == UPDATE_STATE.AVAILABLE || UpdateState == UPDATE_STATE.VERSION_WARNING) && AvailableVersionComparison >= 0;
+
+        /// <summary>Compares the available release with the installed version, or returns null for an invalid or missing version.</summary>
+        internal int? AvailableVersionComparison
+        {
+            get
+            {
+                string installed = Installed?.version;
+                string available = AvailableVersion;
+                var comparison = _versionComparison;
+                if (comparison == null || comparison.Installed != installed || comparison.Available != available)
+                    _versionComparison = comparison = new VersionComparison(installed, available);
+                return comparison.Order;
+            }
+        }
+
+        /// <summary>Retains the result for the exact version strings used by the card and toolbar.</summary>
+        private sealed class VersionComparison
+        {
+            internal readonly string Installed;
+            internal readonly string Available;
+            internal readonly int? Order;
+
+            /// <summary>Reuses the package's semantic version rules for an observed pair of version strings.</summary>
+            /// <param name="installed">The observed installed package version.</param>
+            /// <param name="available">The observed available release version.</param>
+            internal VersionComparison(string installed, string available)
+            {
+                Installed = installed;
+                Available = available;
+                if (SemanticVersion.TryParse(installed, out var current) && SemanticVersion.TryParse(available, out var next))
+                    Order = next.CompareTo(current);
+            }
+        }
     }
 
     /// <summary>Combines actual Unity package state with data-only catalogue metadata.</summary>

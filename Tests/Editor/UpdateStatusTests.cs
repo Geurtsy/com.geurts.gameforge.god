@@ -110,6 +110,39 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Is.Null);
         }
 
+        /// <summary>Keeps update decisions and downgrade explanations current when an existing entry's inputs change.</summary>
+        [Test]
+        public void ReusedUpdateComparisonsFollowBothVersionsAndCurrentGuards()
+        {
+            var entry = Entry("1.0.0-beta.2");
+            entry.TargetSource = Url + "#" + _new;
+            entry.UpdateState = UPDATE_STATE.AVAILABLE;
+            entry.AvailableVersion = "1.0.0-beta.10";
+            Assert.That(entry.CanUpdate, Is.True);
+            Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Is.Null);
+
+            entry.Installed = Package("1.0.0", _old);
+            Assert.That(entry.CanUpdate, Is.False);
+            Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("Downgrades are blocked"));
+
+            entry.AvailableVersion = "not-a-version";
+            Assert.That(entry.CanUpdate, Is.False);
+            Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("No verified update source"));
+            entry.AvailableVersion = "1.0.0+rebuilt";
+            Assert.That(entry.CanUpdate, Is.True);
+
+            entry.UpdateState = UPDATE_STATE.UP_TO_DATE;
+            Assert.That(entry.CanUpdate, Is.False);
+            Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("already matches"));
+            entry.UpdateState = UPDATE_STATE.VERSION_WARNING;
+            entry.TargetSource = null;
+            Assert.That(entry.CanUpdate, Is.False);
+            entry.TargetSource = Url + "#" + _new;
+            entry.Installed = Package("1.0.0", _old, kind: PackageSource.Local);
+            Assert.That(entry.CanUpdate, Is.False);
+            Assert.That(BrickManagerController.PackageUpdateDisabledReason(entry), Does.Contain("Only Git"));
+        }
+
         /// <summary>Asserts same Version And Same Package Tree Is Current Despite Different Commits using isolated fixture state.</summary>
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task SameVersionAndSamePackageTreeIsCurrentDespiteDifferentCommits()

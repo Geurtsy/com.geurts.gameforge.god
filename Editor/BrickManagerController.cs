@@ -96,7 +96,7 @@ namespace Geurts.GameForge.God.Editor
             if (entry.Installed == null) return "This brick is not installed. Install it before updating it.";
             if (entry.Installed.source != PackageSource.Git)
                 return "Only Git installations are supported. Preserve and publish existing source changes to Git, then install the verified Git release with Unity Package Manager.";
-            if (SemanticVersion.TryParse(entry.Installed.version, out var current) && SemanticVersion.TryParse(entry.AvailableVersion, out var next) && next.CompareTo(current) < 0)
+            if (entry.AvailableVersionComparison < 0)
                 return "The installed version is newer than the Git release. Downgrades are blocked; publish a newer version before updating.";
             if (entry.CanUpdate) return null;
             if (entry.UpdateState == UPDATE_STATE.CHECKING) return "This brick is being checked for updates. Wait for the check to finish.";
