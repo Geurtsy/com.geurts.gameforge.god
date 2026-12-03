@@ -88,6 +88,7 @@ namespace Geurts.GameForge.God
     {
         private static readonly object _gate = new object();
         private static readonly HashSet<string> _topics = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static IReadOnlyList<string> _topicSnapshot;
         private static IForgeLogCapture _capture;
         private static string _captureFailure;
         private static readonly string[] _responseTopics = { "QuantumConsole" };
@@ -100,6 +101,30 @@ namespace Geurts.GameForge.God
         public static string CaptureFailure => Volatile.Read(ref _captureFailure);
         public static string[] Topics { get { lock (_gate) return _topics.OrderBy(x => x).ToArray(); } }
 
+        /// <summary>Returns a read-only snapshot of registered topic names in ordinal order.</summary>
+        /// <remarks>Reuse the same snapshot until a new topic is added. A previously returned snapshot stays valid.</remarks>
+        public static IReadOnlyList<string> TopicSnapshot
+        {
+            get
+            {
+                var snapshot = Volatile.Read(ref _topicSnapshot);
+                if (snapshot != null) return snapshot;
+
+                lock (_gate)
+                {
+                    snapshot = _topicSnapshot;
+                    if (snapshot == null)
+                    {
+                        var names = _topics.ToArray();
+                        Array.Sort(names, StringComparer.Ordinal);
+                        snapshot = Array.AsReadOnly(names);
+                        Volatile.Write(ref _topicSnapshot, snapshot);
+                    }
+                    return snapshot;
+                }
+            }
+        }
+
         /// <summary>Registers game-defined topics before their first use; repeated registrations share one identity.</summary>
         /// <param name="topics">Caller-supplied string[] input selecting the topics for this operation.</param>
         public static void RegisterTopics(params string[] topics)
@@ -108,7 +133,8 @@ namespace Geurts.GameForge.God
             {
                 if (string.IsNullOrWhiteSpace(topic) || topic.Length > 64 || topic.Any(char.IsControl))
                     throw new ArgumentException("Topics must contain 1â€“64 readable characters.");
-                _topics.Add(topic.Trim());
+                if (_topics.Add(topic.Trim()))
+                    Volatile.Write(ref _topicSnapshot, null);
             }
         }
         /// <summary>Attaches one compatible provider and returns its exact ownership token.</summary>

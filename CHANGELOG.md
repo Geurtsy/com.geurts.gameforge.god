@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.0 — 2026-12-03
+
+- Expose a reusable read-only snapshot of registered log topics for frequent readers.
+
 ## 0.49.0 — 2026-12-03
 
 - Publish BrickHost.CurrentChanged after registry startup and shutdown so scene consumers can replace their registry bindings on lifecycle events.
