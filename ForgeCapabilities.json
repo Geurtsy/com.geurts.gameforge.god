@@ -165,7 +165,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Exact Unity 6000.6.10f1 Settings authoring refresh, current commit guards, owner recipe, zero-diagnostic closure and older God eligibility qualification.",
+    "scope": "Exact Git-resolved Unity 6000.6.10f1 archive validation, exact archive acquisition and installation, local readiness, Build Forge and recipe checks with zero-diagnostic compilation and matched polling workloads.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."
