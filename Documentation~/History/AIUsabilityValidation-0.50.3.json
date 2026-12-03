@@ -1,0 +1,997 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.god",
+  "packageVersion": "0.50.3",
+  "publicationReady": true,
+  "recordedUtc": "2026-12-03T21:16:15.984564+00:00",
+  "documentationAuthorityCommit": "4d0c05c4c201c46028d1cf86f0e6e64696f46f41",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "0f2b30565e1168d973dfca1d74ffb5a5dce067ed",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.angels",
+      "version": "0.12.14",
+      "source": "git",
+      "commit": "8570ba37494c9d0b62a080295fae904b59ede999",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#8570ba37494c9d0b62a080295fae904b59ede999"
+    },
+    {
+      "packageId": "com.geurts.gameforge.archangels",
+      "version": "0.1.1",
+      "source": "git",
+      "commit": "f1ca5369379bdb893f7de7773641217851963e64",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#f1ca5369379bdb893f7de7773641217851963e64"
+    },
+    {
+      "packageId": "com.geurts.gameforge.audio",
+      "version": "0.9.21",
+      "source": "git",
+      "commit": "57b7e655bd25218fe6d72c70d5d60e9c42acc8f0",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#57b7e655bd25218fe6d72c70d5d60e9c42acc8f0"
+    },
+    {
+      "packageId": "com.geurts.gameforge.bigbang",
+      "version": "0.9.7",
+      "source": "git",
+      "commit": "44729dd7ab868e8db81698fa603844f7dffa701c",
+      "gitUrl": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#44729dd7ab868e8db81698fa603844f7dffa701c"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.5",
+      "source": "git",
+      "commit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b71b492ec1c7299789014e7c4c99c6cdbfd40d28"
+    },
+    {
+      "packageId": "com.geurts.gameforge.diagnostics",
+      "version": "0.11.20",
+      "source": "git",
+      "commit": "e81e14e5965e88d0ee354bb725a4437d467f356a",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#e81e14e5965e88d0ee354bb725a4437d467f356a"
+    },
+    {
+      "packageId": "com.geurts.gameforge.documentation",
+      "version": "0.16.3",
+      "source": "git",
+      "commit": "4b6af739d7494a55690d6e9d78d8ef9973e284f0",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#4b6af739d7494a55690d6e9d78d8ef9973e284f0"
+    },
+    {
+      "packageId": "com.geurts.gameforge.gitflow",
+      "version": "0.14.10",
+      "source": "git",
+      "commit": "f0f62bc6f5d8d982c1cd50cc340d6d849b98844b",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#f0f62bc6f5d8d982c1cd50cc340d6d849b98844b"
+    },
+    {
+      "packageId": "com.geurts.gameforge.gitlfs",
+      "version": "0.1.3",
+      "source": "git",
+      "commit": "501ea61b1b20700219b6c4ed70550710cbad7c14",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitlfs.git#501ea61b1b20700219b6c4ed70550710cbad7c14"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.50.3",
+      "source": "git",
+      "commit": "0f2b30565e1168d973dfca1d74ffb5a5dce067ed",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#0f2b30565e1168d973dfca1d74ffb5a5dce067ed"
+    },
+    {
+      "packageId": "com.geurts.gameforge.multiplayer",
+      "version": "0.6.6",
+      "source": "git",
+      "commit": "96ab964a78b19def60e5422e17d78a79d2100d58",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.multiplayer.git#96ab964a78b19def60e5422e17d78a79d2100d58"
+    },
+    {
+      "packageId": "com.geurts.gameforge.objectpooling",
+      "version": "0.9.7",
+      "source": "git",
+      "commit": "90c097001424f9e40f88e0c497e1251b29df7ff1",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#90c097001424f9e40f88e0c497e1251b29df7ff1"
+    },
+    {
+      "packageId": "com.geurts.gameforge.saveload",
+      "version": "0.6.11",
+      "source": "git",
+      "commit": "8d3e1d83b0a57d81aa3b017d25c8dd1439356acb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#8d3e1d83b0a57d81aa3b017d25c8dd1439356acb"
+    },
+    {
+      "packageId": "com.geurts.gameforge.sceneloading",
+      "version": "0.7.15",
+      "source": "git",
+      "commit": "2c2e5ed18a8be0f481f89bd771c79473e12eac03",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#2c2e5ed18a8be0f481f89bd771c79473e12eac03"
+    },
+    {
+      "packageId": "com.geurts.gameforge.settings",
+      "version": "0.9.10",
+      "source": "git",
+      "commit": "71733d2c4bbadb8046f90dbf7b8b88f9702d9444",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#71733d2c4bbadb8046f90dbf7b8b88f9702d9444"
+    },
+    {
+      "packageId": "com.geurts.gameforge.steam",
+      "version": "0.6.5",
+      "source": "git",
+      "commit": "e8ad8e2d3d578cd40616c0c0c2b01bee258a900a",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#e8ad8e2d3d578cd40616c0c0c2b01bee258a900a"
+    },
+    {
+      "packageId": "com.geurts.gameforge.userinterface",
+      "version": "0.15.9",
+      "source": "git",
+      "commit": "4403e2c3ff96eeed3f006aa132e8df5ac3de50fb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#4403e2c3ff96eeed3f006aa132e8df5ac3de50fb"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.firstgeargames.fishnet": "4.7.3-geurts.1",
+    "com.rlabrecque.steamworks.net": "2025.165.1-geurts.1",
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.render-pipelines.core": "17.6.3-geurts.1",
+    "com.unity.render-pipelines.universal": "17.6.2-geurts.1",
+    "com.unity.shadergraph": "17.6.1-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 5,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.ProjectReportIdentifiesStaleRegisteredVersion",
+    "Geurts.GameForge.God.Tests.ForgeAutomationTests.ProjectReportResolvesRegisteredUnityPrerequisites",
+    "Geurts.GameForge.Validation.InstalledBrickVersionProbe.AllRegisteredVersionsMatchUnityPackages"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "unityVersion": "6000.6.10f1",
+    "testedSourceCommit": "0f2b30565e1168d973dfca1d74ffb5a5dce067ed",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "assemblies": [
+      {
+        "assembly": "Assembly-CSharp-Editor",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net.editor",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net",
+        "diagnostics": 0,
+        "sourceCount": 108,
+        "ownerSources": []
+      },
+      {
+        "assembly": "FishNet.Codegen.Cecil",
+        "diagnostics": 0,
+        "sourceCount": 148,
+        "ownerSources": []
+      },
+      {
+        "assembly": "FishNet.Demos",
+        "diagnostics": 0,
+        "sourceCount": 36,
+        "ownerSources": []
+      },
+      {
+        "assembly": "FishNet.Runtime",
+        "diagnostics": 0,
+        "sourceCount": 366,
+        "ownerSources": []
+      },
+      {
+        "assembly": "FishySteamworks",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "GameKit.Dependencies",
+        "diagnostics": 0,
+        "sourceCount": 67,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Angels.Editor",
+        "diagnostics": 0,
+        "sourceCount": 37,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Archangels.Editor",
+        "diagnostics": 0,
+        "sourceCount": 6,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Audio.Editor",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Audio.Editor.Tests",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Audio",
+        "diagnostics": 0,
+        "sourceCount": 23,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.BigBang.Editor",
+        "diagnostics": 0,
+        "sourceCount": 20,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Diagnostics.EditModeTests",
+        "diagnostics": 0,
+        "sourceCount": 10,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Diagnostics.Editor",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Diagnostics.PlayModeTests",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Diagnostics.Runtime",
+        "diagnostics": 0,
+        "sourceCount": 30,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Documentation.Editor",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.GitFlow.Editor",
+        "diagnostics": 0,
+        "sourceCount": 13,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.GitFlow.Editor.Tests",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.GitLfs.Editor",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "diagnostics": 0,
+        "sourceCount": 79,
+        "ownerSources": [
+          "Editor/ForgeProjectReport.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor.Tests",
+        "diagnostics": 0,
+        "sourceCount": 57,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameIntegrationRecipe.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/ForgeAutomationTests.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "diagnostics": 0,
+        "sourceCount": 27,
+        "ownerSources": [
+          "Runtime/BrickHost.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.Multiplayer.Editor",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Multiplayer.FishNet",
+        "diagnostics": 0,
+        "sourceCount": 12,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Multiplayer",
+        "diagnostics": 0,
+        "sourceCount": 10,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.Editor.Tests",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.ObjectPooling.TestHooks",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.SaveLoad.Editor",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.SaveLoad.Editor.Tests",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.SaveLoad",
+        "diagnostics": 0,
+        "sourceCount": 12,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.SceneLoading.Editor",
+        "diagnostics": 0,
+        "sourceCount": 6,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.SceneLoading.Editor.Tests",
+        "diagnostics": 0,
+        "sourceCount": 9,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.SceneLoading",
+        "diagnostics": 0,
+        "sourceCount": 15,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Settings.Editor",
+        "diagnostics": 0,
+        "sourceCount": 18,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Settings",
+        "diagnostics": 0,
+        "sourceCount": 35,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Settings.Universal.Editor",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Settings.Universal",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Steam.Editor",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Steam",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.UserInterface.Editor",
+        "diagnostics": 0,
+        "sourceCount": 16,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.UserInterface.Persistence.Tests",
+        "diagnostics": 0,
+        "sourceCount": 10,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.UserInterface",
+        "diagnostics": 0,
+        "sourceCount": 37,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.UserInterface.Tests.EditMode",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.UserInterface.Tests.PlayMode",
+        "diagnostics": 0,
+        "sourceCount": 9,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "diagnostics": 0,
+        "sourceCount": 15,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC",
+        "diagnostics": 0,
+        "sourceCount": 114,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "diagnostics": 0,
+        "sourceCount": 13,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "SynapseSocket",
+        "diagnostics": 0,
+        "sourceCount": 101,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.Burst",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.Collections.CodeGen",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.Collections.Editor",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.Collections",
+        "diagnostics": 0,
+        "sourceCount": 70,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.Collections.Tests.CoreCLR.InternalJobNestedPrivate",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.Collections.Tests.CoreCLR.PrivateJobNested",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.Collections.Tests.CoreCLR.ProtectedJobNested",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.Collections.Tests.CoreCLR.PublicJobPrivateGeneric",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.FishNet.Codegen",
+        "diagnostics": 0,
+        "sourceCount": 52,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.GraphAuthoring.Editor",
+        "diagnostics": 0,
+        "sourceCount": 17,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "diagnostics": 0,
+        "sourceCount": 428,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InternalAPIEditorBridge.ShaderGraph.Editor",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.ObjectDispatcher.Runtime",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.RenderPipelines.Core.Editor",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime.Shared",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.PathTracing.Editor",
+        "diagnostics": 0,
+        "sourceCount": 10,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.PathTracing.Runtime",
+        "diagnostics": 0,
+        "sourceCount": 37,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.PerformanceTesting.Editor",
+        "diagnostics": 0,
+        "sourceCount": 14,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.PerformanceTesting",
+        "diagnostics": 0,
+        "sourceCount": 38,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.Profiling.Core",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.Rendering.LightTransport.Editor",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipeline.Universal.ShaderLibrary",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Core.Editor",
+        "diagnostics": 0,
+        "sourceCount": 188,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Core.Editor.Shared",
+        "diagnostics": 0,
+        "sourceCount": 21,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Core.Runtime",
+        "diagnostics": 0,
+        "sourceCount": 252,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Core.Runtime.Shared",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Core.ShaderLibrary",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.GPUDriven.Runtime",
+        "diagnostics": 0,
+        "sourceCount": 59,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.2D.Editor.Overrides",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.2D.Runtime",
+        "diagnostics": 0,
+        "sourceCount": 73,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.Config.Runtime",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.Editor",
+        "diagnostics": 0,
+        "sourceCount": 251,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.Runtime",
+        "diagnostics": 0,
+        "sourceCount": 217,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.RenderPipelines.Universal.Shaders",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.Searcher.Editor",
+        "diagnostics": 0,
+        "sourceCount": 10,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.ShaderGraph.Editor",
+        "diagnostics": 0,
+        "sourceCount": 733,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.ShaderGraph.Utilities",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.SurfaceCache.Runtime",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "diagnostics": 0,
+        "sourceCount": 55,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "diagnostics": 0,
+        "sourceCount": 59,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.UnifiedRayTracing.Runtime",
+        "diagnostics": 0,
+        "sourceCount": 34,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 247,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "diagnostics": 0,
+        "sourceCount": 42,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 148,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "diagnostics": 0,
+        "sourceCount": 89,
+        "ownerSources": []
+      }
+    ]
+  },
+  "registeredBrickVersions": [
+    {
+      "identity": "com.geurts.gameforge.angels",
+      "packageVersion": "0.12.14",
+      "gitCommit": "8570ba37494c9d0b62a080295fae904b59ede999",
+      "registeredVersion": "0.12.14",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.archangels",
+      "packageVersion": "0.1.1",
+      "gitCommit": "f1ca5369379bdb893f7de7773641217851963e64",
+      "registeredVersion": "0.1.1",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.audio",
+      "packageVersion": "0.9.21",
+      "gitCommit": "57b7e655bd25218fe6d72c70d5d60e9c42acc8f0",
+      "registeredVersion": "0.9.21",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.bigbang",
+      "packageVersion": "0.9.7",
+      "gitCommit": "44729dd7ab868e8db81698fa603844f7dffa701c",
+      "registeredVersion": "",
+      "independent": true
+    },
+    {
+      "identity": "com.geurts.gameforge.compatibility",
+      "packageVersion": "0.6.5",
+      "gitCommit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "registeredVersion": "",
+      "independent": true
+    },
+    {
+      "identity": "com.geurts.gameforge.diagnostics",
+      "packageVersion": "0.11.20",
+      "gitCommit": "e81e14e5965e88d0ee354bb725a4437d467f356a",
+      "registeredVersion": "0.11.20",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.documentation",
+      "packageVersion": "0.16.3",
+      "gitCommit": "4b6af739d7494a55690d6e9d78d8ef9973e284f0",
+      "registeredVersion": "",
+      "independent": true
+    },
+    {
+      "identity": "com.geurts.gameforge.gitflow",
+      "packageVersion": "0.14.10",
+      "gitCommit": "f0f62bc6f5d8d982c1cd50cc340d6d849b98844b",
+      "registeredVersion": "0.14.10",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.gitlfs",
+      "packageVersion": "0.1.3",
+      "gitCommit": "501ea61b1b20700219b6c4ed70550710cbad7c14",
+      "registeredVersion": "0.1.3",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.god",
+      "packageVersion": "0.50.3",
+      "gitCommit": "0f2b30565e1168d973dfca1d74ffb5a5dce067ed",
+      "registeredVersion": "0.50.3",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.multiplayer",
+      "packageVersion": "0.6.6",
+      "gitCommit": "96ab964a78b19def60e5422e17d78a79d2100d58",
+      "registeredVersion": "0.6.6",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.objectpooling",
+      "packageVersion": "0.9.7",
+      "gitCommit": "90c097001424f9e40f88e0c497e1251b29df7ff1",
+      "registeredVersion": "0.9.7",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.saveload",
+      "packageVersion": "0.6.11",
+      "gitCommit": "8d3e1d83b0a57d81aa3b017d25c8dd1439356acb",
+      "registeredVersion": "0.6.11",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.sceneloading",
+      "packageVersion": "0.7.15",
+      "gitCommit": "2c2e5ed18a8be0f481f89bd771c79473e12eac03",
+      "registeredVersion": "0.7.15",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.settings",
+      "packageVersion": "0.9.10",
+      "gitCommit": "71733d2c4bbadb8046f90dbf7b8b88f9702d9444",
+      "registeredVersion": "0.9.10",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.steam",
+      "packageVersion": "0.6.5",
+      "gitCommit": "e8ad8e2d3d578cd40616c0c0c2b01bee258a900a",
+      "registeredVersion": "0.6.5",
+      "independent": false
+    },
+    {
+      "identity": "com.geurts.gameforge.userinterface",
+      "packageVersion": "0.15.9",
+      "gitCommit": "4403e2c3ff96eeed3f006aa132e8df5ac3de50fb",
+      "registeredVersion": "0.15.9",
+      "independent": false
+    }
+  ],
+  "previousValidation": "History/AIUsabilityValidation-0.50.2.json",
+  "limits": [
+    "This isolated Unity Editor check covers local report observations and loaded brick versions.",
+    "Player behavior, frame time, and consumer adoption require their own evidence."
+  ]
+}

@@ -42,6 +42,7 @@ namespace Geurts.GameForge.God.Tests
         [TestCase("{\"count\":")]
         [TestCase("{\"count\":1,}")]
         [TestCase("{\"count\":1,\"count\":2}")]
+        [TestCase("{\"co\\u0075nt\":1,\"count\":2}")]
         [TestCase("{\"count\":\"bad\"}")]
         [TestCase("{\"count\":1.5}")]
         [TestCase("{\"count\":2147483648}")]
@@ -82,6 +83,16 @@ namespace Geurts.GameForge.God.Tests
             Saved("{\"count\":2,\"child\":{\"known\":1,\"future\":{\"token\":\"retained\"}},\"futureRoot\":[1,2]}", ",\"futureEnvelope\":{\"opaque\":true}");
             var value = _store.Load<Value>(Id); value.count = 9; _store.Save(Id, value); _store.SetEnabled(Id, false);
             var saved = _store.Read(Id); Assert.That(saved.enabled, Is.False); Assert.That(saved.json, Does.Contain("\"futureRoot\":[1,2]")); Assert.That(saved.json, Does.Contain("\"future\":{\"token\":\"retained\"}")); Assert.That(File.ReadAllText(_path), Does.Contain("\"futureEnvelope\":{\"opaque\":true}")); Assert.That(_store.Load<Value>(Id).count, Is.EqualTo(9));
+        }
+
+        /// <summary>Retains both plain and escaped payload tokens through the saved settings envelope.</summary>
+        [Test] public void SettingsReadPreservesEscapedPayloadAndPlainText()
+        {
+            const string payload = "{\"plain\":\"reef\",\"escaped\":\"pre\\u0066ix\\n\\\\\\\"suffix\",\"child\":{\"future\":\"\\uD83C\\uDF0A\"}}";
+            Saved(payload);
+            byte[] original = File.ReadAllBytes(_path);
+            Assert.That(_store.Read(Id).json, Is.EqualTo(payload));
+            Assert.That(File.ReadAllBytes(_path), Is.EqualTo(original));
         }
 
         /// <summary>Blocks collection edits that would drop or attach unknown element fields to a different authored entry.</summary>
