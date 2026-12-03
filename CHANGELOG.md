@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.48.22 — 2026-12-03
+
+- Observe Settings setup and menu authoring eligibility with one fresh shared guard. Existing commit entry points still check the current project.
+
 ## 0.48.21 — 2026-12-03
 
 - Reuse sibling-name lookups while validating the bootstrap folder definition. Each readiness check observes current directory spelling and guards each path for links.
