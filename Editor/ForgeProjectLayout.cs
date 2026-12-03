@@ -114,14 +114,16 @@ namespace Geurts.GameForge.God.Editor
             if (profile == null || profile.owner != "god-bootstrap" || profile.folderCount != 8 || definition.contentCategories == null)
                 throw new InvalidOperationException("The bootstrap profile must delegate exactly eight folders to god-bootstrap.");
 
-            var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var known = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var directoryNames = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
             var selected = new List<Folder>();
             foreach (var folder in definition.managedFolders)
             {
                 if (folder == null) throw new InvalidOperationException("The folder definition contains an empty entry.");
                 if (!definition.contentCategories.Contains(folder.contentCategory)) throw new InvalidOperationException("Unknown folder category: " + folder.path);
-                SafePath(root, folder.path);
-                if (!known.Add(folder.path)) throw new InvalidOperationException("Duplicate folder definition: " + folder.path);
+                SafePath(root, folder.path, directoryNames);
+                if (!known.TryAdd(folder.path, folder.path))
+                    throw new InvalidOperationException("Duplicate folder definition: " + folder.path);
                 string parent = folder.path.Contains('/') ? folder.path.Substring(0, folder.path.LastIndexOf('/')) : null;
                 // Unity's JSON serializer represents a JSON null string as an empty string.
                 if (!string.Equals(parent ?? "", folder.parent ?? "", StringComparison.Ordinal))
@@ -134,7 +136,9 @@ namespace Geurts.GameForge.God.Editor
                 selected.Add(folder);
             }
             foreach (var folder in definition.managedFolders)
-                if (!string.IsNullOrEmpty(folder.parent) && !definition.managedFolders.Any(item => item.path == folder.parent)) throw new InvalidOperationException("The registry omits a parent: " + folder.path);
+                if (!string.IsNullOrEmpty(folder.parent) &&
+                    (!known.TryGetValue(folder.parent, out string parentPath) || parentPath != folder.parent))
+                    throw new InvalidOperationException("The registry omits a parent: " + folder.path);
             if (selected.Count != profile.folderCount)
                 throw new InvalidOperationException("The folder definition's bootstrap count is invalid.");
             var allowed = new[] { "Assets", "Assets/_Project", "Assets/_Project/Scenes", "Assets/_Project/Scenes/Boot", "Assets/_Project/Scenes/Frontend", "Assets/_Project/Scenes/Gameplay", "Assets/_Project/Scenes/Test", "Assets/_Project/Scenes/Sandbox" };
@@ -158,7 +162,15 @@ namespace Geurts.GameForge.God.Editor
         /// <param name="root">The project directory used to contain the target.</param>
         /// <param name="relative">The forward-slash path to resolve below the project root.</param>
         /// <returns>The checked absolute path.</returns>
-        internal static string SafePath(string root, string relative)
+        internal static string SafePath(string root, string relative) => SafePath(root, relative, null);
+
+        /// <summary>Checks path containment and links while allowing one folder validation to reuse sibling names.</summary>
+        /// <param name="root">The project directory used to contain the target.</param>
+        /// <param name="relative">The forward-slash path to resolve below the project root.</param>
+        /// <param name="directoryNames">Optional case lookup owned by the current synchronous validation.</param>
+        /// <returns>The checked absolute path.</returns>
+        private static string SafePath(string root, string relative,
+            Dictionary<string, Dictionary<string, string>> directoryNames)
         {
             if (string.IsNullOrWhiteSpace(relative) || relative.Contains('\\') || Path.IsPathRooted(relative))
                 throw new InvalidOperationException("Invalid project-relative path: " + relative);
@@ -175,19 +187,45 @@ namespace Geurts.GameForge.God.Editor
             {
                 if (Directory.Exists(current))
                 {
-                    foreach (string entry in Directory.EnumerateFileSystemEntries(current))
-                    {
-                        string name = Path.GetFileName(entry);
-                        if (!string.Equals(name, part, StringComparison.OrdinalIgnoreCase)) continue;
-                        if (name != part)
-                            throw new InvalidOperationException("Existing path differs only in case: " + Path.Combine(current, name));
-                        break;
-                    }
+                    string existingName = ExistingName(current, part, directoryNames);
+                    if (existingName != null && existingName != part)
+                        throw new InvalidOperationException("Existing path differs only in case: " + Path.Combine(current, existingName));
                 }
                 current = Path.Combine(current, part);
                 CheckLink(current);
             }
             return current;
+        }
+
+        /// <summary>Finds the first case-insensitive sibling match and optionally indexes the directory for this read.</summary>
+        /// <param name="directory">The checked directory to enumerate.</param>
+        /// <param name="requested">The requested name at this path segment.</param>
+        /// <param name="directoryNames">The current validation's optional sibling cache.</param>
+        /// <returns>The existing spelling or null when that sibling is absent.</returns>
+        private static string ExistingName(string directory, string requested,
+            Dictionary<string, Dictionary<string, string>> directoryNames)
+        {
+            if (directoryNames == null)
+            {
+                foreach (string entry in Directory.EnumerateFileSystemEntries(directory))
+                {
+                    string name = Path.GetFileName(entry);
+                    if (string.Equals(name, requested, StringComparison.OrdinalIgnoreCase)) return name;
+                }
+                return null;
+            }
+
+            if (!directoryNames.TryGetValue(directory, out var siblings))
+            {
+                siblings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string entry in Directory.EnumerateFileSystemEntries(directory))
+                {
+                    string name = Path.GetFileName(entry);
+                    siblings.TryAdd(name, name);
+                }
+                directoryNames.Add(directory, siblings);
+            }
+            return siblings.TryGetValue(requested, out string match) ? match : null;
         }
 
         /// <summary>Checks one path segment without following it or allocating a per-segment search table.</summary>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.21 — 2026-12-03
+
+- Reuse sibling-name lookups while validating the bootstrap folder definition. Each readiness check observes current directory spelling and guards each path for links.
+- Use the verified folder index to check exact parent membership.
+
 ## 0.48.20 — 2026-12-03
 
 - Reuse the parsed bootstrap folder definition and reduce allocations during folder-path checks.
