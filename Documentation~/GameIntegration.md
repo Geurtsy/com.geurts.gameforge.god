@@ -9,6 +9,12 @@ Select the latest compatible released package and its exact immutable Git source
 3. Construct GameCapabilityConnection<IForgeAudioPlayback> in the game consumer's enable/start boundary. Its callback replaces the consumer's cached reference; null means disable that feature or show its unavailable state. Observe operation results from the provider before reporting success.
 4. Dispose the connection when the consumer disables or its scene unloads, clearing the cached reference. Do not call BrickHost.Shutdown from a game consumer or retain a stopped capability. A custom brick should instead use BrickContext.Subscribe/Own so God releases its resources on Stop.
 
+### Follow registry replacement from a scene component
+
+God 0.49.0 introduces `BrickHost.CurrentChanged` for scene consumers that can enable before discovery or outlive a registry. Subscribe in the component's enable callback and immediately read `BrickHost.Current` to handle an already-running registry. In the callback, release the old registry subscriptions and borrowed providers before binding the current registry. A null current value means God finished shutdown. Keep per-registry capability subscriptions to observe providers enabling or stopping within a registry. Unsubscribe from `CurrentChanged` and release the current bindings when the component disables.
+
+God publishes on the Unity main thread after discovery or shutdown finishes. A failing observer leaves subsequent observers running and is recorded in `BrickHost.CurrentObserverFailure` for the latest transition. Registry notifications let consumers remove registry identity polling from their frame callbacks. Preserve callbacks that still perform required frame-bound engine work.
+
 The recipe is a code extension for custom game behavior. Normal module enabling and bootstrap authoring stay available without code. Its test uses an isolated real BrickRegistry, verifies absent/available/withdrawn/re-enabled states and checks that disposal prevents later callbacks. No new registry is created in a real game.
 
 ## Checked source and fixture
@@ -60,7 +66,7 @@ Run the installed `Unity.exe` with `-batchmode -nographics -disable-audio -proje
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.48.23",
+  "packageVersion": "0.49.0",
   "dependencies": {
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",
