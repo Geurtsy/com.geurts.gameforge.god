@@ -165,7 +165,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Git-resolved Unity 6000.6.10f1 Editor report including stale version detection, 17 catalogue packages, the integration recipe, and default compiler diagnostics.",
+    "scope": "Git-resolved Unity 6000.6.10f1 settings preservation and allocation measurements, 17 catalogue packages, the integration recipe, and default compiler diagnostics.",
     "unverified": [
       "Real native Steam/FishySteamworks account/AppID/device acceptance, overlay and customer distribution; local/injected tests do not establish them.",
       "Other scripting backends, platforms, editors or rendering features beyond the recorded source/native compilation and focused workflows."
