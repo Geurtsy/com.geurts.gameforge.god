@@ -1,0 +1,75 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Diagnostics;
+using System.IO;
+using Geurts.GameForge.God;
+using NUnit.Framework;
+using Unity.Profiling;
+using UnityEngine;
+
+namespace Geurts.GameForge.Validation
+{
+    /// <summary>Measures publication through the ordinary brick context with stable live subscribers.</summary>
+    public sealed class EventDispatchProbe
+    {
+        private const int Publications = 8192;
+        private const int Capacity = 32768;
+
+        /// <summary>Records delivery counts, elapsed ticks and main-thread allocation events for the same event workload.</summary>
+        /// <param name="listenerCount">The number of subscribers registered before the timed interval.</param>
+        [TestCase(1)]
+        [TestCase(16)]
+        public void ObserveStableSubscriptions(int listenerCount)
+        {
+            Assert.That(Application.isBatchMode && File.Exists("ForgeCohortValidation.marker"), Is.True);
+            using var registry = new BrickRegistry(new BrickSettingsStore(Path.Combine(Application.temporaryCachePath, "EventDispatchProbe")));
+            var publisher = new PublisherBrick();
+            Assert.That(registry.Register(publisher), Is.True);
+            int delivered = 0;
+            Action<int> observe = value => delivered += value;
+            for (int index = 0; index < listenerCount; index++) registry.Subscribe(observe);
+            for (int publication = 0; publication < Publications; publication++) publisher.Context.Publish(1);
+            using (var calibration = Record())
+            {
+                GC.KeepAlive(new byte[32768]);
+                calibration.Stop();
+                Assert.That(calibration.Valid && calibration.Count > 0, Is.True);
+            }
+            for (int sample = 0; sample < 7; sample++)
+            {
+                delivered = 0;
+                using var recorder = Record();
+                long start = Stopwatch.GetTimestamp();
+                for (int publication = 0; publication < Publications; publication++) publisher.Context.Publish(1);
+                long elapsed = Stopwatch.GetTimestamp() - start;
+                recorder.Stop();
+                Assert.That(recorder.Valid && recorder.Count < Capacity, Is.True);
+                Assert.That(delivered, Is.EqualTo(Publications * listenerCount));
+                Console.WriteLine(FormattableString.Invariant(
+                    $"forge-god-event-dispatch,{listenerCount},{Publications},{sample},{recorder.Count},{elapsed},{Stopwatch.Frequency},{delivered}"));
+            }
+        }
+
+        /// <summary>Records managed allocations on the Unity test thread only.</summary>
+        /// <returns>The allocation recorder owned by the caller.</returns>
+        private static ProfilerRecorder Record() => ProfilerRecorder.StartNew(
+            ProfilerCategory.Internal, "GC.Alloc", Capacity, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+
+        /// <summary>Receives a real registry-owned context for publication.</summary>
+        private sealed class PublisherBrick : IBrick
+        {
+            public string Id => "com.geurts.gameforge.eventfixture";
+            public string DisplayName => "Event fixture";
+            public string Version => "1.0.0";
+            public string[] Dependencies => Array.Empty<string>();
+            public BrickContext Context { get; private set; }
+
+            /// <summary>Retains the supplied context during the fixture's running lifetime.</summary>
+            /// <param name="context">The context created by the registry.</param>
+            public void Start(BrickContext context) => Context = context;
+
+            /// <summary>Releases the context at fixture shutdown.</summary>
+            public void Stop() => Context = null;
+        }
+    }
+}
