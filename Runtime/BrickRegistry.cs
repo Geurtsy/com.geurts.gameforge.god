@@ -10,11 +10,59 @@ namespace Geurts.GameForge.God
     {
         private readonly Dictionary<string, BrickRegistration> _bricks = new Dictionary<string, BrickRegistration>();
         private readonly Dictionary<Type, (string owner, object value)> _capabilities = new Dictionary<Type, (string, object)>();
-        private readonly Dictionary<Type, List<Delegate>> _listeners = new Dictionary<Type, List<Delegate>>();
+        private readonly Dictionary<Type, EventListeners> _listeners = new Dictionary<Type, EventListeners>();
         public BrickSettingsStore Settings { get; }
         public IReadOnlyCollection<BrickRegistration> Registrations => _bricks.Values;
         public event Action Changed;
         public string ObserverFailure { get; private set; }
+
+        /// <summary>Identifies one subscription independently of any equal callback registered elsewhere.</summary>
+        private sealed class EventSubscription
+        {
+            internal readonly Delegate Listener;
+
+            /// <summary>Retains the callback for one owned subscription.</summary>
+            /// <param name="listener">The listener captured when subscribing.</param>
+            internal EventSubscription(Delegate listener) { Listener = listener; }
+        }
+
+        /// <summary>Owns a replaceable snapshot for one event contract. An unsubscribe action retains only this listener group.</summary>
+        private sealed class EventListeners
+        {
+            internal EventSubscription[] Snapshot { get; private set; } = Array.Empty<EventSubscription>();
+
+            /// <summary>Appends one registration without changing any in-flight snapshot.</summary>
+            /// <param name="listener">The callback to receive future publications.</param>
+            /// <returns>An action that releases just this registration.</returns>
+            internal Action Add(Delegate listener)
+            {
+                var subscription = new EventSubscription(listener);
+                var next = new EventSubscription[Snapshot.Length + 1];
+                Array.Copy(Snapshot, next, Snapshot.Length);
+                next[Snapshot.Length] = subscription;
+                Snapshot = next;
+                return () => Remove(subscription);
+            }
+
+            /// <summary>Releases a registration once and keeps retained snapshots valid during dispatch.</summary>
+            /// <param name="subscription">The exact registration owned by the unsubscribe action.</param>
+            private void Remove(EventSubscription subscription)
+            {
+                var current = Snapshot;
+                int index = Array.IndexOf(current, subscription);
+                if (index < 0) return;
+                if (current.Length == 1)
+                {
+                    Snapshot = Array.Empty<EventSubscription>();
+                    return;
+                }
+
+                var next = new EventSubscription[current.Length - 1];
+                Array.Copy(current, 0, next, 0, index);
+                Array.Copy(current, index + 1, next, index, current.Length - index - 1);
+                Snapshot = next;
+            }
+        }
 
         /// <summary>Creates an independent lifecycle coordinator with an explicit settings store.</summary>
         public BrickRegistry(BrickSettingsStore settings) { Settings = settings; }
@@ -182,18 +230,18 @@ namespace Geurts.GameForge.God
         /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
         public Action Subscribe<T>(Action<T> listener)
         {
-            if (!_listeners.TryGetValue(typeof(T), out var list)) _listeners.Add(typeof(T), list = new List<Delegate>());
-            list.Add(listener);
-            return () => list.Remove(listener);
+            if (!_listeners.TryGetValue(typeof(T), out var group)) _listeners.Add(typeof(T), group = new EventListeners());
+            return group.Add(listener);
         }
+
         /// <summary>Dispatches to a listener snapshot and records failures without interrupting other listeners.</summary>
         /// <param name="message">The event value to deliver.</param>
         /// <typeparam name="T">The subscribed event contract.</typeparam>
         internal void Publish<T>(T message)
         {
-            if (!_listeners.TryGetValue(typeof(T), out var list)) return;
-            foreach (Action<T> listener in list.ToArray())
-                try { listener(message); } catch (Exception error) { ObserverFailure = "Brick event listener failed: " + error.Message; GodLog.Warning(ObserverFailure); }
+            if (!_listeners.TryGetValue(typeof(T), out var group)) return;
+            foreach (var subscription in group.Snapshot)
+                try { ((Action<T>)subscription.Listener)(message); } catch (Exception error) { ObserverFailure = "Brick event listener failed: " + error.Message; GodLog.Warning(ObserverFailure); }
         }
     }
 }

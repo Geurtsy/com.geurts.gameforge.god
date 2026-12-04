@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.6 — 2026-12-04
+
+- Reuse the current event subscriber snapshot between changes. Release each registration independently and keep nested publication order.
+
 ## 0.50.5 — 2026-12-04
 
 - Count package states in one dashboard pass and reuse the summary labels until their displayed counts change.

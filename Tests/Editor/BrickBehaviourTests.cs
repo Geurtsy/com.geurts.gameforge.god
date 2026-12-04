@@ -51,6 +51,64 @@ namespace Geurts.GameForge.God.Tests
             public void Dispose() { _release(); }
         }
 
+        /// <summary>Uses the original snapshot during dispatch and sees updated subscriptions during nested publication.</summary>
+        [Test]
+        public void DispatchRetainsItsSnapshotDuringNestedPublish()
+        {
+            var sender = new TestBrick();
+            Assert.That(_registry.Register(sender), Is.True);
+            var delivered = new List<string>();
+            Action releaseSecond = null;
+            _registry.Subscribe<int>(value =>
+            {
+                delivered.Add("first:" + value);
+                if (value != 1) return;
+                releaseSecond();
+                _registry.Subscribe<int>(nested => delivered.Add("new:" + nested));
+                sender.context.Publish(2);
+            });
+            releaseSecond = _registry.Subscribe<int>(value => delivered.Add("second:" + value));
+
+            sender.context.Publish(1);
+            sender.context.Publish(3);
+            Assert.That(delivered, Is.EqualTo(new[] { "first:1", "first:2", "new:2", "second:1", "first:3", "new:3" }));
+        }
+
+        /// <summary>Removes a particular equal callback once and preserves the relative order of remaining subscribers.</summary>
+        [Test]
+        public void UnsubscribeReleasesOnlyItsOwnRegistration()
+        {
+            var sender = new TestBrick();
+            Assert.That(_registry.Register(sender), Is.True);
+            var delivered = new List<string>();
+            Action<int> duplicate = value => delivered.Add("duplicate:" + value);
+            var releaseFirst = _registry.Subscribe(duplicate);
+            _registry.Subscribe<int>(value => delivered.Add("middle:" + value));
+            var releaseLast = _registry.Subscribe(duplicate);
+
+            releaseLast();
+            releaseLast();
+            sender.context.Publish(1);
+            releaseFirst();
+            sender.context.Publish(2);
+            Assert.That(delivered, Is.EqualTo(new[] { "duplicate:1", "middle:1", "middle:2" }));
+        }
+
+        /// <summary>Keeps subsequent listeners running and records the failing observer.</summary>
+        [Test]
+        public void ListenerFailureDoesNotInterruptDispatch()
+        {
+            var sender = new TestBrick();
+            Assert.That(_registry.Register(sender), Is.True);
+            int delivered = 0;
+            _registry.Subscribe<int>(_ => throw new InvalidOperationException("Controlled listener failure"));
+            _registry.Subscribe<int>(value => delivered += value);
+
+            sender.context.Publish(3);
+            Assert.That(delivered, Is.EqualTo(3));
+            Assert.That(_registry.ObserverFailure, Does.Contain("Controlled listener failure"));
+        }
+
         /// <summary>Asserts duplicate Registration Does Not Start Second Instance using isolated fixture state.</summary>
         [Test] public void DuplicateRegistrationDoesNotStartSecondInstance()
         { var a = new TestBrick(); var b = new TestBrick(); Assert.That(_registry.Register(a), Is.True); Assert.That(_registry.Register(b), Is.False); Assert.That(a.starts, Is.EqualTo(1)); Assert.That(b.starts, Is.Zero); }
