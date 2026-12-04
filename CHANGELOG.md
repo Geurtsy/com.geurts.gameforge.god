@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.7 — 2026-12-04
+
+- Reuse read-only health-check and inspection registration lists until their membership changes.
+
 ## 0.50.6 — 2026-12-04
 
 - Reuse the current event subscriber snapshot between changes. Release each registration independently and keep nested publication order.

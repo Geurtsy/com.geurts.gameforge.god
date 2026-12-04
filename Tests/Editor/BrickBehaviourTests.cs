@@ -51,6 +51,51 @@ namespace Geurts.GameForge.God.Tests
             public void Dispose() { _release(); }
         }
 
+        /// <summary>Verifies read-only registration snapshots retain order and membership across independent registrations and disposal.</summary>
+        [Test]
+        public void DiagnosticsRegistrationSnapshotsReuseMembershipUntilItChanges()
+        {
+            string owner = "Diagnostics snapshot " + Guid.NewGuid().ToString("N");
+            int callbacks = 0;
+            var check = new ForgeHealthCheck { Owner = owner, Id = "test_check", Run = () => { callbacks++; return null; } };
+            var first = new ForgeInspection { Owner = owner, Id = "first_value", Read = () => { callbacks++; return ""; } };
+            var second = new ForgeInspection { Owner = owner, Id = "second_value", Read = () => { callbacks++; return ""; } };
+            var originalChecks = ForgeDiagnostics.Checks;
+            var originalValues = ForgeDiagnostics.Values;
+
+            using var checkRegistration = ForgeDiagnostics.Register(check);
+            var registeredChecks = ForgeDiagnostics.Checks;
+            Assert.That(registeredChecks, Is.Not.SameAs(originalChecks));
+            Assert.That(registeredChecks.Last(), Is.SameAs(check));
+            Assert.That(ForgeDiagnostics.Values, Is.SameAs(originalValues));
+
+            using var firstRegistration = ForgeDiagnostics.Register(first);
+            var firstPage = ForgeDiagnostics.Values;
+            Assert.Throws<ArgumentException>(() => ForgeDiagnostics.Register(first));
+            Assert.That(ForgeDiagnostics.Values, Is.SameAs(firstPage));
+            Assert.Throws<NotSupportedException>(() => ((IList<ForgeInspection>)firstPage)[firstPage.Count - 1] = second);
+
+            using var secondRegistration = ForgeDiagnostics.Register(second);
+            var secondPage = ForgeDiagnostics.Values;
+            Assert.That(secondPage.Skip(originalValues.Count), Is.EqualTo(new[] { first, second }));
+            Assert.That(firstPage.Skip(originalValues.Count), Is.EqualTo(new[] { first }));
+            Assert.That(ForgeDiagnostics.Checks, Is.SameAs(registeredChecks));
+            Assert.Throws<NotSupportedException>(() => ((IList<ForgeHealthCheck>)registeredChecks)[registeredChecks.Count - 1] = null);
+
+            firstRegistration.Dispose();
+            var remaining = ForgeDiagnostics.Values;
+            firstRegistration.Dispose();
+            Assert.That(ForgeDiagnostics.Values, Is.SameAs(remaining));
+            Assert.That(remaining.Skip(originalValues.Count), Is.EqualTo(new[] { second }));
+            Assert.That(secondPage.Skip(originalValues.Count), Is.EqualTo(new[] { first, second }));
+
+            checkRegistration.Dispose();
+            Assert.That(ForgeDiagnostics.Checks, Is.EqualTo(originalChecks));
+            Assert.That(registeredChecks.Last(), Is.SameAs(check));
+            Assert.That(ForgeDiagnostics.Values, Is.SameAs(remaining));
+            Assert.That(callbacks, Is.Zero);
+        }
+
         /// <summary>Uses the original snapshot during dispatch and sees updated subscriptions during nested publication.</summary>
         [Test]
         public void DispatchRetainsItsSnapshotDuringNestedPublish()

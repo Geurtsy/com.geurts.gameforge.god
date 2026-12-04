@@ -264,6 +264,8 @@ namespace Geurts.GameForge.God
     {
         private static readonly List<ForgeHealthCheck> _checks = new List<ForgeHealthCheck>();
         private static readonly List<ForgeInspection> _values = new List<ForgeInspection>();
+        private static IReadOnlyList<ForgeHealthCheck> _checkSnapshot;
+        private static IReadOnlyList<ForgeInspection> _inspectionSnapshot;
         private static object _commandPolicy;
         public static bool CommandPolicyAvailable => Volatile.Read(ref _commandPolicy) != null;
         /// <summary>Claims explicit command-policy ownership independently of logging capture. Dispose before the provider stops enforcing commands.</summary>
@@ -275,23 +277,40 @@ namespace Geurts.GameForge.God
             return new ForgeRegistration(() => Interlocked.CompareExchange(ref _commandPolicy, null, owner));
         }
         public static IForgeNetworkContext Network { get; private set; }
-        public static IReadOnlyList<ForgeHealthCheck> Checks => _checks.ToArray();
-        public static IReadOnlyList<ForgeInspection> Values => _values.ToArray();
+        /// <summary>Gets a read-only snapshot of health-check registrations in registration order on the main thread.</summary>
+        /// <remarks>The membership stays fixed for a retained snapshot. Reading it does not run any checks.</remarks>
+        public static IReadOnlyList<ForgeHealthCheck> Checks => _checkSnapshot ??= Array.AsReadOnly(_checks.ToArray());
+
+        /// <summary>Gets a read-only snapshot of inspection registrations in registration order on the main thread.</summary>
+        /// <remarks>The membership stays fixed for a retained snapshot. Reading it does not invoke any inspection callbacks.</remarks>
+        public static IReadOnlyList<ForgeInspection> Values => _inspectionSnapshot ??= Array.AsReadOnly(_values.ToArray());
         /// <summary>Registers a health check without running it. Call on the main thread and dispose when the owner stops.</summary>
         /// <param name="check">Caller-supplied ForgeHealthCheck input selecting the check for this operation.</param>
         /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IDisposable Register(ForgeHealthCheck check)
         {
             if (check == null || check.Run == null || string.IsNullOrWhiteSpace(check.Id) || _checks.Any(x => x.Owner == check.Owner && x.Id == check.Id)) throw new ArgumentException("Invalid or duplicate health check.");
-            _checks.Add(check); return new ForgeRegistration(() => _checks.Remove(check));
+            _checks.Add(check);
+            _checkSnapshot = null;
+            return new ForgeRegistration(() =>
+            {
+                _checks.Remove(check);
+                _checkSnapshot = null;
+            });
         }
-        /// <summary>Registers a read-only value without polling until a consumer requests it.</summary>
+        /// <summary>Registers a read-only value on the main thread without polling until a consumer requests it.</summary>
         /// <param name="value">The ForgeInspection value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
         /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IDisposable Register(ForgeInspection value)
         {
             if (value == null || value.Read == null || string.IsNullOrWhiteSpace(value.Id) || _values.Any(x => x.Owner == value.Owner && x.Id == value.Id)) throw new ArgumentException("Invalid or duplicate inspection value.");
-            _values.Add(value); return new ForgeRegistration(() => _values.Remove(value));
+            _values.Add(value);
+            _inspectionSnapshot = null;
+            return new ForgeRegistration(() =>
+            {
+                _values.Remove(value);
+                _inspectionSnapshot = null;
+            });
         }
         /// <summary>Connects the selected game networking integration, without installing a networking framework.</summary>
         /// <param name="network">Caller-supplied IForgeNetworkContext input selecting the network for this operation.</param>
