@@ -23,6 +23,10 @@ The recipe is a code extension for custom game behavior. Normal module enabling 
 
 God 0.50.0 adds `ForgeLog.TopicSnapshot` for frequent topic discovery. Cache or index the returned read-only snapshot. A successful new registration makes a new snapshot available; duplicate labels keep the same snapshot. A retained snapshot keeps its original contents. Use `ForgeLog.Topics` when a caller needs its own mutable array.
 
+### Read diagnostic registrations
+
+Read God’s read-only registration lists on the Unity main thread. Each list preserves registration order and keeps its membership when retained across a registration or disposal. Repeated reads reuse the current list until that kind of registration changes. The descriptors still expose the owning callbacks, which run only through the current health or inspection workflow.
+
 ## Checked source and fixture
 
 This standalone example is outside normal package import. For a deliberate custom extension, adapt the source into the game's existing Scripts location, with the owning package assembly reference. For Editor-only workflows use its Editor subfolder. Create only missing folder-template paths; reuse existing ones and keep foreseeable absolute/generated paths below 260 characters. No example installs optional peers, rewrites scenes or invents game policy. Test source belongs only in a disposable test assembly, never in shipped game code.
@@ -72,7 +76,7 @@ Run the installed `Unity.exe` with `-batchmode -nographics -disable-audio -proje
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.50.6",
+  "packageVersion": "0.50.7",
   "dependencies": {
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",
