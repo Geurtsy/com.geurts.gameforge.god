@@ -1,0 +1,50 @@
+using System;
+using System.Collections.Generic;
+using Geurts.GameForge.God;
+using NUnit.Framework;
+using Unity.Profiling;
+
+namespace Geurts.GameForge.Validation
+{
+    /// <summary>Measures stable diagnostic registration reads without running registered work.</summary>
+    public sealed class DiagnosticRegistrationReadProbe
+    {
+        /// <summary>Uses the previous list-copy operations as a positive control against the warmed snapshots.</summary>
+        [Test]
+        public void StableReadsDoNotCopyRegistrationLists()
+        {
+            const int repeats = 4096, capacity = 16384;
+            string owner = "Snapshot probe " + Guid.NewGuid().ToString("N");
+            using var health = ForgeDiagnostics.Register(new ForgeHealthCheck { Owner = owner, Id = "health_probe", Run = () => throw new InvalidOperationException() });
+            using var inspection = ForgeDiagnostics.Register(new ForgeInspection { Owner = owner, Id = "inspection_probe", Read = () => throw new InvalidOperationException() });
+            var oldChecks = new List<ForgeHealthCheck>(ForgeDiagnostics.Checks);
+            var oldValues = new List<ForgeInspection>(ForgeDiagnostics.Values);
+
+            int control = CopyFromLists(oldChecks, oldValues);
+            using var prior = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "GC.Alloc", capacity, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+            for (int index = 0; index < repeats; index++) control = CopyFromLists(oldChecks, oldValues);
+            prior.Stop();
+
+            int candidate = ReadSnapshots();
+            using var warmed = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "GC.Alloc", capacity, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+            for (int index = 0; index < repeats; index++) candidate = ReadSnapshots();
+            warmed.Stop();
+
+            Assert.That(candidate, Is.EqualTo(control));
+            Assert.That(prior.Valid && warmed.Valid && prior.Count == 2 * repeats, Is.True);
+            Assert.That(warmed.Count, Is.Zero);
+            Console.WriteLine($"forge-diagnostics-snapshots,{repeats},{oldChecks.Count},{oldValues.Count},{prior.Count},{warmed.Count}");
+        }
+
+        /// <summary>Reads both registration counts through the previous getters' fresh list copies.</summary>
+        /// <param name="checks">The health registrations in storage order.</param>
+        /// <param name="values">The inspection registrations in storage order.</param>
+        /// <returns>The combined registered descriptor count.</returns>
+        private static int CopyFromLists(List<ForgeHealthCheck> checks, List<ForgeInspection> values) =>
+            checks.ToArray().Length + values.ToArray().Length;
+
+        /// <summary>Reads both registration counts through the current public getters.</summary>
+        /// <returns>The combined registered descriptor count.</returns>
+        private static int ReadSnapshots() => ForgeDiagnostics.Checks.Count + ForgeDiagnostics.Values.Count;
+    }
+}

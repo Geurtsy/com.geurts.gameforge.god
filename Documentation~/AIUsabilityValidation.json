@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.50.6",
+  "packageVersion": "0.50.7",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T02:17:24.739717+00:00",
-  "documentationAuthorityCommit": "fbb264df43487d05f492f94c7a978b75d06f8795",
+  "recordedUtc": "2026-12-04T04:44:39.453335+00:00",
+  "documentationAuthorityCommit": "115f1c16a76db6bd3148f197d8a5f0cb5fb9933b",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "042ce35da052281f8c7f0ff575170d9e43ca75c7",
+  "testedSourceCommit": "facbb7c7cc473d2ca0faf9357e8867c32891be68",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.6",
+      "version": "0.50.7",
       "source": "git",
-      "commit": "042ce35da052281f8c7f0ff575170d9e43ca75c7",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#042ce35da052281f8c7f0ff575170d9e43ca75c7"
+      "commit": "facbb7c7cc473d2ca0faf9357e8867c32891be68",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#facbb7c7cc473d2ca0faf9357e8867c32891be68"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -24,38 +24,38 @@
     },
     {
       "packageId": "com.geurts.gameforge.archangels",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": "git",
-      "commit": "f1ca5369379bdb893f7de7773641217851963e64",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#f1ca5369379bdb893f7de7773641217851963e64"
+      "commit": "aa943d04ac852436d8f2d78ac151b4356dcd5cfa",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#aa943d04ac852436d8f2d78ac151b4356dcd5cfa"
     },
     {
       "packageId": "com.geurts.gameforge.audio",
-      "version": "0.9.21",
+      "version": "0.9.23",
       "source": "git",
-      "commit": "57b7e655bd25218fe6d72c70d5d60e9c42acc8f0",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#57b7e655bd25218fe6d72c70d5d60e9c42acc8f0"
+      "commit": "44bda2f25142ac186513dde1f81e8347e993999a",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#44bda2f25142ac186513dde1f81e8347e993999a"
     },
     {
       "packageId": "com.geurts.gameforge.bigbang",
-      "version": "0.9.7",
+      "version": "0.9.8",
       "source": "git",
-      "commit": "44729dd7ab868e8db81698fa603844f7dffa701c",
-      "gitUrl": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#44729dd7ab868e8db81698fa603844f7dffa701c"
+      "commit": "664fe4c65b7993f95f8d781c3c98b2eca484ac5a",
+      "gitUrl": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#664fe4c65b7993f95f8d781c3c98b2eca484ac5a"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
-      "version": "0.6.5",
+      "version": "0.6.7",
       "source": "git",
-      "commit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b71b492ec1c7299789014e7c4c99c6cdbfd40d28"
+      "commit": "74bd89d3558e3c0097e391abbddeba9ef27074d8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#74bd89d3558e3c0097e391abbddeba9ef27074d8"
     },
     {
       "packageId": "com.geurts.gameforge.diagnostics",
-      "version": "0.11.22",
+      "version": "0.11.24",
       "source": "git",
-      "commit": "efc8a7755d39cdbe3dd9af7d2316928c60832a7e",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#efc8a7755d39cdbe3dd9af7d2316928c60832a7e"
+      "commit": "f59572df03d20d2d41e88e37aeb6f952e3cd20ac",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#f59572df03d20d2d41e88e37aeb6f952e3cd20ac"
     },
     {
       "packageId": "com.geurts.gameforge.documentation",
@@ -66,59 +66,59 @@
     },
     {
       "packageId": "com.geurts.gameforge.gitflow",
-      "version": "0.14.10",
+      "version": "0.14.11",
       "source": "git",
-      "commit": "f0f62bc6f5d8d982c1cd50cc340d6d849b98844b",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#f0f62bc6f5d8d982c1cd50cc340d6d849b98844b"
+      "commit": "7593b6445509e609ca6c00b0e1feb76fa1bc3890",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#7593b6445509e609ca6c00b0e1feb76fa1bc3890"
     },
     {
       "packageId": "com.geurts.gameforge.gitlfs",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "source": "git",
-      "commit": "501ea61b1b20700219b6c4ed70550710cbad7c14",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitlfs.git#501ea61b1b20700219b6c4ed70550710cbad7c14"
+      "commit": "28a8149b1a86fc587b42472f22556fd019ea2586",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.gitlfs.git#28a8149b1a86fc587b42472f22556fd019ea2586"
     },
     {
       "packageId": "com.geurts.gameforge.multiplayer",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "source": "git",
-      "commit": "35893dcaecc7dde37989b35aa7af20789d534e23",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.multiplayer.git#35893dcaecc7dde37989b35aa7af20789d534e23"
+      "commit": "a4659d70323a2c2ec6a086cbe85cf641d719d38a",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.multiplayer.git#a4659d70323a2c2ec6a086cbe85cf641d719d38a"
     },
     {
       "packageId": "com.geurts.gameforge.objectpooling",
-      "version": "0.9.9",
+      "version": "0.9.10",
       "source": "git",
-      "commit": "63306392db1d282307ee90db9f5e6d75a3ee470e",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#63306392db1d282307ee90db9f5e6d75a3ee470e"
+      "commit": "320579f5497e38a1e2f295e90e66091fb3106746",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#320579f5497e38a1e2f295e90e66091fb3106746"
     },
     {
       "packageId": "com.geurts.gameforge.saveload",
-      "version": "0.6.13",
+      "version": "0.6.14",
       "source": "git",
-      "commit": "4e44f72bf4640e76257b21a62bdeb5520297f590",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#4e44f72bf4640e76257b21a62bdeb5520297f590"
+      "commit": "c865a73626ee8860ce640222b6779d737d0edf5a",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#c865a73626ee8860ce640222b6779d737d0edf5a"
     },
     {
       "packageId": "com.geurts.gameforge.sceneloading",
-      "version": "0.7.16",
+      "version": "0.7.18",
       "source": "git",
-      "commit": "6a05ff6a67c95c5170769930a10234aa501a3c2e",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#6a05ff6a67c95c5170769930a10234aa501a3c2e"
+      "commit": "753fe9f57bfe2b7ba1eb4df365e913ebe27975a9",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#753fe9f57bfe2b7ba1eb4df365e913ebe27975a9"
     },
     {
       "packageId": "com.geurts.gameforge.settings",
-      "version": "0.9.11",
+      "version": "0.9.12",
       "source": "git",
-      "commit": "d4dd0711267b2298d55dbce973090e3facc267cf",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d4dd0711267b2298d55dbce973090e3facc267cf"
+      "commit": "4c0dc79d67138ca0b75c5982a1b5cb9dcecb1c2b",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#4c0dc79d67138ca0b75c5982a1b5cb9dcecb1c2b"
     },
     {
       "packageId": "com.geurts.gameforge.steam",
-      "version": "0.6.5",
+      "version": "0.6.6",
       "source": "git",
-      "commit": "e8ad8e2d3d578cd40616c0c0c2b01bee258a900a",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#e8ad8e2d3d578cd40616c0c0c2b01bee258a900a"
+      "commit": "582480725b388e076c39a3047e06891e948b1c24",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#582480725b388e076c39a3047e06891e948b1c24"
     },
     {
       "packageId": "com.geurts.gameforge.userinterface",
@@ -138,18 +138,14 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 9,
+  "passed": 5,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
-    "Geurts.GameForge.God.Tests.BrickBehaviourTests.DependenciesStartInOrderAndSuspendWithProvider",
-    "Geurts.GameForge.God.Tests.BrickBehaviourTests.DispatchRetainsItsSnapshotDuringNestedPublish",
-    "Geurts.GameForge.God.Tests.BrickBehaviourTests.ListenerFailureDoesNotInterruptDispatch",
-    "Geurts.GameForge.God.Tests.BrickBehaviourTests.UnsubscribeReleasesOnlyItsOwnRegistration",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.DiagnosticsRegistrationSnapshotsReuseMembershipUntilItChanges",
     "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
-    "Geurts.GameForge.Validation.EventDispatchProbe.ObserveStableSubscriptions(1)",
-    "Geurts.GameForge.Validation.EventDispatchProbe.ObserveStableSubscriptions(16)",
+    "Geurts.GameForge.Validation.DiagnosticRegistrationReadProbe.StableReadsDoNotCopyRegistrationLists",
     "Geurts.GameForge.Validation.InstalledBrickVersionProbe.AllRegisteredVersionsMatchUnityPackages"
   ],
   "examplesCompiled": true,
@@ -167,7 +163,7 @@
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "042ce35da052281f8c7f0ff575170d9e43ca75c7",
+    "testedSourceCommit": "facbb7c7cc473d2ca0faf9357e8867c32891be68",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "assemblies": [
@@ -308,7 +304,7 @@
         "sourceCount": 27,
         "ownerSources": [
           "Runtime/BrickHost.cs",
-          "Runtime/BrickRegistry.cs"
+          "Runtime/ForgeDiagnosticsContracts.cs"
         ]
       },
       {
@@ -815,37 +811,37 @@
     },
     {
       "identity": "com.geurts.gameforge.archangels",
-      "packageVersion": "0.1.1",
-      "gitCommit": "f1ca5369379bdb893f7de7773641217851963e64",
-      "registeredVersion": "0.1.1",
+      "packageVersion": "0.1.2",
+      "gitCommit": "aa943d04ac852436d8f2d78ac151b4356dcd5cfa",
+      "registeredVersion": "0.1.2",
       "independent": false
     },
     {
       "identity": "com.geurts.gameforge.audio",
-      "packageVersion": "0.9.21",
-      "gitCommit": "57b7e655bd25218fe6d72c70d5d60e9c42acc8f0",
-      "registeredVersion": "0.9.21",
+      "packageVersion": "0.9.23",
+      "gitCommit": "44bda2f25142ac186513dde1f81e8347e993999a",
+      "registeredVersion": "0.9.23",
       "independent": false
     },
     {
       "identity": "com.geurts.gameforge.bigbang",
-      "packageVersion": "0.9.7",
-      "gitCommit": "44729dd7ab868e8db81698fa603844f7dffa701c",
+      "packageVersion": "0.9.8",
+      "gitCommit": "664fe4c65b7993f95f8d781c3c98b2eca484ac5a",
       "registeredVersion": "",
       "independent": true
     },
     {
       "identity": "com.geurts.gameforge.compatibility",
-      "packageVersion": "0.6.5",
-      "gitCommit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "packageVersion": "0.6.7",
+      "gitCommit": "74bd89d3558e3c0097e391abbddeba9ef27074d8",
       "registeredVersion": "",
       "independent": true
     },
     {
       "identity": "com.geurts.gameforge.diagnostics",
-      "packageVersion": "0.11.22",
-      "gitCommit": "efc8a7755d39cdbe3dd9af7d2316928c60832a7e",
-      "registeredVersion": "0.11.22",
+      "packageVersion": "0.11.24",
+      "gitCommit": "f59572df03d20d2d41e88e37aeb6f952e3cd20ac",
+      "registeredVersion": "0.11.24",
       "independent": false
     },
     {
@@ -857,65 +853,65 @@
     },
     {
       "identity": "com.geurts.gameforge.gitflow",
-      "packageVersion": "0.14.10",
-      "gitCommit": "f0f62bc6f5d8d982c1cd50cc340d6d849b98844b",
-      "registeredVersion": "0.14.10",
+      "packageVersion": "0.14.11",
+      "gitCommit": "7593b6445509e609ca6c00b0e1feb76fa1bc3890",
+      "registeredVersion": "0.14.11",
       "independent": false
     },
     {
       "identity": "com.geurts.gameforge.gitlfs",
-      "packageVersion": "0.1.3",
-      "gitCommit": "501ea61b1b20700219b6c4ed70550710cbad7c14",
-      "registeredVersion": "0.1.3",
+      "packageVersion": "0.1.4",
+      "gitCommit": "28a8149b1a86fc587b42472f22556fd019ea2586",
+      "registeredVersion": "0.1.4",
       "independent": false
     },
     {
       "identity": "com.geurts.gameforge.god",
-      "packageVersion": "0.50.6",
-      "gitCommit": "042ce35da052281f8c7f0ff575170d9e43ca75c7",
-      "registeredVersion": "0.50.6",
+      "packageVersion": "0.50.7",
+      "gitCommit": "facbb7c7cc473d2ca0faf9357e8867c32891be68",
+      "registeredVersion": "0.50.7",
       "independent": false
     },
     {
       "identity": "com.geurts.gameforge.multiplayer",
-      "packageVersion": "0.7.0",
-      "gitCommit": "35893dcaecc7dde37989b35aa7af20789d534e23",
-      "registeredVersion": "0.7.0",
+      "packageVersion": "0.7.1",
+      "gitCommit": "a4659d70323a2c2ec6a086cbe85cf641d719d38a",
+      "registeredVersion": "0.7.1",
       "independent": false
     },
     {
       "identity": "com.geurts.gameforge.objectpooling",
-      "packageVersion": "0.9.9",
-      "gitCommit": "63306392db1d282307ee90db9f5e6d75a3ee470e",
-      "registeredVersion": "0.9.9",
+      "packageVersion": "0.9.10",
+      "gitCommit": "320579f5497e38a1e2f295e90e66091fb3106746",
+      "registeredVersion": "0.9.10",
       "independent": false
     },
     {
       "identity": "com.geurts.gameforge.saveload",
-      "packageVersion": "0.6.13",
-      "gitCommit": "4e44f72bf4640e76257b21a62bdeb5520297f590",
-      "registeredVersion": "0.6.13",
+      "packageVersion": "0.6.14",
+      "gitCommit": "c865a73626ee8860ce640222b6779d737d0edf5a",
+      "registeredVersion": "0.6.14",
       "independent": false
     },
     {
       "identity": "com.geurts.gameforge.sceneloading",
-      "packageVersion": "0.7.16",
-      "gitCommit": "6a05ff6a67c95c5170769930a10234aa501a3c2e",
-      "registeredVersion": "0.7.16",
+      "packageVersion": "0.7.18",
+      "gitCommit": "753fe9f57bfe2b7ba1eb4df365e913ebe27975a9",
+      "registeredVersion": "0.7.18",
       "independent": false
     },
     {
       "identity": "com.geurts.gameforge.settings",
-      "packageVersion": "0.9.11",
-      "gitCommit": "d4dd0711267b2298d55dbce973090e3facc267cf",
-      "registeredVersion": "0.9.11",
+      "packageVersion": "0.9.12",
+      "gitCommit": "4c0dc79d67138ca0b75c5982a1b5cb9dcecb1c2b",
+      "registeredVersion": "0.9.12",
       "independent": false
     },
     {
       "identity": "com.geurts.gameforge.steam",
-      "packageVersion": "0.6.5",
-      "gitCommit": "e8ad8e2d3d578cd40616c0c0c2b01bee258a900a",
-      "registeredVersion": "0.6.5",
+      "packageVersion": "0.6.6",
+      "gitCommit": "582480725b388e076c39a3047e06891e948b1c24",
+      "registeredVersion": "0.6.6",
       "independent": false
     },
     {
@@ -926,242 +922,17 @@
       "independent": false
     }
   ],
-  "eventDispatchPerformance": {
-    "baselineSourceCommit": "89d4a4b3a9f788e650a0e6519c9ba24cd3815126",
-    "candidateSourceCommit": "042ce35da052281f8c7f0ff575170d9e43ca75c7",
-    "probeSource": "Documentation~/Validation/EventDispatchProbe.cs.txt",
-    "probeSha256": "f3c810f20d034c46d2e7c083f042f065723147cb98a6655f7fedc74845a3e6f0",
-    "scope": "Matched warmed BrickContext.Publish calls in Unity Editor with stable subscribers. Allocation events were measured on the main thread after calibration.",
-    "workloads": [
-      {
-        "listenerCount": 1,
-        "publicationsPerSample": 8192,
-        "baselineMedianAllocationEvents": 8192,
-        "candidateMedianAllocationEvents": 0,
-        "baselineMedianMilliseconds": 3.4939,
-        "candidateMedianMilliseconds": 0.8295,
-        "baselineSamples": [
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 42364,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 4.2364
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 24164,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 2.4164
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 37921,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 3.7921
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 41913,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 4.1913
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 29098,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 2.9098
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 23542,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 2.3542
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 34939,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 3.4939
-          }
-        ],
-        "candidateSamples": [
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 8859,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 0.8859
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 7989,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 0.7989
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 9586,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 0.9586
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 8295,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 0.8295
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 8111,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 0.8111
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 8197,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 0.8197
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 8372,
-            "stopwatchFrequency": 10000000,
-            "delivered": 8192,
-            "milliseconds": 0.8372
-          }
-        ]
-      },
-      {
-        "listenerCount": 16,
-        "publicationsPerSample": 8192,
-        "baselineMedianAllocationEvents": 8192,
-        "candidateMedianAllocationEvents": 0,
-        "baselineMedianMilliseconds": 4.2929,
-        "candidateMedianMilliseconds": 1.8691,
-        "baselineSamples": [
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 114477,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 11.4477
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 42929,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 4.2929
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 42765,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 4.2765
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 37771,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 3.7771
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 41093,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 4.1093
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 54778,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 5.4778
-          },
-          {
-            "allocationEvents": 8192,
-            "elapsedTicks": 53341,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 5.3341
-          }
-        ],
-        "candidateSamples": [
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 19261,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 1.9261
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 17556,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 1.7556
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 17032,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 1.7032
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 18691,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 1.8691
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 16992,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 1.6992
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 46943,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 4.6943
-          },
-          {
-            "allocationEvents": 0,
-            "elapsedTicks": 18756,
-            "stopwatchFrequency": 10000000,
-            "delivered": 131072,
-            "milliseconds": 1.8756
-          }
-        ]
-      }
-    ]
+  "diagnosticsSnapshotPerformance": {
+    "previousGetterSourceCommit": "b9a82da8134626de44ed0f131fe5ec94449003f4",
+    "candidateSourceCommit": "facbb7c7cc473d2ca0faf9357e8867c32891be68",
+    "probeSource": "Documentation~/Validation/DiagnosticRegistrationReadProbe.cs.txt",
+    "probeSha256": "4e3fb268221a34d75c68990e7065a3a743382e09aeb604dbb45ad1f73b56722c",
+    "readsOfBothLists": 4096,
+    "healthCheckCount": 11,
+    "inspectionCount": 6,
+    "previousListCopyControlAllocationEvents": 8192,
+    "warmedSnapshotAllocationEvents": 0,
+    "scope": "Calibrated Unity Editor main-thread GC.Alloc recorder. The positive control creates the same per-getter list copies as the previous source. The candidate uses both public getters with registrations held constant. No callback profiling, overall Inspector timing, or player frame timing is claimed."
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.50.5.json",
-  "summaryAudit": {
-    "files": 3,
-    "missingSummaries": 0,
-    "syntaxErrors": 0
-  },
-  "limits": [
-    "The measured workload covers stable subscribers in the Unity Editor. Standalone frame timing and installed game behavior require their own verification."
-  ]
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.50.6.json"
 }
