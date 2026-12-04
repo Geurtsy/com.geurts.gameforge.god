@@ -1,0 +1,127 @@
+// IMPORTANT: Use the current authoritative Geurts Commandments for this isolated run.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Diagnostics;
+using Geurts.GameForge.God;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEditor.PackageManager;
+using Unity.Profiling;
+using UnityEngine;
+
+namespace Geurts.GameForge.Validation
+{
+    /// <summary>Compares the released dashboard summary expressions and their replacement with identical Editor inputs.</summary>
+    public sealed class DashboardSummaryProbe
+    {
+        private const int Passes = 4096;
+        private const int RecorderCapacity = 131072;
+        private static int _observedLength;
+
+        /// <summary>Compares output and managed allocations while refreshing the results for the same installed catalogue.</summary>
+        [Test]
+        public void MeasureDashboardSummaryAllocations()
+        {
+            Assert.That(Application.isBatchMode && File.Exists("ForgeCohortValidation.marker"), Is.True);
+            var catalogue = BrickCatalogue.Parse(File.ReadAllText("GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsBrickCatalogue.json"));
+            var entries = BrickInventory.Merge(catalogue, PackageInfo.GetAllRegisteredPackages());
+            Assert.That(entries.Count, Is.EqualTo(17));
+            if (BrickHost.Current == null) BrickHost.Initialize();
+            var registrations = BrickHost.Current.Registrations;
+            Assert.That(registrations.Count, Is.EqualTo(14));
+
+            var summary = new BrickManagerWindow.DashboardSummary();
+            summary.Refresh(entries, registrations);
+            var baseline = ReleasedSummary(entries, registrations);
+            Assert.That((summary.Inventory, summary.Lifecycle, summary.HasLocalPackages), Is.EqualTo(baseline));
+            Assert.That(summary.Lifecycle, Does.Not.StartWith("0 RUNNING"));
+            summary.Refresh(entries, null);
+            Assert.That(summary.Lifecycle, Does.StartWith("0 RUNNING"));
+            summary.Refresh(entries, registrations);
+            Assert.That(summary.Lifecycle, Is.EqualTo(baseline.Lifecycle));
+
+            Action before = () =>
+            {
+                var prior = ReleasedSummary(entries, registrations);
+                _observedLength ^= prior.Inventory.Length + prior.Lifecycle.Length + (prior.HasLocalPackages ? 1 : 0);
+            };
+            Action after = () =>
+            {
+                summary.Refresh(entries, registrations);
+                _observedLength ^= summary.Inventory.Length + summary.Lifecycle.Length + (summary.HasLocalPackages ? 1 : 0);
+            };
+            using (var calibration = RecordAllocations())
+            {
+                GC.KeepAlive(new byte[32768]);
+                calibration.Stop();
+                Assert.That(calibration.Valid && calibration.Count > 0, Is.True);
+            }
+            Measure(before);
+            Measure(after);
+            var report = new Report();
+            for (int sample = 0; sample < report.before.Length; sample++)
+            {
+                report.before[sample] = Measure(before);
+                report.after[sample] = Measure(after);
+            }
+
+            File.WriteAllText("Evidence/DashboardSummary.json", JsonUtility.ToJson(report, true));
+            Assert.That(report.after.Max(sample => sample.allocationEvents), Is.LessThan(report.before.Min(sample => sample.allocationEvents)));
+        }
+
+        /// <summary>Reproduces the released calculations and exact label text outside the GUI drawing call.</summary>
+        /// <param name="entries">The unchanged dashboard package inventory.</param>
+        /// <param name="registrations">Runtime brick registrations from the same fixture.</param>
+        /// <returns>The visible package label, lifecycle label, and local-package notice condition.</returns>
+        private static (string Inventory, string Lifecycle, bool HasLocalPackages) ReleasedSummary(
+            List<BrickEntry> entries, IReadOnlyCollection<BrickRegistration> registrations)
+        {
+            int installed = entries.Count(item => item.Installed != null);
+            int available = entries.Count(item => item.PackageState == PACKAGE_STATE.AVAILABLE);
+            int planned = entries.Count(item => item.IsPlanned);
+            int running = registrations?.Count(item => item.Status == BRICK_STATUS.RUNNING) ?? 0;
+            return (installed + " INSTALLED     ·     " + available + " AVAILABLE     ·     " + planned + " PLANNED",
+                running + " RUNNING     ·     UNITY " + Application.unityVersion, entries.Any(item => item.IsLocal));
+        }
+
+        /// <summary>Measures warmed calls without allocating reporting objects in the sampled interval.</summary>
+        /// <param name="refresh">The bound summary operation to measure.</param>
+        /// <returns>The thread's managed allocation event count and elapsed stopwatch ticks.</returns>
+        private static Sample Measure(Action refresh)
+        {
+            using var recorder = RecordAllocations();
+            long start = Stopwatch.GetTimestamp();
+            for (int pass = 0; pass < Passes; pass++) refresh();
+            long ticks = Stopwatch.GetTimestamp() - start;
+            recorder.Stop();
+            if (!recorder.Valid || recorder.Count >= RecorderCapacity)
+                throw new InvalidOperationException("The allocation recorder is unavailable or saturated.");
+            return new Sample { allocationEvents = recorder.Count, elapsedTicks = ticks };
+        }
+
+        /// <summary>Records managed allocation events from the current Unity Editor thread.</summary>
+        /// <returns>The bounded allocation recorder owned by the caller.</returns>
+        private static ProfilerRecorder RecordAllocations() => ProfilerRecorder.StartNew(
+            ProfilerCategory.Internal, "GC.Alloc", RecorderCapacity, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+
+        /// <summary>Retains paired summary measurements without attributing GUI or frame work to them.</summary>
+        [Serializable]
+        private sealed class Report
+        {
+            public int repaintSummariesPerSample = Passes;
+            public long stopwatchFrequency = Stopwatch.Frequency;
+            public Sample[] before = new Sample[7];
+            public Sample[] after = new Sample[7];
+        }
+
+        /// <summary>Records one measured sample of repeated summary calculations.</summary>
+        [Serializable]
+        private struct Sample
+        {
+            public long allocationEvents;
+            public long elapsedTicks;
+        }
+    }
+}
