@@ -38,6 +38,34 @@ namespace Geurts.GameForge.God.Tests
             Assert.That(display.Title, Is.Empty);
         }
 
+        /// <summary>Updates package counts when catalogue data changes in place and reuses labels while the counts match.</summary>
+        [Test]
+        public void DashboardSummaryReusesLabelsAndObservesInPlacePackageChanges()
+        {
+            var release = new CatalogueEntry { id = "com.geurts.gameforge.fixture", released = true };
+            var entries = new List<BrickEntry> { new BrickEntry { Catalogue = release }, new BrickEntry() };
+            var display = new BrickManagerWindow.DashboardSummary();
+            display.Refresh(entries, null);
+
+            string inventory = display.Inventory;
+            string lifecycle = display.Lifecycle;
+            Assert.That(inventory, Is.EqualTo("0 INSTALLED     ·     1 AVAILABLE     ·     1 PLANNED"));
+            Assert.That(lifecycle, Is.EqualTo("0 RUNNING     ·     UNITY " + Application.unityVersion));
+            Assert.That(display.HasLocalPackages, Is.False);
+            display.Refresh(entries, null);
+            Assert.That(display.Inventory, Is.SameAs(inventory));
+            Assert.That(display.Lifecycle, Is.SameAs(lifecycle));
+
+            release.released = false;
+            display.Refresh(entries, null);
+            Assert.That(display.Inventory, Is.EqualTo("0 INSTALLED     ·     0 AVAILABLE     ·     2 PLANNED"));
+            Assert.That(display.Lifecycle, Is.SameAs(lifecycle));
+
+            entries.Clear();
+            display.Refresh(entries, null);
+            Assert.That(display.Inventory, Is.EqualTo("0 INSTALLED     ·     0 AVAILABLE     ·     0 PLANNED"));
+        }
+
         /// <summary>Uses available package evidence when a retained queue cannot identify its active package.</summary>
         [Test]
         public void IncompleteRetainedQueueLeavesPackageCardsReadable()

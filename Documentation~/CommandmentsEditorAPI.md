@@ -1,4 +1,4 @@
-# Commandments Editor API 0.50.4
+# Commandments Editor API 0.50.5
 
 Confirmed updates compare the installed guide and managed route bytes using bounded buffers. The installer checks for newer root-guide edits before replacement and verifies the result before recording the installed commit.
 God 0.35.0 owns `Geurts.GameForge.God.Editor.CommandmentsIntegration` in `Geurts.GameForge.God.Editor`. Keep callers in Editor-only assemblies. God has no Companion dependency and runtime assemblies have no Commandments dependency.
@@ -45,7 +45,7 @@ IForgeSetupProvider version 1 contributes stable IDs, ownership, prerequisites, 
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "0.4.0"
   },
-  "packageVersion": "0.50.4"
+  "packageVersion": "0.50.5"
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
