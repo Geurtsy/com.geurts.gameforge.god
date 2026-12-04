@@ -15,6 +15,8 @@ God 0.49.0 introduces `BrickHost.CurrentChanged` for scene consumers that can en
 
 God publishes on the Unity main thread after discovery or shutdown finishes. A failing observer leaves subsequent observers running and is recorded in `BrickHost.CurrentObserverFailure` for the latest transition. Registry notifications let consumers remove registry identity polling from their frame callbacks. Preserve callbacks that still perform required frame-bound engine work.
 
+A registry publication delivers the subscribers present at dispatch start in registration order. Subscription changes apply to the next publication, including a nested one. A retained unsubscribe action releases only its own registration and can be called more than once.
+
 The recipe is a code extension for custom game behavior. Normal module enabling and bootstrap authoring stay available without code. Its test uses an isolated real BrickRegistry, verifies absent/available/withdrawn/re-enabled states and checks that disposal prevents later callbacks. No new registry is created in a real game.
 
 ### Read registered topics frequently
@@ -70,7 +72,7 @@ Run the installed `Unity.exe` with `-batchmode -nographics -disable-audio -proje
 ```json
 {
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.50.5",
+  "packageVersion": "0.50.6",
   "dependencies": {
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.6.0",

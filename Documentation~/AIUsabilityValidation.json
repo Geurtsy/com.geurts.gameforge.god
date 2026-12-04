@@ -1,19 +1,19 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.god",
-  "packageVersion": "0.50.5",
+  "packageVersion": "0.50.6",
   "publicationReady": true,
-  "recordedUtc": "2026-12-04T00:07:17.868111+00:00",
-  "documentationAuthorityCommit": "1363f11afa363db9f92dad9a8b6e7bb3aa2b5dff",
+  "recordedUtc": "2026-12-04T02:17:24.739717+00:00",
+  "documentationAuthorityCommit": "fbb264df43487d05f492f94c7a978b75d06f8795",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "568c7fc596f35986464210a64344b7cf29580872",
+  "testedSourceCommit": "042ce35da052281f8c7f0ff575170d9e43ca75c7",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.5",
+      "version": "0.50.6",
       "source": "git",
-      "commit": "568c7fc596f35986464210a64344b7cf29580872",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#568c7fc596f35986464210a64344b7cf29580872"
+      "commit": "042ce35da052281f8c7f0ff575170d9e43ca75c7",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#042ce35da052281f8c7f0ff575170d9e43ca75c7"
     },
     {
       "packageId": "com.geurts.gameforge.angels",
@@ -138,15 +138,18 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 6,
+  "passed": 9,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.GodIntegrationRecipeTests.CapabilityLifecycleReleasesBorrowedReferences",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.DashboardHistoryRefreshesOnlyWhenTheVisibleResultsChange",
-    "Geurts.GameForge.God.Tests.ForgeActivityStatusTests.DashboardSummaryReusesLabelsAndObservesInPlacePackageChanges",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.DependenciesStartInOrderAndSuspendWithProvider",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.DispatchRetainsItsSnapshotDuringNestedPublish",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.ListenerFailureDoesNotInterruptDispatch",
+    "Geurts.GameForge.God.Tests.BrickBehaviourTests.UnsubscribeReleasesOnlyItsOwnRegistration",
     "Geurts.GameForge.God.Tests.ForgeAutomationTests.EveryInstalledDeclarationMatchesRealOwnerOperations",
-    "Geurts.GameForge.Validation.DashboardSummaryProbe.MeasureDashboardSummaryAllocations",
+    "Geurts.GameForge.Validation.EventDispatchProbe.ObserveStableSubscriptions(1)",
+    "Geurts.GameForge.Validation.EventDispatchProbe.ObserveStableSubscriptions(16)",
     "Geurts.GameForge.Validation.InstalledBrickVersionProbe.AllRegisteredVersionsMatchUnityPackages"
   ],
   "examplesCompiled": true,
@@ -164,7 +167,7 @@
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "568c7fc596f35986464210a64344b7cf29580872",
+    "testedSourceCommit": "042ce35da052281f8c7f0ff575170d9e43ca75c7",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "assemblies": [
@@ -286,17 +289,14 @@
         "assembly": "Geurts.GameForge.God.Editor",
         "diagnostics": 0,
         "sourceCount": 79,
-        "ownerSources": [
-          "Editor/BrickManagerPresentation.cs",
-          "Editor/BrickManagerWindow.cs"
-        ]
+        "ownerSources": []
       },
       {
         "assembly": "Geurts.GameForge.God.Editor.Tests",
         "diagnostics": 0,
         "sourceCount": 57,
         "ownerSources": [
-          "Tests/Editor/ForgeActivityStatusTests.cs",
+          "Tests/Editor/BrickBehaviourTests.cs",
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
           "Tools~/Examples/GameIntegrationRecipeTests.cs"
@@ -307,7 +307,8 @@
         "diagnostics": 0,
         "sourceCount": 27,
         "ownerSources": [
-          "Runtime/BrickHost.cs"
+          "Runtime/BrickHost.cs",
+          "Runtime/BrickRegistry.cs"
         ]
       },
       {
@@ -870,9 +871,9 @@
     },
     {
       "identity": "com.geurts.gameforge.god",
-      "packageVersion": "0.50.5",
-      "gitCommit": "568c7fc596f35986464210a64344b7cf29580872",
-      "registeredVersion": "0.50.5",
+      "packageVersion": "0.50.6",
+      "gitCommit": "042ce35da052281f8c7f0ff575170d9e43ca75c7",
+      "registeredVersion": "0.50.6",
       "independent": false
     },
     {
@@ -925,84 +926,242 @@
       "independent": false
     }
   ],
-  "dashboardSummaryPerformance": {
-    "baselineSourceCommit": "5c43ee19291ebd958ed52d3a3ea87e9508bb7f20",
-    "candidateSourceCommit": "568c7fc596f35986464210a64344b7cf29580872",
-    "probeSource": "Documentation~/Validation/DashboardSummaryProbe.cs.txt",
-    "probeSha256": "49df565629e0e5cbd6f210807fc90e2b0e62f27ab9e73aaf56deea944d08426e",
-    "summaryPassesPerSample": 4096,
-    "baselineMedianAllocationEvents": 53248,
-    "candidateMedianAllocationEvents": 4096,
-    "reductionPercent": 92.3,
-    "measurements": {
-      "repaintSummariesPerSample": 4096,
-      "stopwatchFrequency": 10000000,
-      "before": [
-        {
-          "allocationEvents": 53248,
-          "elapsedTicks": 289679
-        },
-        {
-          "allocationEvents": 53248,
-          "elapsedTicks": 387967
-        },
-        {
-          "allocationEvents": 53248,
-          "elapsedTicks": 333399
-        },
-        {
-          "allocationEvents": 53248,
-          "elapsedTicks": 393018
-        },
-        {
-          "allocationEvents": 53248,
-          "elapsedTicks": 338688
-        },
-        {
-          "allocationEvents": 53248,
-          "elapsedTicks": 367331
-        },
-        {
-          "allocationEvents": 53248,
-          "elapsedTicks": 296420
-        }
-      ],
-      "after": [
-        {
-          "allocationEvents": 4096,
-          "elapsedTicks": 58010
-        },
-        {
-          "allocationEvents": 4096,
-          "elapsedTicks": 55629
-        },
-        {
-          "allocationEvents": 4096,
-          "elapsedTicks": 54451
-        },
-        {
-          "allocationEvents": 4096,
-          "elapsedTicks": 94437
-        },
-        {
-          "allocationEvents": 4096,
-          "elapsedTicks": 66694
-        },
-        {
-          "allocationEvents": 4096,
-          "elapsedTicks": 69737
-        },
-        {
-          "allocationEvents": 4096,
-          "elapsedTicks": 64623
-        }
-      ]
-    },
-    "scope": "Warmed summary counts and label formatting with the same 17 catalogue entries and 14 runtime registrations in one Unity Editor process. The released expressions came from the exact prior Git source. Includes the local-package admission check and excludes GUI drawing and frame timing.",
-    "compiledProbeSha256": "ad4b58325a910ce6060a3efac1893a19c224700c198d61108fe9ef242e26ff5c"
+  "eventDispatchPerformance": {
+    "baselineSourceCommit": "89d4a4b3a9f788e650a0e6519c9ba24cd3815126",
+    "candidateSourceCommit": "042ce35da052281f8c7f0ff575170d9e43ca75c7",
+    "probeSource": "Documentation~/Validation/EventDispatchProbe.cs.txt",
+    "probeSha256": "f3c810f20d034c46d2e7c083f042f065723147cb98a6655f7fedc74845a3e6f0",
+    "scope": "Matched warmed BrickContext.Publish calls in Unity Editor with stable subscribers. Allocation events were measured on the main thread after calibration.",
+    "workloads": [
+      {
+        "listenerCount": 1,
+        "publicationsPerSample": 8192,
+        "baselineMedianAllocationEvents": 8192,
+        "candidateMedianAllocationEvents": 0,
+        "baselineMedianMilliseconds": 3.4939,
+        "candidateMedianMilliseconds": 0.8295,
+        "baselineSamples": [
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 42364,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 4.2364
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 24164,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 2.4164
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 37921,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 3.7921
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 41913,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 4.1913
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 29098,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 2.9098
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 23542,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 2.3542
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 34939,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 3.4939
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 8859,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 0.8859
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 7989,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 0.7989
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 9586,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 0.9586
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 8295,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 0.8295
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 8111,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 0.8111
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 8197,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 0.8197
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 8372,
+            "stopwatchFrequency": 10000000,
+            "delivered": 8192,
+            "milliseconds": 0.8372
+          }
+        ]
+      },
+      {
+        "listenerCount": 16,
+        "publicationsPerSample": 8192,
+        "baselineMedianAllocationEvents": 8192,
+        "candidateMedianAllocationEvents": 0,
+        "baselineMedianMilliseconds": 4.2929,
+        "candidateMedianMilliseconds": 1.8691,
+        "baselineSamples": [
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 114477,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 11.4477
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 42929,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 4.2929
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 42765,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 4.2765
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 37771,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 3.7771
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 41093,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 4.1093
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 54778,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 5.4778
+          },
+          {
+            "allocationEvents": 8192,
+            "elapsedTicks": 53341,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 5.3341
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 19261,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 1.9261
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 17556,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 1.7556
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 17032,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 1.7032
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 18691,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 1.8691
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 16992,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 1.6992
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 46943,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 4.6943
+          },
+          {
+            "allocationEvents": 0,
+            "elapsedTicks": 18756,
+            "stopwatchFrequency": 10000000,
+            "delivered": 131072,
+            "milliseconds": 1.8756
+          }
+        ]
+      }
+    ]
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.50.4.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.50.5.json",
+  "summaryAudit": {
+    "files": 3,
+    "missingSummaries": 0,
+    "syntaxErrors": 0
+  },
   "limits": [
-    "The allocation event measurement covers the dashboard summary computation. End-to-end scrolling, rendered UI and player performance were outside the measured workload."
+    "The measured workload covers stable subscribers in the Unity Editor. Standalone frame timing and installed game behavior require their own verification."
   ]
 }
