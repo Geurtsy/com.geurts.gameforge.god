@@ -929,7 +929,7 @@
     "baselineSourceCommit": "5c43ee19291ebd958ed52d3a3ea87e9508bb7f20",
     "candidateSourceCommit": "568c7fc596f35986464210a64344b7cf29580872",
     "probeSource": "Documentation~/Validation/DashboardSummaryProbe.cs.txt",
-    "probeSha256": "bfa936b82d0bda2ceddcfa398eb7b859ff551e77da6051bb18ee7175e4e138f6",
+    "probeSha256": "49df565629e0e5cbd6f210807fc90e2b0e62f27ab9e73aaf56deea944d08426e",
     "summaryPassesPerSample": 4096,
     "baselineMedianAllocationEvents": 53248,
     "candidateMedianAllocationEvents": 4096,
