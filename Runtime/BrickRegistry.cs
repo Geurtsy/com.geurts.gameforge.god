@@ -29,38 +29,27 @@ namespace Geurts.GameForge.God
         /// <summary>Owns a replaceable snapshot for one event contract. An unsubscribe action retains only this listener group.</summary>
         private sealed class EventListeners
         {
-            internal EventSubscription[] Snapshot { get; private set; } = Array.Empty<EventSubscription>();
+            private readonly List<EventSubscription> _subscriptions = new List<EventSubscription>();
+            private EventSubscription[] _snapshot;
 
-            /// <summary>Appends one registration without changing any in-flight snapshot.</summary>
+            internal EventSubscription[] Snapshot => _snapshot ??= _subscriptions.ToArray();
+
+            /// <summary>Appends one registration and invalidates the cached snapshot.</summary>
             /// <param name="listener">The callback to receive future publications.</param>
             /// <returns>An action that releases just this registration.</returns>
             internal Action Add(Delegate listener)
             {
                 var subscription = new EventSubscription(listener);
-                var next = new EventSubscription[Snapshot.Length + 1];
-                Array.Copy(Snapshot, next, Snapshot.Length);
-                next[Snapshot.Length] = subscription;
-                Snapshot = next;
+                _subscriptions.Add(subscription);
+                _snapshot = null;
                 return () => Remove(subscription);
             }
 
-            /// <summary>Releases a registration once and keeps retained snapshots valid during dispatch.</summary>
+            /// <summary>Releases a registration once and keeps in-flight snapshots valid.</summary>
             /// <param name="subscription">The exact registration owned by the unsubscribe action.</param>
             private void Remove(EventSubscription subscription)
             {
-                var current = Snapshot;
-                int index = Array.IndexOf(current, subscription);
-                if (index < 0) return;
-                if (current.Length == 1)
-                {
-                    Snapshot = Array.Empty<EventSubscription>();
-                    return;
-                }
-
-                var next = new EventSubscription[current.Length - 1];
-                Array.Copy(current, 0, next, 0, index);
-                Array.Copy(current, index + 1, next, index, current.Length - index - 1);
-                Snapshot = next;
+                if (_subscriptions.Remove(subscription)) _snapshot = null;
             }
         }
 
